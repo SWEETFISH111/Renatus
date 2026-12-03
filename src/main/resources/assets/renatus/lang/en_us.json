@@ -1,0 +1,13 @@
+{
+  "itemGroup.renatus": "Example Mod Tab",
+  "block.renatus.example_block": "Example Block",
+  "item.renatus.example_item": "Example Item",
+
+  "renatus.configuration.title": "Renatus Configs",
+  "renatus.configuration.section.renatus.common.toml": "Renatus Configs",
+  "renatus.configuration.section.renatus.common.toml.title": "Renatus Configs",
+  "renatus.configuration.items": "Item List",
+  "renatus.configuration.logDirtBlock": "Log Dirt Block",
+  "renatus.configuration.magicNumberIntroduction": "Magic Number Text",
+  "renatus.configuration.magicNumber": "Magic Number"
+}
