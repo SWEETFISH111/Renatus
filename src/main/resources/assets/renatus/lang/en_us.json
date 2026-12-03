@@ -1,7 +1,5 @@
 {
-  "itemGroup.renatus": "Example Mod Tab",
-  "block.renatus.example_block": "Example Block",
-  "item.renatus.example_item": "Example Item",
+  "itemGroup.renatus": "Renatus Tab",
 
   "renatus.configuration.title": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml": "Renatus Configs",
@@ -9,5 +7,26 @@
   "renatus.configuration.items": "Item List",
   "renatus.configuration.logDirtBlock": "Log Dirt Block",
   "renatus.configuration.magicNumberIntroduction": "Magic Number Text",
-  "renatus.configuration.magicNumber": "Magic Number"
+  "renatus.configuration.magicNumber": "Magic Number",
+
+  "attribute.renatus.max_mana": "Max Mana",
+  "attribute.renatus.magic_power": "Magic Power",
+
+  "attribute.renatus.resistance_physical": "Physical Resistance",
+  "attribute.renatus.resistance_fire": "Fire Resistance",
+  "attribute.renatus.resistance_water": "Water Resistance",
+  "attribute.renatus.resistance_wind": "Wind Resistance",
+  "attribute.renatus.resistance_lightning": "Lightning Resistance",
+  "attribute.renatus.resistance_earth": "Earth Resistance",
+  "attribute.renatus.resistance_holy": "Holy Resistance",
+  "attribute.renatus.resistance_demonic": "Demonic Resistance",
+  "attribute.renatus.resistance_spirit": "Spiritual Attack Resistance",
+  "attribute.renatus.resistance_space": "Spatial Resistance",
+  "attribute.renatus.resistance_soul": "Soul Resistance",
+  "attribute.renatus.resistance_poison": "Poison Resistance",
+  "attribute.renatus.resistance_corrosion": "Corrosion Resistance",
+  "attribute.renatus.resistance_paralysis": "Paralysis Resistance",
+  "attribute.renatus.resistance_debility": "Debility Resistance",
+  "attribute.renatus.resistance_blindness": "Blindness Resistance",
+  "attribute.renatus.resistance_pain": "Pain Resistance"
 }

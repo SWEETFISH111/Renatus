@@ -1,0 +1,22 @@
+{
+  "attribute.renatus.max_mana": "最大魔素量",
+  "attribute.renatus.magic_power": "魔力",
+
+  "attribute.renatus.resistance_physical": "物理耐性",
+  "attribute.renatus.resistance_fire": "火耐性",
+  "attribute.renatus.resistance_water": "水耐性",
+  "attribute.renatus.resistance_wind": "風耐性",
+  "attribute.renatus.resistance_lightning": "電流耐性",
+  "attribute.renatus.resistance_earth": "土耐性",
+  "attribute.renatus.resistance_holy": "聖耐性",
+  "attribute.renatus.resistance_demonic": "魔耐性",
+  "attribute.renatus.resistance_spirit": "精神攻撃耐性",
+  "attribute.renatus.resistance_space": "空間耐性",
+  "attribute.renatus.resistance_soul": "魂耐性",
+  "attribute.renatus.resistance_poison": "毒耐性",
+  "attribute.renatus.resistance_corrosion": "腐食耐性",
+  "attribute.renatus.resistance_paralysis": "麻痺耐性",
+  "attribute.renatus.resistance_debility": "衰弱耐性",
+  "attribute.renatus.resistance_blindness": "盲目耐性",
+  "attribute.renatus.resistance_pain": "痛覚耐性"
+}

@@ -1,0 +1,48 @@
+package io.github.seel110;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import io.github.seel110.resistance.ResistanceType;
+import java.util.EnumMap;
+import java.util.Map;
+
+public class RenatusAttributes {
+    public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Renatus.MODID);
+
+    // 最大魔素量
+    public static final DeferredHolder<Attribute, Attribute> MAX_MANA =
+            ATTRIBUTES.register("max_mana", () -> new RangedAttribute(
+                    "attribute.renatus.max_mana", // 翻訳キー
+                    20.0,                        // 初期値
+                    0.0,                          // 最小値
+                    1_000_000_000.0                   // 最大値（実質上限なし）
+            ).setSyncable(true));                 // クライアントにも自動で送る
+
+    //魔力
+    public static final DeferredHolder<Attribute, Attribute>MAGIC_POWER =
+            ATTRIBUTES.register("magic_power", () -> new RangedAttribute(
+                    "attribute.renatus.magic_power",
+                    1.0,
+                    0.0,
+                    1_000_000_000.0
+            ).setSyncable(true));
+    // 耐性：種類ごとのAttributeをまとめて持つ表
+    public static final Map<ResistanceType, DeferredHolder<Attribute, Attribute>> RESISTANCES =
+            new EnumMap<>(ResistanceType.class);
+
+    static {
+        for (ResistanceType type : ResistanceType.values()) {
+            String name = type.attributeName();
+            RESISTANCES.put(type, ATTRIBUTES.register(name, () -> new RangedAttribute(
+                    "attribute.renatus." + name,
+                    0.0,   // 初期値：耐性なし
+                    -3.0,  // 最小値：弱点 −3
+                    10.0   // 最大値：無効の段階
+            ).setSyncable(true)));
+        }
+    }
+}

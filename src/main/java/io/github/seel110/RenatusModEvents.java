@@ -1,0 +1,22 @@
+package io.github.seel110;
+
+import net.minecraft.world.entity.EntityType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+
+@EventBusSubscriber(modid = Renatus.MODID)
+public class RenatusModEvents {
+    @SubscribeEvent
+    public static void onAttributeModify(EntityAttributeModificationEvent event){
+        //Attributes
+        event.add(EntityType.PLAYER, RenatusAttributes.MAX_MANA);
+        event.add(EntityType.PLAYER, RenatusAttributes.MAGIC_POWER);
+
+        for (var entityType : event.getTypes()) {
+            for (var resistance : RenatusAttributes.RESISTANCES.values()) {
+                event.add(entityType, resistance);
+            }
+        }
+    }
+}
