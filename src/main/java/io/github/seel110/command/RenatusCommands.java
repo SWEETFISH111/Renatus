@@ -6,7 +6,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
-import io.github.seel110.race.RaceStats;
+import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.RenatusRegistries;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -117,9 +117,7 @@ public class RenatusCommands {
                             java.util.function.UnaryOperator<PlayerProfile> change,
                             String message) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        PlayerProfile updated = change.apply(player.getData(RenatusAttachments.PROFILE));
-        player.setData(RenatusAttachments.PROFILE, updated);
-        RaceStats.apply(player);
+        Profiles.update(player, change);
         source.sendSuccess(() -> Component.literal("[Renatus] " + message), false);
         return 1;
     }
