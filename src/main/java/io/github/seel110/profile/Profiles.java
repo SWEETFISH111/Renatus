@@ -1,7 +1,7 @@
 package io.github.seel110.profile;
 
 import io.github.seel110.Renatus;
-import io.github.seel110.race.RaceStats;
+import io.github.seel110.stats.RenatusStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -30,7 +30,7 @@ public final class Profiles {
     public static PlayerProfile update(LivingEntity entity, UnaryOperator<PlayerProfile> change) {
         PlayerProfile updated = change.apply(get(entity));
         entity.setData(RenatusAttachments.PROFILE, updated);
-        RaceStats.apply(entity);
+        RenatusStats.apply(entity);
         sync(entity);
         return updated;
     }
@@ -55,7 +55,7 @@ public final class Profiles {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            RaceStats.apply(player);
+            RenatusStats.apply(player);
             sync(player);
         }
     }
@@ -63,7 +63,7 @@ public final class Profiles {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            RaceStats.apply(player);
+            RenatusStats.apply(player);
             player.setHealth(player.getMaxHealth());
             sync(player);
         }

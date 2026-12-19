@@ -29,5 +29,7 @@
   "attribute.renatus.resistance_pain": "Pain Resistance",
   "race.renatus.human": "Human",
   "race.renatus.slime": "Slime",
-  "race.renatus.goblin": "Goblin"
+  "race.renatus.goblin": "Goblin",
+  "job.renatus.swordsman": "Swordsman",
+  "job.renatus.mage": "Mage"
 }

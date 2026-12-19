@@ -1,0 +1,10 @@
+{
+  "attributes": {
+    "renatus:max_mana": 20,
+    "renatus:magic_power": 0.2,
+    "renatus:mana_regen": 0.5
+  },
+  "resistances": {
+    "spirit": 1
+  }
+}

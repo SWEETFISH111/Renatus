@@ -1,0 +1,9 @@
+{
+  "attributes": {
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.attack_speed": 0.2
+  },
+  "resistances": {
+    "physical": 1
+  }
+}

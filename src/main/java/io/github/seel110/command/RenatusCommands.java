@@ -38,6 +38,8 @@ public class RenatusCommands {
 
     private static final SimpleCommandExceptionType UNKNOWN_RACE =
             new SimpleCommandExceptionType(Component.literal("その種族は存在しません"));
+    private static final SimpleCommandExceptionType UNKNOWN_JOB =
+            new SimpleCommandExceptionType(Component.literal("その職業は存在しません"));
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
@@ -68,8 +70,13 @@ public class RenatusCommands {
 
                 .then(Commands.literal("job")
                         .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.JOB).keySet(), builder))
                                 .executes(ctx -> {
                                     ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                    if (!ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.JOB).containsKey(id)) {
+                                        throw UNKNOWN_JOB.create();
+                                    }
                                     return edit(ctx.getSource(), p -> p.withSoul(p.soul().withJob(id)),
                                             "職業を " + id + " にしました");
                                 })))

@@ -21,5 +21,7 @@
   "attribute.renatus.resistance_pain": "痛覚耐性",
   "race.renatus.human": "人間",
   "race.renatus.slime": "スライム",
-  "race.renatus.goblin": "ゴブリン"
+  "race.renatus.goblin": "ゴブリン",
+  "job.renatus.swordsman": "剣士",
+  "job.renatus.mage": "魔術師"
 }
