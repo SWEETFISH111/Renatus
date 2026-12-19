@@ -6,6 +6,10 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.race.RaceStats;
+import io.github.seel110.race.RenatusRegistries;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -32,6 +36,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 @EventBusSubscriber(modid = Renatus.MODID)
 public class RenatusCommands {
 
+    private static final SimpleCommandExceptionType UNKNOWN_RACE =
+            new SimpleCommandExceptionType(Component.literal("その種族は存在しません"));
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         register(event.getDispatcher());
@@ -48,8 +55,13 @@ public class RenatusCommands {
 
                 .then(Commands.literal("race")
                         .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.RACE).keySet(), builder))
                                 .executes(ctx -> {
                                     ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                    if (!ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.RACE).containsKey(id)) {
+                                        throw UNKNOWN_RACE.create();
+                                    }
                                     return edit(ctx.getSource(), p -> p.withBody(p.body().withRace(id)),
                                             "種族を " + id + " にしました");
                                 })))
@@ -107,6 +119,7 @@ public class RenatusCommands {
         ServerPlayer player = source.getPlayerOrException();
         PlayerProfile updated = change.apply(player.getData(RenatusAttachments.PROFILE));
         player.setData(RenatusAttachments.PROFILE, updated);
+        RaceStats.apply(player);
         source.sendSuccess(() -> Component.literal("[Renatus] " + message), false);
         return 1;
     }

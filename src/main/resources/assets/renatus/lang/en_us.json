@@ -26,5 +26,8 @@
   "attribute.renatus.resistance_paralysis": "Paralysis Resistance",
   "attribute.renatus.resistance_debility": "Debility Resistance",
   "attribute.renatus.resistance_blindness": "Blindness Resistance",
-  "attribute.renatus.resistance_pain": "Pain Resistance"
+  "attribute.renatus.resistance_pain": "Pain Resistance",
+  "race.renatus.human": "Human",
+  "race.renatus.slime": "Slime",
+  "race.renatus.goblin": "Goblin"
 }

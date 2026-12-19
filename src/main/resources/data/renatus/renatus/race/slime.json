@@ -1,0 +1,16 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -6,
+    "minecraft:generic.attack_damage": -0.5,
+    "renatus:max_mana": 10
+  },
+  "resistances": {
+    "physical": 2,
+    "poison": 3,
+    "pain": 3,
+    "fire": -1
+  },
+  "traits": [
+    "renatus:breathless"
+  ]
+}

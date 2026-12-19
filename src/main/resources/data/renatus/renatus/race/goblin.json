@@ -1,0 +1,11 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "minecraft:generic.movement_speed": 0.01
+  },
+  "resistances": {
+    "poison": 1,
+    "holy": -1
+  },
+  "traits": []
+}

@@ -1,10 +1,13 @@
 package io.github.seel110.resistance;
 
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringRepresentable;
+
 /**
  * Renatusの耐性の種類。
  * 耐性を増やしたいときは、ここに1行足すだけでAttributeの登録まで自動で行われる。
  */
-public enum ResistanceType {
+public enum ResistanceType implements StringRepresentable {
     // ===== ダメージ系 =====
     PHYSICAL("physical", 0),   // 物理（ブロックへの埋まりによる窒息も含む）
     FIRE("fire", 0),           // 火
@@ -25,6 +28,9 @@ public enum ResistanceType {
     DEBILITY("debility", 0),   // 衰弱（バニラの weakness と名前が被らないように debility）
     BLINDNESS("blindness", 0), // 盲目
     PAIN("pain", 0);           // 痛覚（のけぞり・ノックバック）
+
+    /** JSONで "fire" のように書けるようにするためのCodec */
+    public static final Codec<ResistanceType> CODEC = StringRepresentable.fromEnum(ResistanceType::values);
 
     private final String id;
     private final int minTier;
@@ -47,5 +53,10 @@ public enum ResistanceType {
     /** Attributeとして登録するときの名前（例：resistance_fire） */
     public String attributeName() {
         return "resistance_" + id;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return id;
     }
 }
