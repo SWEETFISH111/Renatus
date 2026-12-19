@@ -3,6 +3,7 @@ package io.github.seel110.growth;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.BodyData;
 import io.github.seel110.profile.Profiles;
+import io.github.seel110.race.Evolutions;
 import io.github.seel110.race.Race;
 import io.github.seel110.race.RaceStats;
 import net.minecraft.core.Holder;
@@ -104,8 +105,11 @@ public final class Growth {
         if (entity instanceof ServerPlayer player) {
             if (after > before) {
                 int points = freePoints(player);
-                player.displayClientMessage(Component.literal("レベルアップ！ Lv" + after
-                        + (points > 0 ? "（振り分けポイント：" + points + "）" : "")), true);
+                String extra = points > 0 ? "（振り分けポイント：" + points + "）" : "";
+                if (!Evolutions.available(player).isEmpty()) {
+                    extra += "　進化できます！（Jキー）";
+                }
+                player.displayClientMessage(Component.literal("レベルアップ！ Lv" + after + extra), true);
             } else {
                 player.displayClientMessage(Component.literal("EP +" + amount), true);
             }

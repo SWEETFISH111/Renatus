@@ -8,6 +8,7 @@ import io.github.seel110.damage.DamageEvents;
 import io.github.seel110.growth.EpLevels;
 import io.github.seel110.growth.Growth;
 import io.github.seel110.job.JobTree;
+import io.github.seel110.race.Evolutions;
 import io.github.seel110.race.RaceStats;
 import io.github.seel110.network.RenatusNetwork;
 import io.github.seel110.stats.Mana;
@@ -36,6 +37,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus race <id>               種族を設定
  * /renatus job <id>                職業を設定
  * /renatus ep add <量>             EPを追加（レベルアップの通知も出る）
+ * /renatus evolve <種族>           進化する（条件を満たしているときだけ）
  * /renatus allocate <ステータス> <ポイント>  振り分けポイントを使う（上位の種族だけ）
  * /renatus points add <量>         スキルポイントを追加
  * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
@@ -103,6 +105,18 @@ public class RenatusCommands {
                                             Growth.addEp(ctx.getSource().getPlayerOrException(), amount);
                                             return 1;
                                         }))))
+
+                .then(Commands.literal("evolve")
+                        .then(Commands.argument("target", ResourceLocationArgument.id())
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    ResourceLocation target = ResourceLocationArgument.getId(ctx, "target");
+                                    if (!Evolutions.evolve(player, target)) {
+                                        ctx.getSource().sendFailure(Component.literal("[Renatus] 進化できません（条件不足、または進化先にない）"));
+                                        return 0;
+                                    }
+                                    return 1;
+                                })))
 
                 .then(Commands.literal("allocate")
                         .then(Commands.argument("attribute", ResourceLocationArgument.id())

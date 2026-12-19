@@ -49,8 +49,10 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         if (profile.body().race().isPresent()) {
             return;
         }
-        if (!player.registryAccess().registryOrThrow(RenatusRegistries.RACE).containsKey(payload.race())) {
-            player.sendSystemMessage(Component.literal("[Renatus] その種族は存在しません"));
+        boolean selectable = player.registryAccess().registryOrThrow(RenatusRegistries.RACE)
+                .getOptional(payload.race()).map(race -> race.selectable()).orElse(false);
+        if (!selectable) {
+            player.sendSystemMessage(Component.literal("[Renatus] その種族は選べません"));
             return;
         }
 

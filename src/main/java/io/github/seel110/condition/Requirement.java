@@ -1,0 +1,109 @@
+package io.github.seel110.condition;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.seel110.growth.Growth;
+import io.github.seel110.profile.PlayerProfile;
+import io.github.seel110.profile.RenatusAttachments;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 「〇〇を満たしていること」という条件1つ。種族の進化の条件に使う（将来は上位職の条件にも使う）。
+ *
+ * <pre>
+ * { "type": "level", "min": 10 }                                       レベル10以上
+ * { "type": "rank", "min": 2 }                                         格2以上
+ * { "type": "reincarnations", "min": 1 }                               1回以上転生している
+ * { "type": "skill", "skill": "renatus:slash" }                        そのスキルを持っている
+ * { "type": "attribute", "attribute": "renatus:magic_power", "min": 1.5 }  ステータスが一定以上
+ * { "type": "job_nodes", "job": "renatus:swordsman", "min": 3 }        その職業のツリーで3マス以上習得
+ * </pre>
+ */
+public record Requirement(Type type,
+                          Optional<Double> min,
+                          Optional<ResourceLocation> skill,
+                          Optional<ResourceLocation> attribute,
+                          Optional<ResourceLocation> job) {
+
+    public static final Codec<Requirement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Type.CODEC.fieldOf("type").forGetter(Requirement::type),
+            Codec.DOUBLE.optionalFieldOf("min").forGetter(Requirement::min),
+            ResourceLocation.CODEC.optionalFieldOf("skill").forGetter(Requirement::skill),
+            ResourceLocation.CODEC.optionalFieldOf("attribute").forGetter(Requirement::attribute),
+            ResourceLocation.CODEC.optionalFieldOf("job").forGetter(Requirement::job)
+    ).apply(instance, Requirement::new));
+
+    public enum Type implements StringRepresentable {
+        LEVEL("level"),
+        RANK("rank"),
+        REINCARNATIONS("reincarnations"),
+        SKILL("skill"),
+        ATTRIBUTE("attribute"),
+        JOB_NODES("job_nodes");
+
+        public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
+
+        private final String name;
+
+        Type(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    private double minValue() {
+        return min.orElse(0.0);
+    }
+
+    /** 条件を満たしているか（クライアントでも同期されたデータで判定できる） */
+    public boolean test(LivingEntity entity) {
+        PlayerProfile profile = entity.getData(RenatusAttachments.PROFILE);
+        return switch (type) {
+            case LEVEL -> Growth.level(entity) >= minValue();
+            case RANK -> profile.soul().rank() >= minValue();
+            case REINCARNATIONS -> profile.soul().reincarnations() >= minValue();
+            case SKILL -> skill.map(profile.skills()::contains).orElse(false);
+            case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder).map(holder -> {
+                AttributeInstance instance = entity.getAttribute(holder);
+                return instance != null && instance.getValue() >= minValue();
+            }).orElse(false);
+            case JOB_NODES -> job.map(id -> profile.soul().learnedIn(id).size() >= minValue()).orElse(false);
+        };
+    }
+
+    /** 画面に出す説明 */
+    public Component describe() {
+        String number = minValue() == Math.floor(minValue()) ? String.valueOf((long) minValue()) : String.valueOf(minValue());
+        return switch (type) {
+            case LEVEL -> Component.literal("レベル " + number + " 以上");
+            case RANK -> Component.literal("格 " + number + " 以上");
+            case REINCARNATIONS -> Component.literal("転生 " + number + " 回以上");
+            case SKILL -> Component.literal("スキル「").append(skill.map(id ->
+                    (Component) Component.translatable("skill." + id.getNamespace() + "." + id.getPath()))
+                    .orElse(Component.literal("?"))).append("」を持っている");
+            case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder)
+                    .map(holder -> Component.translatable(holder.value().getDescriptionId())
+                            .append(" " + number + " 以上"))
+                    .orElse(Component.literal("?"));
+            case JOB_NODES -> Component.literal("職業「").append(job.map(id ->
+                    (Component) Component.translatable("job." + id.getNamespace() + "." + id.getPath()))
+                    .orElse(Component.literal("?"))).append("」の技能を " + number + " 個以上習得");
+        };
+    }
+
+    public static boolean testAll(List<Requirement> requirements, LivingEntity entity) {
+        return requirements.stream().allMatch(r -> r.test(entity));
+    }
+}

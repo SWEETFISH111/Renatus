@@ -1,0 +1,184 @@
+package io.github.seel110.client;
+
+import io.github.seel110.condition.Requirement;
+import io.github.seel110.growth.EpLevels;
+import io.github.seel110.growth.Growth;
+import io.github.seel110.network.GrowthPayloads;
+import io.github.seel110.profile.PlayerProfile;
+import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.race.Evolution;
+import io.github.seel110.race.Race;
+import io.github.seel110.race.RaceStats;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * ステータス画面（Jキー）。
+ *
+ * - 左：種族・レベル・EPのバー・振り分けポイント（上位の種族なら「＋」で振れる）
+ * - 右：進化先と、その条件（満たしていれば「進化する」ボタンが押せる）
+ *
+ * 押したときの判定はサーバーで行い、結果は同期されたデータで画面に反映される。
+ */
+public class StatusScreen extends Screen {
+
+    private static final int ROW = 14;
+    private static final int TOP = 40;
+
+    /** データが変わったらボタンを作り直すための目印 */
+    private PlayerProfile lastProfile;
+
+    public StatusScreen() {
+        super(Component.literal("ステータス"));
+    }
+
+    private PlayerProfile profile() {
+        return minecraft.player.getData(RenatusAttachments.PROFILE);
+    }
+
+    private int leftX() {
+        return width / 2 - 180;
+    }
+
+    private int rightX() {
+        return width / 2 + 10;
+    }
+
+    @Override
+    protected void init() {
+        lastProfile = profile();
+        Optional<Race> race = RaceStats.getRace(minecraft.player);
+        if (race.isEmpty()) {
+            return;
+        }
+
+        // 振り分け：ステータスごとに「＋」
+        boolean hasPoints = Growth.freePoints(minecraft.player) > 0;
+        int y = allocTop();
+        for (Map.Entry<Holder<Attribute>, Double> entry : race.get().allocatable().entrySet()) {
+            ResourceLocation id = entry.getKey().unwrapKey().orElseThrow().location();
+            Button plus = Button.builder(Component.literal("＋"),
+                            b -> PacketDistributor.sendToServer(new GrowthPayloads.Allocate(id)))
+                    .bounds(leftX() + 150, y - 3, 16, 14).build();
+            plus.active = hasPoints;
+            addRenderableWidget(plus);
+            y += ROW;
+        }
+
+        // 進化：進化先ごとに「進化する」
+        int ey = TOP + 14;
+        for (Evolution evolution : race.get().evolutions()) {
+            ey += 12; // 進化先の名前
+            ey += evolution.requirements().size() * 11;
+            Button evolve = Button.builder(Component.literal("進化する"),
+                            b -> PacketDistributor.sendToServer(new GrowthPayloads.Evolve(evolution.target())))
+                    .bounds(rightX(), ey + 2, 80, 16).build();
+            evolve.active = Requirement.testAll(evolution.requirements(), minecraft.player);
+            addRenderableWidget(evolve);
+            ey += 26;
+        }
+    }
+
+    private int allocTop() {
+        return TOP + ROW * 5;
+    }
+
+    @Override
+    public void tick() {
+        // サーバーからデータが届いたら、ボタンの状態（押せる／押せない）を作り直す
+        if (profile() != lastProfile) {
+            rebuildWidgets();
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
+
+        Optional<Race> race = RaceStats.getRace(minecraft.player);
+        Optional<ResourceLocation> raceId = profile().body().race();
+        if (race.isEmpty() || raceId.isEmpty()) {
+            graphics.drawCenteredString(font, Component.literal("種族を選んでいません"), width / 2, height / 2, 0xFFFFFF);
+            return;
+        }
+
+        // ===== 左：レベルとEP =====
+        int x = leftX();
+        int y = TOP;
+        graphics.drawString(font, Component.literal("種族：").append(Component.translatable(
+                "race." + raceId.get().getNamespace() + "." + raceId.get().getPath())), x, y, 0xFFFFFF);
+        y += ROW;
+        int level = Growth.level(minecraft.player);
+        long ep = profile().body().ep();
+        long from = EpLevels.required(level);
+        long to = EpLevels.required(level + 1);
+        graphics.drawString(font, Component.literal("レベル " + level + "　（EP " + ep + " / " + to + "）"), x, y, 0xFFFFFF);
+        y += ROW;
+        // EPのバー
+        int barWidth = 166;
+        float progress = to > from ? (float) (ep - from) / (to - from) : 0;
+        graphics.fill(x, y, x + barWidth, y + 5, 0xFF000000);
+        graphics.fill(x + 1, y + 1, x + 1 + Math.round((barWidth - 2) * progress), y + 4, 0xFF7FD34E);
+        y += ROW;
+
+        if (race.get().freePointsPerLevel() > 0) {
+            graphics.drawString(font, Component.literal("振り分けポイント：" + Growth.freePoints(minecraft.player)),
+                    x, y, 0xFFD080);
+        } else {
+            graphics.drawString(font, Component.literal("この種族は自分でポイントを振れない"), x, y, 0xA0A0A0);
+        }
+
+        y = allocTop();
+        for (Map.Entry<Holder<Attribute>, Double> entry : race.get().allocatable().entrySet()) {
+            ResourceLocation id = entry.getKey().unwrapKey().orElseThrow().location();
+            int points = profile().body().allocated().getOrDefault(id, 0);
+            AttributeInstance instance = minecraft.player.getAttribute(entry.getKey());
+            String value = instance == null ? "-" : String.format("%.1f", instance.getValue());
+            graphics.drawString(font, Component.translatable(entry.getKey().value().getDescriptionId())
+                    .append("：" + value + "（" + points + "pt, 1ptで+" + trim(entry.getValue()) + "）"), x, y, 0xE0E0E0);
+            y += ROW;
+        }
+
+        // ===== 右：進化 =====
+        int ex = rightX();
+        int ey = TOP;
+        graphics.drawString(font, Component.literal("進化先"), ex, ey, 0xFFD080);
+        ey += 14;
+        if (race.get().evolutions().isEmpty()) {
+            graphics.drawString(font, Component.literal("（まだ見つかっていない）"), ex, ey, 0xA0A0A0);
+        }
+        for (Evolution evolution : race.get().evolutions()) {
+            ResourceLocation target = evolution.target();
+            graphics.drawString(font, Component.literal("▶ ").append(Component.translatable(
+                    "race." + target.getNamespace() + "." + target.getPath())), ex, ey, 0xFFFFFF);
+            ey += 12;
+            for (Requirement requirement : evolution.requirements()) {
+                boolean ok = requirement.test(minecraft.player);
+                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(requirement.describe()),
+                        ex, ey, ok ? 0x7FD34E : 0xD06060);
+                ey += 11;
+            }
+            ey += 26;
+        }
+    }
+
+    private static String trim(double value) {
+        return value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

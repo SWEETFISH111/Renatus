@@ -38,6 +38,10 @@ public final class RenatusNetwork {
                 SkillPayloads.UseSkill::handleOnServer);
         registrar.playToServer(SkillPayloads.AssignSkill.TYPE, SkillPayloads.AssignSkill.STREAM_CODEC,
                 SkillPayloads.AssignSkill::handleOnServer);
+        registrar.playToServer(GrowthPayloads.Allocate.TYPE, GrowthPayloads.Allocate.STREAM_CODEC,
+                GrowthPayloads.Allocate::handleOnServer);
+        registrar.playToServer(GrowthPayloads.Evolve.TYPE, GrowthPayloads.Evolve.STREAM_CODEC,
+                GrowthPayloads.Evolve::handleOnServer);
     }
 
     /** 選択画面を開かせる */

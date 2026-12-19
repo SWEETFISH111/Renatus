@@ -49,5 +49,6 @@
   "key.renatus.skill_2": "スキル2",
   "key.renatus.skill_3": "スキル3",
   "key.renatus.skill_4": "スキル4",
-  "race.renatus.hobgoblin": "ホブゴブリン"
+  "race.renatus.hobgoblin": "ホブゴブリン",
+  "key.renatus.open_status": "ステータス画面を開く"
 }

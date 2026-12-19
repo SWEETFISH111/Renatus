@@ -26,6 +26,10 @@ public final class RenatusKeys {
     public static final KeyMapping OPEN_SKILL_TREE = new KeyMapping(
             "key.renatus.open_skill_tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
 
+    /** ステータス画面（レベル・振り分け・進化）を開く（初期設定：J） */
+    public static final KeyMapping OPEN_STATUS = new KeyMapping(
+            "key.renatus.open_status", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
+
     /** スキルバーの1〜4枠目を使う（初期設定：Z・X・C・V） */
     public static final KeyMapping[] SKILL_SLOTS = {
             new KeyMapping("key.renatus.skill_1", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY),
@@ -40,6 +44,7 @@ public final class RenatusKeys {
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SKILL_TREE);
+        event.register(OPEN_STATUS);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
         }
@@ -51,6 +56,11 @@ public final class RenatusKeys {
         while (OPEN_SKILL_TREE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new SkillTreeScreen());
+            }
+        }
+        while (OPEN_STATUS.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                minecraft.setScreen(new StatusScreen());
             }
         }
         for (int i = 0; i < SKILL_SLOTS.length; i++) {

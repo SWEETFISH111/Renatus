@@ -21,5 +21,6 @@
     "minecraft:generic.attack_damage": 0.25,
     "renatus:max_mana": 3,
     "renatus:magic_power": 0.05
-  }
+  },
+  "selectable": false
 }

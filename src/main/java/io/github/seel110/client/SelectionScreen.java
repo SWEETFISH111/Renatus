@@ -79,6 +79,9 @@ public class SelectionScreen extends Screen {
     protected void init() {
         int y = TOP;
         for (ResourceLocation id : sortedIds(races())) {
+            if (!races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)) {
+                continue; // 進化でしかなれない種族は並べない
+            }
             boolean selected = id.equals(selectedRace);
             addRenderableWidget(Button.builder(label("race", id, selected), b -> {
                 selectedRace = id;

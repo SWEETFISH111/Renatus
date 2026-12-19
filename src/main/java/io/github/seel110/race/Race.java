@@ -21,7 +21,8 @@ import java.util.Map;
  *   "traits":      [ "renatus:breathless" ],
  *   "growth":      { "renatus:max_mana": 4, "minecraft:generic.max_health": 0.3 },
  *   "free_points_per_level": 1,
- *   "allocatable": { "minecraft:generic.max_health": 1, "minecraft:generic.attack_damage": 0.25 }
+ *   "allocatable": { "minecraft:generic.max_health": 1, "minecraft:generic.attack_damage": 0.25 },
+ *   "evolutions":  [ { "target": "renatus:hobgoblin", "requirements": [ { "type": "level", "min": 10 } ] } ]
  * }
  * </pre>
  *
@@ -34,13 +35,17 @@ import java.util.Map;
  * @param growth             レベル1つごとに自動で伸びるステータス
  * @param freePointsPerLevel レベル1つごとに得る、自分で振り分けられるポイント（基本の種族は0）
  * @param allocatable        ポイントを振れるステータスと、1ポイントあたりの上がり幅
+ * @param evolutions         進化先（条件を満たすと、ステータス画面から進化できる）
+ * @param selectable         選択画面（初回・転生時）で選べるか。進化でしかなれない上位の種族は false
  */
 public record Race(Map<Holder<Attribute>, Double> attributes,
                    Map<ResistanceType, Integer> resistances,
                    List<ResourceLocation> traits,
                    Map<Holder<Attribute>, Double> growth,
                    int freePointsPerLevel,
-                   Map<Holder<Attribute>, Double> allocatable) {
+                   Map<Holder<Attribute>, Double> allocatable,
+                   List<Evolution> evolutions,
+                   boolean selectable) {
 
     private static final Codec<Map<Holder<Attribute>, Double>> ATTRIBUTE_MAP =
             Codec.unboundedMap(Attribute.CODEC, Codec.DOUBLE);
@@ -53,7 +58,9 @@ public record Race(Map<Holder<Attribute>, Double> attributes,
                     .optionalFieldOf("traits", List.of()).forGetter(Race::traits),
             ATTRIBUTE_MAP.optionalFieldOf("growth", Map.of()).forGetter(Race::growth),
             Codec.intRange(0, 100).optionalFieldOf("free_points_per_level", 0).forGetter(Race::freePointsPerLevel),
-            ATTRIBUTE_MAP.optionalFieldOf("allocatable", Map.of()).forGetter(Race::allocatable)
+            ATTRIBUTE_MAP.optionalFieldOf("allocatable", Map.of()).forGetter(Race::allocatable),
+            Evolution.CODEC.listOf().optionalFieldOf("evolutions", List.of()).forGetter(Race::evolutions),
+            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Race::selectable)
     ).apply(instance, Race::new));
 
     public boolean hasTrait(ResourceLocation trait) {
