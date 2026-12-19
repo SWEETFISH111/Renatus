@@ -44,5 +44,9 @@
   "skill.renatus.slash": "斬撃",
   "skill.renatus.fire_bolt": "火球",
   "skill.renatus.tracking": "追跡",
-  "skill.renatus.tree_feller": "一括伐採"
+  "skill.renatus.tree_feller": "一括伐採",
+  "key.renatus.skill_1": "スキル1",
+  "key.renatus.skill_2": "スキル2",
+  "key.renatus.skill_3": "スキル3",
+  "key.renatus.skill_4": "スキル4"
 }

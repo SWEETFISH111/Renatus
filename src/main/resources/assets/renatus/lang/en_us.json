@@ -52,5 +52,9 @@
   "skill.renatus.slash": "Slash",
   "skill.renatus.fire_bolt": "Fire Bolt",
   "skill.renatus.tracking": "Tracking",
-  "skill.renatus.tree_feller": "Tree Feller"
+  "skill.renatus.tree_feller": "Tree Feller",
+  "key.renatus.skill_1": "Skill 1",
+  "key.renatus.skill_2": "Skill 2",
+  "key.renatus.skill_3": "Skill 3",
+  "key.renatus.skill_4": "Skill 4"
 }

@@ -32,6 +32,12 @@ public final class RenatusNetwork {
                 SelectionPayload::handleOnServer);
         registrar.playToServer(LearnNodePayload.TYPE, LearnNodePayload.STREAM_CODEC,
                 LearnNodePayload::handleOnServer);
+        registrar.playToClient(SkillCooldownPayload.TYPE, SkillCooldownPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.skillCooldown(payload));
+        registrar.playToServer(SkillPayloads.UseSkill.TYPE, SkillPayloads.UseSkill.STREAM_CODEC,
+                SkillPayloads.UseSkill::handleOnServer);
+        registrar.playToServer(SkillPayloads.AssignSkill.TYPE, SkillPayloads.AssignSkill.STREAM_CODEC,
+                SkillPayloads.AssignSkill::handleOnServer);
     }
 
     /** 選択画面を開かせる */

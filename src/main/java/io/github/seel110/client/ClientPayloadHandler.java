@@ -1,5 +1,6 @@
 package io.github.seel110.client;
 
+import io.github.seel110.network.SkillCooldownPayload;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -13,5 +14,9 @@ public final class ClientPayloadHandler {
 
     public static void openSelection() {
         Minecraft.getInstance().setScreen(new SelectionScreen());
+    }
+
+    public static void skillCooldown(SkillCooldownPayload payload) {
+        ClientSkillState.startCooldown(payload.skill(), payload.ticks());
     }
 }

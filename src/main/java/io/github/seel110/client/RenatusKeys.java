@@ -9,6 +9,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import io.github.seel110.network.SkillPayloads;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -23,12 +26,23 @@ public final class RenatusKeys {
     public static final KeyMapping OPEN_SKILL_TREE = new KeyMapping(
             "key.renatus.open_skill_tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
 
+    /** スキルバーの1〜4枠目を使う（初期設定：Z・X・C・V） */
+    public static final KeyMapping[] SKILL_SLOTS = {
+            new KeyMapping("key.renatus.skill_1", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY),
+            new KeyMapping("key.renatus.skill_2", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY),
+            new KeyMapping("key.renatus.skill_3", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY),
+            new KeyMapping("key.renatus.skill_4", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY),
+    };
+
     private RenatusKeys() {
     }
 
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SKILL_TREE);
+        for (KeyMapping key : SKILL_SLOTS) {
+            event.register(key);
+        }
     }
 
     @SubscribeEvent
@@ -37,6 +51,13 @@ public final class RenatusKeys {
         while (OPEN_SKILL_TREE.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new SkillTreeScreen());
+            }
+        }
+        for (int i = 0; i < SKILL_SLOTS.length; i++) {
+            while (SKILL_SLOTS[i].consumeClick()) {
+                if (minecraft.player != null && minecraft.screen == null) {
+                    PacketDistributor.sendToServer(new SkillPayloads.UseSkill(i));
+                }
             }
         }
     }

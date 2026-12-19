@@ -3,6 +3,9 @@ package io.github.seel110.client;
 import io.github.seel110.job.Job;
 import io.github.seel110.job.JobNode;
 import io.github.seel110.network.LearnNodePayload;
+import io.github.seel110.network.SkillPayloads;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.Skills;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.profile.SoulData;
@@ -38,6 +41,9 @@ public class SkillTreeScreen extends Screen {
     private static final int COLOR_AVAILABLE = 0xFFB8962E;
     private static final int COLOR_LOCKED = 0xFF4A4A4A;
     private static final int COLOR_LINE = 0xFFA0A0A0;
+
+    /** スキルバー編集：選んでいる所持スキル（次に押した枠に入る） */
+    private ResourceLocation selectedSkill;
 
     public SkillTreeScreen() {
         super(Component.literal("スキルツリー"));
@@ -92,6 +98,7 @@ public class SkillTreeScreen extends Screen {
         Optional<Job> job = job();
         if (job.isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("職業を選んでいません"), width / 2, height / 2, 0xFFFFFF);
+            renderSkillBarEditor(graphics, mouseX, mouseY);
             return;
         }
         ResourceLocation id = jobId().get();
@@ -138,9 +145,105 @@ public class SkillTreeScreen extends Screen {
             }
         }
 
+        renderSkillBarEditor(graphics, mouseX, mouseY);
+
         if (hovered != null) {
             graphics.renderComponentTooltip(font, tooltip(hovered, job.get().node(hovered).orElseThrow()), mouseX, mouseY);
         }
+    }
+
+    // ===== スキルバー編集（画面下部） =====
+
+    private List<Skill> ownedActiveSkills() {
+        List<Skill> list = new ArrayList<>();
+        for (ResourceLocation id : profile().skills()) {
+            Skills.get(id).filter(s -> !s.isPassive()).ifPresent(list::add);
+        }
+        return list;
+    }
+
+    private int barLeft() {
+        return width / 2 - (PlayerProfile.SKILL_BAR_SIZE * (SkillHud.SLOT + SkillHud.GAP)) / 2;
+    }
+
+    private int barTop() {
+        return height - 58;
+    }
+
+    private int ownedLeft() {
+        return width / 2 - (ownedActiveSkills().size() * (SkillHud.SLOT + SkillHud.GAP)) / 2;
+    }
+
+    private int ownedTop() {
+        return height - 28;
+    }
+
+    private void renderSkillBarEditor(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawCenteredString(font, Component.literal("スキルバー（所持スキルを選んでから枠をクリック／右クリックで外す）"),
+                width / 2, barTop() - 12, 0xFFD080);
+        for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
+            int x = barLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            SkillHud.drawSlot(graphics, font, x, barTop(), profile().skillInSlot(i).flatMap(Skills::get),
+                    0, false, RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage());
+        }
+        List<Skill> owned = ownedActiveSkills();
+        if (owned.isEmpty()) {
+            graphics.drawCenteredString(font, Component.literal("使えるスキルはまだありません"), width / 2, ownedTop() + 6, 0xA0A0A0);
+            return;
+        }
+        Skill hoveredSkill = null;
+        for (int i = 0; i < owned.size(); i++) {
+            int x = ownedLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            Skill skill = owned.get(i);
+            if (skill.id().equals(selectedSkill)) {
+                graphics.fill(x - 2, ownedTop() - 2, x + SkillHud.SLOT + 2, ownedTop() + SkillHud.SLOT + 2, 0xFFFFD080);
+            }
+            SkillHud.drawSlot(graphics, font, x, ownedTop(), Optional.of(skill), 0, false, null);
+            if (inside(mouseX, mouseY, x, ownedTop())) {
+                hoveredSkill = skill;
+            }
+        }
+        if (hoveredSkill != null) {
+            ResourceLocation id = hoveredSkill.id();
+            graphics.renderComponentTooltip(font, List.of(
+                    Component.translatable("skill." + id.getNamespace() + "." + id.getPath()),
+                    Component.literal("魔素：" + signedless(hoveredSkill.manaCost())
+                            + "　再使用：" + (hoveredSkill.cooldownTicks() / 20.0) + "秒")), mouseX, mouseY);
+        }
+    }
+
+    private static boolean inside(double mouseX, double mouseY, int x, int y) {
+        return mouseX >= x && mouseX < x + SkillHud.SLOT && mouseY >= y && mouseY < y + SkillHud.SLOT;
+    }
+
+    private static String signedless(double value) {
+        return value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
+    }
+
+    /** スキルバー編集のクリック処理。処理したら true */
+    private boolean clickSkillBarEditor(double mouseX, double mouseY, int button) {
+        List<Skill> owned = ownedActiveSkills();
+        for (int i = 0; i < owned.size(); i++) {
+            int x = ownedLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            if (inside(mouseX, mouseY, x, ownedTop())) {
+                ResourceLocation id = owned.get(i).id();
+                selectedSkill = id.equals(selectedSkill) ? null : id;
+                return true;
+            }
+        }
+        for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
+            int x = barLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            if (inside(mouseX, mouseY, x, barTop())) {
+                if (button == 1) {
+                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(i, Optional.empty()));
+                } else if (selectedSkill != null) {
+                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(i, Optional.of(selectedSkill)));
+                    selectedSkill = null;
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<Component> tooltip(String nodeId, JobNode node) {
@@ -166,6 +269,9 @@ public class SkillTreeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (clickSkillBarEditor(mouseX, mouseY, button)) {
+            return true;
+        }
         Optional<Job> job = job();
         if (button == 0 && job.isPresent()) {
             for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
