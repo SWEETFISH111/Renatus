@@ -28,6 +28,8 @@ public final class RenatusNetwork {
                 (payload, context) -> ClientPayloadHandler.openSelection());
         registrar.playToServer(SelectionPayload.TYPE, SelectionPayload.STREAM_CODEC,
                 SelectionPayload::handleOnServer);
+        registrar.playToServer(LearnNodePayload.TYPE, LearnNodePayload.STREAM_CODEC,
+                LearnNodePayload::handleOnServer);
     }
 
     /** 選択画面を開かせる */

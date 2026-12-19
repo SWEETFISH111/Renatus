@@ -78,7 +78,7 @@ public final class ProficiencyEvents {
 
     /**
      * 今の職業の熟練度の定義のうち、条件に合うものを合計して加算する。
-     * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しや同期はスキルポイントが増えたときだけ行う。
+     * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しはしない（熟練度ではステータスは変わらないため）。
      */
     private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches) {
         Optional<ResourceLocation> jobId = Profiles.get(player).soul().job();
@@ -108,9 +108,10 @@ public final class ProficiencyEvents {
             updated = updated.withSkillPoints(jobId.get(), soul.skillPointsIn(jobId.get()) + newPoints);
         }
         player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(updated));
+        // スキルツリー画面の熟練度表示のため、毎回送る（データは小さいので負荷は軽い）
+        Profiles.sync(player);
 
         if (newPoints > 0) {
-            Profiles.sync(player);
             player.displayClientMessage(Component.literal("スキルポイントを " + newPoints + " 獲得しました（所持："
                     + updated.skillPointsIn(jobId.get()) + "）"), true);
         }
