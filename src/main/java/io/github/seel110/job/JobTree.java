@@ -81,6 +81,7 @@ public final class JobTree {
                     .withSkillPoints(jobId, profile.soul().skillPointsIn(jobId) - node.cost())
                     .withLearned(jobId, nodeId);
             PlayerProfile updated = profile.withSoul(soul);
+            // 覚えたスキルは職業と切り離して所持スキルに入る。別の職業に移っても使える
             if (node.skill().isPresent()) {
                 updated = updated.withSkill(node.skill().get());
             }

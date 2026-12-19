@@ -46,6 +46,7 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
     /**
      * 転生：肉体をまっさらにし、魂の転生回数を1増やす。
      * スキルは、スキルの定義ができるまでは「全部残す」。定義ができたら、肉体に付くスキルだけを外す処理をここに足す。
+     * 職業のスキルツリーで覚えたスキルは魂に付く扱い。転生しても、職業を変えても使える（ちびちゃんの決定）。
      */
     public PlayerProfile reincarnate() {
         return new PlayerProfile(BodyData.EMPTY, soul.withOneMoreReincarnation(), skills);
