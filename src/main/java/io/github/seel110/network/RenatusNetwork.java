@@ -1,0 +1,37 @@
+package io.github.seel110.network;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.client.ClientPayloadHandler;
+import io.github.seel110.profile.ProfileSyncPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+
+/**
+ * Renatusのパケットの登録。
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class RenatusNetwork {
+
+    private RenatusNetwork() {
+    }
+
+    @SubscribeEvent
+    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
+                ProfileSyncPayload::handleOnClient);
+        // 画面を開く処理はクライアント専用のクラスに分けている（専用サーバーで画面のクラスを読み込まないため）
+        registrar.playToClient(OpenSelectionPayload.TYPE, OpenSelectionPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.openSelection());
+        registrar.playToServer(SelectionPayload.TYPE, SelectionPayload.STREAM_CODEC,
+                SelectionPayload::handleOnServer);
+    }
+
+    /** 選択画面を開かせる */
+    public static void openSelection(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, OpenSelectionPayload.INSTANCE);
+    }
+}

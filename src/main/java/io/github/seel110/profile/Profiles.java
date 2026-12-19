@@ -1,6 +1,7 @@
 package io.github.seel110.profile;
 
 import io.github.seel110.Renatus;
+import io.github.seel110.network.RenatusNetwork;
 import io.github.seel110.stats.RenatusStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,7 +9,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import java.util.function.UnaryOperator;
 
@@ -42,14 +42,6 @@ public final class Profiles {
         }
     }
 
-    // ===== パケットの登録 =====
-
-    @SubscribeEvent
-    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
-                ProfileSyncPayload::handleOnClient);
-    }
-
     // ===== クライアント側のプレイヤーが作り直されるタイミングで送り直す =====
 
     @SubscribeEvent
@@ -57,6 +49,10 @@ public final class Profiles {
         if (event.getEntity() instanceof ServerPlayer player) {
             RenatusStats.apply(player);
             sync(player);
+            // 種族が未選択（初回ログイン、または転生の途中でログアウトした）なら選択画面を開く
+            if (get(player).body().race().isEmpty()) {
+                RenatusNetwork.openSelection(player);
+            }
         }
     }
 

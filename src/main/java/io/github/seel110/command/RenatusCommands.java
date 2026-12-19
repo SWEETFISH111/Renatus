@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.seel110.job.JobTree;
+import io.github.seel110.network.RenatusNetwork;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
@@ -34,7 +35,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加
- * /renatus reincarnate             転生（肉体リセット・転生回数+1）
+ * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
+ * /renatus select                  選択画面を開く（種族が未選択のときだけ確定できる）
  * /renatus reset                   データを全消去
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -149,8 +151,18 @@ public class RenatusCommands {
                                         }))))
 
                 .then(Commands.literal("reincarnate")
-                        .executes(ctx -> edit(ctx.getSource(), PlayerProfile::reincarnate,
-                                "転生しました（肉体リセット・魂は継続）")))
+                        .executes(ctx -> {
+                            int result = edit(ctx.getSource(), PlayerProfile::reincarnate,
+                                    "転生しました（肉体リセット・魂は継続）");
+                            RenatusNetwork.openSelection(ctx.getSource().getPlayerOrException());
+                            return result;
+                        }))
+
+                .then(Commands.literal("select")
+                        .executes(ctx -> {
+                            RenatusNetwork.openSelection(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
 
                 .then(Commands.literal("reset")
                         .executes(ctx -> edit(ctx.getSource(), p -> PlayerProfile.EMPTY,

@@ -1,0 +1,211 @@
+package io.github.seel110.client;
+
+import io.github.seel110.job.Job;
+import io.github.seel110.job.ProficiencySource;
+import io.github.seel110.network.SelectionPayload;
+import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.race.Race;
+import io.github.seel110.race.RenatusRegistries;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 種族・職業の選択画面。初回ログイン時と転生した直後に開く。
+ * 職業は魂側なので、すでに職業を持っている（転生時）なら種族だけを選ぶ。
+ *
+ * 一覧はサーバーから同期されたデータパックレジストリから作るので、JSONで種族・職業を足せば自動で並ぶ。
+ */
+public class SelectionScreen extends Screen {
+
+    private static final int BUTTON_WIDTH = 110;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int ROW = 24;
+    private static final int TOP = 50;
+    private static final int INFO_WIDTH = 200;
+
+    private ResourceLocation selectedRace;
+    private ResourceLocation selectedJob;
+    /** 最後に選んだのが種族か職業か（説明欄にどちらを出すか） */
+    private boolean showingJob;
+
+    public SelectionScreen() {
+        super(Component.literal("転生"));
+    }
+
+    private boolean needsJob() {
+        return minecraft != null && minecraft.player != null
+                && minecraft.player.getData(RenatusAttachments.PROFILE).soul().job().isEmpty();
+    }
+
+    private Optional<Registry<Race>> races() {
+        return minecraft == null || minecraft.level == null ? Optional.empty()
+                : minecraft.level.registryAccess().registry(RenatusRegistries.RACE);
+    }
+
+    private Optional<Registry<Job>> jobs() {
+        return minecraft == null || minecraft.level == null ? Optional.empty()
+                : minecraft.level.registryAccess().registry(RenatusRegistries.JOB);
+    }
+
+    private static List<ResourceLocation> sortedIds(Optional<? extends Registry<?>> registry) {
+        List<ResourceLocation> ids = new ArrayList<>(registry.map(Registry::keySet).orElse(java.util.Set.of()));
+        ids.sort(Comparator.comparing(ResourceLocation::toString));
+        return ids;
+    }
+
+    private int centerX() {
+        return width / 2;
+    }
+
+    private int raceColumnX() {
+        return centerX() - INFO_WIDTH / 2 - 10 - BUTTON_WIDTH;
+    }
+
+    private int jobColumnX() {
+        return centerX() + INFO_WIDTH / 2 + 10;
+    }
+
+    @Override
+    protected void init() {
+        int y = TOP;
+        for (ResourceLocation id : sortedIds(races())) {
+            boolean selected = id.equals(selectedRace);
+            addRenderableWidget(Button.builder(label("race", id, selected), b -> {
+                selectedRace = id;
+                showingJob = false;
+                rebuildWidgets();
+            }).bounds(raceColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+            y += ROW;
+        }
+
+        if (needsJob()) {
+            y = TOP;
+            for (ResourceLocation id : sortedIds(jobs())) {
+                boolean selected = id.equals(selectedJob);
+                addRenderableWidget(Button.builder(label("job", id, selected), b -> {
+                    selectedJob = id;
+                    showingJob = true;
+                    rebuildWidgets();
+                }).bounds(jobColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
+                y += ROW;
+            }
+        }
+
+        Button confirm = Button.builder(Component.literal("この姿で生まれる"), b -> confirm())
+                .bounds(centerX() - 75, height - 32, 150, BUTTON_HEIGHT).build();
+        confirm.active = selectedRace != null && (!needsJob() || selectedJob != null);
+        addRenderableWidget(confirm);
+    }
+
+    private static Component label(String kind, ResourceLocation id, boolean selected) {
+        Component name = Component.translatable(kind + "." + id.getNamespace() + "." + id.getPath());
+        return selected ? Component.literal("▶ ").append(name) : name;
+    }
+
+    private void confirm() {
+        if (selectedRace == null) {
+            return;
+        }
+        Optional<ResourceLocation> job = needsJob() ? Optional.ofNullable(selectedJob) : Optional.empty();
+        PacketDistributor.sendToServer(new SelectionPayload(selectedRace, job));
+        onClose();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, Component.literal(needsJob()
+                ? "種族と職業を選んでください" : "新しい肉体（種族）を選んでください"), centerX(), 16, 0xFFFFFF);
+        graphics.drawString(font, Component.literal("種族"), raceColumnX(), TOP - 12, 0xFFD080);
+        if (needsJob()) {
+            graphics.drawString(font, Component.literal("職業"), jobColumnX(), TOP - 12, 0xFFD080);
+        }
+        renderInfo(graphics);
+    }
+
+    /** 中央の説明欄：選んだ種族または職業の中身 */
+    private void renderInfo(GuiGraphics graphics) {
+        int x = centerX() - INFO_WIDTH / 2;
+        int y = TOP;
+        List<Component> lines = new ArrayList<>();
+
+        if (showingJob && selectedJob != null) {
+            jobs().flatMap(reg -> reg.getOptional(selectedJob)).ifPresent(job -> {
+                lines.add(Component.translatable("job." + selectedJob.getNamespace() + "." + selectedJob.getPath()));
+                lines.add(Component.literal("スキルツリー：" + job.nodes().size() + "個の技能"));
+                lines.add(Component.literal("熟練度が上がる行動："));
+                for (ProficiencySource source : job.proficiency()) {
+                    lines.add(Component.literal("・" + describe(source)));
+                }
+            });
+        } else if (selectedRace != null) {
+            races().flatMap(reg -> reg.getOptional(selectedRace)).ifPresent(race -> {
+                lines.add(Component.translatable("race." + selectedRace.getNamespace() + "." + selectedRace.getPath()));
+                race.attributes().forEach((attribute, amount) -> lines.add(Component.translatable(
+                        attribute.value().getDescriptionId()).append(Component.literal(" " + signed(amount)))));
+                race.resistances().forEach((type, tier) -> lines.add(Component.translatable(
+                        "attribute.renatus." + type.attributeName()).append(Component.literal(" " + signed(tier)))));
+                for (ResourceLocation trait : race.traits()) {
+                    lines.add(Component.literal("特性：").append(Component.translatable(
+                            "trait." + trait.getNamespace() + "." + trait.getPath())));
+                }
+                if (race.attributes().isEmpty() && race.resistances().isEmpty() && race.traits().isEmpty()) {
+                    lines.add(Component.literal("特別な能力はない。そのぶん癖もない"));
+                }
+            });
+        } else {
+            lines.add(Component.literal("左の一覧から種族を選んでください"));
+        }
+
+        for (Component line : lines) {
+            graphics.drawString(font, line, x, y, 0xE0E0E0);
+            y += 11;
+        }
+    }
+
+    private static String describe(ProficiencySource source) {
+        String action = switch (source.action()) {
+            case ATTACK -> "攻撃を当てる";
+            case KILL -> "倒す";
+            case BREAK -> "ブロックを壊す";
+            case USE -> "アイテムを使う";
+        };
+        StringBuilder sb = new StringBuilder();
+        source.items().ifPresent(items -> sb.append(holderSetName(items)).append("で"));
+        source.entities().ifPresent(entities -> sb.append(holderSetName(entities)).append("を"));
+        source.blocks().ifPresent(blocks -> sb.append(holderSetName(blocks)).append("を"));
+        return sb + action;
+    }
+
+    /** タグなら「#minecraft:swords」、そうでなければ先頭の要素の名前 */
+    private static String holderSetName(net.minecraft.core.HolderSet<?> set) {
+        return set.unwrapKey().map(tag -> "#" + tag.location().getPath())
+                .orElseGet(() -> set.size() > 0 ? set.get(0).unwrapKey().map(k -> k.location().getPath()).orElse("?") : "?");
+    }
+
+    private static String signed(double value) {
+        String text = value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
+        return value > 0 ? "+" + text : text;
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        // 選ばずに閉じられないようにする
+        return false;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

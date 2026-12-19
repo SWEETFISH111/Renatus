@@ -25,5 +25,6 @@
   "job.renatus.swordsman": "剣士",
   "job.renatus.mage": "魔術師",
   "job.renatus.hunter": "狩人",
-  "job.renatus.lumberjack": "木こり"
+  "job.renatus.lumberjack": "木こり",
+  "trait.renatus.breathless": "呼吸不要"
 }
