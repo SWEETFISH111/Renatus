@@ -3,6 +3,8 @@ package io.github.seel110.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import io.github.seel110.job.JobTree;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
@@ -28,6 +30,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus race <id>               種族を設定
  * /renatus job <id>                職業を設定
  * /renatus ep add <量>             EPを追加
+ * /renatus points add <量>         スキルポイントを追加
+ * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）
@@ -91,6 +95,35 @@ public class RenatusCommands {
                                                     "EPを " + amount + " 追加しました");
                                         }))))
 
+                .then(Commands.literal("points")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> {
+                                            int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                                            return edit(ctx.getSource(),
+                                                    p -> p.withSoul(p.soul().withSkillPoints(p.soul().skillPoints() + amount)),
+                                                    "スキルポイントを " + amount + " 追加しました");
+                                        }))))
+
+                .then(Commands.literal("learn")
+                        .then(Commands.argument("node", StringArgumentType.word())
+                                .suggests((ctx, builder) -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    return SharedSuggestionProvider.suggest(
+                                            JobTree.currentJob(player).map(job -> job.nodes().keySet()).orElse(java.util.Set.of()), builder);
+                                })
+                                .executes(ctx -> {
+                                    String node = StringArgumentType.getString(ctx, "node");
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    JobTree.LearnResult result = JobTree.learn(player, node);
+                                    if (result != JobTree.LearnResult.SUCCESS) {
+                                        ctx.getSource().sendFailure(Component.literal("[Renatus] " + node + "：" + result.message));
+                                        return 0;
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] " + node + " を" + result.message), false);
+                                    return 1;
+                                })))
+
                 .then(Commands.literal("rank")
                         .then(Commands.literal("set")
                                 .then(Commands.argument("value", IntegerArgumentType.integer(0))
@@ -141,6 +174,8 @@ public class RenatusCommands {
                 + "  格: " + p.soul().rank() + "\n"
                 + "  転生回数: " + p.soul().reincarnations() + "\n"
                 + "  撃破済みボス: " + p.soul().defeatedBosses().size() + "体\n"
+                + "  スキルポイント: " + p.soul().skillPoints() + "\n"
+                + "  習得済みの技能: " + p.soul().job().map(id -> p.soul().learnedIn(id).toString()).orElse("（なし）") + "\n"
                 + "― スキル ―\n"
                 + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().toString());
         source.sendSuccess(() -> Component.literal(text), false);

@@ -3,7 +3,8 @@ package io.github.seel110.stats;
 import io.github.seel110.Renatus;
 import io.github.seel110.RenatusAttributes;
 import io.github.seel110.job.Job;
-import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.job.JobTree;
+import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.Race;
 import io.github.seel110.race.RaceStats;
 import io.github.seel110.race.RenatusRegistries;
@@ -16,6 +17,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
@@ -36,18 +39,6 @@ public final class RenatusStats {
     private RenatusStats() {
     }
 
-    /** 今の職業を取得する（未選択、または存在しない職業IDなら空） */
-    public static Optional<Job> getJob(LivingEntity entity) {
-        if (!entity.hasData(RenatusAttachments.PROFILE)) {
-            return Optional.empty();
-        }
-        Optional<ResourceLocation> jobId = entity.getData(RenatusAttachments.PROFILE).soul().job();
-        if (jobId.isEmpty()) {
-            return Optional.empty();
-        }
-        return entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId.get()));
-    }
-
     /** 種族・職業のステータスをまとめて付け直す。ログイン・リスポーン・変更・転生のたびに呼ぶ */
     public static void apply(LivingEntity entity) {
         Registry<Race> races = entity.registryAccess().registryOrThrow(RenatusRegistries.RACE);
@@ -56,7 +47,7 @@ public final class RenatusStats {
         // 1. どの定義が触る可能性のあるステータスも、いったん種族・職業の分を外す
         Set<Holder<Attribute>> touched = new HashSet<>(RenatusAttributes.RESISTANCES.values());
         races.forEach(race -> touched.addAll(race.attributes().keySet()));
-        jobs.forEach(job -> touched.addAll(job.attributes().keySet()));
+        jobs.forEach(job -> job.nodes().values().forEach(node -> touched.addAll(node.attributes().keySet())));
         for (Holder<Attribute> attribute : touched) {
             AttributeInstance instance = entity.getAttribute(attribute);
             if (instance != null) {
@@ -67,12 +58,33 @@ public final class RenatusStats {
 
         // 2. 今の種族・職業の分を付ける
         RaceStats.getRace(entity).ifPresent(race -> addAll(entity, RACE_MODIFIER, race.attributes(), race.resistances()));
-        getJob(entity).ifPresent(job -> addAll(entity, JOB_MODIFIER, job.attributes(), job.resistances()));
+        applyLearnedNodes(entity);
 
         // 3. 最大HPが下がったときに、今のHPがはみ出さないようにする
         if (entity.getHealth() > entity.getMaxHealth()) {
             entity.setHealth(entity.getMaxHealth());
         }
+    }
+
+    /**
+     * 今の職業のスキルツリーで習得済みのノードを合計して付ける。
+     * 他の職業で習得したノードは、その職業に戻ったときにまた効果を持つ。
+     */
+    private static void applyLearnedNodes(LivingEntity entity) {
+        Optional<ResourceLocation> jobId = Profiles.get(entity).soul().job();
+        Optional<Job> job = JobTree.currentJob(entity);
+        if (jobId.isEmpty() || job.isEmpty()) {
+            return;
+        }
+        Map<Holder<Attribute>, Double> attributes = new HashMap<>();
+        Map<ResistanceType, Integer> resistances = new EnumMap<>(ResistanceType.class);
+        for (String nodeId : Profiles.get(entity).soul().learnedIn(jobId.get())) {
+            job.get().node(nodeId).ifPresent(node -> {
+                node.attributes().forEach((attribute, amount) -> attributes.merge(attribute, amount, Double::sum));
+                node.resistances().forEach((type, tier) -> resistances.merge(type, tier, Integer::sum));
+            });
+        }
+        addAll(entity, JOB_MODIFIER, attributes, resistances);
     }
 
     private static void addAll(LivingEntity entity, ResourceLocation modifierId,

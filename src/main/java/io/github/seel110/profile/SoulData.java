@@ -4,8 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,31 +19,48 @@ import java.util.Set;
  * @param rank            格。ボス撃破などで上がり、スキル獲得やレジストの判定に使う
  * @param reincarnations  転生回数
  * @param defeatedBosses  格を上げたことのあるボス（同じボスでは1回しか上がらない）
+ * @param skillPoints     スキルツリーを進めるためのポイント（＝技術）
+ * @param learned         職業ごとに習得済みのスキルツリーのノード。職業を変えても、元の職業の進み具合は残る
  */
-public record SoulData(Optional<ResourceLocation> job, int rank, int reincarnations, Set<ResourceLocation> defeatedBosses) {
+public record SoulData(Optional<ResourceLocation> job,
+                       int rank,
+                       int reincarnations,
+                       Set<ResourceLocation> defeatedBosses,
+                       int skillPoints,
+                       Map<ResourceLocation, Set<String>> learned) {
 
-    public static final SoulData EMPTY = new SoulData(Optional.empty(), 0, 0, Set.of());
+    public static final SoulData EMPTY = new SoulData(Optional.empty(), 0, 0, Set.of(), 0, Map.of());
 
     private static final Codec<Set<ResourceLocation>> ID_SET_CODEC =
             ResourceLocation.CODEC.listOf().xmap(list -> Set.copyOf(list), set -> List.copyOf(set));
+
+    private static final Codec<Set<String>> STRING_SET_CODEC =
+            Codec.STRING.listOf().xmap(list -> Set.copyOf(list), set -> List.copyOf(set));
 
     public static final Codec<SoulData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.optionalFieldOf("job").forGetter(SoulData::job),
             Codec.INT.optionalFieldOf("rank", 0).forGetter(SoulData::rank),
             Codec.INT.optionalFieldOf("reincarnations", 0).forGetter(SoulData::reincarnations),
-            ID_SET_CODEC.optionalFieldOf("defeated_bosses", Set.of()).forGetter(SoulData::defeatedBosses)
+            ID_SET_CODEC.optionalFieldOf("defeated_bosses", Set.of()).forGetter(SoulData::defeatedBosses),
+            Codec.INT.optionalFieldOf("skill_points", 0).forGetter(SoulData::skillPoints),
+            Codec.unboundedMap(ResourceLocation.CODEC, STRING_SET_CODEC)
+                    .optionalFieldOf("learned", Map.of()).forGetter(SoulData::learned)
     ).apply(instance, SoulData::new));
 
     public SoulData withJob(ResourceLocation newJob) {
-        return new SoulData(Optional.of(newJob), rank, reincarnations, defeatedBosses);
+        return new SoulData(Optional.of(newJob), rank, reincarnations, defeatedBosses, skillPoints, learned);
     }
 
     public SoulData withRank(int newRank) {
-        return new SoulData(job, Math.max(0, newRank), reincarnations, defeatedBosses);
+        return new SoulData(job, Math.max(0, newRank), reincarnations, defeatedBosses, skillPoints, learned);
     }
 
     public SoulData withOneMoreReincarnation() {
-        return new SoulData(job, rank, reincarnations + 1, defeatedBosses);
+        return new SoulData(job, rank, reincarnations + 1, defeatedBosses, skillPoints, learned);
+    }
+
+    public SoulData withSkillPoints(int newPoints) {
+        return new SoulData(job, rank, reincarnations, defeatedBosses, Math.max(0, newPoints), learned);
     }
 
     /** そのボスで格を上げたことがあるか */
@@ -53,6 +72,20 @@ public record SoulData(Optional<ResourceLocation> job, int rank, int reincarnati
     public SoulData withDefeatedBoss(ResourceLocation bossId) {
         Set<ResourceLocation> set = new HashSet<>(defeatedBosses);
         set.add(bossId);
-        return new SoulData(job, rank, reincarnations, Set.copyOf(set));
+        return new SoulData(job, rank, reincarnations, Set.copyOf(set), skillPoints, learned);
+    }
+
+    /** ある職業で習得済みのノード */
+    public Set<String> learnedIn(ResourceLocation jobId) {
+        return learned.getOrDefault(jobId, Set.of());
+    }
+
+    /** ノードを習得済みにする（ポイントの消費は呼び出し側で行う） */
+    public SoulData withLearned(ResourceLocation jobId, String nodeId) {
+        Map<ResourceLocation, Set<String>> map = new HashMap<>(learned);
+        Set<String> nodes = new HashSet<>(learnedIn(jobId));
+        nodes.add(nodeId);
+        map.put(jobId, Set.copyOf(nodes));
+        return new SoulData(job, rank, reincarnations, defeatedBosses, skillPoints, Map.copyOf(map));
     }
 }
