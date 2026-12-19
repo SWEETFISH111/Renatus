@@ -1,0 +1,128 @@
+package io.github.seel110.damage;
+
+import io.github.seel110.RenatusAttributes;
+import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.race.RenatusRegistries;
+import io.github.seel110.resistance.ResistanceType;
+import io.github.seel110.stats.Mana;
+import net.minecraft.core.Registry;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 耐性・攻撃点によるダメージ計算（設計メモ 7章、案B）。
+ *
+ * 流れ：ダメージを属性ごとに配分 → 各属性の攻撃点と耐性を求める → 倍率表 × 弱点倍率 → 合計
+ *
+ * 耐性を求めるときに入るもの：
+ * - 壁（関連スキルによる上限）：スキルなし→3、関連ユニーク→7、関連アルティメット→10
+ *   ※ユニーク・アルティメットスキルはまだないので、今は全員3が上限
+ * - 下限のある属性（空間4・魂8）：下限未満のプラスの耐性は「持っていない」扱い
+ * - 魔素枯渇：魔素の最大量を持つ者が魔素0なら、耐性を2段階下げる
+ */
+public final class DamageCalculator {
+
+    /** 壁：スキルなしで届く耐性の上限 */
+    public static final int WALL_COMMON = 3;
+    /** 魔素枯渇で下がる耐性の段階 */
+    public static final int DEPLETION_PENALTY = 2;
+
+    private DamageCalculator() {
+    }
+
+    /** 計算の結果（デバッグ表示用の内訳つき） */
+    public record Result(float amount, List<String> breakdown) {
+    }
+
+    /** 差 g = 耐性 − 攻撃点 による倍率（耐性側に+1の有利を組み込んだ表） */
+    public static float tierMultiplier(int resist, int attack) {
+        int g = Math.max(resist, 0) - attack;
+        if (g <= -1) {
+            return 1.0f;
+        }
+        if (g >= 3) {
+            return 0.0f;
+        }
+        return 0.75f - 0.25f * g;
+    }
+
+    /** 弱点（マイナスの耐性）による追加倍率。数値は仮 */
+    public static float weaknessMultiplier(int resist) {
+        if (resist >= 0) {
+            return 1.0f;
+        }
+        return switch (resist) {
+            case -1 -> 1.25f;
+            case -2 -> 1.5f;
+            default -> 2.0f;
+        };
+    }
+
+    public static DamageProfile profileOf(LivingEntity target, DamageSource source) {
+        Registry<DamageProfile> registry = target.registryAccess().registry(RenatusRegistries.DAMAGE_PROFILE).orElse(null);
+        if (registry == null) {
+            return DamageProfile.DEFAULT;
+        }
+        return source.typeHolder().unwrapKey()
+                .flatMap(key -> registry.getOptional(key.location()))
+                .orElse(DamageProfile.DEFAULT);
+    }
+
+    /** 実効の耐性：Attribute → 下限 → 壁 → 魔素枯渇 の順に当てる */
+    public static int effectiveResistance(LivingEntity target, ResistanceType type) {
+        AttributeInstance instance = target.getAttribute(RenatusAttributes.RESISTANCES.get(type));
+        int raw = instance == null ? 0 : (int) Math.floor(instance.getValue());
+
+        // 下限のある属性：下限に届かないプラスの耐性は持っていない扱い
+        if (raw > 0 && raw < type.minTier()) {
+            raw = 0;
+        }
+        // 壁：関連スキルがなければ3まで（職業・種族の分も含めて頭打ち）
+        int resist = Math.min(raw, wall(target, type));
+        // 魔素枯渇
+        if (isDepleted(target)) {
+            resist -= DEPLETION_PENALTY;
+        }
+        return Math.max(-3, resist);
+    }
+
+    /** 壁の高さ。ユニーク・アルティメットスキルができたら、関連スキルを見て7や10を返す */
+    public static int wall(LivingEntity target, ResistanceType type) {
+        return WALL_COMMON;
+    }
+
+    private static boolean isDepleted(LivingEntity target) {
+        return target.hasData(RenatusAttachments.PROFILE) && Mana.max(target) > 0 && Mana.isDepleted(target);
+    }
+
+    public static Result compute(LivingEntity target, DamageSource source, float amount) {
+        DamageProfile profile = profileOf(target, source);
+        float totalRatio = 0;
+        for (DamageProfile.Component component : profile.components().values()) {
+            totalRatio += component.ratio();
+        }
+        if (totalRatio <= 0) {
+            return new Result(amount, List.of("配分なし：そのまま " + amount));
+        }
+
+        float total = 0;
+        List<String> breakdown = new ArrayList<>();
+        for (Map.Entry<ResistanceType, DamageProfile.Component> entry : profile.components().entrySet()) {
+            ResistanceType type = entry.getKey();
+            DamageProfile.Component component = entry.getValue();
+            float part = amount * component.ratio() / totalRatio;
+            int attack = Math.max(component.point(), type.minTier());
+            int resist = effectiveResistance(target, type);
+            float multiplier = tierMultiplier(resist, attack) * weaknessMultiplier(resist);
+            total += part * multiplier;
+            breakdown.add(String.format("%s：%.1f × %.0f%%（攻撃点%d / 耐性%d）",
+                    type.id(), part, multiplier * 100, attack, resist));
+        }
+        return new Result(total, breakdown);
+    }
+}

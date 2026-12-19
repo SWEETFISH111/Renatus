@@ -1,0 +1,12 @@
+{
+  "components": {
+    "fire": {
+      "point": 3,
+      "ratio": 0.7
+    },
+    "physical": {
+      "point": 1,
+      "ratio": 0.3
+    }
+  }
+}

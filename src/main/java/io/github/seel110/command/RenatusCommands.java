@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import io.github.seel110.damage.DamageEvents;
 import io.github.seel110.job.JobTree;
 import io.github.seel110.network.RenatusNetwork;
 import io.github.seel110.stats.Mana;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus points add <量>         スキルポイントを追加
  * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
  * /renatus mana use <量> / fill     魔素を消費する／満タンにする
+ * /renatus debug damage            ダメージの内訳をチャットに出す（切り替え）
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
@@ -152,6 +154,15 @@ public class RenatusCommands {
                                 .executes(ctx -> {
                                     Mana.fill(ctx.getSource().getPlayerOrException());
                                     ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 魔素を満タンにしました"), false);
+                                    return 1;
+                                })))
+
+                .then(Commands.literal("debug")
+                        .then(Commands.literal("damage")
+                                .executes(ctx -> {
+                                    boolean on = DamageEvents.toggleDebug(ctx.getSource().getPlayerOrException());
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "[Renatus] ダメージの内訳表示：" + (on ? "オン" : "オフ")), false);
                                     return 1;
                                 })))
 

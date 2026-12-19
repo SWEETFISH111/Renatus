@@ -1,6 +1,7 @@
 package io.github.seel110.race;
 
 import io.github.seel110.Renatus;
+import io.github.seel110.damage.DamageProfile;
 import io.github.seel110.job.Job;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -22,10 +23,15 @@ public class RenatusRegistries {
     public static final ResourceKey<Registry<Job>> JOB =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "job"));
 
+    /** ダメージの種類ごとの属性と攻撃点の配分。サーバーだけで使うので同期しない */
+    public static final ResourceKey<Registry<DamageProfile>> DAMAGE_PROFILE =
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "damage_profile"));
+
     @SubscribeEvent
     public static void onNewDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
         // 2つ目の引数はクライアントへの同期用。種族選択画面で一覧を出すために同期しておく
         event.dataPackRegistry(RACE, Race.CODEC, Race.CODEC);
         event.dataPackRegistry(JOB, Job.CODEC, Job.CODEC);
+        event.dataPackRegistry(DAMAGE_PROFILE, DamageProfile.CODEC);
     }
 }
