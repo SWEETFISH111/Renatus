@@ -7,5 +7,10 @@
     "poison": 1,
     "holy": -1
   },
-  "traits": []
+  "traits": [],
+  "growth": {
+    "minecraft:generic.max_health": 0.4,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 1
+  }
 }

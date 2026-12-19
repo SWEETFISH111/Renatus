@@ -2,6 +2,7 @@ package io.github.seel110.stats;
 
 import io.github.seel110.Renatus;
 import io.github.seel110.RenatusAttributes;
+import io.github.seel110.growth.Growth;
 import io.github.seel110.job.Job;
 import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.Race;
@@ -23,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 種族・職業などの定義を、ステータス（Attribute）に反映する。
+ * 種族・職業・肉体の成長（レベル・振り分け）を、ステータス（Attribute）に反映する。
  *
  * 保存されたステータス値は持たず、JSONの定義から毎回計算し直す（設計メモ 2章）。
  * 出どころごとにmodifierのIDを分けているので、「種族の分だけ」「職業の分だけ」を独立して付け直せる。
@@ -33,6 +34,7 @@ public final class RenatusStats {
 
     public static final ResourceLocation RACE_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "race");
     public static final ResourceLocation JOB_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "job");
+    public static final ResourceLocation GROWTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "growth");
 
     private RenatusStats() {
     }
@@ -44,19 +46,25 @@ public final class RenatusStats {
 
         // 1. どの定義が触る可能性のあるステータスも、いったん種族・職業の分を外す
         Set<Holder<Attribute>> touched = new HashSet<>(RenatusAttributes.RESISTANCES.values());
-        races.forEach(race -> touched.addAll(race.attributes().keySet()));
+        races.forEach(race -> {
+            touched.addAll(race.attributes().keySet());
+            touched.addAll(race.growth().keySet());
+            touched.addAll(race.allocatable().keySet());
+        });
         jobs.forEach(job -> job.nodes().values().forEach(node -> touched.addAll(node.attributes().keySet())));
         for (Holder<Attribute> attribute : touched) {
             AttributeInstance instance = entity.getAttribute(attribute);
             if (instance != null) {
                 instance.removeModifier(RACE_MODIFIER);
                 instance.removeModifier(JOB_MODIFIER);
+                instance.removeModifier(GROWTH_MODIFIER);
             }
         }
 
         // 2. 今の種族・職業の分を付ける
         RaceStats.getRace(entity).ifPresent(race -> addAll(entity, RACE_MODIFIER, race.attributes(), race.resistances()));
         applyLearnedNodes(entity);
+        addAll(entity, GROWTH_MODIFIER, Growth.bonuses(entity), Map.of());
 
         // 3. 最大HPが下がったときに、今のHPがはみ出さないようにする
         if (entity.getHealth() > entity.getMaxHealth()) {

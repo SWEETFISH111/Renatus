@@ -5,7 +5,10 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.seel110.damage.DamageEvents;
+import io.github.seel110.growth.EpLevels;
+import io.github.seel110.growth.Growth;
 import io.github.seel110.job.JobTree;
+import io.github.seel110.race.RaceStats;
 import io.github.seel110.network.RenatusNetwork;
 import io.github.seel110.stats.Mana;
 import io.github.seel110.Renatus;
@@ -32,7 +35,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus profile [player]        データを表示
  * /renatus race <id>               種族を設定
  * /renatus job <id>                職業を設定
- * /renatus ep add <量>             EPを追加
+ * /renatus ep add <量>             EPを追加（レベルアップの通知も出る）
+ * /renatus allocate <ステータス> <ポイント>  振り分けポイントを使う（上位の種族だけ）
  * /renatus points add <量>         スキルポイントを追加
  * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
  * /renatus mana use <量> / fill     魔素を消費する／満タンにする
@@ -96,9 +100,30 @@ public class RenatusCommands {
                                 .then(Commands.argument("amount", LongArgumentType.longArg(0))
                                         .executes(ctx -> {
                                             long amount = LongArgumentType.getLong(ctx, "amount");
-                                            return edit(ctx.getSource(),
-                                                    p -> p.withBody(p.body().withEp(p.body().ep() + amount)),
-                                                    "EPを " + amount + " 追加しました");
+                                            Growth.addEp(ctx.getSource().getPlayerOrException(), amount);
+                                            return 1;
+                                        }))))
+
+                .then(Commands.literal("allocate")
+                        .then(Commands.argument("attribute", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        RaceStats.getRace(ctx.getSource().getPlayerOrException())
+                                                .map(race -> race.allocatable().keySet().stream()
+                                                        .map(h -> h.unwrapKey().orElseThrow().location()).toList())
+                                                .orElse(java.util.List.of()), builder))
+                                .then(Commands.argument("points", IntegerArgumentType.integer(1))
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            ResourceLocation attribute = ResourceLocationArgument.getId(ctx, "attribute");
+                                            int points = IntegerArgumentType.getInteger(ctx, "points");
+                                            if (!Growth.allocate(player, attribute, points)) {
+                                                ctx.getSource().sendFailure(Component.literal(
+                                                        "[Renatus] 振り分けできません（ポイント不足、またはこの種族では振れないステータス）"));
+                                                return 0;
+                                            }
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] " + attribute
+                                                    + " に " + points + " ポイント振りました（残り " + Growth.freePoints(player) + "）"), false);
+                                            return 1;
                                         }))))
 
                 .then(Commands.literal("points")
@@ -219,7 +244,9 @@ public class RenatusCommands {
         String text = "[Renatus] " + player.getName().getString() + " のデータ\n"
                 + "― 肉体 ―\n"
                 + "  種族: " + p.body().race().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
-                + "  EP: " + p.body().ep() + "\n"
+                + "  レベル: " + Growth.level(player) + "（EP " + p.body().ep() + " / 次のレベルまで "
+                + (EpLevels.required(Growth.level(player) + 1) - p.body().ep()) + "）\n"
+                + "  振り分けポイント: " + Growth.freePoints(player) + "\n"
                 + "  魔素: " + String.format("%.1f", p.body().currentMana()) + " / " + String.format("%.1f", Mana.max(player))
                 + "（毎秒 +" + String.format("%.1f", Mana.regen(player)) + "）\n"
                 + "― 魂 ―\n"

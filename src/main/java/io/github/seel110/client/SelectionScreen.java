@@ -155,6 +155,14 @@ public class SelectionScreen extends Screen {
                         attribute.value().getDescriptionId()).append(Component.literal(" " + signed(amount)))));
                 race.resistances().forEach((type, tier) -> lines.add(Component.translatable(
                         "attribute.renatus." + type.attributeName()).append(Component.literal(" " + signed(tier)))));
+                if (!race.growth().isEmpty()) {
+                    lines.add(Component.literal("レベルごとの成長：").withColor(0xFFD080));
+                    race.growth().forEach((attribute, amount) -> lines.add(Component.literal("  ").append(Component.translatable(
+                            attribute.value().getDescriptionId())).append(Component.literal(" " + signed(amount)))));
+                }
+                if (race.freePointsPerLevel() > 0) {
+                    lines.add(Component.literal("自由に振れるポイント：レベルごとに" + race.freePointsPerLevel()).withColor(0xFFD080));
+                }
                 for (ResourceLocation trait : race.traits()) {
                     lines.add(Component.literal("特性：").append(Component.translatable(
                             "trait." + trait.getNamespace() + "." + trait.getPath())));

@@ -12,5 +12,10 @@
   },
   "traits": [
     "renatus:breathless"
-  ]
+  ],
+  "growth": {
+    "renatus:max_mana": 4,
+    "minecraft:generic.max_health": 0.3,
+    "renatus:mana_regen": 0.05
+  }
 }

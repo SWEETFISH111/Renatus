@@ -1,0 +1,230 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:chicken": {
+      "ep": 3
+    },
+    "minecraft:rabbit": {
+      "ep": 3
+    },
+    "minecraft:cod": {
+      "ep": 2
+    },
+    "minecraft:salmon": {
+      "ep": 2
+    },
+    "minecraft:tropical_fish": {
+      "ep": 2
+    },
+    "minecraft:pufferfish": {
+      "ep": 4
+    },
+    "minecraft:squid": {
+      "ep": 4
+    },
+    "minecraft:glow_squid": {
+      "ep": 5
+    },
+    "minecraft:bat": {
+      "ep": 2
+    },
+    "minecraft:cow": {
+      "ep": 5
+    },
+    "minecraft:mooshroom": {
+      "ep": 6
+    },
+    "minecraft:pig": {
+      "ep": 5
+    },
+    "minecraft:sheep": {
+      "ep": 5
+    },
+    "minecraft:goat": {
+      "ep": 8
+    },
+    "minecraft:horse": {
+      "ep": 8
+    },
+    "minecraft:donkey": {
+      "ep": 8
+    },
+    "minecraft:mule": {
+      "ep": 8
+    },
+    "minecraft:llama": {
+      "ep": 8
+    },
+    "minecraft:camel": {
+      "ep": 10
+    },
+    "minecraft:fox": {
+      "ep": 6
+    },
+    "minecraft:wolf": {
+      "ep": 10
+    },
+    "minecraft:cat": {
+      "ep": 5
+    },
+    "minecraft:ocelot": {
+      "ep": 6
+    },
+    "minecraft:panda": {
+      "ep": 10
+    },
+    "minecraft:polar_bear": {
+      "ep": 15
+    },
+    "minecraft:turtle": {
+      "ep": 8
+    },
+    "minecraft:frog": {
+      "ep": 3
+    },
+    "minecraft:axolotl": {
+      "ep": 4
+    },
+    "minecraft:bee": {
+      "ep": 4
+    },
+    "minecraft:parrot": {
+      "ep": 3
+    },
+    "minecraft:dolphin": {
+      "ep": 12
+    },
+    "minecraft:armadillo": {
+      "ep": 6
+    },
+    "minecraft:sniffer": {
+      "ep": 15
+    },
+    "minecraft:strider": {
+      "ep": 8
+    },
+    "minecraft:hoglin": {
+      "ep": 30
+    },
+    "minecraft:zombie": {
+      "ep": 20
+    },
+    "minecraft:husk": {
+      "ep": 24
+    },
+    "minecraft:drowned": {
+      "ep": 24
+    },
+    "minecraft:zombie_villager": {
+      "ep": 20
+    },
+    "minecraft:skeleton": {
+      "ep": 20
+    },
+    "minecraft:stray": {
+      "ep": 24
+    },
+    "minecraft:bogged": {
+      "ep": 24
+    },
+    "minecraft:spider": {
+      "ep": 15
+    },
+    "minecraft:cave_spider": {
+      "ep": 18
+    },
+    "minecraft:creeper": {
+      "ep": 25
+    },
+    "minecraft:slime": {
+      "ep": 10
+    },
+    "minecraft:magma_cube": {
+      "ep": 15
+    },
+    "minecraft:silverfish": {
+      "ep": 5
+    },
+    "minecraft:endermite": {
+      "ep": 8
+    },
+    "minecraft:witch": {
+      "ep": 40
+    },
+    "minecraft:pillager": {
+      "ep": 30
+    },
+    "minecraft:vindicator": {
+      "ep": 45
+    },
+    "minecraft:evoker": {
+      "ep": 80
+    },
+    "minecraft:vex": {
+      "ep": 15
+    },
+    "minecraft:ravager": {
+      "ep": 120
+    },
+    "minecraft:enderman": {
+      "ep": 40
+    },
+    "minecraft:blaze": {
+      "ep": 40
+    },
+    "minecraft:ghast": {
+      "ep": 50
+    },
+    "minecraft:wither_skeleton": {
+      "ep": 60
+    },
+    "minecraft:piglin": {
+      "ep": 20
+    },
+    "minecraft:piglin_brute": {
+      "ep": 80
+    },
+    "minecraft:zombified_piglin": {
+      "ep": 25
+    },
+    "minecraft:zoglin": {
+      "ep": 40
+    },
+    "minecraft:guardian": {
+      "ep": 45
+    },
+    "minecraft:elder_guardian": {
+      "ep": 300
+    },
+    "minecraft:shulker": {
+      "ep": 40
+    },
+    "minecraft:phantom": {
+      "ep": 25
+    },
+    "minecraft:breeze": {
+      "ep": 60
+    },
+    "minecraft:warden": {
+      "ep": 1000
+    },
+    "minecraft:wither": {
+      "ep": 3000
+    },
+    "minecraft:ender_dragon": {
+      "ep": 5000
+    },
+    "minecraft:iron_golem": {
+      "ep": 60
+    },
+    "minecraft:snow_golem": {
+      "ep": 5
+    },
+    "minecraft:villager": {
+      "ep": 0
+    },
+    "minecraft:wandering_trader": {
+      "ep": 0
+    }
+  }
+}

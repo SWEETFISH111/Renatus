@@ -1,5 +1,10 @@
 {
   "attributes": {},
   "resistances": {},
-  "traits": []
+  "traits": [],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 2
+  }
 }
