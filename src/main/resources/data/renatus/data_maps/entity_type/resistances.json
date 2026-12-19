@@ -1,0 +1,165 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:zombie": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:zombie_villager": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:drowned": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3,
+      "water": 2
+    },
+    "minecraft:husk": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3,
+      "fire": 1
+    },
+    "minecraft:skeleton": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:stray": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3,
+      "water": 2
+    },
+    "minecraft:bogged": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 4
+    },
+    "minecraft:wither_skeleton": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3,
+      "demonic": 2,
+      "fire": 2
+    },
+    "minecraft:zombified_piglin": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3,
+      "fire": 2
+    },
+    "minecraft:zoglin": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:phantom": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:skeleton_horse": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:zombie_horse": {
+      "holy": -2,
+      "spirit": 1,
+      "poison": 3
+    },
+    "minecraft:wither": {
+      "holy": -1,
+      "demonic": 3,
+      "spirit": 2,
+      "poison": 3,
+      "fire": 2,
+      "physical": 1
+    },
+    "minecraft:blaze": {
+      "fire": 3,
+      "water": -2
+    },
+    "minecraft:magma_cube": {
+      "fire": 3,
+      "water": -1
+    },
+    "minecraft:ghast": {
+      "fire": 3,
+      "spirit": 1
+    },
+    "minecraft:strider": {
+      "fire": 3,
+      "water": -1
+    },
+    "minecraft:enderman": {
+      "spirit": 1,
+      "water": -2
+    },
+    "minecraft:endermite": {
+      "water": -1
+    },
+    "minecraft:shulker": {
+      "physical": 2
+    },
+    "minecraft:spider": {
+      "poison": 2
+    },
+    "minecraft:cave_spider": {
+      "poison": 3
+    },
+    "minecraft:slime": {
+      "physical": 1,
+      "poison": 2
+    },
+    "minecraft:creeper": {
+      "fire": -1,
+      "lightning": -1
+    },
+    "minecraft:warden": {
+      "physical": 3,
+      "spirit": 3,
+      "pain": 3
+    },
+    "minecraft:ender_dragon": {
+      "physical": 2,
+      "fire": 3,
+      "demonic": 2,
+      "spirit": 2
+    },
+    "minecraft:iron_golem": {
+      "physical": 2,
+      "poison": 3,
+      "lightning": -1
+    },
+    "minecraft:guardian": {
+      "water": 3,
+      "lightning": -1
+    },
+    "minecraft:elder_guardian": {
+      "water": 3,
+      "physical": 1,
+      "lightning": -1
+    },
+    "minecraft:breeze": {
+      "wind": 3,
+      "physical": 1
+    },
+    "minecraft:witch": {
+      "poison": 2,
+      "spirit": 1
+    },
+    "minecraft:evoker": {
+      "spirit": 2
+    },
+    "minecraft:vex": {
+      "physical": 1,
+      "spirit": 2,
+      "holy": -1
+    }
+  }
+}
