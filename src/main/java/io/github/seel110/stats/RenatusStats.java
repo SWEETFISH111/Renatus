@@ -3,7 +3,6 @@ package io.github.seel110.stats;
 import io.github.seel110.Renatus;
 import io.github.seel110.RenatusAttributes;
 import io.github.seel110.job.Job;
-import io.github.seel110.job.JobTree;
 import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.Race;
 import io.github.seel110.race.RaceStats;
@@ -21,7 +20,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -67,23 +65,23 @@ public final class RenatusStats {
     }
 
     /**
-     * 今の職業のスキルツリーで習得済みのノードを合計して付ける。
-     * 他の職業で習得したノードは、その職業に戻ったときにまた効果を持つ。
+     * これまでに育てた**すべての職業**のスキルツリーで、習得済みのノードを合計して付ける。
+     * たくさんの職業を極めるほど強くなる（ちびちゃんの決定）。今の職業かどうかは関係ない。
+     * ただし耐性の段階は、ダメージ処理の側で壁（関連スキルによる上限）で頭打ちにする。
      */
     private static void applyLearnedNodes(LivingEntity entity) {
-        Optional<ResourceLocation> jobId = Profiles.get(entity).soul().job();
-        Optional<Job> job = JobTree.currentJob(entity);
-        if (jobId.isEmpty() || job.isEmpty()) {
-            return;
-        }
+        Registry<Job> jobs = entity.registryAccess().registryOrThrow(RenatusRegistries.JOB);
         Map<Holder<Attribute>, Double> attributes = new HashMap<>();
         Map<ResistanceType, Integer> resistances = new EnumMap<>(ResistanceType.class);
-        for (String nodeId : Profiles.get(entity).soul().learnedIn(jobId.get())) {
-            job.get().node(nodeId).ifPresent(node -> {
-                node.attributes().forEach((attribute, amount) -> attributes.merge(attribute, amount, Double::sum));
-                node.resistances().forEach((type, tier) -> resistances.merge(type, tier, Integer::sum));
-            });
-        }
+        Profiles.get(entity).soul().learned().forEach((jobId, nodeIds) ->
+                jobs.getOptional(jobId).ifPresent(job -> {
+                    for (String nodeId : nodeIds) {
+                        job.node(nodeId).ifPresent(node -> {
+                            node.attributes().forEach((attribute, amount) -> attributes.merge(attribute, amount, Double::sum));
+                            node.resistances().forEach((type, tier) -> resistances.merge(type, tier, Integer::sum));
+                        });
+                    }
+                }));
         addAll(entity, JOB_MODIFIER, attributes, resistances);
     }
 
