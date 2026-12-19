@@ -7,13 +7,11 @@ import io.github.seel110.resistance.ResistanceType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Player;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -36,25 +34,31 @@ public final class RaceStats {
     private RaceStats() {
     }
 
-    /** プレイヤーの今の種族を取得する（未選択、または存在しない種族IDなら空） */
-    public static Optional<Race> getRace(Player player) {
-        Optional<ResourceLocation> raceId = player.getData(RenatusAttachments.PROFILE).body().race();
+    /**
+     * 今の種族を取得する（未選択、または存在しない種族IDなら空）。
+     * プレイヤー専用にしない方針（設計メモ 2章）なので、ユニーク個体などのモブにも使える。
+     */
+    public static Optional<Race> getRace(LivingEntity entity) {
+        if (!entity.hasData(RenatusAttachments.PROFILE)) {
+            return Optional.empty();
+        }
+        Optional<ResourceLocation> raceId = entity.getData(RenatusAttachments.PROFILE).body().race();
         if (raceId.isEmpty()) {
             return Optional.empty();
         }
-        return player.registryAccess().registry(RenatusRegistries.RACE).flatMap(reg -> reg.getOptional(raceId.get()));
+        return entity.registryAccess().registry(RenatusRegistries.RACE).flatMap(reg -> reg.getOptional(raceId.get()));
     }
 
     /** 種族の特性を持っているか */
     public static boolean hasTrait(Entity entity, ResourceLocation trait) {
-        return entity instanceof Player player && getRace(player).map(r -> r.hasTrait(trait)).orElse(false);
+        return entity instanceof LivingEntity living && getRace(living).map(r -> r.hasTrait(trait)).orElse(false);
     }
 
     /**
      * 種族のステータスを付け直す。ログイン・リスポーン・種族変更・転生のたびに呼ぶ。
      * 永続modifier（セーブデータに残る）にしているのは、ログイン時にHPが20に切り詰められるのを防ぐため。
      */
-    public static void apply(ServerPlayer player) {
+    public static void apply(LivingEntity player) {
         Registry<Race> registry = player.registryAccess().registryOrThrow(RenatusRegistries.RACE);
 
         // 1. どの種族が触る可能性のあるステータスも、いったん種族の分を外す
