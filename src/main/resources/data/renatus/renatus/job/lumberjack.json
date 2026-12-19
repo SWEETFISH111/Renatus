@@ -1,0 +1,45 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "break",
+      "blocks": "#minecraft:logs",
+      "amount": 2
+    },
+    {
+      "action": "attack",
+      "items": "#minecraft:axes",
+      "amount": 1
+    }
+  ],
+  "nodes": {
+    "steady_swing": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:player.block_break_speed": 0.1
+      },
+      "x": 0,
+      "y": 0
+    },
+    "strong_arms": {
+      "requires": [
+        "steady_swing"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.attack_damage": 0.5
+      },
+      "x": -1,
+      "y": 1
+    },
+    "tree_feller": {
+      "requires": [
+        "steady_swing"
+      ],
+      "cost": 3,
+      "skill": "renatus:tree_feller",
+      "x": 1,
+      "y": 1
+    }
+  }
+}

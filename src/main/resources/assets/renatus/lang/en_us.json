@@ -31,5 +31,7 @@
   "race.renatus.slime": "Slime",
   "race.renatus.goblin": "Goblin",
   "job.renatus.swordsman": "Swordsman",
-  "job.renatus.mage": "Mage"
+  "job.renatus.mage": "Mage",
+  "job.renatus.hunter": "Hunter",
+  "job.renatus.lumberjack": "Lumberjack"
 }

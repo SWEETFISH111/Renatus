@@ -100,9 +100,15 @@ public class RenatusCommands {
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(ctx -> {
                                             int amount = IntegerArgumentType.getInteger(ctx, "amount");
-                                            return edit(ctx.getSource(),
-                                                    p -> p.withSoul(p.soul().withSkillPoints(p.soul().skillPoints() + amount)),
-                                                    "スキルポイントを " + amount + " 追加しました");
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            if (Profiles.get(player).soul().job().isEmpty()) {
+                                                ctx.getSource().sendFailure(Component.literal("[Renatus] 職業を選んでいません"));
+                                                return 0;
+                                            }
+                                            return edit(ctx.getSource(), p -> {
+                                                ResourceLocation job = p.soul().job().orElseThrow();
+                                                return p.withSoul(p.soul().withSkillPoints(job, p.soul().skillPointsIn(job) + amount));
+                                            }, "スキルポイントを " + amount + " 追加しました（今の職業）");
                                         }))))
 
                 .then(Commands.literal("learn")
@@ -174,7 +180,8 @@ public class RenatusCommands {
                 + "  格: " + p.soul().rank() + "\n"
                 + "  転生回数: " + p.soul().reincarnations() + "\n"
                 + "  撃破済みボス: " + p.soul().defeatedBosses().size() + "体\n"
-                + "  スキルポイント: " + p.soul().skillPoints() + "\n"
+                + "  熟練度: " + p.soul().job().map(id -> String.valueOf(p.soul().proficiencyIn(id))).orElse("-") + "\n"
+                + "  スキルポイント: " + p.soul().job().map(id -> String.valueOf(p.soul().skillPointsIn(id))).orElse("-") + "\n"
                 + "  習得済みの技能: " + p.soul().job().map(id -> p.soul().learnedIn(id).toString()).orElse("（なし）") + "\n"
                 + "― スキル ―\n"
                 + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().toString());

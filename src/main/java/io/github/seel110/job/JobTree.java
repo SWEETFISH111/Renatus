@@ -61,7 +61,7 @@ public final class JobTree {
         if (!soul.learnedIn(jobId.get()).containsAll(node.get().requires())) {
             return LearnResult.MISSING_REQUIREMENT;
         }
-        if (soul.skillPoints() < node.get().cost()) {
+        if (soul.skillPointsIn(jobId.get()) < node.get().cost()) {
             return LearnResult.NOT_ENOUGH_POINTS;
         }
         return LearnResult.SUCCESS;
@@ -78,7 +78,7 @@ public final class JobTree {
 
         Profiles.update(entity, profile -> {
             SoulData soul = profile.soul()
-                    .withSkillPoints(profile.soul().skillPoints() - node.cost())
+                    .withSkillPoints(jobId, profile.soul().skillPointsIn(jobId) - node.cost())
                     .withLearned(jobId, nodeId);
             PlayerProfile updated = profile.withSoul(soul);
             if (node.skill().isPresent()) {

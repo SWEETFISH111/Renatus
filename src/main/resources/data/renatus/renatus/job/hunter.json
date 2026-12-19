@@ -1,0 +1,50 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#c:tools/ranged_weapon",
+      "amount": 2
+    },
+    {
+      "action": "attack",
+      "items": "#renatus:knives",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "entities": "#renatus:animals",
+      "amount": 8
+    }
+  ],
+  "nodes": {
+    "keen_eye": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.005
+      },
+      "x": 0,
+      "y": 0
+    },
+    "quick_draw": {
+      "requires": [
+        "keen_eye"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.2
+      },
+      "x": -1,
+      "y": 1
+    },
+    "tracker": {
+      "requires": [
+        "keen_eye"
+      ],
+      "cost": 2,
+      "skill": "renatus:tracking",
+      "x": 1,
+      "y": 1
+    }
+  }
+}

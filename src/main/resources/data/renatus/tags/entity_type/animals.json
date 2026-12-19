@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cow", "minecraft:mooshroom", "minecraft:pig", "minecraft:sheep", "minecraft:chicken",
+    "minecraft:rabbit", "minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:llama",
+    "minecraft:goat", "minecraft:fox", "minecraft:wolf", "minecraft:polar_bear", "minecraft:panda",
+    "minecraft:ocelot", "minecraft:cat", "minecraft:camel", "minecraft:armadillo", "minecraft:sniffer",
+    "minecraft:hoglin", "minecraft:turtle", "minecraft:frog", "minecraft:bee", "minecraft:parrot",
+    "minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:pufferfish", "minecraft:squid",
+    "minecraft:glow_squid", "minecraft:dolphin", "minecraft:axolotl", "minecraft:strider"
+  ]
+}

@@ -1,23 +1,51 @@
 {
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#minecraft:swords",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "items": "#minecraft:swords",
+      "amount": 10
+    }
+  ],
   "nodes": {
     "basic_stance": {
       "cost": 1,
-      "attributes": { "minecraft:generic.attack_damage": 0.5 },
-      "x": 0, "y": 0
+      "attributes": {
+        "minecraft:generic.attack_damage": 0.5
+      },
+      "x": 0,
+      "y": 0
     },
     "iron_body": {
-      "requires": ["basic_stance"],
+      "requires": [
+        "basic_stance"
+      ],
       "cost": 2,
-      "attributes": { "minecraft:generic.max_health": 2 },
-      "resistances": { "physical": 1 },
-      "x": -1, "y": 1
+      "attributes": {
+        "minecraft:generic.max_health": 2
+      },
+      "resistances": {
+        "physical": 1
+      },
+      "x": -1,
+      "y": 1
     },
     "swift_blade": {
-      "requires": ["basic_stance"],
+      "requires": [
+        "basic_stance"
+      ],
       "cost": 2,
-      "attributes": { "minecraft:generic.attack_speed": 0.2 },
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.2
+      },
       "skill": "renatus:slash",
-      "x": 1, "y": 1
+      "x": 1,
+      "y": 1
     }
   }
 }

@@ -15,21 +15,26 @@ import java.util.Set;
  * 魂（Soul）：転生しても引き継がれるデータ。
  * 魔力・最大魔素量はAttributeとして持つので、ここでは「成長の記録」だけを保存する。
  *
+ * 職業まわり（熟練度・スキルポイント・習得済みノード）は職業ごとに別々に持つ。
+ * 職業を変えても、元の職業の記録は消えない。
+ *
  * @param job             職業ID（class はJavaの予約語なので job）。未選択なら空
  * @param rank            格。ボス撃破などで上がり、スキル獲得やレジストの判定に使う
  * @param reincarnations  転生回数
  * @param defeatedBosses  格を上げたことのあるボス（同じボスでは1回しか上がらない）
- * @param skillPoints     スキルツリーを進めるためのポイント（＝技術）
- * @param learned         職業ごとに習得済みのスキルツリーのノード。職業を変えても、元の職業の進み具合は残る
+ * @param proficiency     職業ごとの熟練度（スキルポイントに変換されなかった端数）
+ * @param skillPoints     職業ごとの未使用スキルポイント
+ * @param learned         職業ごとの習得済みノード
  */
 public record SoulData(Optional<ResourceLocation> job,
                        int rank,
                        int reincarnations,
                        Set<ResourceLocation> defeatedBosses,
-                       int skillPoints,
+                       Map<ResourceLocation, Long> proficiency,
+                       Map<ResourceLocation, Integer> skillPoints,
                        Map<ResourceLocation, Set<String>> learned) {
 
-    public static final SoulData EMPTY = new SoulData(Optional.empty(), 0, 0, Set.of(), 0, Map.of());
+    public static final SoulData EMPTY = new SoulData(Optional.empty(), 0, 0, Set.of(), Map.of(), Map.of(), Map.of());
 
     private static final Codec<Set<ResourceLocation>> ID_SET_CODEC =
             ResourceLocation.CODEC.listOf().xmap(list -> Set.copyOf(list), set -> List.copyOf(set));
@@ -42,25 +47,25 @@ public record SoulData(Optional<ResourceLocation> job,
             Codec.INT.optionalFieldOf("rank", 0).forGetter(SoulData::rank),
             Codec.INT.optionalFieldOf("reincarnations", 0).forGetter(SoulData::reincarnations),
             ID_SET_CODEC.optionalFieldOf("defeated_bosses", Set.of()).forGetter(SoulData::defeatedBosses),
-            Codec.INT.optionalFieldOf("skill_points", 0).forGetter(SoulData::skillPoints),
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG)
+                    .optionalFieldOf("proficiency", Map.of()).forGetter(SoulData::proficiency),
+            // 旧形式（職業共通の数値）が保存されていても読み込みで失敗しないよう lenient にしている
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT)
+                    .lenientOptionalFieldOf("skill_points", Map.of()).forGetter(SoulData::skillPoints),
             Codec.unboundedMap(ResourceLocation.CODEC, STRING_SET_CODEC)
                     .optionalFieldOf("learned", Map.of()).forGetter(SoulData::learned)
     ).apply(instance, SoulData::new));
 
     public SoulData withJob(ResourceLocation newJob) {
-        return new SoulData(Optional.of(newJob), rank, reincarnations, defeatedBosses, skillPoints, learned);
+        return new SoulData(Optional.of(newJob), rank, reincarnations, defeatedBosses, proficiency, skillPoints, learned);
     }
 
     public SoulData withRank(int newRank) {
-        return new SoulData(job, Math.max(0, newRank), reincarnations, defeatedBosses, skillPoints, learned);
+        return new SoulData(job, Math.max(0, newRank), reincarnations, defeatedBosses, proficiency, skillPoints, learned);
     }
 
     public SoulData withOneMoreReincarnation() {
-        return new SoulData(job, rank, reincarnations + 1, defeatedBosses, skillPoints, learned);
-    }
-
-    public SoulData withSkillPoints(int newPoints) {
-        return new SoulData(job, rank, reincarnations, defeatedBosses, Math.max(0, newPoints), learned);
+        return new SoulData(job, rank, reincarnations + 1, defeatedBosses, proficiency, skillPoints, learned);
     }
 
     /** そのボスで格を上げたことがあるか */
@@ -72,12 +77,33 @@ public record SoulData(Optional<ResourceLocation> job,
     public SoulData withDefeatedBoss(ResourceLocation bossId) {
         Set<ResourceLocation> set = new HashSet<>(defeatedBosses);
         set.add(bossId);
-        return new SoulData(job, rank, reincarnations, Set.copyOf(set), skillPoints, learned);
+        return new SoulData(job, rank, reincarnations, Set.copyOf(set), proficiency, skillPoints, learned);
     }
 
-    /** ある職業で習得済みのノード */
+    // ===== 職業ごとの記録 =====
+
+    public long proficiencyIn(ResourceLocation jobId) {
+        return proficiency.getOrDefault(jobId, 0L);
+    }
+
+    public int skillPointsIn(ResourceLocation jobId) {
+        return skillPoints.getOrDefault(jobId, 0);
+    }
+
     public Set<String> learnedIn(ResourceLocation jobId) {
         return learned.getOrDefault(jobId, Set.of());
+    }
+
+    public SoulData withProficiency(ResourceLocation jobId, long value) {
+        Map<ResourceLocation, Long> map = new HashMap<>(proficiency);
+        map.put(jobId, Math.max(0L, value));
+        return new SoulData(job, rank, reincarnations, defeatedBosses, Map.copyOf(map), skillPoints, learned);
+    }
+
+    public SoulData withSkillPoints(ResourceLocation jobId, int value) {
+        Map<ResourceLocation, Integer> map = new HashMap<>(skillPoints);
+        map.put(jobId, Math.max(0, value));
+        return new SoulData(job, rank, reincarnations, defeatedBosses, proficiency, Map.copyOf(map), learned);
     }
 
     /** ノードを習得済みにする（ポイントの消費は呼び出し側で行う） */
@@ -86,6 +112,6 @@ public record SoulData(Optional<ResourceLocation> job,
         Set<String> nodes = new HashSet<>(learnedIn(jobId));
         nodes.add(nodeId);
         map.put(jobId, Set.copyOf(nodes));
-        return new SoulData(job, rank, reincarnations, defeatedBosses, skillPoints, Map.copyOf(map));
+        return new SoulData(job, rank, reincarnations, defeatedBosses, proficiency, skillPoints, Map.copyOf(map));
     }
 }

@@ -1,23 +1,46 @@
 {
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "use",
+      "items": "#renatus:staves",
+      "amount": 1
+    }
+  ],
   "nodes": {
     "mana_sense": {
       "cost": 1,
-      "attributes": { "renatus:max_mana": 10 },
-      "x": 0, "y": 0
+      "attributes": {
+        "renatus:max_mana": 10
+      },
+      "x": 0,
+      "y": 0
     },
     "focus": {
-      "requires": ["mana_sense"],
+      "requires": [
+        "mana_sense"
+      ],
       "cost": 2,
-      "attributes": { "renatus:magic_power": 0.2 },
+      "attributes": {
+        "renatus:magic_power": 0.2
+      },
       "skill": "renatus:fire_bolt",
-      "x": -1, "y": 1
+      "x": -1,
+      "y": 1
     },
     "spirit_guard": {
-      "requires": ["mana_sense"],
+      "requires": [
+        "mana_sense"
+      ],
       "cost": 2,
-      "attributes": { "renatus:mana_regen": 0.5 },
-      "resistances": { "spirit": 1 },
-      "x": 1, "y": 1
+      "attributes": {
+        "renatus:mana_regen": 0.5
+      },
+      "resistances": {
+        "spirit": 1
+      },
+      "x": 1,
+      "y": 1
     }
   }
 }
