@@ -1,0 +1,58 @@
+package io.github.seel110.profile;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * 魂（Soul）：転生しても引き継がれるデータ。
+ * 魔力・最大魔素量はAttributeとして持つので、ここでは「成長の記録」だけを保存する。
+ *
+ * @param job             職業ID（class はJavaの予約語なので job）。未選択なら空
+ * @param rank            格。ボス撃破などで上がり、スキル獲得やレジストの判定に使う
+ * @param reincarnations  転生回数
+ * @param defeatedBosses  格を上げたことのあるボス（同じボスでは1回しか上がらない）
+ */
+public record SoulData(Optional<ResourceLocation> job, int rank, int reincarnations, Set<ResourceLocation> defeatedBosses) {
+
+    public static final SoulData EMPTY = new SoulData(Optional.empty(), 0, 0, Set.of());
+
+    private static final Codec<Set<ResourceLocation>> ID_SET_CODEC =
+            ResourceLocation.CODEC.listOf().xmap(list -> Set.copyOf(list), set -> List.copyOf(set));
+
+    public static final Codec<SoulData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            ResourceLocation.CODEC.optionalFieldOf("job").forGetter(SoulData::job),
+            Codec.INT.optionalFieldOf("rank", 0).forGetter(SoulData::rank),
+            Codec.INT.optionalFieldOf("reincarnations", 0).forGetter(SoulData::reincarnations),
+            ID_SET_CODEC.optionalFieldOf("defeated_bosses", Set.of()).forGetter(SoulData::defeatedBosses)
+    ).apply(instance, SoulData::new));
+
+    public SoulData withJob(ResourceLocation newJob) {
+        return new SoulData(Optional.of(newJob), rank, reincarnations, defeatedBosses);
+    }
+
+    public SoulData withRank(int newRank) {
+        return new SoulData(job, Math.max(0, newRank), reincarnations, defeatedBosses);
+    }
+
+    public SoulData withOneMoreReincarnation() {
+        return new SoulData(job, rank, reincarnations + 1, defeatedBosses);
+    }
+
+    /** そのボスで格を上げたことがあるか */
+    public boolean hasDefeated(ResourceLocation bossId) {
+        return defeatedBosses.contains(bossId);
+    }
+
+    /** ボス撃破を記録する（格の上昇そのものは呼び出し側で行う） */
+    public SoulData withDefeatedBoss(ResourceLocation bossId) {
+        Set<ResourceLocation> set = new HashSet<>(defeatedBosses);
+        set.add(bossId);
+        return new SoulData(job, rank, reincarnations, Set.copyOf(set));
+    }
+}

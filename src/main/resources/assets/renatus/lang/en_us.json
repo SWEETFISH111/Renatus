@@ -1,6 +1,5 @@
 {
   "itemGroup.renatus": "Renatus Tab",
-
   "renatus.configuration.title": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml.title": "Renatus Configs",
@@ -8,10 +7,9 @@
   "renatus.configuration.logDirtBlock": "Log Dirt Block",
   "renatus.configuration.magicNumberIntroduction": "Magic Number Text",
   "renatus.configuration.magicNumber": "Magic Number",
-
   "attribute.renatus.max_mana": "Max Mana",
   "attribute.renatus.magic_power": "Magic Power",
-
+  "attribute.renatus.mana_regen": "Mana Regeneration",
   "attribute.renatus.resistance_physical": "Physical Resistance",
   "attribute.renatus.resistance_fire": "Fire Resistance",
   "attribute.renatus.resistance_water": "Water Resistance",

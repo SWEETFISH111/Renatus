@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import io.github.seel110.profile.RenatusAttachments;
+
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -89,6 +91,8 @@ public class Renatus {
 
         //Renatusのステータス値を登録
         RenatusAttributes.ATTRIBUTES.register(modEventBus);
+        //プレイヤーごとの保存データ（肉体・魂・スキル）を登録
+        RenatusAttachments.ATTACHMENT_TYPES.register(modEventBus);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

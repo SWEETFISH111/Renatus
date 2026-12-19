@@ -1,0 +1,131 @@
+package io.github.seel110.command;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import io.github.seel110.Renatus;
+import io.github.seel110.profile.PlayerProfile;
+import io.github.seel110.profile.RenatusAttachments;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * 開発用のデバッグコマンド。OP権限（レベル2）が必要。
+ *
+ * /renatus profile [player]        データを表示
+ * /renatus race <id>               種族を設定
+ * /renatus job <id>                職業を設定
+ * /renatus ep add <量>             EPを追加
+ * /renatus rank set <値>           格を設定
+ * /renatus skill add <id>          スキルを追加
+ * /renatus reincarnate             転生（肉体リセット・転生回数+1）
+ * /renatus reset                   データを全消去
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public class RenatusCommands {
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        register(event.getDispatcher());
+    }
+
+    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("renatus")
+                .requires(source -> source.hasPermission(2))
+
+                .then(Commands.literal("profile")
+                        .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> show(ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
+
+                .then(Commands.literal("race")
+                        .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .executes(ctx -> {
+                                    ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                    return edit(ctx.getSource(), p -> p.withBody(p.body().withRace(id)),
+                                            "種族を " + id + " にしました");
+                                })))
+
+                .then(Commands.literal("job")
+                        .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .executes(ctx -> {
+                                    ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                    return edit(ctx.getSource(), p -> p.withSoul(p.soul().withJob(id)),
+                                            "職業を " + id + " にしました");
+                                })))
+
+                .then(Commands.literal("ep")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("amount", LongArgumentType.longArg(0))
+                                        .executes(ctx -> {
+                                            long amount = LongArgumentType.getLong(ctx, "amount");
+                                            return edit(ctx.getSource(),
+                                                    p -> p.withBody(p.body().withEp(p.body().ep() + amount)),
+                                                    "EPを " + amount + " 追加しました");
+                                        }))))
+
+                .then(Commands.literal("rank")
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("value", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> {
+                                            int value = IntegerArgumentType.getInteger(ctx, "value");
+                                            return edit(ctx.getSource(), p -> p.withSoul(p.soul().withRank(value)),
+                                                    "格を " + value + " にしました");
+                                        }))))
+
+                .then(Commands.literal("skill")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("id", ResourceLocationArgument.id())
+                                        .executes(ctx -> {
+                                            ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                            return edit(ctx.getSource(), p -> p.withSkill(id),
+                                                    "スキル " + id + " を追加しました");
+                                        }))))
+
+                .then(Commands.literal("reincarnate")
+                        .executes(ctx -> edit(ctx.getSource(), PlayerProfile::reincarnate,
+                                "転生しました（肉体リセット・魂は継続）")))
+
+                .then(Commands.literal("reset")
+                        .executes(ctx -> edit(ctx.getSource(), p -> PlayerProfile.EMPTY,
+                                "Renatusのデータを全消去しました")))
+        );
+    }
+
+    /** コマンドを実行したプレイヤーのprofileを書き換えて、結果を表示する */
+    private static int edit(CommandSourceStack source,
+                            java.util.function.UnaryOperator<PlayerProfile> change,
+                            String message) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        PlayerProfile updated = change.apply(player.getData(RenatusAttachments.PROFILE));
+        player.setData(RenatusAttachments.PROFILE, updated);
+        source.sendSuccess(() -> Component.literal("[Renatus] " + message), false);
+        return 1;
+    }
+
+    private static int show(CommandSourceStack source, ServerPlayer player) {
+        PlayerProfile p = player.getData(RenatusAttachments.PROFILE);
+        String text = "[Renatus] " + player.getName().getString() + " のデータ\n"
+                + "― 肉体 ―\n"
+                + "  種族: " + p.body().race().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
+                + "  EP: " + p.body().ep() + "\n"
+                + "  現在の魔素量: " + p.body().currentMana() + "\n"
+                + "― 魂 ―\n"
+                + "  職業: " + p.soul().job().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
+                + "  格: " + p.soul().rank() + "\n"
+                + "  転生回数: " + p.soul().reincarnations() + "\n"
+                + "  撃破済みボス: " + p.soul().defeatedBosses().size() + "体\n"
+                + "― スキル ―\n"
+                + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().toString());
+        source.sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+}

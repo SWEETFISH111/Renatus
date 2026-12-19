@@ -1,7 +1,7 @@
 {
   "attribute.renatus.max_mana": "最大魔素量",
   "attribute.renatus.magic_power": "魔力",
-
+  "attribute.renatus.mana_regen": "魔素のリジェネ",
   "attribute.renatus.resistance_physical": "物理耐性",
   "attribute.renatus.resistance_fire": "火耐性",
   "attribute.renatus.resistance_water": "水耐性",

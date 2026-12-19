@@ -30,6 +30,15 @@ public class RenatusAttributes {
                     0.0,
                     1_000_000_000.0
             ).setSyncable(true));
+    // 魔素のリジェネ量（1秒あたりの回復量）
+    public static final DeferredHolder<Attribute, Attribute> MANA_REGEN =
+            ATTRIBUTES.register("mana_regen", () -> new RangedAttribute(
+                    "attribute.renatus.mana_regen",
+                    1.0,
+                    0.0,
+                    1_000_000_000.0
+            ).setSyncable(true));
+
     // 耐性：種類ごとのAttributeをまとめて持つ表
     public static final Map<ResistanceType, DeferredHolder<Attribute, Attribute>> RESISTANCES =
             new EnumMap<>(ResistanceType.class);
