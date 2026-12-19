@@ -4,6 +4,7 @@ import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.RenatusRegistries;
+import io.github.seel110.stats.Mana;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -71,5 +72,6 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             return updated;
         });
         player.setHealth(player.getMaxHealth());
+        Mana.fill(player);
     }
 }

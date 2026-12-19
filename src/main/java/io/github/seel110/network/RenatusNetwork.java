@@ -23,6 +23,8 @@ public final class RenatusNetwork {
         var registrar = event.registrar("1");
         registrar.playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
                 ProfileSyncPayload::handleOnClient);
+        registrar.playToClient(ManaSyncPayload.TYPE, ManaSyncPayload.STREAM_CODEC,
+                ManaSyncPayload::handleOnClient);
         // 画面を開く処理はクライアント専用のクラスに分けている（専用サーバーで画面のクラスを読み込まないため）
         registrar.playToClient(OpenSelectionPayload.TYPE, OpenSelectionPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.openSelection());

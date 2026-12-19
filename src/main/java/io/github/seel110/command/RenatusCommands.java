@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.seel110.job.JobTree;
 import io.github.seel110.network.RenatusNetwork;
+import io.github.seel110.stats.Mana;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
 import io.github.seel110.profile.RenatusAttachments;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus ep add <量>             EPを追加
  * /renatus points add <量>         スキルポイントを追加
  * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
+ * /renatus mana use <量> / fill     魔素を消費する／満タンにする
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
@@ -132,6 +134,27 @@ public class RenatusCommands {
                                     return 1;
                                 })))
 
+                .then(Commands.literal("mana")
+                        .then(Commands.literal("use")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                        .executes(ctx -> {
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                                            if (!Mana.consume(player, amount)) {
+                                                ctx.getSource().sendFailure(Component.literal("[Renatus] 魔素が足りません"));
+                                                return 0;
+                                            }
+                                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "[Renatus] 魔素を " + amount + " 消費しました"), false);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("fill")
+                                .executes(ctx -> {
+                                    Mana.fill(ctx.getSource().getPlayerOrException());
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 魔素を満タンにしました"), false);
+                                    return 1;
+                                })))
+
                 .then(Commands.literal("rank")
                         .then(Commands.literal("set")
                                 .then(Commands.argument("value", IntegerArgumentType.integer(0))
@@ -186,7 +209,8 @@ public class RenatusCommands {
                 + "― 肉体 ―\n"
                 + "  種族: " + p.body().race().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
                 + "  EP: " + p.body().ep() + "\n"
-                + "  現在の魔素量: " + p.body().currentMana() + "\n"
+                + "  魔素: " + String.format("%.1f", p.body().currentMana()) + " / " + String.format("%.1f", Mana.max(player))
+                + "（毎秒 +" + String.format("%.1f", Mana.regen(player)) + "）\n"
                 + "― 魂 ―\n"
                 + "  職業: " + p.soul().job().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
                 + "  格: " + p.soul().rank() + "\n"

@@ -2,6 +2,7 @@ package io.github.seel110.profile;
 
 import io.github.seel110.Renatus;
 import io.github.seel110.network.RenatusNetwork;
+import io.github.seel110.stats.Mana;
 import io.github.seel110.stats.RenatusStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,6 +63,7 @@ public final class Profiles {
             RenatusStats.apply(player);
             player.setHealth(player.getMaxHealth());
             sync(player);
+            Mana.fill(player);
         }
     }
 
