@@ -11,6 +11,9 @@ import io.github.seel110.job.JobTree;
 import io.github.seel110.race.Evolutions;
 import io.github.seel110.race.RaceStats;
 import io.github.seel110.network.RenatusNetwork;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.SkillEvents;
+import io.github.seel110.skill.Skills;
 import io.github.seel110.stats.Mana;
 import io.github.seel110.Renatus;
 import io.github.seel110.profile.PlayerProfile;
@@ -44,7 +47,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus mana use <量> / fill     魔素を消費する／満タンにする
  * /renatus debug damage            ダメージの内訳をチャットに出す（切り替え）
  * /renatus rank set <値>           格を設定
- * /renatus skill add <id>          スキルを追加
+ * /renatus skill add <id>          スキルを追加（定義のあるスキルは「世界の声」つき）
+ * /renatus counter add <key> <量>  経験の記録を加える（例："damage_taken.physical"）
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
  * /renatus select                  選択画面を開く（種族が未選択のときだけ確定できる）
  * /renatus reset                   データを全消去
@@ -217,11 +221,30 @@ public class RenatusCommands {
                 .then(Commands.literal("skill")
                         .then(Commands.literal("add")
                                 .then(Commands.argument("id", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                                Skills.all().stream().map(Skill::id).toList(), builder))
                                         .executes(ctx -> {
                                             ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                            if (Skills.get(id).isPresent()) {
+                                                SkillEvents.grant(player, Skills.get(id).get());
+                                                return 1;
+                                            }
                                             return edit(ctx.getSource(), p -> p.withSkill(id),
-                                                    "スキル " + id + " を追加しました");
+                                                    "スキル " + id + " を追加しました（効果の定義はまだありません）");
                                         }))))
+
+                .then(Commands.literal("counter")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("key", StringArgumentType.string())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                                .executes(ctx -> {
+                                                    String key = StringArgumentType.getString(ctx, "key");
+                                                    int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                                                    return edit(ctx.getSource(),
+                                                            p -> p.withSoul(p.soul().withCounterAdded(key, amount)),
+                                                            "記録 " + key + " に " + amount + " 加えました");
+                                                })))))
 
                 .then(Commands.literal("reincarnate")
                         .executes(ctx -> {
@@ -272,7 +295,13 @@ public class RenatusCommands {
                 + "  スキルポイント: " + p.soul().job().map(id -> String.valueOf(p.soul().skillPointsIn(id))).orElse("-") + "\n"
                 + "  習得済みの技能: " + p.soul().job().map(id -> p.soul().learnedIn(id).toString()).orElse("（なし）") + "\n"
                 + "― スキル ―\n"
-                + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().toString());
+                + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().stream()
+                        .map(id -> Skills.get(id).map(sk -> "[" + sk.rarity().label + "]").orElse("") + id)
+                        .collect(java.util.stream.Collectors.joining(", "))) + "\n"
+                + "― 経験の記録 ―\n"
+                + "  " + (p.soul().counters().isEmpty() ? "（なし）" : p.soul().counters().entrySet().stream()
+                        .map(e -> e.getKey() + "=" + String.format("%.0f", e.getValue()))
+                        .collect(java.util.stream.Collectors.joining(", ")));
         source.sendSuccess(() -> Component.literal(text), false);
         return 1;
     }

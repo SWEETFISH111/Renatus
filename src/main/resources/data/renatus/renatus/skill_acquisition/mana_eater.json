@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:mana_eater",
+  "requirements": [
+    {
+      "type": "level",
+      "min": 20
+    },
+    {
+      "type": "counter",
+      "key": "kills",
+      "min": 300
+    }
+  ]
+}

@@ -58,5 +58,11 @@
   "key.renatus.skill_3": "Skill 3",
   "key.renatus.skill_4": "Skill 4",
   "race.renatus.hobgoblin": "Hobgoblin",
-  "key.renatus.open_status": "Open Status"
+  "key.renatus.open_status": "Open Status",
+  "skill.renatus.bulwark": "Bulwark",
+  "skill.renatus.flame_lord": "Flame Lord",
+  "skill.renatus.mana_eater": "Mana Eater",
+  "counter.renatus.kills": "Kills",
+  "counter.renatus.damage_taken.physical": "Physical damage taken",
+  "counter.renatus.damage_taken.fire": "Fire damage taken"
 }

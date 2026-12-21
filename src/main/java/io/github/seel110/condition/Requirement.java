@@ -25,20 +25,23 @@ import java.util.Optional;
  * { "type": "skill", "skill": "renatus:slash" }                        そのスキルを持っている
  * { "type": "attribute", "attribute": "renatus:magic_power", "min": 1.5 }  ステータスが一定以上
  * { "type": "job_nodes", "job": "renatus:swordsman", "min": 3 }        その職業のツリーで3マス以上習得
+ * { "type": "counter", "key": "damage_taken.physical", "min": 500 }    魂に刻まれた経験の記録が一定以上（Counters）
  * </pre>
  */
 public record Requirement(Type type,
                           Optional<Double> min,
                           Optional<ResourceLocation> skill,
                           Optional<ResourceLocation> attribute,
-                          Optional<ResourceLocation> job) {
+                          Optional<ResourceLocation> job,
+                          Optional<String> key) {
 
     public static final Codec<Requirement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Type.CODEC.fieldOf("type").forGetter(Requirement::type),
             Codec.DOUBLE.optionalFieldOf("min").forGetter(Requirement::min),
             ResourceLocation.CODEC.optionalFieldOf("skill").forGetter(Requirement::skill),
             ResourceLocation.CODEC.optionalFieldOf("attribute").forGetter(Requirement::attribute),
-            ResourceLocation.CODEC.optionalFieldOf("job").forGetter(Requirement::job)
+            ResourceLocation.CODEC.optionalFieldOf("job").forGetter(Requirement::job),
+            Codec.STRING.optionalFieldOf("key").forGetter(Requirement::key)
     ).apply(instance, Requirement::new));
 
     public enum Type implements StringRepresentable {
@@ -47,7 +50,8 @@ public record Requirement(Type type,
         REINCARNATIONS("reincarnations"),
         SKILL("skill"),
         ATTRIBUTE("attribute"),
-        JOB_NODES("job_nodes");
+        JOB_NODES("job_nodes"),
+        COUNTER("counter");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -80,6 +84,7 @@ public record Requirement(Type type,
                 return instance != null && instance.getValue() >= minValue();
             }).orElse(false);
             case JOB_NODES -> job.map(id -> profile.soul().learnedIn(id).size() >= minValue()).orElse(false);
+            case COUNTER -> key.map(k -> profile.soul().counter(k) >= minValue()).orElse(false);
         };
     }
 
@@ -100,6 +105,8 @@ public record Requirement(Type type,
             case JOB_NODES -> Component.literal("職業「").append(job.map(id ->
                     (Component) Component.translatable("job." + id.getNamespace() + "." + id.getPath()))
                     .orElse(Component.literal("?"))).append("」の技能を " + number + " 個以上習得");
+            case COUNTER -> Component.translatable("counter.renatus." + key.orElse("?"))
+                    .append(" " + number + " 以上");
         };
     }
 

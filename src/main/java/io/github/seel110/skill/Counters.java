@@ -1,0 +1,21 @@
+package io.github.seel110.skill;
+
+import io.github.seel110.resistance.ResistanceType;
+
+/**
+ * 魂に刻まれる経験の記録（SoulData#counters）のキー。スキル獲得の条件（"type": "counter"）で使う。
+ *
+ * - kills：倒した生き物の数
+ * - damage_taken.physical など：その属性で受けたダメージの累計（耐性で減らした後）
+ */
+public final class Counters {
+
+    public static final String KILLS = "kills";
+
+    private Counters() {
+    }
+
+    public static String damageTaken(ResistanceType type) {
+        return "damage_taken." + type.id();
+    }
+}

@@ -75,11 +75,18 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
 
     /**
      * 転生：肉体をまっさらにし、魂の転生回数を1増やす。
-     * スキルは、スキルの定義ができるまでは「全部残す」。定義ができたら、肉体に付くスキルだけを外す処理をここに足す。
      * 職業のスキルツリーで覚えたスキルは魂に付く扱い。転生しても、職業を変えても使える（ちびちゃんの決定）。
      * スキルバーの割り当ても残す。
      */
     public PlayerProfile reincarnate() {
-        return new PlayerProfile(BodyData.EMPTY, soul.withOneMoreReincarnation(), skills, skillBar);
+        // 肉体に付くスキルは転生で消える。魂に付くスキル（職業・ユニーク・アルティメット）は残る
+        List<ResourceLocation> kept = skills.stream()
+                .filter(id -> io.github.seel110.skill.Skills.get(id)
+                        .map(skill -> skill.binding() == io.github.seel110.skill.Skill.Binding.SOUL)
+                        .orElse(true))
+                .toList();
+        Map<String, ResourceLocation> bar = new HashMap<>(skillBar);
+        bar.values().removeIf(id -> !kept.contains(id));
+        return new PlayerProfile(BodyData.EMPTY, soul.withOneMoreReincarnation(), kept, Map.copyOf(bar));
     }
 }

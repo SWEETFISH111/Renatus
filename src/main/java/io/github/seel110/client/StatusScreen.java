@@ -9,6 +9,8 @@ import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.race.Evolution;
 import io.github.seel110.race.Race;
 import io.github.seel110.race.RaceStats;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.Skills;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -148,6 +150,25 @@ public class StatusScreen extends Screen {
             graphics.drawString(font, Component.translatable(entry.getKey().value().getDescriptionId())
                     .append("：" + value + "（" + points + "pt, 1ptで+" + trim(entry.getValue()) + "）"), x, y, 0xE0E0E0);
             y += ROW;
+        }
+
+        // ===== 左下：所持スキル =====
+        y += 6;
+        graphics.drawString(font, Component.literal("所持スキル"), x, y, 0xFFD080);
+        y += 12;
+        if (profile().skills().isEmpty()) {
+            graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
+        }
+        for (ResourceLocation skillId : profile().skills()) {
+            Optional<Skill> skill = Skills.get(skillId);
+            Component name = Component.translatable("skill." + skillId.getNamespace() + "." + skillId.getPath());
+            if (skill.isPresent()) {
+                graphics.drawString(font, Component.literal("[" + skill.get().rarity().label + "] ")
+                        .append(name).append(skill.get().isPassive() ? "（パッシブ）" : ""), x, y, skill.get().rarity().color);
+            } else {
+                graphics.drawString(font, name, x, y, 0xA0A0A0);
+            }
+            y += 11;
         }
 
         // ===== 右：進化 =====

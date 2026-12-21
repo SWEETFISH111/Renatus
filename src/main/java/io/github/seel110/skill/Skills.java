@@ -1,6 +1,7 @@
 package io.github.seel110.skill;
 
 import io.github.seel110.Renatus;
+import io.github.seel110.resistance.ResistanceType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -101,4 +102,19 @@ public final class Skills {
     /** しゃがみながら斧で原木を壊すと、つながった原木をまとめて切り倒す。1本ごとに魔素を消費（TreeFellerEvents） */
     public static final Skill TREE_FELLER = register(new Skill(id("tree_feller"), 1, 0, true) {
     });
+
+    // ===== ユニークスキル（仮。獲得条件は data/renatus/renatus/skill_acquisition/） =====
+
+    /** 堅牢者：物理の壁を7へ。物理耐性を最低4に保証する。攻撃を受け続けた者の魂に刻まれる */
+    public static final Skill BULWARK = register(new Skill(id("bulwark"), 0, 0, true) {
+    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.PHYSICAL, ResistanceType.PAIN)
+            .floor(ResistanceType.PHYSICAL, 4).floor(ResistanceType.PAIN, 4));
+
+    /** 灼熱の主：火の壁を7へ。火耐性を最低5に保証する。炎に焼かれ続けた者の魂に刻まれる */
+    public static final Skill FLAME_LORD = register(new Skill(id("flame_lord"), 0, 0, true) {
+    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.FIRE).floor(ResistanceType.FIRE, 5));
+
+    /** 魔素喰らい：精神の壁を7へ。倒した相手の魔素（最大HPの半分）を吸収する（SkillEvents） */
+    public static final Skill MANA_EATER = register(new Skill(id("mana_eater"), 0, 0, true) {
+    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
 }

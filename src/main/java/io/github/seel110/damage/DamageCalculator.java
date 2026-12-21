@@ -4,6 +4,8 @@ import io.github.seel110.RenatusAttributes;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.race.RenatusRegistries;
 import io.github.seel110.resistance.ResistanceType;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.Skills;
 import io.github.seel110.stats.Mana;
 import net.minecraft.core.Registry;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,7 +23,7 @@ import java.util.Map;
  *
  * 耐性を求めるときに入るもの：
  * - 壁（関連スキルによる上限）：スキルなし→3、関連ユニーク→7、関連アルティメット→10
- *   ※ユニーク・アルティメットスキルはまだないので、今は全員3が上限
+ * - スキルによる保証：特定のスキルがあれば、壁や種族に関係なくその段階以上になる
  * - 下限のある属性（空間4・魂8）：下限未満のプラスの耐性は「持っていない」扱い
  * - 魔素枯渇：魔素の最大量を持つ者が魔素0なら、耐性を2段階下げる
  */
@@ -73,7 +75,7 @@ public final class DamageCalculator {
                 .orElse(DamageProfile.DEFAULT);
     }
 
-    /** 実効の耐性：Attribute → 下限 → 壁 → 魔素枯渇 の順に当てる */
+    /** 実効の耐性：Attribute → 下限 → 壁 → スキルによる保証 → 魔素枯渇 の順に当てる */
     public static int effectiveResistance(LivingEntity target, ResistanceType type) {
         AttributeInstance instance = target.getAttribute(RenatusAttributes.RESISTANCES.get(type));
         int raw = instance == null ? 0 : (int) Math.floor(instance.getValue());
@@ -84,6 +86,8 @@ public final class DamageCalculator {
         }
         // 壁：関連スキルがなければ3まで（職業・種族の分も含めて頭打ち）
         int resist = Math.min(raw, wall(target, type));
+        // スキルによる保証（例：物理耐性を最低4に）
+        resist = Math.max(resist, floor(target, type));
         // 魔素枯渇
         if (isDepleted(target)) {
             resist -= DEPLETION_PENALTY;
@@ -91,9 +95,33 @@ public final class DamageCalculator {
         return Math.max(-3, resist);
     }
 
-    /** 壁の高さ。ユニーク・アルティメットスキルができたら、関連スキルを見て7や10を返す */
+    /** 壁の高さ：関連するユニークスキルがあれば7、アルティメットスキルがあれば10 */
     public static int wall(LivingEntity target, ResistanceType type) {
-        return WALL_COMMON;
+        int wall = WALL_COMMON;
+        for (Skill skill : skillsOf(target)) {
+            wall = Math.max(wall, skill.wallFor(type));
+        }
+        return wall;
+    }
+
+    /** スキルによる耐性の保証（いちばん高いもの） */
+    public static int floor(LivingEntity target, ResistanceType type) {
+        int floor = 0;
+        for (Skill skill : skillsOf(target)) {
+            floor = Math.max(floor, skill.floorFor(type));
+        }
+        return floor;
+    }
+
+    private static List<Skill> skillsOf(LivingEntity target) {
+        if (!target.hasData(RenatusAttachments.PROFILE)) {
+            return List.of();
+        }
+        List<Skill> list = new ArrayList<>();
+        for (var id : target.getData(RenatusAttachments.PROFILE).skills()) {
+            Skills.get(id).ifPresent(list::add);
+        }
+        return list;
     }
 
     private static boolean isDepleted(LivingEntity target) {

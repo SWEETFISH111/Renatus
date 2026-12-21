@@ -50,5 +50,11 @@
   "key.renatus.skill_3": "スキル3",
   "key.renatus.skill_4": "スキル4",
   "race.renatus.hobgoblin": "ホブゴブリン",
-  "key.renatus.open_status": "ステータス画面を開く"
+  "key.renatus.open_status": "ステータス画面を開く",
+  "skill.renatus.bulwark": "堅牢者",
+  "skill.renatus.flame_lord": "灼熱の主",
+  "skill.renatus.mana_eater": "魔素喰らい",
+  "counter.renatus.kills": "倒した数",
+  "counter.renatus.damage_taken.physical": "受けた物理ダメージの累計",
+  "counter.renatus.damage_taken.fire": "受けた火ダメージの累計"
 }

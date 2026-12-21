@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:bulwark",
+  "requirements": [
+    {
+      "type": "level",
+      "min": 15
+    },
+    {
+      "type": "counter",
+      "key": "damage_taken.physical",
+      "min": 500
+    }
+  ]
+}
