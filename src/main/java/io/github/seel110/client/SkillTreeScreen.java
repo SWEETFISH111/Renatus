@@ -205,10 +205,18 @@ public class SkillTreeScreen extends Screen {
         }
         if (hoveredSkill != null) {
             ResourceLocation id = hoveredSkill.id();
-            graphics.renderComponentTooltip(font, List.of(
-                    Component.translatable("skill." + id.getNamespace() + "." + id.getPath()),
-                    Component.literal("魔素：" + signedless(hoveredSkill.manaCost())
-                            + "　再使用：" + (hoveredSkill.cooldownTicks() / 20.0) + "秒")), mouseX, mouseY);
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("skill." + id.getNamespace() + "." + id.getPath()));
+            lines.add(Component.literal("魔素：" + signedless(hoveredSkill.manaCost())
+                    + "　再使用：" + (hoveredSkill.cooldownTicks() / 20.0) + "秒"));
+            if (hoveredSkill.baseCastTicks() > 0) {
+                lines.add(Component.literal("詠唱：" + String.format("%.1f", hoveredSkill.castTicks(minecraft.player) / 20.0) + "秒"
+                        + (hoveredSkill.isMagical() ? "（魔力で短縮）" : "")));
+            }
+            if (hoveredSkill.isMagical()) {
+                lines.add(Component.literal("魔法系：威力 ×" + String.format("%.2f", hoveredSkill.power(minecraft.player))));
+            }
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 

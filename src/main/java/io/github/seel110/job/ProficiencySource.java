@@ -22,6 +22,7 @@ import java.util.Optional;
  * { "action": "kill", "entities": "#renatus:animals", "amount": 5 }        動物を倒す
  * { "action": "break", "blocks": "#minecraft:logs", "amount": 2 }          原木を壊す
  * { "action": "use", "items": "#renatus:staves", "amount": 1 }             杖を使う（右クリック）
+ * { "action": "cast", "amount": 5 }                                       魔法系スキルを発動する
  * </pre>
  *
  * items / entities / blocks は省略でき、省略したものは「何でもよい」として扱う。
@@ -51,7 +52,8 @@ public record ProficiencySource(Action action,
         ATTACK("attack"),
         KILL("kill"),
         BREAK("break"),
-        USE("use");
+        USE("use"),
+        CAST("cast");
 
         public static final Codec<Action> CODEC = StringRepresentable.fromEnum(Action::values);
 

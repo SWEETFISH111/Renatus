@@ -1,8 +1,10 @@
 package io.github.seel110.skill;
 
+import io.github.seel110.RenatusAttributes;
 import io.github.seel110.resistance.ResistanceType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -22,6 +24,10 @@ import java.util.Set;
  * - ユニークスキルは、関連する属性（related）の壁を3 → 7に上げる
  * - アルティメットスキルは、関連する属性の壁を10に上げる
  * - さらに、耐性の段階を一定以上に保証できる（floor）。例：物理耐性を最低4にする
+ *
+ * 魔法系のスキル（magical）と魔力（設計メモ：魔力は出力と発動までの時間に影響）：
+ * - 威力 × 魔力
+ * - 詠唱時間 ÷ 魔力（魔力2なら半分）。詠唱中にダメージを受けると中断される
  */
 public abstract class Skill {
 
@@ -61,6 +67,8 @@ public abstract class Skill {
     private Binding binding = Binding.SOUL;
     private final Set<ResistanceType> related = EnumSet.noneOf(ResistanceType.class);
     private final Map<ResistanceType, Integer> floors = new EnumMap<>(ResistanceType.class);
+    private int castTicks = 0;
+    private boolean magical = false;
 
     protected Skill(ResourceLocation id, double manaCost, int cooldownTicks, boolean passive) {
         this.id = id;
@@ -93,6 +101,18 @@ public abstract class Skill {
         return this;
     }
 
+    /** 詠唱時間（tick。魔力1のとき）。0なら即発動 */
+    public Skill cast(int ticks) {
+        this.castTicks = ticks;
+        return this;
+    }
+
+    /** 魔法系のスキルにする（威力と詠唱時間が魔力の影響を受ける） */
+    public Skill magical() {
+        this.magical = true;
+        return this;
+    }
+
     // ===== 読み取り =====
 
     public ResourceLocation id() {
@@ -119,6 +139,36 @@ public abstract class Skill {
 
     public Binding binding() {
         return binding;
+    }
+
+    public boolean isMagical() {
+        return magical;
+    }
+
+    /** 魔力1のときの詠唱時間 */
+    public int baseCastTicks() {
+        return castTicks;
+    }
+
+    /** 魔力を反映した詠唱時間（魔法系だけ短くなる） */
+    public int castTicks(LivingEntity caster) {
+        if (castTicks <= 0) {
+            return 0;
+        }
+        if (!magical) {
+            return castTicks;
+        }
+        return (int) Math.round(castTicks / Math.max(0.1, magicPower(caster)));
+    }
+
+    /** 威力の倍率（魔法系なら魔力、そうでなければ1） */
+    public double power(LivingEntity caster) {
+        return magical ? magicPower(caster) : 1.0;
+    }
+
+    public static double magicPower(LivingEntity entity) {
+        var instance = entity.getAttribute(RenatusAttributes.MAGIC_POWER);
+        return instance == null ? 1.0 : instance.getValue();
     }
 
     /** この属性の壁をいくつまで上げるか（関係なければ0） */

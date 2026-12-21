@@ -69,7 +69,7 @@ public final class Skills {
     });
 
     // ===== 魔術師：火球 =====
-    /** 視線の方向に小さな火球を放つ */
+    /** 視線の方向に小さな火球を放つ。魔法系：1秒の詠唱（魔力で短縮）、威力×魔力 */
     public static final Skill FIRE_BOLT = register(new Skill(id("fire_bolt"), 8, 30, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -77,26 +77,29 @@ public final class Skills {
             Vec3 look = player.getLookAngle();
             SmallFireball fireball = new SmallFireball(level, player, look.normalize());
             fireball.setPos(player.getX() + look.x, player.getEyeY() - 0.1 + look.y, player.getZ() + look.z);
+            SkillPower.mark(fireball, power(player));
             level.addFreshEntity(fireball);
             level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0f, 1.2f);
             return true;
         }
-    });
+    }.magical().cast(20));
 
     // ===== 狩人：追跡 =====
-    /** 周囲32ブロックの生き物を10秒間発光させ、壁越しに見えるようにする */
+    /** 周囲の生き物を発光させ、壁越しに見えるようにする。魔法系：範囲と時間が魔力で伸びる、0.5秒の詠唱 */
     public static final Skill TRACKING = register(new Skill(id("tracking"), 10, 400, false) {
         @Override
         public boolean activate(ServerPlayer player) {
             ServerLevel level = player.serverLevel();
-            AABB area = player.getBoundingBox().inflate(32);
+            double power = power(player);
+            AABB area = player.getBoundingBox().inflate(32 * Math.sqrt(power));
+            int duration = (int) Math.round(200 * power);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.isAlive())) {
-                target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, false, false));
+                target.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 0, false, false));
             }
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.8f);
             return true;
         }
-    });
+    }.magical().cast(10));
 
     // ===== 木こり：一括伐採（パッシブ） =====
     /** しゃがみながら斧で原木を壊すと、つながった原木をまとめて切り倒す。1本ごとに魔素を消費（TreeFellerEvents） */

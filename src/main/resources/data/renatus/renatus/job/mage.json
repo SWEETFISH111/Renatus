@@ -5,6 +5,10 @@
       "action": "use",
       "items": "#renatus:staves",
       "amount": 1
+    },
+    {
+      "action": "cast",
+      "amount": 5
     }
   ],
   "nodes": {

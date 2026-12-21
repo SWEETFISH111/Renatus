@@ -34,6 +34,8 @@ public final class RenatusNetwork {
                 LearnNodePayload::handleOnServer);
         registrar.playToClient(SkillCooldownPayload.TYPE, SkillCooldownPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.skillCooldown(payload));
+        registrar.playToClient(CastPayload.TYPE, CastPayload.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.cast(payload));
         registrar.playToServer(SkillPayloads.UseSkill.TYPE, SkillPayloads.UseSkill.STREAM_CODEC,
                 SkillPayloads.UseSkill::handleOnServer);
         registrar.playToServer(SkillPayloads.AssignSkill.TYPE, SkillPayloads.AssignSkill.STREAM_CODEC,

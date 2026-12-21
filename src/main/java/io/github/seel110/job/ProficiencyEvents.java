@@ -72,6 +72,12 @@ public final class ProficiencyEvents {
         }
     }
 
+    /** 魔法系スキルを発動した（SkillActions から呼ばれる） */
+    public static void onCast(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        gain(player, ProficiencySource.Action.CAST, source -> source.matches(held, Optional.empty()));
+    }
+
     private static Holder<EntityType<?>> entityHolder(LivingEntity entity) {
         return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType());
     }

@@ -1,6 +1,7 @@
 package io.github.seel110.damage;
 
 import io.github.seel110.Renatus;
+import io.github.seel110.skill.SkillPower;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +47,11 @@ public final class DamageEvents {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide() || event.getSource().is(BYPASSES_RESISTANCE)) {
             return;
+        }
+        // 魔法系スキルで撃ったもの（火球など）は、撃ったときの魔力を威力に掛ける
+        double power = SkillPower.of(event.getSource().getDirectEntity());
+        if (power != 1.0) {
+            event.setAmount((float) (event.getAmount() * power));
         }
         float before = event.getAmount();
         DamageCalculator.Result result = DamageCalculator.compute(target, event.getSource(), before);

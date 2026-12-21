@@ -190,6 +190,7 @@ public class SelectionScreen extends Screen {
             case KILL -> "倒す";
             case BREAK -> "ブロックを壊す";
             case USE -> "アイテムを使う";
+            case CAST -> "魔法系スキルを発動する";
         };
         StringBuilder sb = new StringBuilder();
         source.items().ifPresent(items -> sb.append(holderSetName(items)).append("で"));

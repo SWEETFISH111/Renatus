@@ -1,5 +1,6 @@
 package io.github.seel110.client;
 
+import io.github.seel110.network.CastPayload;
 import io.github.seel110.network.SkillCooldownPayload;
 import net.minecraft.client.Minecraft;
 
@@ -14,6 +15,10 @@ public final class ClientPayloadHandler {
 
     public static void openSelection() {
         Minecraft.getInstance().setScreen(new SelectionScreen());
+    }
+
+    public static void cast(CastPayload payload) {
+        CastHud.onCast(payload.skill(), payload.ticks());
     }
 
     public static void skillCooldown(SkillCooldownPayload payload) {
