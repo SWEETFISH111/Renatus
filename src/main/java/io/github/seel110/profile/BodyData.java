@@ -16,14 +16,14 @@ import java.util.Optional;
  * @param ep          このModにおける経験値の累計。レベルはここから計算する（EpLevels）
  * @param currentMana 現在の魔素量
  * @param allocated   自分で振り分けたポイント（AttributeのID → 振ったポイント数）。上位の種族ほど振れるポイントが増える
- * @param pathTypes   この肉体の「型」：対立する職業の系統ごとに、この人生で選んだ職業（系統ID → 職業ID）。
+ * @param pathTypes   この肉体の「型」：軸ごとに、この人生で定まった側（軸ID → 側。例：physique → sturdy）。
  *                    転生すると空に戻り、選び直せる（ちびちゃんの決定）
  */
 public record BodyData(Optional<ResourceLocation> race,
                        long ep,
                        double currentMana,
                        Map<ResourceLocation, Integer> allocated,
-                       Map<ResourceLocation, ResourceLocation> pathTypes) {
+                       Map<ResourceLocation, String> pathTypes) {
 
     public static final BodyData EMPTY = new BodyData(Optional.empty(), 0L, 0.0, Map.of(), Map.of());
 
@@ -33,8 +33,8 @@ public record BodyData(Optional<ResourceLocation> race,
             Codec.DOUBLE.optionalFieldOf("current_mana", 0.0).forGetter(BodyData::currentMana),
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.INT)
                     .optionalFieldOf("allocated", Map.of()).forGetter(BodyData::allocated),
-            Codec.unboundedMap(ResourceLocation.CODEC, ResourceLocation.CODEC)
-                    .optionalFieldOf("path_types", Map.of()).forGetter(BodyData::pathTypes)
+            Codec.unboundedMap(ResourceLocation.CODEC, Codec.STRING)
+                    .optionalFieldOf("body_types", Map.of()).forGetter(BodyData::pathTypes)
     ).apply(instance, BodyData::new));
 
     public BodyData withRace(ResourceLocation newRace) {
@@ -66,10 +66,10 @@ public record BodyData(Optional<ResourceLocation> race,
         return new BodyData(race, ep, currentMana, Map.copyOf(map), pathTypes);
     }
 
-    /** この人生で、その系統の型を決める */
-    public BodyData withPathType(ResourceLocation group, ResourceLocation job) {
-        Map<ResourceLocation, ResourceLocation> map = new HashMap<>(pathTypes);
-        map.put(group, job);
+    /** この人生で、その軸の型を決める */
+    public BodyData withPathType(ResourceLocation axis, String side) {
+        Map<ResourceLocation, String> map = new HashMap<>(pathTypes);
+        map.put(axis, side);
         return new BodyData(race, ep, currentMana, allocated, Map.copyOf(map));
     }
 }

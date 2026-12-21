@@ -161,7 +161,7 @@ public final class Skills {
     }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
 
     /**
-     * ボディチェンジ（ユニーク）：一時的に肉体を作り替え、同じ系統の別の型になる（30秒）。
+     * ボディチェンジ（ユニーク）：一時的に肉体を反対側の型に作り替える（30秒。例：剛健 → 流麗）。
      * 切り替え中は、元の型の職業が眠る。魔法系：1秒の詠唱
      */
     public static final Skill BODY_CHANGE = register(new Skill(id("body_change"), 30, 1200, false) {

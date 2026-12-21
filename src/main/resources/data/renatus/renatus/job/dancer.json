@@ -1,0 +1,53 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "attack",
+      "amount": 1
+    },
+    {
+      "action": "kill",
+      "amount": 5
+    }
+  ],
+  "nodes": {
+    "light_step": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.01
+      },
+      "x": 0,
+      "y": 0
+    },
+    "grace": {
+      "requires": [
+        "light_step"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.3
+      },
+      "x": -1,
+      "y": 1
+    },
+    "soft_landing": {
+      "requires": [
+        "light_step"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.safe_fall_distance": 2,
+        "minecraft:generic.jump_strength": 0.05
+      },
+      "resistances": {
+        "pain": 1
+      },
+      "x": 1,
+      "y": 1
+    }
+  },
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "graceful"
+  }
+}

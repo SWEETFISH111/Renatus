@@ -69,5 +69,8 @@
       "y": 1
     }
   },
-  "exclusive_group": "renatus:blade_path"
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "sturdy"
+  }
 }

@@ -85,6 +85,16 @@
   "job.renatus.magic_swordsman.node.mana_armor": "魔素の鎧",
   "job.renatus.magic_swordsman.node.twin_flow": "双流",
   "skill.renatus.flame_slash": "炎斬",
-  "group.renatus.blade_path": "剣の道",
-  "skill.renatus.body_change": "ボディチェンジ"
+  "skill.renatus.body_change": "ボディチェンジ",
+  "job.renatus.dancer": "踊り子",
+  "job.renatus.blade_dancer": "剣舞姫",
+  "job.renatus.dancer.node.light_step": "軽やかな足取り",
+  "job.renatus.dancer.node.grace": "優雅",
+  "job.renatus.dancer.node.soft_landing": "羽の着地",
+  "job.renatus.blade_dancer.node.sword_dance": "剣舞",
+  "job.renatus.blade_dancer.node.veil_step": "薄衣の歩み",
+  "job.renatus.blade_dancer.node.whirling_blade": "旋舞の刃",
+  "axis.renatus.physique": "体つき",
+  "axis.renatus.physique.sturdy": "剛健",
+  "axis.renatus.physique.graceful": "流麗"
 }

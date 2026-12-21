@@ -1,0 +1,78 @@
+{
+  "inherits": [
+    "renatus:dancer",
+    "renatus:swordsman"
+  ],
+  "selectable": false,
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:dancer",
+      "min": 3
+    },
+    {
+      "type": "job_nodes",
+      "job": "renatus:swordsman",
+      "min": 1
+    }
+  ],
+  "proficiency_per_point": 150,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#minecraft:swords",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "items": "#minecraft:swords",
+      "amount": 10
+    }
+  ],
+  "nodes": {
+    "sword_dance": {
+      "requires": [
+        "renatus:dancer/grace",
+        "renatus:swordsman/basic_stance"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.4,
+        "minecraft:generic.movement_speed": 0.015,
+        "renatus:attack_point_physical": 2
+      },
+      "x": 0,
+      "y": 0
+    },
+    "veil_step": {
+      "requires": [
+        "sword_dance"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.01
+      },
+      "resistances": {
+        "pain": 1
+      },
+      "x": -1,
+      "y": 1
+    },
+    "whirling_blade": {
+      "requires": [
+        "sword_dance"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_damage": 0.5
+      },
+      "skill": "renatus:slash",
+      "x": 1,
+      "y": 1
+    }
+  },
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "graceful"
+  }
+}

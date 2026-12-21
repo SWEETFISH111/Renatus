@@ -2,6 +2,7 @@ package io.github.seel110.client;
 
 import io.github.seel110.condition.Requirement;
 import io.github.seel110.job.Job;
+import io.github.seel110.job.BodyType;
 import io.github.seel110.job.PathLocks;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import io.github.seel110.network.ChangeJobPayload;
@@ -92,8 +93,9 @@ public class JobSelectScreen extends Screen {
                     }
                     minecraft.setScreen(new SkillTreeScreen());
                 }, Component.literal("肉体の型が定まります"),
-                        Component.literal("この職業になると、この肉体は「").append(name(target))
-                                .append("」の型に定まります。\nこの人生では、同じ系統の他の道は選べなくなります（転生すると選び直せます）。")));
+                        Component.literal("この職業になると、この肉体は「").append(jobs().flatMap(r -> r.getOptional(target))
+                                        .flatMap(Job::lockingType).map(BodyType::sideName).orElse(Component.empty()))
+                                .append("」の型に定まります。\nこの人生では、反対側の上位職は選べなくなります（転生すると選び直せます）。")));
                 return;
             }
             PacketDistributor.sendToServer(new ChangeJobPayload(target));
@@ -141,13 +143,14 @@ public class JobSelectScreen extends Screen {
         }
         graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
         y += 12;
-        if (job.get().exclusiveGroup().isPresent()) {
-            ResourceLocation group = job.get().exclusiveGroup().get();
-            graphics.drawString(font, Component.literal("系統：").append(Component.translatable(
-                    "group." + group.getNamespace() + "." + group.getPath())).append("（1回の人生で1つだけ）"), x, y, 0xA0D0FF);
+        if (job.get().bodyType().isPresent()) {
+            BodyType type = job.get().bodyType().get();
+            Component line = BodyType.axisName(type.axis()).copy().append("：「").append(type.sideName()).append("」");
+            graphics.drawString(font, job.get().isAdvanced() ? line.copy().append("の肉体が必要") : line.copy().append("（基本の職業なので型は決まらない）"),
+                    x, y, 0xA0D0FF);
             y += 12;
             if (PathLocks.isBlocked(minecraft.player, selected)) {
-                graphics.drawString(font, Component.literal("この人生では選べない（別の型に定まっている）"), x, y, 0xD06060);
+                graphics.drawString(font, Component.literal("この人生では選べない（反対側の型に定まっている）"), x, y, 0xD06060);
                 y += 12;
             }
         }

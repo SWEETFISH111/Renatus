@@ -2,6 +2,7 @@ package io.github.seel110.client;
 
 import io.github.seel110.job.Job;
 import io.github.seel110.job.JobNode;
+import io.github.seel110.job.BodyType;
 import io.github.seel110.job.PathLocks;
 import io.github.seel110.network.LearnNodePayload;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -133,12 +134,12 @@ public class SkillTreeScreen extends Screen {
         graphics.drawCenteredString(font, Component.literal("スキルポイント：" + soul.skillPointsIn(id)
                         + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint()),
                 width / 2, 28, 0xFFFFFF);
-        // 対立する系統の職業なら、この肉体の型を表示
-        job.get().exclusiveGroup().ifPresent(group -> {
-            Optional<ResourceLocation> type = PathLocks.activeType(minecraft.player, group);
-            Component line = Component.literal("系統：").append(Component.translatable("group." + group.getNamespace() + "." + group.getPath()))
-                    .append("　この肉体の型：").append(type.map(t -> (Component) Component.translatable(
-                            "job." + t.getNamespace() + "." + t.getPath())).orElse(Component.literal("未定")));
+        // 型を持つ上位職なら、求める型とこの肉体の型を表示
+        job.get().lockingType().ifPresent(type -> {
+            Optional<String> side = PathLocks.activeSide(minecraft.player, type.axis());
+            Component line = BodyType.axisName(type.axis()).copy().append("：この職業は「").append(type.sideName())
+                    .append("」　この肉体は「").append(side.map(s -> BodyType.sideName(type.axis(), s))
+                            .orElse(Component.literal("未定"))).append("」");
             boolean dormant = PathLocks.isDormant(minecraft.player, id);
             graphics.drawCenteredString(font, dormant ? line.copy().append("（この職業の技能は眠っています）") : line,
                     width / 2, 40, dormant ? 0xD06060 : 0xA0D0FF);
@@ -325,15 +326,15 @@ public class SkillTreeScreen extends Screen {
                         ResourceLocation jobId = jobId().orElseThrow();
                         if (PathLocks.wouldLock(minecraft.player, jobId)) {
                             // 対立する系統の職業：この技能を習得すると、この人生の型が決まるので確認する
-                            Component jobName = Component.translatable("job." + jobId.getNamespace() + "." + jobId.getPath());
+                            BodyType type = job.get().lockingType().orElseThrow();
                             minecraft.setScreen(new ConfirmScreen(confirmed -> {
                                 if (confirmed) {
                                     PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
                                 }
                                 minecraft.setScreen(new SkillTreeScreen());
                             }, Component.literal("肉体の型が定まります"),
-                                    Component.literal("この技能を習得すると、この肉体は「").append(jobName)
-                                            .append("」の型に定まります。\nこの人生では、同じ系統の他の道は選べなくなります（転生すると選び直せます）。\n習得しますか？")));
+                                    Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
+                                            .append("」の型に定まります。\nこの人生では、反対側の上位職は眠ったままになり、選べなくなります（転生すると選び直せます）。\n習得しますか？")));
                         } else {
                             PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
                         }

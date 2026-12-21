@@ -93,6 +93,16 @@
   "job.renatus.magic_swordsman.node.mana_armor": "Mana Armor",
   "job.renatus.magic_swordsman.node.twin_flow": "Twin Flow",
   "skill.renatus.flame_slash": "Flame Slash",
-  "group.renatus.blade_path": "Path of the Blade",
-  "skill.renatus.body_change": "Body Change"
+  "skill.renatus.body_change": "Body Change",
+  "job.renatus.dancer": "Dancer",
+  "job.renatus.blade_dancer": "Blade Dancer",
+  "job.renatus.dancer.node.light_step": "Light Step",
+  "job.renatus.dancer.node.grace": "Grace",
+  "job.renatus.dancer.node.soft_landing": "Feather Landing",
+  "job.renatus.blade_dancer.node.sword_dance": "Sword Dance",
+  "job.renatus.blade_dancer.node.veil_step": "Veil Step",
+  "job.renatus.blade_dancer.node.whirling_blade": "Whirling Blade",
+  "axis.renatus.physique": "Physique",
+  "axis.renatus.physique.sturdy": "Sturdy",
+  "axis.renatus.physique.graceful": "Graceful"
 }
