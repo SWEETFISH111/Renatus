@@ -1,0 +1,12 @@
+{
+  "components": {
+    "fire": {
+      "point": 3,
+      "ratio": 0.6
+    },
+    "spirit": {
+      "point": 3,
+      "ratio": 0.4
+    }
+  }
+}

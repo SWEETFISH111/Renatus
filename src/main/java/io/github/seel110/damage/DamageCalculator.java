@@ -7,7 +7,13 @@ import io.github.seel110.resistance.ResistanceType;
 import io.github.seel110.skill.Skill;
 import io.github.seel110.skill.Skills;
 import io.github.seel110.stats.Mana;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.projectile.Snowball;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -15,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * 耐性・攻撃点によるダメージ計算（設計メモ 7章、案B）。
@@ -67,14 +74,58 @@ public final class DamageCalculator {
         };
     }
 
+    /** 雪玉・ソウルファイアなど、バニラでは区別されないダメージに使う配分のID */
+    public static final ResourceLocation SNOWBALL = ResourceLocation.fromNamespaceAndPath(io.github.seel110.Renatus.MODID, "snowball");
+    public static final ResourceLocation SOUL_FIRE = ResourceLocation.fromNamespaceAndPath(io.github.seel110.Renatus.MODID, "soul_fire");
+
+    /** ソウルファイアで燃えているかの印（燃えている間だけ有効） */
+    private static final String SOUL_BURNING = "renatus_soul_burning";
+
     public static DamageProfile profileOf(LivingEntity target, DamageSource source) {
         Registry<DamageProfile> registry = target.registryAccess().registry(RenatusRegistries.DAMAGE_PROFILE).orElse(null);
         if (registry == null) {
             return DamageProfile.DEFAULT;
         }
+        // 雪玉：バニラでは「投げ物」として卵などと同じ扱いなので、ここで水属性に差し替える
+        if (source.getDirectEntity() instanceof Snowball) {
+            Optional<DamageProfile> snowball = registry.getOptional(SNOWBALL);
+            if (snowball.isPresent()) {
+                return snowball.get();
+            }
+        }
+        // ソウルファイア：バニラでは普通の炎と同じ扱いなので、ソウル系の炎に触れていたら火＋精神に差し替える
+        if (isSoulFire(target, source)) {
+            Optional<DamageProfile> soulFire = registry.getOptional(SOUL_FIRE);
+            if (soulFire.isPresent()) {
+                return soulFire.get();
+            }
+        }
         return source.typeHolder().unwrapKey()
                 .flatMap(key -> registry.getOptional(key.location()))
                 .orElse(DamageProfile.DEFAULT);
+    }
+
+    /**
+     * ソウル系の炎によるダメージか。
+     * 炎の中にいるときは足元を見て判定し、その結果を「燃えている間」覚えておく（炎から出たあとの燃焼ダメージ用）。
+     */
+    private static boolean isSoulFire(LivingEntity target, DamageSource source) {
+        boolean inFire = source.is(DamageTypes.IN_FIRE) || source.is(DamageTypes.CAMPFIRE);
+        if (inFire) {
+            BlockPos pos = target.blockPosition();
+            boolean soul = isSoulFireBlock(target.level().getBlockState(pos))
+                    || isSoulFireBlock(target.level().getBlockState(pos.below()));
+            target.getPersistentData().putBoolean(SOUL_BURNING, soul);
+            return soul;
+        }
+        if (source.is(DamageTypes.ON_FIRE)) {
+            return target.getRemainingFireTicks() > 0 && target.getPersistentData().getBoolean(SOUL_BURNING);
+        }
+        return false;
+    }
+
+    private static boolean isSoulFireBlock(BlockState state) {
+        return state.is(Blocks.SOUL_FIRE) || state.is(Blocks.SOUL_CAMPFIRE);
     }
 
     /** 実効の耐性：Attribute → 下限 → 壁 → スキルによる保証 → 魔素枯渇 の順に当てる */
