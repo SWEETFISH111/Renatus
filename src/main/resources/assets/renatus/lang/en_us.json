@@ -116,6 +116,8 @@
   "item.renatus.diamond_knife": "Diamond Knife",
   "item.renatus.wooden_staff": "Wooden Staff",
   "item.renatus.amethyst_staff": "Amethyst Staff",
+  "item.renatus.staff.infuse": "Hold right-click: pour in mana to light it",
+  "item.renatus.staff.training": "Pouring mana trains you as a mage",
   "attribute.renatus.medicine_power": "Medicine Skill",
   "attribute.renatus.surgery_power": "Surgery Skill",
   "key.renatus.open_notebook": "Open Notebook",

@@ -194,6 +194,7 @@ public class SelectionScreen extends Screen {
             case BREAK -> "ブロックを壊す";
             case USE -> "アイテムを使う";
             case CAST -> "魔法系スキルを発動する";
+            case INFUSE -> "魔素を注ぐ（右クリック長押し）";
             case TREAT -> "治療を成功させる（自分でも他人でも）";
         };
         StringBuilder sb = new StringBuilder();

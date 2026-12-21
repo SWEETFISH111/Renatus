@@ -21,7 +21,8 @@ import java.util.Optional;
  * { "action": "attack", "items": "#minecraft:swords", "amount": 1 }        剣で攻撃を当てる
  * { "action": "kill", "entities": "#renatus:animals", "amount": 5 }        動物を倒す
  * { "action": "break", "blocks": "#minecraft:logs", "amount": 2 }          原木を壊す
- * { "action": "use", "items": "#renatus:staves", "amount": 1 }             杖を使う（右クリック）
+ * { "action": "use", "items": ["minecraft:goat_horn"], "amount": 1 }       アイテムを使う（右クリック）
+ * { "action": "infuse", "items": "#renatus:staves", "amount": 1 }          杖に魔素を1注ぐ（魔法を覚えた後は半分のペース）
  * { "action": "cast", "amount": 5 }                                       魔法系スキルを発動する
  * { "action": "treat", "amount": 5 }                                      治療が成功した（自分でも他人でも同じ）
  * </pre>
@@ -55,6 +56,8 @@ public record ProficiencySource(Action action,
         BREAK("break"),
         USE("use"),
         CAST("cast"),
+        /** 杖に魔素を注いだ（StaffItem。右クリック長押し） */
+        INFUSE("infuse"),
         /** 治療が成功した（薬・包帯などの手当て・回復魔法。自分を治しても他人を治しても同じ） */
         TREAT("treat");
 

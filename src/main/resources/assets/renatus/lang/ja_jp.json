@@ -108,6 +108,8 @@
   "item.renatus.diamond_knife": "ダイヤモンドのナイフ",
   "item.renatus.wooden_staff": "木の杖",
   "item.renatus.amethyst_staff": "紫水晶の杖",
+  "item.renatus.staff.infuse": "右クリック長押し：魔素を注いで光らせる",
+  "item.renatus.staff.training": "魔素を注ぐほど、魔術師の修行になる",
   "itemGroup.renatus": "Renatus",
   "attribute.renatus.medicine_power": "薬学の腕",
   "attribute.renatus.surgery_power": "手当ての腕",

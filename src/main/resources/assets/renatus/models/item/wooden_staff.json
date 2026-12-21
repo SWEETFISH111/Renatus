@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld_rod",
   "textures": {
     "layer0": "renatus:item/wooden_staff"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "renatus:lit": 1
+      },
+      "model": "renatus:item/wooden_staff_lit"
+    }
+  ]
 }

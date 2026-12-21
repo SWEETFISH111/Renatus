@@ -2,7 +2,7 @@
   "proficiency_per_point": 100,
   "proficiency": [
     {
-      "action": "use",
+      "action": "infuse",
       "items": "#renatus:staves",
       "amount": 1
     },

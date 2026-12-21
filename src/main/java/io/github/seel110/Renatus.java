@@ -79,6 +79,7 @@ public class Renatus {
         io.github.seel110.item.RenatusItems.init();
         io.github.seel110.medicine.MedicineItems.init();
         ITEMS.register(modEventBus);
+        io.github.seel110.item.RenatusItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.MENUS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);

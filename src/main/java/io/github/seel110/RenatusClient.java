@@ -29,6 +29,22 @@ public class RenatusClient {
         Renatus.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
 
+    /** 杖が光っているかどうかで見た目を変える（モデルの "renatus:lit"） */
+    @SubscribeEvent
+    static void onRegisterItemProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (var staff : java.util.List.of(io.github.seel110.item.RenatusItems.WOODEN_STAFF,
+                    io.github.seel110.item.RenatusItems.AMETHYST_STAFF)) {
+                net.minecraft.client.renderer.item.ItemProperties.register(staff.get(),
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "lit"),
+                        (stack, level, entity, seed) -> {
+                            var current = level != null ? level : Minecraft.getInstance().level;
+                            return current != null && io.github.seel110.item.StaffItem.isLit(stack, current) ? 1.0f : 0.0f;
+                        });
+            }
+        });
+    }
+
     @SubscribeEvent
     static void onRegisterScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(io.github.seel110.medicine.MedicineItems.MEDICINE_TABLE_MENU.get(),
