@@ -36,6 +36,8 @@ public class JobSelectScreen extends Screen {
     private static final int ROW = 22;
 
     private ResourceLocation selected;
+    /** 一覧のスクロール位置（何行目から表示するか） */
+    private int scroll;
 
     public JobSelectScreen() {
         super(Component.literal("職業を変える"));
@@ -47,6 +49,9 @@ public class JobSelectScreen extends Screen {
 
     private List<ResourceLocation> sortedJobs() {
         List<ResourceLocation> ids = new ArrayList<>(jobs().map(Registry::keySet).orElse(java.util.Set.of()));
+        // 上位職は見つけたものだけ（道を究めるうちに見つけるもの）
+        ids.removeIf(id -> jobs().flatMap(r -> r.getOptional(id))
+                .map(job -> !io.github.seel110.job.JobDiscovery.isVisible(minecraft.player, id, job)).orElse(true));
         ids.sort(Comparator.comparing((ResourceLocation id) -> jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false))
                 .thenComparing(ResourceLocation::toString));
         return ids;
@@ -64,7 +69,11 @@ public class JobSelectScreen extends Screen {
     protected void init() {
         int x = width / 2 - 170;
         int y = TOP;
-        for (ResourceLocation id : sortedJobs()) {
+        List<ResourceLocation> all = sortedJobs();
+        int rows = visibleRows();
+        scroll = Math.max(0, Math.min(scroll, all.size() - rows));
+        List<ResourceLocation> shown = all.subList(scroll, Math.min(all.size(), scroll + rows));
+        for (ResourceLocation id : shown) {
             boolean advanced = jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false);
             Component label = Component.literal(id.equals(selected) ? "▶ " : "")
                     .append(name(id))
@@ -111,9 +120,38 @@ public class JobSelectScreen extends Screen {
                 .bounds(width / 2 - 170, height - 40, 60, 20).build());
     }
 
+    /** 「戻る」ボタンに重ならずに並べられる行数 */
+    private int visibleRows() {
+        return Math.max(1, (height - 50 - TOP) / ROW);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int total = sortedJobs().size();
+        int next = Math.max(0, Math.min(scroll - (int) Math.signum(scrollY), total - visibleRows()));
+        if (next != scroll) {
+            scroll = next;
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        // 一覧がはみ出しているときは、スクロールできることを示す
+        int total = sortedJobs().size();
+        int rows = visibleRows();
+        if (total > rows) {
+            int lx = width / 2 - 170 + BUTTON_WIDTH + 4;
+            if (scroll > 0) {
+                graphics.drawString(font, Component.literal("▲"), lx, TOP + 6, 0xFFFFFF);
+            }
+            if (scroll + rows < total) {
+                graphics.drawString(font, Component.literal("▼"), lx, TOP + (rows - 1) * ROW + 6, 0xFFFFFF);
+            }
+        }
         graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
         graphics.drawString(font, Component.literal("職業を変えても、これまでの熟練度・ポイント・技能は職業ごとに残ります"),
                 width / 2 - 170, 26, 0xA0A0A0);
