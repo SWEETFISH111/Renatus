@@ -96,5 +96,18 @@
   "job.renatus.blade_dancer.node.whirling_blade": "旋舞の刃",
   "axis.renatus.physique": "体つき",
   "axis.renatus.physique.sturdy": "剛健",
-  "axis.renatus.physique.graceful": "流麗"
+  "axis.renatus.physique.graceful": "流麗",
+  "ailment.renatus.wound": "負傷",
+  "ailment.renatus.food_poisoning": "食中毒",
+  "ailment.renatus.cold": "風邪",
+  "ailment.renatus.zombie_rot": "屍毒",
+  "ailment.renatus.mana_scar": "魔素回路の損傷",
+  "ailment.renatus.mana_leak": "魔漏症",
+  "ailment.renatus.soul_erosion": "魂の侵蝕",
+  "death.attack.renatus.mana_leak": "%1$sは魔素が尽き、息絶えた",
+  "job.renatus.healer": "治癒師",
+  "job.renatus.healer.node.mana_flow": "魔素の巡り",
+  "job.renatus.healer.node.soothing_hands": "癒しの手",
+  "job.renatus.healer.node.calm_mind": "静かな心",
+  "skill.renatus.heal": "ヒール"
 }

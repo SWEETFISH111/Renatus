@@ -1,0 +1,9 @@
+{
+  "category": "mana",
+  "resistance": "spirit",
+  "attributes": {
+    "renatus:mana_regen": -0.05
+  },
+  "natural_max": 0,
+  "mana_leak_per_day": 2.86
+}

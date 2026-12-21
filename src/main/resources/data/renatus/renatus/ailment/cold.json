@@ -1,0 +1,9 @@
+{
+  "category": "disease",
+  "resistance": "water",
+  "attributes": {
+    "minecraft:generic.movement_speed": -0.003,
+    "renatus:mana_regen": -0.1
+  },
+  "days_per_level": 1.0
+}

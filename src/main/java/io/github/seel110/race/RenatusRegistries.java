@@ -32,6 +32,10 @@ public class RenatusRegistries {
     public static final ResourceKey<Registry<DamageProfile>> DAMAGE_PROFILE =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "damage_profile"));
 
+    /** 不調（負傷・病気・魔素の乱れ・魂の病気）。画面に名前と種類を出すので同期する */
+    public static final ResourceKey<Registry<io.github.seel110.ailment.Ailment>> AILMENT =
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "ailment"));
+
     @SubscribeEvent
     public static void onNewDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
         // 2つ目の引数はクライアントへの同期用。種族選択画面で一覧を出すために同期しておく
@@ -39,5 +43,6 @@ public class RenatusRegistries {
         event.dataPackRegistry(JOB, Job.CODEC, Job.CODEC);
         event.dataPackRegistry(DAMAGE_PROFILE, DamageProfile.CODEC);
         event.dataPackRegistry(SKILL_ACQUISITION, SkillAcquisition.CODEC);
+        event.dataPackRegistry(AILMENT, io.github.seel110.ailment.Ailment.CODEC, io.github.seel110.ailment.Ailment.CODEC);
     }
 }

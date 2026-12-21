@@ -1,0 +1,32 @@
+{
+  "values": {
+    "minecraft:golden_apple": {
+      "points": 4,
+      "categories": [
+        "injury",
+        "disease"
+      ]
+    },
+    "minecraft:enchanted_golden_apple": {
+      "points": 7
+    },
+    "minecraft:golden_carrot": {
+      "points": 2,
+      "categories": [
+        "injury"
+      ]
+    },
+    "minecraft:honey_bottle": {
+      "points": 2,
+      "categories": [
+        "disease"
+      ]
+    },
+    "minecraft:milk_bucket": {
+      "points": 2,
+      "categories": [
+        "disease"
+      ]
+    }
+  }
+}

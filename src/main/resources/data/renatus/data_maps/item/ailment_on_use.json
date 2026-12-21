@@ -1,0 +1,29 @@
+{
+  "values": {
+    "minecraft:rotten_flesh": {
+      "ailment": "renatus:food_poisoning",
+      "severity": 2,
+      "chance": 0.6
+    },
+    "minecraft:spider_eye": {
+      "ailment": "renatus:food_poisoning",
+      "severity": 2,
+      "chance": 0.5
+    },
+    "minecraft:poisonous_potato": {
+      "ailment": "renatus:food_poisoning",
+      "severity": 2,
+      "chance": 0.6
+    },
+    "minecraft:chicken": {
+      "ailment": "renatus:food_poisoning",
+      "severity": 1,
+      "chance": 0.3
+    },
+    "minecraft:pufferfish": {
+      "ailment": "renatus:food_poisoning",
+      "severity": 4,
+      "chance": 1.0
+    }
+  }
+}

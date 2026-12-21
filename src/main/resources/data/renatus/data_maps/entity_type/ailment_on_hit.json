@@ -1,0 +1,24 @@
+{
+  "values": {
+    "minecraft:zombie": {
+      "ailment": "renatus:zombie_rot",
+      "severity": 4,
+      "chance": 0.08
+    },
+    "minecraft:zombie_villager": {
+      "ailment": "renatus:zombie_rot",
+      "severity": 4,
+      "chance": 0.08
+    },
+    "minecraft:husk": {
+      "ailment": "renatus:zombie_rot",
+      "severity": 4,
+      "chance": 0.1
+    },
+    "minecraft:drowned": {
+      "ailment": "renatus:zombie_rot",
+      "severity": 3,
+      "chance": 0.05
+    }
+  }
+}

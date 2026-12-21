@@ -49,6 +49,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加（定義のあるスキルは「世界の声」つき）
  * /renatus counter add <key> <量>  経験の記録を加える（例："damage_taken.physical"）
+ * /renatus ailment add <id> <重さ>  不調にする（耐性を無視）
+ * /renatus ailment treat <治療点> [unique]  治療する（unique を付けると魂の病気にも届く）
+ * /renatus ailment clear           不調をすべて消す
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
  * /renatus select                  選択画面を開く（種族が未選択のときだけ確定できる）
  * /renatus reset                   データを全消去
@@ -246,6 +249,41 @@ public class RenatusCommands {
                                                             "記録 " + key + " に " + amount + " 加えました");
                                                 })))))
 
+                .then(Commands.literal("ailment")
+                        .then(Commands.literal("add")
+                                .then(Commands.argument("id", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                                ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.AILMENT).keySet(), builder))
+                                        .then(Commands.argument("severity", IntegerArgumentType.integer(1, 10))
+                                                .executes(ctx -> {
+                                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                                    ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                                    int severity = IntegerArgumentType.getInteger(ctx, "severity");
+                                                    // デバッグ用：耐性を無視してその重さにする
+                                                    if (ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.AILMENT).getOptional(id).isEmpty()) {
+                                                        ctx.getSource().sendFailure(Component.literal("[Renatus] その不調は存在しません"));
+                                                        return 0;
+                                                    }
+                                                    return edit(ctx.getSource(), p -> {
+                                                        var map = new java.util.HashMap<>(p.ailments());
+                                                        map.put(id, new io.github.seel110.ailment.AilmentInstance(severity, 0L, 0.0));
+                                                        return p.withAilments(map);
+                                                    }, "不調 " + id + "（重さ " + severity + "）にしました");
+                                                }))))
+                        .then(Commands.literal("treat")
+                                .then(Commands.argument("points", IntegerArgumentType.integer(1, 10))
+                                        .executes(ctx -> treat(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "points"),
+                                                io.github.seel110.ailment.Treatment.Rank.COMMON))
+                                        .then(Commands.literal("unique")
+                                                .executes(ctx -> treat(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "points"),
+                                                        io.github.seel110.ailment.Treatment.Rank.UNIQUE)))))
+                        .then(Commands.literal("clear")
+                                .executes(ctx -> {
+                                    io.github.seel110.ailment.Ailments.clear(ctx.getSource().getPlayerOrException());
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 不調をすべて消しました"), false);
+                                    return 1;
+                                })))
+
                 .then(Commands.literal("reincarnate")
                         .executes(ctx -> {
                             int result = edit(ctx.getSource(), PlayerProfile::reincarnate,
@@ -303,6 +341,15 @@ public class RenatusCommands {
                         .map(e -> e.getKey() + "=" + String.format("%.0f", e.getValue()))
                         .collect(java.util.stream.Collectors.joining(", ")));
         source.sendSuccess(() -> Component.literal(text), false);
+        return 1;
+    }
+
+    private static int treat(CommandSourceStack source, int points, io.github.seel110.ailment.Treatment.Rank rank)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        int changed = io.github.seel110.ailment.Ailments.treat(source.getPlayerOrException(),
+                new io.github.seel110.ailment.Treatment(points, rank, java.util.List.of()));
+        source.sendSuccess(() -> Component.literal("[Renatus] 治療点 " + points + "（" + rank.getSerializedName() + "）で "
+                + changed + " 個の不調を治療しました"), false);
         return 1;
     }
 }

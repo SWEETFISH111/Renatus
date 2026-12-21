@@ -3,6 +3,7 @@ package io.github.seel110.skill;
 import io.github.seel110.Renatus;
 import io.github.seel110.resistance.ResistanceType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -177,4 +178,50 @@ public final class Skills {
             return changed;
         }
     }.rarity(Skill.Rarity.UNIQUE).magical().cast(20));
+
+    // ===== 治癒師：ヒール =====
+    /**
+     * 見ている相手（6ブロック以内。いなければ自分）のHPを回復し、不調を治療する。
+     * 魔法系：1秒の詠唱。回復量 4×魔力、治療点 2×魔力（四捨五入）。魂の病気には届かない
+     */
+    public static final Skill HEAL = register(new Skill(id("heal"), 12, 100, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ServerLevel level = player.serverLevel();
+            double power = power(player);
+            LivingEntity target = lookedAt(player, 6.0).orElse(player);
+            target.heal((float) (4 * power));
+            int points = (int) Math.max(1, Math.min(10, Math.round(2 * power)));
+            io.github.seel110.ailment.Ailments.treat(target, new io.github.seel110.ailment.Treatment(points,
+                    io.github.seel110.ailment.Treatment.Rank.COMMON, java.util.List.of(
+                    io.github.seel110.ailment.AilmentCategory.INJURY,
+                    io.github.seel110.ailment.AilmentCategory.DISEASE,
+                    io.github.seel110.ailment.AilmentCategory.MANA)));
+            level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + 1.2, target.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + 1.0, target.getZ(), 12, 0.5, 0.6, 0.5, 0.05);
+            level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.4f);
+            if (target != player) {
+                player.displayClientMessage(Component.literal("ヒール → ").append(target.getDisplayName()), true);
+            }
+            return true;
+        }
+    }.magical().cast(20));
+
+    /** 視線の先にいる生き物（いちばん近いもの） */
+    private static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(range));
+        AABB search = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0);
+        LivingEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (LivingEntity entity : player.serverLevel().getEntitiesOfClass(LivingEntity.class, search,
+                e -> e != player && e.isAlive())) {
+            Optional<Vec3> hit = entity.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (hit.isPresent() && eye.distanceToSqr(hit.get()) < bestDistance) {
+                best = entity;
+                bestDistance = eye.distanceToSqr(hit.get());
+            }
+        }
+        return Optional.ofNullable(best);
+    }
 }

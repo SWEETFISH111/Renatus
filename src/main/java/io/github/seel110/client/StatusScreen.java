@@ -192,6 +192,33 @@ public class StatusScreen extends Screen {
             }
             ey += 26;
         }
+
+        // ===== 右：不調 =====
+        ey += 4;
+        graphics.drawString(font, Component.literal("不調"), ex, ey, 0xFFD080);
+        ey += 14;
+        var ailments = profile().ailments();
+        if (ailments.isEmpty()) {
+            graphics.drawString(font, Component.literal("（なし）"), ex, ey, 0xA0A0A0);
+        }
+        var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
+        for (var entry : ailments.entrySet()) {
+            var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
+            int severity = entry.getValue().severity();
+            int color = ailment.map(a -> a.category().color).orElse(0xFFFFFF);
+            String category = ailment.map(a -> a.category().label).orElse("?");
+            graphics.drawString(font, Component.literal("[" + category + "] ")
+                    .append(io.github.seel110.ailment.Ailments.name(entry.getKey()))
+                    .append("　重さ " + severity), ex, ey, color);
+            ey += 11;
+            boolean natural = ailment.map(a -> a.healsNaturally(severity)).orElse(false);
+            String note = natural ? "  時間で治る" : "  治療が必要";
+            if (ailment.map(a -> a.manaLeakPerDay() > 0).orElse(false)) {
+                note += String.format("　最大魔素 −%.1f（1日 −%.1f）", entry.getValue().drained(), ailment.get().manaLeakPerDay());
+            }
+            graphics.drawString(font, Component.literal(note), ex, ey, natural ? 0xA0A0A0 : 0xD06060);
+            ey += 12;
+        }
     }
 
     private static String trim(double value) {

@@ -1,0 +1,9 @@
+{
+  "category": "injury",
+  "resistance": "pain",
+  "attributes": {
+    "minecraft:generic.max_health": -1,
+    "minecraft:generic.attack_damage": -0.2
+  },
+  "days_per_level": 0.5
+}

@@ -1,0 +1,9 @@
+{
+  "category": "disease",
+  "resistance": "poison",
+  "attributes": {
+    "minecraft:generic.movement_speed": -0.004,
+    "minecraft:generic.attack_damage": -0.3
+  },
+  "days_per_level": 0.5
+}

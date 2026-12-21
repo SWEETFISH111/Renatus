@@ -1,0 +1,9 @@
+{
+  "category": "mana",
+  "resistance": "spirit",
+  "attributes": {
+    "renatus:mana_regen": -0.15,
+    "renatus:magic_power": -0.05
+  },
+  "days_per_level": 1.0
+}

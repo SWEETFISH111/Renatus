@@ -1,0 +1,10 @@
+{
+  "category": "soul",
+  "resistance": "soul",
+  "attributes": {
+    "minecraft:generic.max_health": -1,
+    "renatus:max_mana": -2,
+    "renatus:magic_power": -0.05
+  },
+  "natural_max": 0
+}

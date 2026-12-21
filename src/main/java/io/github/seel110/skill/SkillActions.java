@@ -236,7 +236,8 @@ public final class SkillActions {
 
     /**
      * 肉体の型に合わないスキル（眠った職業のスキル）を使った反動。威力に応じてHPが削れる（HP1は残る）。
-     * 将来：本当に強いスキルなら最大HPが削れ、専用の治療が必要になる「負傷・病気」の仕組みにつなげる。
+     * さらに負傷する。スキルの等級が高いほど重い（コモン1・エクストラ2・ユニーク4・アルティメット6）。
+     * 重さ4以上は自然に治らず、最大HPが削れたまま治療が必要になる（ちびちゃんの決定）。
      */
     private static void backlash(ServerPlayer player, Skill skill, double multiplier) {
         float amount = (float) Math.max(1.0, skill.manaCost() * BACKLASH_PER_MANA * multiplier * skill.power(player));
@@ -244,6 +245,13 @@ public final class SkillActions {
         player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1.2, player.getZ(),
                 (int) Math.min(10, amount), 0.3, 0.3, 0.3, 0.1);
         player.displayClientMessage(Component.literal(String.format("肉体がついてこない……反動 −%.1f", amount)), true);
+        int severity = switch (skill.rarity()) {
+            case COMMON -> 1;
+            case EXTRA -> 2;
+            case UNIQUE -> 4;
+            case ULTIMATE -> 6;
+        };
+        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.WOUND, severity);
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {
@@ -350,6 +358,11 @@ public final class SkillActions {
                 net.minecraft.world.level.Level.ExplosionInteraction.NONE);
         player.igniteForSeconds(3);
         player.displayClientMessage(Component.literal("魔素が暴発した！"), true);
+        // 魔素の通り道が傷つく。まれに魔漏症になる（仮：15%）
+        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_SCAR, 2);
+        if (player.getRandom().nextFloat() < 0.15f) {
+            io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_LEAK, 5);
+        }
     }
 
     /** 詠唱中にダメージを受けたら中断する（不動詠唱があれば途切れない） */

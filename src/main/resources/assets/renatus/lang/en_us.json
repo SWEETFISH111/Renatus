@@ -104,5 +104,18 @@
   "job.renatus.blade_dancer.node.whirling_blade": "Whirling Blade",
   "axis.renatus.physique": "Physique",
   "axis.renatus.physique.sturdy": "Sturdy",
-  "axis.renatus.physique.graceful": "Graceful"
+  "axis.renatus.physique.graceful": "Graceful",
+  "ailment.renatus.wound": "Wound",
+  "ailment.renatus.food_poisoning": "Food Poisoning",
+  "ailment.renatus.cold": "Cold",
+  "ailment.renatus.zombie_rot": "Corpse Rot",
+  "ailment.renatus.mana_scar": "Mana Channel Damage",
+  "ailment.renatus.mana_leak": "Mana Leak",
+  "ailment.renatus.soul_erosion": "Soul Erosion",
+  "death.attack.renatus.mana_leak": "%1$s ran out of magicules",
+  "job.renatus.healer": "Healer",
+  "job.renatus.healer.node.mana_flow": "Mana Flow",
+  "job.renatus.healer.node.soothing_hands": "Soothing Hands",
+  "job.renatus.healer.node.calm_mind": "Calm Mind",
+  "skill.renatus.heal": "Heal"
 }
