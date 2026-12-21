@@ -230,5 +230,8 @@
   "job.renatus.doctor.node.steady_hands": "確かな手",
   "job.renatus.doctor.node.mana_flow": "魔素の巡り",
   "job.renatus.doctor.node.soothing_hands": "癒しの手",
-  "job.renatus.doctor.node.calm_mind": "静かな心"
+  "job.renatus.doctor.node.calm_mind": "静かな心",
+  "entity.minecraft.villager.renatus.doctor": "医者",
+  "entity.minecraft.villager.doctor": "医者",
+  "entity.minecraft.zombie_villager.renatus.doctor": "医者"
 }

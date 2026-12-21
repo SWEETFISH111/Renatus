@@ -80,6 +80,7 @@ public class NotebookScreen extends Screen {
             case "poultice" -> "湿布";
             case "warmth" -> "火で温める";
             case "heal" -> "ヒール";
+            case "clinic_first_aid" -> "医者の応急処置";
             default -> form;
         });
     }

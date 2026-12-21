@@ -82,6 +82,7 @@ public class Renatus {
         io.github.seel110.medicine.MedicineItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.MENUS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
+        io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 

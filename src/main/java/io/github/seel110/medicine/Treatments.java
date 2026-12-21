@@ -268,6 +268,7 @@ public final class Treatments {
         }
         if (treater instanceof ServerPlayer player) {
             ProficiencyEvents.onTreat(player);
+            io.github.seel110.villager.VillagerPatients.onTreated(player, patient);
         }
     }
 

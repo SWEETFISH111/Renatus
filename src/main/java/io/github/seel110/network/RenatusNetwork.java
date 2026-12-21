@@ -28,6 +28,10 @@ public final class RenatusNetwork {
         // 画面を開く処理はクライアント専用のクラスに分けている（専用サーバーで画面のクラスを読み込まないため）
         registrar.playToClient(OpenSelectionPayload.TYPE, OpenSelectionPayload.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.openSelection());
+        registrar.playToClient(io.github.seel110.villager.ClinicPayloads.Open.TYPE, io.github.seel110.villager.ClinicPayloads.Open.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.openClinic(payload)));
+        registrar.playToServer(io.github.seel110.villager.ClinicPayloads.Action.TYPE, io.github.seel110.villager.ClinicPayloads.Action.STREAM_CODEC,
+                io.github.seel110.villager.ClinicPayloads.Action::handleOnServer);
         registrar.playToServer(SelectionPayload.TYPE, SelectionPayload.STREAM_CODEC,
                 SelectionPayload::handleOnServer);
         registrar.playToServer(LearnNodePayload.TYPE, LearnNodePayload.STREAM_CODEC,

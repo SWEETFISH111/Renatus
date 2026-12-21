@@ -237,5 +237,8 @@
   "job.renatus.doctor.node.steady_hands": "Steady Hands",
   "job.renatus.doctor.node.mana_flow": "Mana Flow",
   "job.renatus.doctor.node.soothing_hands": "Soothing Hands",
-  "job.renatus.doctor.node.calm_mind": "Calm Mind"
+  "job.renatus.doctor.node.calm_mind": "Calm Mind",
+  "entity.minecraft.villager.renatus.doctor": "Doctor",
+  "entity.minecraft.villager.doctor": "Doctor",
+  "entity.minecraft.zombie_villager.renatus.doctor": "Doctor"
 }

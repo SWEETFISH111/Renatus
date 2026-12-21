@@ -18,6 +18,16 @@ public final class ClientPayloadHandler {
         Minecraft.getInstance().setScreen(new SelectionScreen());
     }
 
+    /** 診療所の画面を開く。開いていれば中身だけ差し替える */
+    public static void openClinic(io.github.seel110.villager.ClinicPayloads.Open payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof ClinicScreen screen) {
+            screen.update(payload);
+        } else {
+            minecraft.setScreen(new ClinicScreen(payload));
+        }
+    }
+
     public static void cast(CastPayload payload) {
         CastHud.onCast(payload.skill(), payload.ticks(), payload.bonus());
     }
