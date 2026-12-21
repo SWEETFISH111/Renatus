@@ -12,8 +12,9 @@ import net.minecraft.resources.ResourceLocation;
  *
  * @param skill 詠唱しているスキル
  * @param ticks 詠唱にかかる時間。0なら「詠唱が終わった（発射・中断）」、READY（−1）なら「準備完了。キーを離すと発射」
+ * @param bonus 過剰充填による威力の上乗せ（0.5なら+50%）
  */
-public record CastPayload(ResourceLocation skill, int ticks) implements CustomPacketPayload {
+public record CastPayload(ResourceLocation skill, int ticks, float bonus) implements CustomPacketPayload {
 
     public static final int READY = -1;
 
@@ -23,7 +24,12 @@ public record CastPayload(ResourceLocation skill, int ticks) implements CustomPa
     public static final StreamCodec<ByteBuf, CastPayload> STREAM_CODEC = StreamCodec.composite(
             ResourceLocation.STREAM_CODEC, CastPayload::skill,
             ByteBufCodecs.INT, CastPayload::ticks,
+            ByteBufCodecs.FLOAT, CastPayload::bonus,
             CastPayload::new);
+
+    public CastPayload(ResourceLocation skill, int ticks) {
+        this(skill, ticks, 0f);
+    }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:unbroken_chant",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "cast_interrupted",
+      "min": 30
+    }
+  ]
+}

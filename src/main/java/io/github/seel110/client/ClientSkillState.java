@@ -14,7 +14,18 @@ public final class ClientSkillState {
 
     private static final Map<ResourceLocation, long[]> COOLDOWNS = new HashMap<>();
 
+    /** ストックしている魔法（魔法保存）。なければ null */
+    private static ResourceLocation stock;
+
     private ClientSkillState() {
+    }
+
+    public static void setStock(ResourceLocation skill) {
+        stock = skill;
+    }
+
+    public static ResourceLocation stock() {
+        return stock;
     }
 
     private static long now() {

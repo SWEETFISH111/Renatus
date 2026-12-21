@@ -161,9 +161,11 @@ public abstract class Skill {
         return (int) Math.round(castTicks / Math.max(0.1, magicPower(caster)));
     }
 
-    /** 威力の倍率（魔法系なら魔力、そうでなければ1） */
+    /** 威力の倍率（魔法系なら魔力、そうでなければ1。過剰充填の上乗せも含む） */
     public double power(LivingEntity caster) {
-        return magical ? magicPower(caster) : 1.0;
+        double base = magical ? magicPower(caster) : 1.0;
+        // 過剰充填・ストックによる上乗せ（発動中だけ1以外になる）
+        return base * SkillActions.currentMultiplier(caster);
     }
 
     public static double magicPower(LivingEntity entity) {

@@ -65,6 +65,28 @@ public final class SkillPayloads {
         }
     }
 
+    /** ストックキーを押した（魔法保存） */
+    public record StockKey() implements CustomPacketPayload {
+
+        public static final StockKey INSTANCE = new StockKey();
+
+        public static final Type<StockKey> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "stock_key"));
+
+        public static final StreamCodec<ByteBuf, StockKey> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        public static void handleOnServer(StockKey payload, IPayloadContext context) {
+            if (context.player() instanceof ServerPlayer player) {
+                SkillActions.stockKey(player);
+            }
+        }
+    }
+
     /** スキルバーの slot 番目にスキルを入れる／外す（スキルツリー画面で操作） */
     public record AssignSkill(int slot, Optional<ResourceLocation> skill) implements CustomPacketPayload {
 

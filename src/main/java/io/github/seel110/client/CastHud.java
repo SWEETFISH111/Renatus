@@ -24,18 +24,21 @@ public final class CastHud {
     private static long startAt;
     private static long finishAt;
     private static boolean ready;
+    private static float bonus;
 
     private CastHud() {
     }
 
     /** CastPayload を受け取ったとき（ticks が0なら終了） */
-    public static void onCast(ResourceLocation skillId, int ticks) {
+    public static void onCast(ResourceLocation skillId, int ticks, float overchargeBonus) {
         Minecraft minecraft = Minecraft.getInstance();
         long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
         if (ticks == io.github.seel110.network.CastPayload.READY) {
             ready = true;
+            bonus = overchargeBonus;
             return;
         }
+        bonus = 0;
         if (ticks <= 0) {
             skill = null;
             ready = false;
@@ -54,6 +57,7 @@ public final class CastHud {
 
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
+        renderStock(graphics, minecraft);
         if (skill == null || minecraft.level == null || minecraft.options.hideGui) {
             return;
         }
@@ -69,7 +73,22 @@ public final class CastHud {
         graphics.fill(left, top, left + Math.round(width * progress), top + 3, ready ? (blink ? 0xFFFFFFFF : 0xFFFFD080) : 0xFFB98CFF);
         Component name = Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath());
         graphics.drawCenteredString(minecraft.font,
-                ready ? Component.literal("準備完了：").append(name).append("（離して発射）") : Component.literal("詠唱中：").append(name),
+                ready ? Component.literal("準備完了：").append(name)
+                        .append(bonus > 0 ? String.format("（威力 +%d%%）", Math.round(bonus * 100)) : "（離して発射）")
+                        : Component.literal("詠唱中：").append(name),
                 graphics.guiWidth() / 2, top + 6, ready ? 0xFFD080 : 0xE0D0FF);
+    }
+
+    /** ストックしている魔法を、スキルバーの上に表示する */
+    private static void renderStock(GuiGraphics graphics, Minecraft minecraft) {
+        ResourceLocation stocked = ClientSkillState.stock();
+        if (stocked == null || minecraft.options.hideGui) {
+            return;
+        }
+        Component text = Component.literal("ストック：")
+                .append(Component.translatable("skill." + stocked.getNamespace() + "." + stocked.getPath()))
+                .append("［").append(RenatusKeys.STOCK.getTranslatedKeyMessage()).append("］");
+        int right = graphics.guiWidth() / 2 - 91 - 8;
+        graphics.drawString(minecraft.font, text, right - minecraft.font.width(text), graphics.guiHeight() - 34, 0xFFD080);
     }
 }

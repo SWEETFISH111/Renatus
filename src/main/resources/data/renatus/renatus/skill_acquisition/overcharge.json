@@ -1,0 +1,15 @@
+{
+  "skill": "renatus:overcharge",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts",
+      "min": 150
+    },
+    {
+      "type": "attribute",
+      "attribute": "renatus:max_mana",
+      "min": 40
+    }
+  ]
+}

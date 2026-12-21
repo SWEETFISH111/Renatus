@@ -64,5 +64,11 @@
   "skill.renatus.mana_eater": "Mana Eater",
   "counter.renatus.kills": "Kills",
   "counter.renatus.damage_taken.physical": "Physical damage taken",
-  "counter.renatus.damage_taken.fire": "Fire damage taken"
+  "counter.renatus.damage_taken.fire": "Fire damage taken",
+  "skill.renatus.unbroken_chant": "Unbroken Chant",
+  "skill.renatus.overcharge": "Overcharge",
+  "skill.renatus.spell_stock": "Spell Stock",
+  "key.renatus.stock": "Stock / Release Spell",
+  "counter.renatus.casts": "Spells cast",
+  "counter.renatus.cast_interrupted": "Casts interrupted"
 }

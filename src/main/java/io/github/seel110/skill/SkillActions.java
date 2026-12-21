@@ -4,7 +4,9 @@ import io.github.seel110.Renatus;
 import io.github.seel110.job.ProficiencyEvents;
 import io.github.seel110.network.CastPayload;
 import io.github.seel110.network.SkillCooldownPayload;
+import io.github.seel110.network.StockPayload;
 import io.github.seel110.profile.Profiles;
+import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.stats.Mana;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -12,9 +14,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -34,23 +38,58 @@ import java.util.UUID;
  * - 詠唱中・準備完了中にダメージを受けても中断される
  *
  * 詠唱のないスキルは、キーを押した瞬間に発動する。
+ *
+ * 詠唱を変えるスキル（パッシブ）：
+ * - 不動詠唱：ダメージを受けても詠唱が途切れない
+ * - 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける
+ * - 魔法保存：準備完了の魔法をストックキーで保存し、あとでストックキーで即座に発動する
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SkillActions {
 
+    /** 過剰充填：1秒あたりに注ぎ込む魔素（スキルの魔素コストに対する割合） */
+    private static final double OVERCHARGE_DRAIN_PER_SECOND = 0.5;
+    /** 過剰充填：スキルの魔素コスト1回分を注ぎ込むごとの威力の上乗せ */
+    private static final double OVERCHARGE_POWER_PER_COST = 0.5;
+
     /** プレイヤーごとの「このスキルはこのゲーム時刻まで使えない」。ログアウトで消える */
     private static final Map<UUID, Map<ResourceLocation, Long>> COOLDOWNS = new HashMap<>();
 
-    /** 詠唱中のプレイヤー → 詠唱しているスキルと、発動するゲーム時刻 */
+    /** 詠唱中のプレイヤー */
     private static final Map<UUID, Casting> CASTING = new HashMap<>();
 
-    private record Casting(Skill skill, int slot, long finishAt, boolean ready) {
+    /** ストックしている魔法 */
+    private static final Map<UUID, Stocked> STOCK = new HashMap<>();
+
+    /** 発動中のスキルの威力の上乗せ（Skill#power から読む） */
+    private static final Map<UUID, Double> CURRENT_MULTIPLIER = new HashMap<>();
+
+    private record Casting(Skill skill, int slot, long finishAt, boolean ready, double chargedMana) {
         Casting asReady() {
-            return new Casting(skill, slot, finishAt, true);
+            return new Casting(skill, slot, finishAt, true, chargedMana);
+        }
+
+        Casting withCharge(double add) {
+            return new Casting(skill, slot, finishAt, ready, chargedMana + add);
+        }
+
+        /** 過剰充填による威力の倍率 */
+        double multiplier() {
+            if (skill.manaCost() <= 0) {
+                return 1.0;
+            }
+            return 1.0 + chargedMana / skill.manaCost() * OVERCHARGE_POWER_PER_COST;
         }
     }
 
+    private record Stocked(Skill skill, double multiplier) {
+    }
+
     private SkillActions() {
+    }
+
+    private static boolean has(ServerPlayer player, Skill skill) {
+        return Profiles.get(player).skills().contains(skill.id());
     }
 
     public static long remainingCooldown(ServerPlayer player, ResourceLocation skillId) {
@@ -62,7 +101,12 @@ public final class SkillActions {
         return CASTING.containsKey(player.getUUID());
     }
 
-    /** スキルバーの slot 番目のスキルを使う */
+    /** 発動中のスキルに掛ける威力の上乗せ（過剰充填など）。発動中でなければ1 */
+    public static double currentMultiplier(LivingEntity caster) {
+        return CURRENT_MULTIPLIER.getOrDefault(caster.getUUID(), 1.0);
+    }
+
+    /** スキルバーの slot 番目のキーを押した */
     public static void useSlot(ServerPlayer player, int slot) {
         if (isCasting(player)) {
             return;
@@ -72,7 +116,7 @@ public final class SkillActions {
             return;
         }
         Optional<Skill> skill = Skills.get(skillId.get());
-        if (skill.isEmpty() || skill.get().isPassive() || !Profiles.get(player).skills().contains(skillId.get())) {
+        if (skill.isEmpty() || skill.get().isPassive() || !has(player, skill.get())) {
             return;
         }
         if (remainingCooldown(player, skillId.get()) > 0) {
@@ -85,37 +129,112 @@ public final class SkillActions {
 
         int castTicks = skill.get().castTicks(player);
         if (castTicks <= 0) {
-            fire(player, skill.get());
+            fire(player, skill.get(), 1.0, true);
             return;
         }
-        CASTING.put(player.getUUID(), new Casting(skill.get(), slot, player.serverLevel().getGameTime() + castTicks, false));
+        CASTING.put(player.getUUID(), new Casting(skill.get(), slot,
+                player.serverLevel().getGameTime() + castTicks, false, 0));
         PacketDistributor.sendToPlayer(player, new CastPayload(skill.get().id(), castTicks));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
                 SoundSource.PLAYERS, 0.6f, 1.4f);
     }
 
-    /** 実際に発動する。魔素の消費とクールダウンもここで行う */
-    private static void fire(ServerPlayer player, Skill skill) {
-        if (Mana.current(player) < skill.manaCost()) {
+    /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
+    public static void releaseSlot(ServerPlayer player, int slot) {
+        Casting casting = CASTING.get(player.getUUID());
+        if (casting == null || casting.slot() != slot) {
+            return;
+        }
+        if (casting.ready()) {
+            CASTING.remove(player.getUUID());
+            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
+            fire(player, casting.skill(), casting.multiplier(), true);
+        } else {
+            cancel(player, "詠唱をやり直し");
+        }
+    }
+
+    /**
+     * ストックキー（魔法保存）：
+     * - 準備完了の魔法があれば、それをストックする（魔素はこの時点で消費）
+     * - 詠唱していなくてストックがあれば、ストックした魔法を即座に発動する
+     */
+    public static void stockKey(ServerPlayer player) {
+        if (!has(player, Skills.SPELL_STOCK)) {
+            return;
+        }
+        Casting casting = CASTING.get(player.getUUID());
+        if (casting != null) {
+            if (!casting.ready()) {
+                return;
+            }
+            if (STOCK.containsKey(player.getUUID())) {
+                player.displayClientMessage(Component.literal("すでに魔法をストックしています"), true);
+                return;
+            }
+            if (!Mana.consume(player, casting.skill().manaCost())) {
+                player.displayClientMessage(Component.literal("魔素が足りません"), true);
+                return;
+            }
+            CASTING.remove(player.getUUID());
+            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
+            STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier()));
+            startCooldown(player, casting.skill());
+            PacketDistributor.sendToPlayer(player, new StockPayload(Optional.of(casting.skill().id())));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                    SoundSource.PLAYERS, 1.0f, 0.8f);
+            player.displayClientMessage(Component.literal("魔法をストックした"), true);
+            return;
+        }
+        Stocked stocked = STOCK.remove(player.getUUID());
+        if (stocked != null) {
+            PacketDistributor.sendToPlayer(player, new StockPayload(Optional.empty()));
+            // 魔素とクールダウンはストックしたときに済んでいる
+            fire(player, stocked.skill(), stocked.multiplier(), false);
+        }
+    }
+
+    /** 実際に発動する */
+    private static void fire(ServerPlayer player, Skill skill, double multiplier, boolean payCost) {
+        if (payCost && Mana.current(player) < skill.manaCost()) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
             return;
         }
-        if (!skill.activate(player)) {
+        CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
+        boolean activated;
+        try {
+            activated = skill.activate(player);
+        } finally {
+            CURRENT_MULTIPLIER.remove(player.getUUID());
+        }
+        if (!activated) {
             return;
         }
-        Mana.consume(player, skill.manaCost());
+        if (payCost) {
+            Mana.consume(player, skill.manaCost());
+            startCooldown(player, skill);
+        }
+        if (skill.isMagical()) {
+            ProficiencyEvents.onCast(player);
+            addCounter(player, Counters.CASTS, 1);
+        }
+    }
+
+    private static void startCooldown(ServerPlayer player, Skill skill) {
         int cooldown = skill.cooldownTicks();
         if (cooldown > 0) {
             COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
                     .put(skill.id(), player.serverLevel().getGameTime() + cooldown);
             PacketDistributor.sendToPlayer(player, new SkillCooldownPayload(skill.id(), cooldown));
         }
-        if (skill.isMagical()) {
-            ProficiencyEvents.onCast(player);
-        }
     }
 
-    /** 詠唱が終わったら発動する。詠唱中は魔法陣っぽい粒子を出す */
+    private static void addCounter(ServerPlayer player, String key, double amount) {
+        player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(
+                Profiles.get(player).soul().withCounterAdded(key, amount)));
+    }
+
+    /** 詠唱の進行。準備完了で知らせ、過剰充填があれば魔素を注ぎ込み続ける */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
@@ -130,10 +249,22 @@ public final class SkillActions {
             return;
         }
         if (casting.ready()) {
-            // 準備完了：キーを離すのを待つ
+            if (has(player, Skills.OVERCHARGE) && casting.skill().manaCost() > 0) {
+                double drain = casting.skill().manaCost() * OVERCHARGE_DRAIN_PER_SECOND / 20.0;
+                if (Mana.consume(player, drain)) {
+                    casting = casting.withCharge(drain);
+                    CASTING.put(player.getUUID(), casting);
+                    if (player.tickCount % 10 == 0) {
+                        PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(),
+                                CastPayload.READY, (float) (casting.multiplier() - 1.0)));
+                        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                                SoundSource.PLAYERS, 0.4f, (float) Math.min(2.0, 1.0 + (casting.multiplier() - 1.0) * 0.3));
+                    }
+                }
+            }
             if (player.tickCount % 4 == 0) {
                 player.serverLevel().sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0, player.getZ(),
-                        2, 0.4, 0.4, 0.4, 0);
+                        2 + (int) Math.min(10, (casting.multiplier() - 1.0) * 4), 0.4, 0.4, 0.4, 0);
             }
         } else if (player.serverLevel().getGameTime() >= casting.finishAt()) {
             CASTING.put(player.getUUID(), casting.asReady());
@@ -146,25 +277,14 @@ public final class SkillActions {
         }
     }
 
-    /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
-    public static void releaseSlot(ServerPlayer player, int slot) {
-        Casting casting = CASTING.get(player.getUUID());
-        if (casting == null || casting.slot() != slot) {
-            return;
-        }
-        if (casting.ready()) {
-            CASTING.remove(player.getUUID());
-            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            fire(player, casting.skill());
-        } else {
-            cancel(player, "詠唱をやり直し");
-        }
-    }
-
-    /** 詠唱中にダメージを受けたら中断する */
+    /** 詠唱中にダメージを受けたら中断する（不動詠唱があれば途切れない） */
     @SubscribeEvent
     public static void onDamaged(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0 && isCasting(player)) {
+            if (has(player, Skills.UNBROKEN_CHANT)) {
+                return;
+            }
+            addCounter(player, Counters.CAST_INTERRUPTED, 1);
             cancel(player, "詠唱が中断された");
         }
     }
@@ -173,15 +293,30 @@ public final class SkillActions {
         Casting casting = CASTING.remove(player.getUUID());
         if (casting != null) {
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
+            // 過剰充填で注ぎ込んだ魔素は戻らない
             if (message != null) {
                 player.displayClientMessage(Component.literal(message), true);
             }
         }
     }
 
+    /** 死んだらストックも消える */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            cancel(player, null);
+            if (STOCK.remove(player.getUUID()) != null) {
+                PacketDistributor.sendToPlayer(player, new StockPayload(Optional.empty()));
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        COOLDOWNS.remove(event.getEntity().getUUID());
-        CASTING.remove(event.getEntity().getUUID());
+        UUID id = event.getEntity().getUUID();
+        COOLDOWNS.remove(id);
+        CASTING.remove(id);
+        STOCK.remove(id);
+        CURRENT_MULTIPLIER.remove(id);
     }
 }

@@ -120,4 +120,18 @@ public final class Skills {
     /** 魔素喰らい：精神の壁を7へ。倒した相手の魔素（最大HPの半分）を吸収する（SkillEvents） */
     public static final Skill MANA_EATER = register(new Skill(id("mana_eater"), 0, 0, true) {
     }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
+
+    // ===== 詠唱を変えるスキル（エクストラ・パッシブ。仮） =====
+
+    /** 不動詠唱：ダメージを受けても詠唱が途切れない */
+    public static final Skill UNBROKEN_CHANT = register(new Skill(id("unbroken_chant"), 0, 0, true) {
+    }.rarity(Skill.Rarity.EXTRA));
+
+    /** 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける（SkillActions） */
+    public static final Skill OVERCHARGE = register(new Skill(id("overcharge"), 0, 0, true) {
+    }.rarity(Skill.Rarity.EXTRA));
+
+    /** 魔法保存：準備完了の魔法をストックし、ストックキーで即座に発動する（SkillActions） */
+    public static final Skill SPELL_STOCK = register(new Skill(id("spell_stock"), 0, 0, true) {
+    }.rarity(Skill.Rarity.EXTRA));
 }

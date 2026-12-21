@@ -30,6 +30,10 @@ public final class RenatusKeys {
     public static final KeyMapping OPEN_STATUS = new KeyMapping(
             "key.renatus.open_status", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
 
+    /** 魔法保存：準備完了の魔法をストックする／ストックした魔法を即座に発動する（初期設定：R） */
+    public static final KeyMapping STOCK = new KeyMapping(
+            "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
+
     /** スキルバーの1〜4枠目を使う（初期設定：Z・X・C・V） */
     public static final KeyMapping[] SKILL_SLOTS = {
             new KeyMapping("key.renatus.skill_1", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY),
@@ -48,6 +52,7 @@ public final class RenatusKeys {
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SKILL_TREE);
         event.register(OPEN_STATUS);
+        event.register(STOCK);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
         }
@@ -64,6 +69,11 @@ public final class RenatusKeys {
         while (OPEN_STATUS.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new StatusScreen());
+            }
+        }
+        while (STOCK.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                PacketDistributor.sendToServer(SkillPayloads.StockKey.INSTANCE);
             }
         }
         // スキルキー：押した瞬間に UseSkill、離した瞬間に ReleaseSkill を送る（詠唱は長押し、離すと発射）
