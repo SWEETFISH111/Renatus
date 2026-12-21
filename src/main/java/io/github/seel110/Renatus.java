@@ -58,12 +58,11 @@ public class Renatus {
 
     // Creates a creative tab with the id "renatus:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.renatus")) //The language key for the title of your CreativeModeTab
+            .title(Component.translatable("itemGroup.renatus"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
-            .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
-            }).build());
+            .icon(() -> io.github.seel110.item.RenatusItems.IRON_KNIFE.get().getDefaultInstance())
+            .displayItems((parameters, output) -> io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get())))
+            .build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -74,6 +73,7 @@ public class Renatus {
         // Register the Deferred Register to the mod event bus so blocks get registered
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
+        io.github.seel110.item.RenatusItems.init();
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);

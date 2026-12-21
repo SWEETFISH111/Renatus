@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "renatus:iron_knife",
+    "renatus:diamond_knife"
+  ]
 }

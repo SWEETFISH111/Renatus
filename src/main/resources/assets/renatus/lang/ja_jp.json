@@ -109,5 +109,10 @@
   "job.renatus.healer.node.mana_flow": "魔素の巡り",
   "job.renatus.healer.node.soothing_hands": "癒しの手",
   "job.renatus.healer.node.calm_mind": "静かな心",
-  "skill.renatus.heal": "ヒール"
+  "skill.renatus.heal": "ヒール",
+  "item.renatus.iron_knife": "鉄のナイフ",
+  "item.renatus.diamond_knife": "ダイヤモンドのナイフ",
+  "item.renatus.wooden_staff": "木の杖",
+  "item.renatus.amethyst_staff": "紫水晶の杖",
+  "itemGroup.renatus": "Renatus"
 }

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "renatus:wooden_staff",
+    "renatus:amethyst_staff",
     "minecraft:blaze_rod",
     "minecraft:breeze_rod",
     "minecraft:stick"

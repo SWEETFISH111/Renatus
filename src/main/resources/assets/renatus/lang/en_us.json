@@ -1,5 +1,5 @@
 {
-  "itemGroup.renatus": "Renatus Tab",
+  "itemGroup.renatus": "Renatus",
   "renatus.configuration.title": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml.title": "Renatus Configs",
@@ -117,5 +117,9 @@
   "job.renatus.healer.node.mana_flow": "Mana Flow",
   "job.renatus.healer.node.soothing_hands": "Soothing Hands",
   "job.renatus.healer.node.calm_mind": "Calm Mind",
-  "skill.renatus.heal": "Heal"
+  "skill.renatus.heal": "Heal",
+  "item.renatus.iron_knife": "Iron Knife",
+  "item.renatus.diamond_knife": "Diamond Knife",
+  "item.renatus.wooden_staff": "Wooden Staff",
+  "item.renatus.amethyst_staff": "Amethyst Staff"
 }
