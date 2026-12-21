@@ -4,6 +4,7 @@ import io.github.seel110.Renatus;
 import io.github.seel110.profile.Profiles;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.profile.SoulData;
+import io.github.seel110.race.RenatusRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,7 @@ import java.util.function.Predicate;
 
 /**
  * 職業ごとの行動で熟練度を貯め、一定量でスキルポイントに変える。
- * 熟練度が貯まるのは「今の職業」だけ。
+ * 熟練度は主に「今の職業」に貯まる。ほかの職業にも、当てはまる行動なら10分の1だけ入る。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class ProficiencyEvents {
@@ -86,40 +87,80 @@ public final class ProficiencyEvents {
      * 今の職業の熟練度の定義のうち、条件に合うものを合計して加算する。
      * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しはしない（熟練度ではステータスは変わらないため）。
      */
+    /** 今の職業以外の職業に入る熟練度の割合（ちびちゃんの決定：気付かないくらい少し） */
+    public static final double OFF_JOB_RATE = 0.1;
+
+    /** 今の職業以外の熟練度の端数（1未満）を貯めておく、経験の記録のキーの頭 */
+    private static final String FRACTION_KEY = "proficiency_fraction.";
+
+    /**
+     * 熟練度を加える。
+     * - 今の職業：その職業の行動の熟練度がそのまま入る
+     * - それ以外の職業（なれる職業だけ）：その職業の行動に当てはまれば、10分の1だけ入る
+     * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しはしない（熟練度ではステータスは変わらないため）。
+     */
     private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches) {
-        Optional<ResourceLocation> jobId = Profiles.get(player).soul().job();
-        Optional<Job> job = JobTree.currentJob(player);
-        if (jobId.isEmpty() || job.isEmpty()) {
+        Optional<ResourceLocation> currentId = Profiles.get(player).soul().job();
+        if (currentId.isEmpty()) {
             return;
         }
-
-        int amount = 0;
-        for (ProficiencySource source : job.get().proficiency()) {
-            if (source.action() == action && matches.test(source)) {
-                amount += source.amount();
-            }
-        }
-        if (amount <= 0) {
+        var registry = player.registryAccess().registry(RenatusRegistries.JOB);
+        if (registry.isEmpty()) {
             return;
         }
 
         SoulData soul = Profiles.get(player).soul();
-        long total = soul.proficiencyIn(jobId.get()) + amount;
-        int perPoint = job.get().proficiencyPerPoint();
-        int newPoints = (int) (total / perPoint);
-        long remainder = total % perPoint;
+        int gainedPoints = 0;
+        for (var entry : registry.get().entrySet()) {
+            ResourceLocation jobId = entry.getKey().location();
+            Job job = entry.getValue();
+            boolean current = jobId.equals(currentId.get());
+            if (!current && !io.github.seel110.condition.Requirement.testAll(job.requirements(), player)) {
+                continue;
+            }
+            int amount = 0;
+            for (ProficiencySource source : job.proficiency()) {
+                if (source.action() == action && matches.test(source)) {
+                    amount += source.amount();
+                }
+            }
+            if (amount <= 0) {
+                continue;
+            }
 
-        SoulData updated = soul.withProficiency(jobId.get(), remainder);
-        if (newPoints > 0) {
-            updated = updated.withSkillPoints(jobId.get(), soul.skillPointsIn(jobId.get()) + newPoints);
+            long whole = amount;
+            if (!current) {
+                // 10分の1。端数は経験の記録に貯めて、1を超えたら熟練度に足す
+                double fraction = soul.counter(FRACTION_KEY + jobId) + amount * OFF_JOB_RATE;
+                whole = (long) Math.floor(fraction);
+                soul = soul.withCounterAdded(FRACTION_KEY + jobId, (amount * OFF_JOB_RATE) - whole);
+                if (whole <= 0) {
+                    continue;
+                }
+            }
+
+            long total = soul.proficiencyIn(jobId) + whole;
+            int perPoint = job.proficiencyPerPoint();
+            int newPoints = (int) (total / perPoint);
+            soul = soul.withProficiency(jobId, total % perPoint);
+            if (newPoints > 0) {
+                soul = soul.withSkillPoints(jobId, soul.skillPointsIn(jobId) + newPoints);
+                if (current) {
+                    gainedPoints += newPoints;
+                } else {
+                    player.displayClientMessage(Component.literal("（").append(Component.translatable(
+                            "job." + jobId.getNamespace() + "." + jobId.getPath())).append(" のスキルポイントを " + newPoints + " 獲得）"), true);
+                }
+            }
         }
-        player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(updated));
+
+        player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(soul));
         // スキルツリー画面の熟練度表示のため、毎回送る（データは小さいので負荷は軽い）
         Profiles.sync(player);
 
-        if (newPoints > 0) {
-            player.displayClientMessage(Component.literal("スキルポイントを " + newPoints + " 獲得しました（所持："
-                    + updated.skillPointsIn(jobId.get()) + "）"), true);
+        if (gainedPoints > 0) {
+            player.displayClientMessage(Component.literal("スキルポイントを " + gainedPoints + " 獲得しました（所持："
+                    + soul.skillPointsIn(currentId.get()) + "）"), true);
         }
     }
 }
