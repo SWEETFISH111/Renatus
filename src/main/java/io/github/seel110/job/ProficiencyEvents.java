@@ -79,6 +79,12 @@ public final class ProficiencyEvents {
         gain(player, ProficiencySource.Action.CAST, source -> source.matches(held, Optional.empty()));
     }
 
+    /** 治療が成功した（Treatments から呼ばれる）。自分を治しても他人を治しても同じ（ちびちゃんの決定） */
+    public static void onTreat(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        gain(player, ProficiencySource.Action.TREAT, source -> source.matches(held, Optional.empty()));
+    }
+
     private static Holder<EntityType<?>> entityHolder(LivingEntity entity) {
         return BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType());
     }

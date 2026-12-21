@@ -1,0 +1,15 @@
+{
+  "category": "injury",
+  "difficulty": 2,
+  "severity": "strong",
+  "symptoms": [
+    "sharp_pain",
+    "cannot_bear_weight"
+  ],
+  "treatment": "splint",
+  "attributes": {
+    "minecraft:generic.movement_speed": -0.025,
+    "minecraft:generic.jump_strength": -0.12
+  },
+  "resistance": "physical"
+}

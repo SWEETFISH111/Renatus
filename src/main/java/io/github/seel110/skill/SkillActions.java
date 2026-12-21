@@ -233,6 +233,7 @@ public final class SkillActions {
             backlash(player, skill, multiplier);
         }
         if (skill.isMagical()) {
+            io.github.seel110.ailment.Ailments.onMagicCast(player, skill.id());
             ProficiencyEvents.onCast(player);
             addCounter(player, Counters.CASTS, 1);
         }
@@ -243,8 +244,8 @@ public final class SkillActions {
 
     /**
      * 肉体の型に合わないスキル（眠った職業のスキル）を使った反動。威力に応じてHPが削れる（HP1は残る）。
-     * さらに負傷する。スキルの等級が高いほど重い（コモン1・エクストラ2・ユニーク4・アルティメット6）。
-     * 重さ4以上は自然に治らず、最大HPが削れたまま治療が必要になる（ちびちゃんの決定）。
+     * さらに「筋の損傷」（ケガ）を負う。スキルの等級が高いほど治療の困難さが上がる（コモン1・エクストラ2・ユニーク4・アルティメット6）。
+     * 困難さ4以上は普通の手当てでは届かない（強さの壁）。
      */
     private static void backlash(ServerPlayer player, Skill skill, double multiplier) {
         float amount = (float) Math.max(1.0, skill.manaCost() * BACKLASH_PER_MANA * multiplier * skill.power(player));
@@ -258,7 +259,7 @@ public final class SkillActions {
             case UNIQUE -> 4;
             case ULTIMATE -> 6;
         };
-        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.WOUND, severity);
+        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN, severity);
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {
@@ -371,9 +372,9 @@ public final class SkillActions {
         player.igniteForSeconds(3);
         player.displayClientMessage(Component.literal("魔素が暴発した！"), true);
         // 魔素の通り道が傷つく。まれに魔漏症になる（仮：15%）
-        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_SCAR, 2);
+        io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_SCAR);
         if (player.getRandom().nextFloat() < 0.15f) {
-            io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_LEAK, 5);
+            io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_LEAK);
         }
     }
 

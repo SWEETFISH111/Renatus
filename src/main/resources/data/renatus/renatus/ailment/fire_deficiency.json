@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "fire_deficiency"
+  ],
+  "requires": [
+    [
+      "axis:fire+"
+    ]
+  ],
+  "attributes": {
+    "renatus:magic_power": -0.1,
+    "renatus:mana_regen": -0.1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "category": "disease",
+  "difficulty": 1,
+  "severity": "light",
+  "symptoms": [
+    "headache"
+  ],
+  "natural_days": 0.5,
+  "requires": [
+    [
+      "prop:detox",
+      "prop:nourish"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.attack_speed": -0.2,
+    "renatus:mana_regen": -0.1
+  }
+}

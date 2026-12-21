@@ -1,9 +1,21 @@
 {
   "category": "disease",
-  "resistance": "poison",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "stomachache",
+    "vomiting"
+  ],
+  "requires": [
+    [
+      "prop:detox"
+    ],
+    [
+      "prop:nourish"
+    ]
+  ],
   "attributes": {
-    "minecraft:generic.movement_speed": -0.004,
-    "minecraft:generic.attack_damage": -0.3
+    "minecraft:generic.attack_damage": -0.5
   },
-  "days_per_level": 0.5
+  "resistance": "poison"
 }

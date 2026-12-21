@@ -1,0 +1,318 @@
+package io.github.seel110.medicine;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.RenatusAttributes;
+import io.github.seel110.ailment.Ailment;
+import io.github.seel110.ailment.AilmentCategory;
+import io.github.seel110.ailment.AilmentInstance;
+import io.github.seel110.ailment.Ailments;
+import io.github.seel110.job.ProficiencyEvents;
+import io.github.seel110.profile.Profiles;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/**
+ * 治療の窓口（design/renatus-medicine.md「判定の流れ」）。
+ *
+ * - 病気：**前判定**（薬が必要な性質を持っているか＝知識）→ **強さの判定**（強さが治療の困難さに届くか＝腕前・素材）
+ * - ケガ：前判定なしの点数制。手当ての種類（包帯・添え木など）が合っていて、点数が困難さに届けば治る
+ * - 強さの壁：ユニーク以上の技能がない限り、強さは3まで。困難さ4以上には届かない
+ * - 結果は治療した人の手帳に記録される（効いた／効き目が弱かった／効かなかった）。病気は治すと名前が分かる
+ * - 他のプレイヤーを治療するときは、相手が受け入れたときだけ（PvPでの悪用を防ぐ）
+ */
+public final class Treatments {
+
+    /** 医師のスキルツリー */
+    public static final ResourceLocation DOCTOR = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "doctor");
+
+    /** 治療の申し出（患者 → 申し出） */
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
+    private record Pending(UUID treater, Consumer<ServerPlayer> action, long expireAt) {
+    }
+
+    private Treatments() {
+    }
+
+    /** 医師のツリーでその技能を習得しているか */
+    public static boolean hasDoctorNode(LivingEntity entity, String node) {
+        return Profiles.get(entity).soul().learnedIn(DOCTOR).contains(node);
+    }
+
+    private static int attribute(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
+        var instance = entity.getAttribute(attribute);
+        return instance == null ? 0 : (int) Math.floor(instance.getValue());
+    }
+
+    // ===== 薬 =====
+
+    /**
+     * 薬を使う（飲む・塗る）。何か治ったら true。
+     *
+     * @param treater 薬を使った人（手帳に記録される・薬学の腕が乗る）
+     * @param patient 薬を使われた人
+     */
+    public static boolean applyMedicine(LivingEntity treater, LivingEntity patient, MedicineData data, MedicineForm form) {
+        int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER);
+        MedicineEffect effect = MedicineEffect.evaluate(patient.level(), data, form, bonus);
+        Knowledge.Treat treat = new Knowledge.Treat(data.herbs(), form.id);
+        boolean cured = false;
+        boolean anyEffect = false;
+        for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {
+            ResourceLocation id = entry.getKey();
+            Optional<Ailment> ailment = Ailments.definition(patient, id);
+            if (ailment.isEmpty()) {
+                continue;
+            }
+            Ailment def = ailment.get();
+            int difficulty = Ailments.difficulty(def, entry.getValue());
+            Result result = judge(def, difficulty, effect, form);
+            if (result == Result.NONE) {
+                continue;
+            }
+            anyEffect = true;
+            switch (result) {
+                case CURED -> {
+                    cured = true;
+                    Ailments.cure(patient, id);
+                    Knowledges.update(treater, k -> k.withWorked(id, treat).withNamed(id));
+                    notify(treater, patient, Component.literal("《").append(Ailments.name(id)).append("が治った》")
+                            .withColor(def.category().color));
+                }
+                case WEAK -> {
+                    Knowledges.update(treater, k -> k.withWeak(id, treat));
+                    notify(treater, patient, Component.literal("《効いている気はするが、足りないようだ》").withStyle(ChatFormatting.GRAY));
+                }
+                case FAILED -> Knowledges.update(treater, k -> k.withFailed(id, treat));
+                default -> {
+                }
+            }
+        }
+        if (!anyEffect) {
+            notify(treater, patient, Component.literal("《何も変わらない》").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        // 薬も過ぎれば毒。強い薬は二日酔いになることがある
+        if (effect.toxicity() >= 2) {
+            Ailments.inflict(patient, Ailments.DRUG_POISONING, Math.min(MedicineEffect.WALL, effect.toxicity() - 1));
+        }
+        if (form == MedicineForm.STRONG && patient.getRandom().nextFloat() < 0.3f) {
+            Ailments.inflict(patient, Ailments.HANGOVER);
+        }
+        if (cured) {
+            succeeded(treater, patient);
+        }
+        return cured;
+    }
+
+    private enum Result { CURED, WEAK, FAILED, NONE }
+
+    /** その薬がその不調に効くか */
+    private static Result judge(Ailment def, int difficulty, MedicineEffect effect, MedicineForm form) {
+        if (def.category() == AilmentCategory.SOUL) {
+            return Result.NONE; // 魂の病気はユニーク以上の治療でしか届かない
+        }
+        if (def.category() == AilmentCategory.DISEASE) {
+            if (form == MedicineForm.OINTMENT || def.requires().isEmpty()) {
+                return Result.NONE;
+            }
+            boolean allEnough = true;
+            boolean allPresent = true;
+            for (List<String> group : def.requires()) {
+                int best = 0;
+                for (String token : group) {
+                    best = Math.max(best, effect.strengthOf(token));
+                }
+                if (best <= 0) {
+                    allPresent = false;
+                }
+                if (best < difficulty) {
+                    allEnough = false;
+                }
+            }
+            if (!allPresent) {
+                return Result.FAILED; // 前判定で外れ
+            }
+            return allEnough && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+        }
+        // ケガ
+        String treatment = def.treatment().orElse("");
+        if (treatment.startsWith("medicine:") && form != MedicineForm.OINTMENT) {
+            int strength = effect.strengthOf("prop:" + treatment.substring(9));
+            if (strength <= 0) {
+                return Result.FAILED;
+            }
+            return strength >= difficulty && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+        }
+        if (treatment.equals("ointment") && form == MedicineForm.OINTMENT) {
+            int points = Math.max(1, effect.maxStrength());
+            return points >= difficulty && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+        }
+        return Result.NONE;
+    }
+
+    // ===== 道具（包帯・添え木・湿布） =====
+
+    /** 手当ての道具を使う。合うケガがあれば true（道具を消費する） */
+    public static boolean applyTool(LivingEntity treater, LivingEntity patient, String tool) {
+        int points = Math.min(MedicineEffect.WALL, 2 + attribute(treater, RenatusAttributes.SURGERY_POWER));
+        boolean matched = false;
+        boolean cured = false;
+        for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {
+            ResourceLocation id = entry.getKey();
+            Optional<Ailment> ailment = Ailments.definition(patient, id);
+            if (ailment.isEmpty() || !ailment.get().treatment().map(tool::equals).orElse(false)) {
+                continue;
+            }
+            matched = true;
+            int difficulty = Ailments.difficulty(ailment.get(), entry.getValue());
+            Knowledge.Treat treat = new Knowledge.Treat(List.of(), tool);
+            if (points >= difficulty) {
+                cured = true;
+                Ailments.cure(patient, id);
+                Knowledges.update(treater, k -> k.withWorked(id, treat));
+                notify(treater, patient, Component.literal("《").append(Ailments.name(id)).append("の手当てが済んだ》")
+                        .withColor(ailment.get().category().color));
+            } else {
+                Knowledges.update(treater, k -> k.withWeak(id, treat));
+                notify(treater, patient, Component.literal("《手当てしきれない。もっと腕が要りそうだ》").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (!matched) {
+            notify(treater, patient, Component.literal("《この手当てが合うケガはない》").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (cured) {
+            succeeded(treater, patient);
+        }
+        return matched;
+    }
+
+    // ===== 回復魔法 =====
+
+    /** ヒール：ケガを魔法で治す（治療点 2×威力、壁で3まで）。病気には効かない（薬の知識が要る） */
+    public static void healMagic(LivingEntity treater, LivingEntity patient, double power) {
+        int points = (int) Math.max(1, Math.min(MedicineEffect.WALL, Math.round(2 * power)));
+        boolean cured = false;
+        for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {
+            ResourceLocation id = entry.getKey();
+            Optional<Ailment> ailment = Ailments.definition(patient, id);
+            if (ailment.isEmpty() || ailment.get().category() != AilmentCategory.INJURY) {
+                continue;
+            }
+            String treatment = ailment.get().treatment().orElse("");
+            if (treatment.startsWith("medicine:") || treatment.equals("unique")) {
+                continue;
+            }
+            if (points >= Ailments.difficulty(ailment.get(), entry.getValue())) {
+                cured = true;
+                Ailments.cure(patient, id);
+                Knowledges.update(treater, k -> k.withWorked(id, new Knowledge.Treat(List.of(), "heal")));
+                notify(treater, patient, Component.literal("《").append(Ailments.name(id)).append("がふさがった》")
+                        .withColor(ailment.get().category().color));
+            }
+        }
+        if (cured) {
+            succeeded(treater, patient);
+        }
+    }
+
+    // ===== 診察 =====
+
+    /** 相手を診察する：不調を一覧で見せ、症状を手帳に記録する。医師の技能「診断」があれば病名も分かる */
+    public static void diagnose(ServerPlayer doctor, LivingEntity patient) {
+        Map<ResourceLocation, AilmentInstance> ailments = Ailments.of(patient);
+        boolean diagnosis = hasDoctorNode(doctor, "diagnosis");
+        doctor.sendSystemMessage(Component.literal("── 診察：").append(patient.getDisplayName()).append(" ──")
+                .withStyle(ChatFormatting.GOLD));
+        if (ailments.isEmpty()) {
+            doctor.sendSystemMessage(Component.literal("  悪いところは見つからない").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        for (ResourceLocation id : ailments.keySet()) {
+            Ailments.definition(patient, id).ifPresent(def -> {
+                boolean injury = def.category() == AilmentCategory.INJURY;
+                Knowledges.update(doctor, k -> {
+                    Knowledge next = k.withSymptoms(id, def.symptoms(), injury);
+                    return diagnosis ? next.withNamed(id) : next;
+                });
+                doctor.sendSystemMessage(Component.literal("  ・").append(
+                        Ailments.display(Knowledges.get(doctor), id, def).withColor(def.category().color)));
+            });
+        }
+    }
+
+    // ===== 共通 =====
+
+    private static void succeeded(LivingEntity treater, LivingEntity patient) {
+        if (patient.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, patient.getX(), patient.getY() + 1.0, patient.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
+            level.playSound(null, patient.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.2f);
+        }
+        if (treater instanceof ServerPlayer player) {
+            ProficiencyEvents.onTreat(player);
+        }
+    }
+
+    private static void notify(LivingEntity treater, LivingEntity patient, Component message) {
+        if (treater instanceof ServerPlayer player) {
+            player.sendSystemMessage(message);
+        }
+        if (patient != treater && patient instanceof ServerPlayer player) {
+            player.sendSystemMessage(message);
+        }
+    }
+
+    // ===== 他のプレイヤーへの治療（相手が受け入れたときだけ） =====
+
+    /**
+     * 治療（診察を含む）を行う。相手がほかのプレイヤーなら、受け入れてもらってから行う。
+     * 村人やモブ・自分自身にはすぐに行う。
+     */
+    public static void withConsent(ServerPlayer treater, LivingEntity patient, Component what, Consumer<ServerPlayer> action) {
+        if (!(patient instanceof ServerPlayer target) || target == treater) {
+            action.accept(treater);
+            return;
+        }
+        PENDING.put(target.getUUID(), new Pending(treater.getUUID(), action, target.serverLevel().getGameTime() + 600));
+        MutableComponent accept = Component.literal("[受け入れる]").withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_accept"))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("クリックで受け入れる"))));
+        target.sendSystemMessage(Component.empty().append(treater.getDisplayName())
+                .append(" があなたに「").append(what).append("」をしようとしています ").append(accept));
+        treater.displayClientMessage(Component.literal("相手の返事を待っています……"), true);
+    }
+
+    /** 申し出を受け入れる（/renatus_accept） */
+    public static boolean accept(ServerPlayer patient) {
+        Pending pending = PENDING.remove(patient.getUUID());
+        if (pending == null || patient.serverLevel().getGameTime() > pending.expireAt()) {
+            patient.sendSystemMessage(Component.literal("受け入れられる治療の申し出はありません").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        Player treater = patient.serverLevel().getPlayerByUUID(pending.treater());
+        if (!(treater instanceof ServerPlayer serverTreater) || treater.distanceTo(patient) > 8) {
+            patient.sendSystemMessage(Component.literal("相手が近くにいません").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        pending.action().accept(serverTreater);
+        return true;
+    }
+}

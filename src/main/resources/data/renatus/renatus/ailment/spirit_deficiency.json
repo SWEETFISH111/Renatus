@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "spirit_deficiency"
+  ],
+  "requires": [
+    [
+      "axis:spirit+"
+    ]
+  ],
+  "attributes": {
+    "renatus:magic_power": -0.1,
+    "renatus:mana_regen": -0.1
+  }
+}

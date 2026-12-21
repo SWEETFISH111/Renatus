@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "demonic_deficiency"
+  ],
+  "requires": [
+    [
+      "axis:demonic+"
+    ]
+  ],
+  "attributes": {
+    "renatus:magic_power": -0.1,
+    "renatus:mana_regen": -0.1
+  }
+}

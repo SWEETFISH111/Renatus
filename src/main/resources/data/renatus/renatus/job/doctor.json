@@ -1,0 +1,107 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "treat",
+      "amount": 5
+    },
+    {
+      "action": "cast",
+      "amount": 2
+    }
+  ],
+  "nodes": {
+    "physician_oath": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:generic.max_health": 2
+      },
+      "x": 0,
+      "y": 0
+    },
+    "herbal_lore": {
+      "requires": [
+        "physician_oath"
+      ],
+      "cost": 1,
+      "skill": "renatus:appraise",
+      "x": -2,
+      "y": 1
+    },
+    "compounding": {
+      "requires": [
+        "herbal_lore"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:medicine_power": 1
+      },
+      "x": -2,
+      "y": 2
+    },
+    "diagnosis": {
+      "requires": [
+        "physician_oath"
+      ],
+      "cost": 1,
+      "x": 0,
+      "y": 1
+    },
+    "first_aid": {
+      "requires": [
+        "physician_oath"
+      ],
+      "cost": 1,
+      "attributes": {
+        "renatus:surgery_power": 1
+      },
+      "x": 2,
+      "y": 1
+    },
+    "steady_hands": {
+      "requires": [
+        "first_aid"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:surgery_power": 1
+      },
+      "x": 2,
+      "y": 2
+    },
+    "mana_flow": {
+      "requires": [
+        "physician_oath"
+      ],
+      "cost": 1,
+      "attributes": {
+        "renatus:max_mana": 10
+      },
+      "x": 4,
+      "y": 1
+    },
+    "soothing_hands": {
+      "requires": [
+        "mana_flow"
+      ],
+      "cost": 2,
+      "skill": "renatus:heal",
+      "x": 4,
+      "y": 2
+    },
+    "calm_mind": {
+      "requires": [
+        "mana_flow"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:mana_regen": 0.2
+      },
+      "resistances": {
+        "spirit": 1
+      },
+      "x": 5,
+      "y": 2
+    }
+  }
+}

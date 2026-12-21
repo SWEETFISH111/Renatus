@@ -2,28 +2,53 @@
   "values": {
     "minecraft:rotten_flesh": {
       "ailment": "renatus:food_poisoning",
-      "severity": 2,
-      "chance": 0.6
+      "chance": 0.6,
+      "difficulty": 2
     },
     "minecraft:spider_eye": {
       "ailment": "renatus:food_poisoning",
-      "severity": 2,
-      "chance": 0.5
+      "chance": 0.5,
+      "difficulty": 2
     },
     "minecraft:poisonous_potato": {
       "ailment": "renatus:food_poisoning",
-      "severity": 2,
-      "chance": 0.6
+      "chance": 0.6,
+      "difficulty": 2
     },
     "minecraft:chicken": {
       "ailment": "renatus:food_poisoning",
-      "severity": 1,
-      "chance": 0.3
+      "chance": 0.3,
+      "difficulty": 1
+    },
+    "minecraft:beef": {
+      "ailment": "renatus:food_poisoning",
+      "chance": 0.1,
+      "difficulty": 1
+    },
+    "minecraft:porkchop": {
+      "ailment": "renatus:food_poisoning",
+      "chance": 0.1,
+      "difficulty": 1
+    },
+    "minecraft:mutton": {
+      "ailment": "renatus:food_poisoning",
+      "chance": 0.1,
+      "difficulty": 1
+    },
+    "minecraft:rabbit": {
+      "ailment": "renatus:food_poisoning",
+      "chance": 0.15,
+      "difficulty": 1
     },
     "minecraft:pufferfish": {
       "ailment": "renatus:food_poisoning",
-      "severity": 4,
-      "chance": 1.0
+      "chance": 1.0,
+      "difficulty": 3
+    },
+    "renatus:spirits": {
+      "ailment": "renatus:hangover",
+      "chance": 0.5,
+      "difficulty": 1
     }
   }
 }

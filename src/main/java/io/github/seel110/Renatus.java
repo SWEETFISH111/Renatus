@@ -61,7 +61,10 @@ public class Renatus {
             .title(Component.translatable("itemGroup.renatus"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> io.github.seel110.item.RenatusItems.IRON_KNIFE.get().getDefaultInstance())
-            .displayItems((parameters, output) -> io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> {
+                io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get()));
+                io.github.seel110.medicine.MedicineItems.all().forEach(item -> output.accept(item.get()));
+            })
             .build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -74,7 +77,11 @@ public class Renatus {
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         io.github.seel110.item.RenatusItems.init();
+        io.github.seel110.medicine.MedicineItems.init();
         ITEMS.register(modEventBus);
+        io.github.seel110.medicine.MedicineItems.COMPONENTS.register(modEventBus);
+        io.github.seel110.medicine.MedicineItems.MENUS.register(modEventBus);
+        io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 

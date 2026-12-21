@@ -49,9 +49,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus rank set <値>           格を設定
  * /renatus skill add <id>          スキルを追加（定義のあるスキルは「世界の声」つき）
  * /renatus counter add <key> <量>  経験の記録を加える（例："damage_taken.physical"）
- * /renatus ailment add <id> <重さ>  不調にする（耐性を無視）
- * /renatus ailment treat <治療点> [unique]  治療する（unique を付けると魂の病気にも届く）
+ * /renatus ailment add <id> [困難さ] 不調にする（耐性を無視）
+ * /renatus ailment cure <id>       その不調を治す
  * /renatus ailment clear           不調をすべて消す
+ * /renatus herb                    手に持った薬草の、このワールドでの性質を見る（デバッグ）
+ * /renatus knowledge reset         手帳を白紙にする
+ * /renatus_accept                 治療の申し出を受け入れる（チャットのボタンから。だれでも使える）
  * /renatus reincarnate             転生（肉体リセット・転生回数+1）→ 選択画面が開く
  * /renatus select                  選択画面を開く（種族が未選択のときだけ確定できる）
  * /renatus reset                   データを全消去
@@ -70,6 +73,9 @@ public class RenatusCommands {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // 治療の申し出を受け入れる（チャットのボタンから。だれでも使える）
+        dispatcher.register(Commands.literal("renatus_accept")
+                .executes(ctx -> io.github.seel110.medicine.Treatments.accept(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         dispatcher.register(Commands.literal("renatus")
                 .requires(source -> source.hasPermission(2))
 
@@ -254,35 +260,51 @@ public class RenatusCommands {
                                 .then(Commands.argument("id", ResourceLocationArgument.id())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
                                                 ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.AILMENT).keySet(), builder))
-                                        .then(Commands.argument("severity", IntegerArgumentType.integer(1, 10))
-                                                .executes(ctx -> {
-                                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                                                    ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
-                                                    int severity = IntegerArgumentType.getInteger(ctx, "severity");
-                                                    // デバッグ用：耐性を無視してその重さにする
-                                                    if (ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.AILMENT).getOptional(id).isEmpty()) {
-                                                        ctx.getSource().sendFailure(Component.literal("[Renatus] その不調は存在しません"));
-                                                        return 0;
-                                                    }
-                                                    return edit(ctx.getSource(), p -> {
-                                                        var map = new java.util.HashMap<>(p.ailments());
-                                                        map.put(id, new io.github.seel110.ailment.AilmentInstance(severity, 0L, 0.0));
-                                                        return p.withAilments(map);
-                                                    }, "不調 " + id + "（重さ " + severity + "）にしました");
-                                                }))))
-                        .then(Commands.literal("treat")
-                                .then(Commands.argument("points", IntegerArgumentType.integer(1, 10))
-                                        .executes(ctx -> treat(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "points"),
-                                                io.github.seel110.ailment.Treatment.Rank.COMMON))
-                                        .then(Commands.literal("unique")
-                                                .executes(ctx -> treat(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "points"),
-                                                        io.github.seel110.ailment.Treatment.Rank.UNIQUE)))))
+                                        .executes(ctx -> addAilment(ctx.getSource(), ResourceLocationArgument.getId(ctx, "id"), 0))
+                                        .then(Commands.argument("difficulty", IntegerArgumentType.integer(1, 10))
+                                                .executes(ctx -> addAilment(ctx.getSource(), ResourceLocationArgument.getId(ctx, "id"),
+                                                        IntegerArgumentType.getInteger(ctx, "difficulty"))))))
+                        .then(Commands.literal("cure")
+                                .then(Commands.argument("id", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                                ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.AILMENT).keySet(), builder))
+                                        .executes(ctx -> {
+                                            io.github.seel110.ailment.Ailments.cure(ctx.getSource().getPlayerOrException(),
+                                                    ResourceLocationArgument.getId(ctx, "id"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 治しました"), false);
+                                            return 1;
+                                        })))
                         .then(Commands.literal("clear")
                                 .executes(ctx -> {
                                     io.github.seel110.ailment.Ailments.clear(ctx.getSource().getPlayerOrException());
                                     ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 不調をすべて消しました"), false);
                                     return 1;
                                 })))
+                .then(Commands.literal("herb")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            net.minecraft.world.item.ItemStack held = player.getMainHandItem();
+                            if (!io.github.seel110.medicine.HerbTable.isHerb(held)) {
+                                ctx.getSource().sendFailure(Component.literal("[Renatus] 薬草を手に持ってください"));
+                                return 0;
+                            }
+                            var profile = io.github.seel110.medicine.HerbTable.profile(player.level(), held.getItem());
+                            StringBuilder text = new StringBuilder();
+                            profile.properties().forEach((p, v) -> text.append(p.getSerializedName()).append(" ").append(v).append("  "));
+                            profile.axes().forEach((e, v) -> text.append(e.getSerializedName()).append(v > 0 ? " +" : " ").append(v).append("  "));
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] このワールドでの性質（デバッグ）：" + text), false);
+                            return 1;
+                        }))
+                .then(Commands.literal("knowledge")
+                        .then(Commands.literal("reset")
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    player.setData(io.github.seel110.profile.RenatusAttachments.KNOWLEDGE, io.github.seel110.medicine.Knowledge.EMPTY);
+                                    io.github.seel110.medicine.Knowledges.sync(player);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 手帳を白紙にしました"), false);
+                                    return 1;
+                                })))
+
 
                 .then(Commands.literal("reincarnate")
                         .executes(ctx -> {
@@ -344,12 +366,23 @@ public class RenatusCommands {
         return 1;
     }
 
-    private static int treat(CommandSourceStack source, int points, io.github.seel110.ailment.Treatment.Rank rank)
+    private static int addAilment(CommandSourceStack source, ResourceLocation id, int difficulty)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        int changed = io.github.seel110.ailment.Ailments.treat(source.getPlayerOrException(),
-                new io.github.seel110.ailment.Treatment(points, rank, java.util.List.of()));
-        source.sendSuccess(() -> Component.literal("[Renatus] 治療点 " + points + "（" + rank.getSerializedName() + "）で "
-                + changed + " 個の不調を治療しました"), false);
+        ServerPlayer player = source.getPlayerOrException();
+        if (source.registryAccess().registryOrThrow(RenatusRegistries.AILMENT).getOptional(id).isEmpty()) {
+            source.sendFailure(Component.literal("[Renatus] その不調は存在しません"));
+            return 0;
+        }
+        // デバッグ用：耐性を無視してかける
+        io.github.seel110.profile.Profiles.update(player, p -> {
+            var map = new java.util.HashMap<>(p.ailments());
+            map.put(id, io.github.seel110.ailment.AilmentInstance.fresh(difficulty));
+            return p.withAilments(map);
+        });
+        io.github.seel110.ailment.Ailments.definition(player, id).ifPresent(def ->
+                io.github.seel110.medicine.Knowledges.update(player, k -> k.withSymptoms(id, def.symptoms(),
+                        def.category() == io.github.seel110.ailment.AilmentCategory.INJURY)));
+        source.sendSuccess(() -> Component.literal("[Renatus] 不調 " + id + " にしました"), false);
         return 1;
     }
 }

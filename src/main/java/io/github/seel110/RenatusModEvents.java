@@ -13,6 +13,8 @@ public class RenatusModEvents {
         event.add(EntityType.PLAYER, RenatusAttributes.MAX_MANA);
         event.add(EntityType.PLAYER, RenatusAttributes.MAGIC_POWER);
         event.add(EntityType.PLAYER, RenatusAttributes.MANA_REGEN);
+        event.add(EntityType.PLAYER, RenatusAttributes.MEDICINE_POWER);
+        event.add(EntityType.PLAYER, RenatusAttributes.SURGERY_POWER);
 
         for (var entityType : event.getTypes()) {
             for (var resistance : RenatusAttributes.RESISTANCES.values()) {

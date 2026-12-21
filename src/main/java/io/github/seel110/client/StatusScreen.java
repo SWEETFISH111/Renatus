@@ -206,22 +206,19 @@ public class StatusScreen extends Screen {
             graphics.drawString(font, Component.literal("（なし）"), ex, ey, 0xA0A0A0);
         }
         var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
+        var knowledge = io.github.seel110.medicine.Knowledges.get(minecraft.player);
         for (var entry : ailments.entrySet()) {
             var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
-            int severity = entry.getValue().severity();
-            int color = ailment.map(a -> a.category().color).orElse(0xFFFFFF);
-            String category = ailment.map(a -> a.category().label).orElse("?");
-            graphics.drawString(font, Component.literal("[" + category + "] ")
-                    .append(io.github.seel110.ailment.Ailments.name(entry.getKey()))
-                    .append("　重さ " + severity), ex, ey, color);
-            ey += 11;
-            boolean natural = ailment.map(a -> a.healsNaturally(severity)).orElse(false);
-            String note = natural ? "  時間で治る" : "  治療が必要";
-            if (ailment.map(a -> a.manaLeakPerDay() > 0).orElse(false)) {
-                note += String.format("　最大魔素 −%.1f（1日 −%.1f）", entry.getValue().drained(), ailment.get().manaLeakPerDay());
+            if (ailment.isEmpty()) {
+                continue;
             }
-            graphics.drawString(font, Component.literal(note), ex, ey, natural ? 0xA0A0A0 : 0xD06060);
-            ey += 12;
+            // 数値は見せない。病気は名前が分かるまで症状だけ
+            Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), ailment.get());
+            graphics.drawString(font, Component.literal("・").append(line), ex, ey, ailment.get().category().color);
+            ey += 11;
+        }
+        if (!ailments.isEmpty()) {
+            graphics.drawString(font, Component.literal("くわしくは手帳（Nキー）"), ex, ey + 2, 0x808080);
         }
     }
 

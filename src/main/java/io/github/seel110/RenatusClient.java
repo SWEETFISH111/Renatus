@@ -28,4 +28,10 @@ public class RenatusClient {
         Renatus.LOGGER.info("HELLO FROM CLIENT SETUP");
         Renatus.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
+
+    @SubscribeEvent
+    static void onRegisterScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(io.github.seel110.medicine.MedicineItems.MEDICINE_TABLE_MENU.get(),
+                io.github.seel110.client.MedicineTableScreen::new);
+    }
 }

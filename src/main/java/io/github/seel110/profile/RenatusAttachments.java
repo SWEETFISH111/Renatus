@@ -25,4 +25,12 @@ public class RenatusAttachments {
                     .serialize(PlayerProfile.CODEC)
                     .copyOnDeath()
                     .build());
+
+    /** 手帳（知識）。普通の死亡ではそのまま残る（魂を失ったときの扱いは段階3で作る） */
+    public static final Supplier<AttachmentType<io.github.seel110.medicine.Knowledge>> KNOWLEDGE =
+            ATTACHMENT_TYPES.register("knowledge", () -> AttachmentType
+                    .builder(() -> io.github.seel110.medicine.Knowledge.EMPTY)
+                    .serialize(io.github.seel110.medicine.Knowledge.CODEC)
+                    .copyOnDeath()
+                    .build());
 }

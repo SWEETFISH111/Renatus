@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "holy_excess"
+  ],
+  "requires": [
+    [
+      "axis:holy-"
+    ]
+  ],
+  "attributes": {
+    "renatus:mana_regen": -0.15,
+    "minecraft:generic.max_health": -2
+  }
+}

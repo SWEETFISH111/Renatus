@@ -1,0 +1,21 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "swollen_wound"
+  ],
+  "requires": [
+    [
+      "prop:disinfect"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.max_health": -4
+  },
+  "progresses_to": {
+    "ailment": "renatus:severe_infection",
+    "days": 2.0
+  },
+  "resistance": "corrosion"
+}

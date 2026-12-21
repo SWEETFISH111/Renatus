@@ -1,9 +1,17 @@
 {
-  "category": "mana",
-  "resistance": "spirit",
-  "attributes": {
-    "renatus:mana_regen": -0.05
-  },
-  "natural_max": 0,
+  "category": "disease",
+  "difficulty": 3,
+  "severity": "strong",
+  "symptoms": [
+    "mana_particles"
+  ],
+  "requires": [
+    [
+      "prop:hemostasis"
+    ],
+    [
+      "prop:mana_calm"
+    ]
+  ],
   "mana_leak_per_day": 2.86
 }

@@ -1,9 +1,0 @@
-{
-  "category": "disease",
-  "resistance": "poison",
-  "attributes": {
-    "minecraft:generic.max_health": -1,
-    "renatus:mana_regen": -0.05
-  },
-  "days_per_level": 2.0
-}

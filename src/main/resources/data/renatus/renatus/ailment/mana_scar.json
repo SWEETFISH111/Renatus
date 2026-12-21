@@ -1,9 +1,17 @@
 {
-  "category": "mana",
-  "resistance": "spirit",
+  "category": "injury",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "mana_circuit_pain"
+  ],
+  "treatment": "medicine:mana_calm",
   "attributes": {
-    "renatus:mana_regen": -0.15,
+    "renatus:mana_regen": -0.2,
     "renatus:magic_power": -0.05
   },
-  "days_per_level": 1.0
+  "progresses_to": {
+    "ailment": "renatus:mana_leak",
+    "days": 1.0
+  }
 }

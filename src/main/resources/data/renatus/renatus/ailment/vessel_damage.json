@@ -1,0 +1,9 @@
+{
+  "category": "injury",
+  "difficulty": 8,
+  "severity": "strong",
+  "symptoms": [
+    "hollow_vessel"
+  ],
+  "treatment": "unique"
+}

@@ -1,0 +1,19 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "dizziness",
+    "stomachache"
+  ],
+  "requires": [
+    [
+      "prop:detox"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.attack_damage": -0.5,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistance": "poison"
+}

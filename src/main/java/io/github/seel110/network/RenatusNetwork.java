@@ -52,6 +52,9 @@ public final class RenatusNetwork {
                 GrowthPayloads.Allocate::handleOnServer);
         registrar.playToServer(GrowthPayloads.Evolve.TYPE, GrowthPayloads.Evolve.STREAM_CODEC,
                 GrowthPayloads.Evolve::handleOnServer);
+        registrar.playToClient(io.github.seel110.medicine.Knowledges.SyncPayload.TYPE,
+                io.github.seel110.medicine.Knowledges.SyncPayload.STREAM_CODEC,
+                io.github.seel110.medicine.Knowledges.SyncPayload::handleOnClient);
     }
 
     /** 選択画面を開かせる */

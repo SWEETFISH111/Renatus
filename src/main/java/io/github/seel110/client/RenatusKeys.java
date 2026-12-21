@@ -31,6 +31,10 @@ public final class RenatusKeys {
             "key.renatus.open_status", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
 
     /** 魔法保存：準備完了の魔法をストックする／ストックした魔法を即座に発動する（初期設定：R） */
+    /** 手帳（Note） */
+    public static final KeyMapping OPEN_NOTEBOOK = new KeyMapping(
+            "key.renatus.open_notebook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
+
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
@@ -52,6 +56,7 @@ public final class RenatusKeys {
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SKILL_TREE);
         event.register(OPEN_STATUS);
+        event.register(OPEN_NOTEBOOK);
         event.register(STOCK);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
@@ -69,6 +74,11 @@ public final class RenatusKeys {
         while (OPEN_STATUS.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new StatusScreen());
+            }
+        }
+        while (OPEN_NOTEBOOK.consumeClick()) {
+            if (Minecraft.getInstance().screen == null) {
+                Minecraft.getInstance().setScreen(new NotebookScreen());
             }
         }
         while (STOCK.consumeClick()) {

@@ -23,6 +23,7 @@ import java.util.Optional;
  * { "action": "break", "blocks": "#minecraft:logs", "amount": 2 }          原木を壊す
  * { "action": "use", "items": "#renatus:staves", "amount": 1 }             杖を使う（右クリック）
  * { "action": "cast", "amount": 5 }                                       魔法系スキルを発動する
+ * { "action": "treat", "amount": 5 }                                      治療が成功した（自分でも他人でも同じ）
  * </pre>
  *
  * items / entities / blocks は省略でき、省略したものは「何でもよい」として扱う。
@@ -53,7 +54,9 @@ public record ProficiencySource(Action action,
         KILL("kill"),
         BREAK("break"),
         USE("use"),
-        CAST("cast");
+        CAST("cast"),
+        /** 治療が成功した（薬・包帯などの手当て・回復魔法。自分を治しても他人を治しても同じ） */
+        TREAT("treat");
 
         public static final Codec<Action> CODEC = StringRepresentable.fromEnum(Action::values);
 

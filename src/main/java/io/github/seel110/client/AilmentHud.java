@@ -1,15 +1,14 @@
 package io.github.seel110.client;
 
 import io.github.seel110.Renatus;
-import io.github.seel110.ailment.Ailment;
 import io.github.seel110.ailment.Ailments;
+import io.github.seel110.medicine.Knowledges;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.race.RenatusRegistries;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,8 +17,8 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * 画面左上に、かかっている不調を小さく出す（名前と重さ。治療が必要なものは「!」付き）。
- * くわしくはステータス画面（Jキー）で見る。
+ * 画面左上に、かかっている不調を小さく出す。
+ * ケガと名前の分かった病気は名前、分からない病気は「？？？（症状）」。数値は見せない。
  */
 @EventBusSubscriber(modid = Renatus.MODID, value = Dist.CLIENT)
 public final class AilmentHud {
@@ -45,14 +44,15 @@ public final class AilmentHud {
             return;
         }
         var registry = player.registryAccess().registry(RenatusRegistries.AILMENT);
+        var knowledge = Knowledges.get(player);
         int y = 4;
         for (var entry : ailments.entrySet()) {
             var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
-            int severity = entry.getValue().severity();
-            int color = ailment.map(a -> a.category().color).orElse(0xFFFFFF);
-            boolean natural = ailment.map(a -> a.healsNaturally(severity)).orElse(false);
-            Component line = Ailments.name(entry.getKey()).copy().append(" " + severity + (natural ? "" : " !"));
-            graphics.drawString(minecraft.font, line, 4, y, color);
+            if (ailment.isEmpty()) {
+                continue;
+            }
+            graphics.drawString(minecraft.font, Ailments.display(knowledge, entry.getKey(), ailment.get()), 4, y,
+                    ailment.get().category().color);
             y += 10;
         }
     }

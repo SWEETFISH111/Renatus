@@ -1,10 +1,14 @@
 {
   "category": "soul",
-  "resistance": "soul",
+  "difficulty": 8,
+  "severity": "strong",
+  "symptoms": [
+    "soul_ache"
+  ],
   "attributes": {
     "minecraft:generic.max_health": -1,
     "renatus:max_mana": -2,
     "renatus:magic_power": -0.05
   },
-  "natural_max": 0
+  "resistance": "soul"
 }

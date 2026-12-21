@@ -1,0 +1,14 @@
+{
+  "category": "injury",
+  "difficulty": 1,
+  "severity": "light",
+  "symptoms": [
+    "dull_pain"
+  ],
+  "treatment": "poultice",
+  "natural_days": 0.5,
+  "attributes": {
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistance": "physical"
+}

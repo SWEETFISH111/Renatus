@@ -1,0 +1,23 @@
+{
+  "category": "disease",
+  "difficulty": 3,
+  "severity": "strong",
+  "symptoms": [
+    "swollen_wound",
+    "high_fever"
+  ],
+  "requires": [
+    [
+      "prop:disinfect"
+    ],
+    [
+      "prop:fever_reduce"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "minecraft:generic.movement_speed": -0.01
+  },
+  "blocks_regen": true,
+  "resistance": "corrosion"
+}

@@ -181,8 +181,8 @@ public final class Skills {
 
     // ===== 治癒師：ヒール =====
     /**
-     * 見ている相手（6ブロック以内。いなければ自分）のHPを回復し、不調を治療する。
-     * 魔法系：1秒の詠唱。回復量 4×魔力、治療点 2×魔力（四捨五入）。魂の病気には届かない
+     * 見ている相手（6ブロック以内。いなければ自分）のHPを回復し、ケガを治す。
+     * 魔法系：1秒の詠唱。回復量 4×魔力、ケガの治療点 2×魔力（壁で3まで）。病気には効かない（薬の知識が要る）
      */
     public static final Skill HEAL = register(new Skill(id("heal"), 12, 100, false) {
         @Override
@@ -191,12 +191,8 @@ public final class Skills {
             double power = power(player);
             LivingEntity target = lookedAt(player, 6.0).orElse(player);
             target.heal((float) (4 * power));
-            int points = (int) Math.max(1, Math.min(10, Math.round(2 * power)));
-            io.github.seel110.ailment.Ailments.treat(target, new io.github.seel110.ailment.Treatment(points,
-                    io.github.seel110.ailment.Treatment.Rank.COMMON, java.util.List.of(
-                    io.github.seel110.ailment.AilmentCategory.INJURY,
-                    io.github.seel110.ailment.AilmentCategory.DISEASE,
-                    io.github.seel110.ailment.AilmentCategory.MANA)));
+            // ケガは魔法で治せる。病気には効かない（薬の知識が要る）
+            io.github.seel110.medicine.Treatments.healMagic(player, target, power);
             level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + 1.2, target.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + 1.0, target.getZ(), 12, 0.5, 0.6, 0.5, 0.05);
             level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.4f);
@@ -206,6 +202,38 @@ public final class Skills {
             return true;
         }
     }.magical().cast(20));
+
+    // ===== 医師：鑑定 =====
+    /**
+     * 手に持った薬草（反対の手が優先）の性質をすべて見抜いて、手帳に書き留める。薬草は減らない。
+     */
+    public static final Skill APPRAISE = register(new Skill(id("appraise"), 8, 20, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            net.minecraft.world.item.ItemStack herb = player.getOffhandItem();
+            if (!io.github.seel110.medicine.HerbTable.isHerb(herb)) {
+                herb = player.getMainHandItem();
+            }
+            if (!io.github.seel110.medicine.HerbTable.isHerb(herb)) {
+                player.displayClientMessage(Component.literal("薬草を手に持って使う"), true);
+                return false;
+            }
+            ResourceLocation herbId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(herb.getItem());
+            var profile = io.github.seel110.medicine.HerbTable.profile(player.level(), herb.getItem());
+            Component list = Component.empty();
+            boolean first = true;
+            for (String key : profile.keys()) {
+                io.github.seel110.medicine.Knowledges.update(player, k -> k.withHerbKey(herbId, key));
+                list = ((net.minecraft.network.chat.MutableComponent) list).append(first ? "" : "、")
+                        .append(io.github.seel110.medicine.MortarItem.keyName(key));
+                first = false;
+            }
+            player.sendSystemMessage(Component.literal("《鑑定：").append(herb.getHoverName()).append(" ― ").append(list).append("》")
+                    .withStyle(net.minecraft.ChatFormatting.AQUA));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8f, 1.6f);
+            return true;
+        }
+    });
 
     /** 視線の先にいる生き物（いちばん近いもの） */
     private static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {

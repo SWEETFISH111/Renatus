@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "lightning_excess"
+  ],
+  "requires": [
+    [
+      "axis:lightning-"
+    ]
+  ],
+  "attributes": {
+    "renatus:mana_regen": -0.15,
+    "minecraft:generic.max_health": -2
+  }
+}

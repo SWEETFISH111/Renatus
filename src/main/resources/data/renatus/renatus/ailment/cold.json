@@ -1,9 +1,21 @@
 {
   "category": "disease",
-  "resistance": "water",
+  "difficulty": 1,
+  "severity": "light",
+  "symptoms": [
+    "sneeze",
+    "fatigue"
+  ],
+  "natural_days": 1.0,
+  "requires": [
+    [
+      "prop:fever_reduce",
+      "prop:warm"
+    ]
+  ],
   "attributes": {
-    "minecraft:generic.movement_speed": -0.003,
+    "minecraft:generic.movement_speed": -0.005,
     "renatus:mana_regen": -0.1
   },
-  "days_per_level": 1.0
+  "resistance": "water"
 }

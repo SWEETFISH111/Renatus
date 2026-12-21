@@ -39,6 +39,16 @@ public class RenatusAttributes {
                     1_000_000_000.0
             ).setSyncable(true));
 
+    // 薬学の腕：作った薬を使うときの強さの上乗せ（壁で頭打ち）
+    public static final DeferredHolder<Attribute, Attribute> MEDICINE_POWER =
+            ATTRIBUTES.register("medicine_power", () -> new RangedAttribute(
+                    "attribute.renatus.medicine_power", 0.0, 0.0, 10.0).setSyncable(true));
+
+    // 外科の腕：包帯・添え木などの手当ての点数の上乗せ（壁で頭打ち）
+    public static final DeferredHolder<Attribute, Attribute> SURGERY_POWER =
+            ATTRIBUTES.register("surgery_power", () -> new RangedAttribute(
+                    "attribute.renatus.surgery_power", 0.0, 0.0, 10.0).setSyncable(true));
+
     // 耐性：種類ごとのAttributeをまとめて持つ表
     public static final Map<ResistanceType, DeferredHolder<Attribute, Attribute>> RESISTANCES =
             new EnumMap<>(ResistanceType.class);

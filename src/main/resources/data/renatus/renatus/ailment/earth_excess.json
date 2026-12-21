@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 2,
+  "severity": "average",
+  "symptoms": [
+    "earth_excess"
+  ],
+  "requires": [
+    [
+      "axis:earth-"
+    ]
+  ],
+  "attributes": {
+    "renatus:mana_regen": -0.15,
+    "minecraft:generic.max_health": -2
+  }
+}

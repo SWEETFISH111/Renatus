@@ -1,0 +1,14 @@
+{
+  "category": "injury",
+  "difficulty": 1,
+  "severity": "average",
+  "symptoms": [
+    "numb_fingers"
+  ],
+  "treatment": "warmth",
+  "attributes": {
+    "minecraft:generic.attack_speed": -0.4,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistance": "water"
+}

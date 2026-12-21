@@ -1,0 +1,14 @@
+{
+  "category": "injury",
+  "difficulty": 1,
+  "severity": "average",
+  "symptoms": [
+    "burning_skin"
+  ],
+  "treatment": "ointment",
+  "attributes": {
+    "minecraft:generic.max_health": -2,
+    "minecraft:generic.attack_speed": -0.2
+  },
+  "resistance": "fire"
+}

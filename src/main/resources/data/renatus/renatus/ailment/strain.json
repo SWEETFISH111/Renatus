@@ -1,0 +1,13 @@
+{
+  "category": "injury",
+  "difficulty": 1,
+  "severity": "average",
+  "symptoms": [
+    "torn_muscle"
+  ],
+  "treatment": "poultice",
+  "attributes": {
+    "minecraft:generic.attack_damage": -1.0,
+    "minecraft:generic.attack_speed": -0.2
+  }
+}

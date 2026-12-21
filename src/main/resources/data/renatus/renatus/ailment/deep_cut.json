@@ -1,0 +1,18 @@
+{
+  "category": "injury",
+  "difficulty": 2,
+  "severity": "strong",
+  "symptoms": [
+    "heavy_bleeding"
+  ],
+  "treatment": "bandage",
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "progresses_to": {
+    "ailment": "renatus:wound_infection",
+    "days": 0.5
+  },
+  "resistance": "physical"
+}

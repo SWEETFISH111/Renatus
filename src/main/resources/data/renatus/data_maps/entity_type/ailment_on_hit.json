@@ -1,24 +1,24 @@
 {
   "values": {
     "minecraft:zombie": {
-      "ailment": "renatus:zombie_rot",
-      "severity": 4,
-      "chance": 0.08
+      "ailment": "renatus:wound_infection",
+      "chance": 0.08,
+      "difficulty": 2
     },
     "minecraft:zombie_villager": {
-      "ailment": "renatus:zombie_rot",
-      "severity": 4,
-      "chance": 0.08
+      "ailment": "renatus:wound_infection",
+      "chance": 0.08,
+      "difficulty": 2
     },
     "minecraft:husk": {
-      "ailment": "renatus:zombie_rot",
-      "severity": 4,
-      "chance": 0.1
+      "ailment": "renatus:wound_infection",
+      "chance": 0.1,
+      "difficulty": 2
     },
     "minecraft:drowned": {
-      "ailment": "renatus:zombie_rot",
-      "severity": 3,
-      "chance": 0.05
+      "ailment": "renatus:wound_infection",
+      "chance": 0.05,
+      "difficulty": 2
     }
   }
 }
