@@ -121,6 +121,10 @@ public class StatusScreen extends Screen {
         graphics.drawString(font, Component.literal("種族：").append(Component.translatable(
                 "race." + raceId.get().getNamespace() + "." + raceId.get().getPath())), x, y, 0xFFFFFF);
         y += ROW;
+        int rank = profile().soul().rank();
+        graphics.drawString(font, Component.literal("魂の格 " + rank + String.format("　（成長速度 ×%.2f）",
+                io.github.seel110.growth.Rank.growthMultiplier(minecraft.player))), x, y, 0xFFD080);
+        y += ROW;
         int level = Growth.level(minecraft.player);
         long ep = profile().body().ep();
         long from = EpLevels.required(level);

@@ -140,7 +140,8 @@ public final class Growth {
         if (victim instanceof Player || victim == killer) {
             return;
         }
-        long gained = Math.round(epOf(victim) * EP_SHARE);
+        // 魂の格が高いほど、肉体の成長が速い
+        long gained = Math.round(epOf(victim) * EP_SHARE * Rank.growthMultiplier(killer));
         addEp(killer, gained);
     }
 }

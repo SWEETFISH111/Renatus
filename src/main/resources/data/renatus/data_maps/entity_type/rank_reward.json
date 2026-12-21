@@ -1,0 +1,16 @@
+{
+  "values": {
+    "minecraft:elder_guardian": {
+      "rank": 1
+    },
+    "minecraft:warden": {
+      "rank": 2
+    },
+    "minecraft:wither": {
+      "rank": 3
+    },
+    "minecraft:ender_dragon": {
+      "rank": 4
+    }
+  }
+}
