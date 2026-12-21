@@ -268,6 +268,7 @@ public final class Treatments {
         }
         if (treater instanceof ServerPlayer player) {
             ProficiencyEvents.onTreat(player);
+            io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded("treatments", 1)));
             io.github.seel110.villager.VillagerPatients.onTreated(player, patient);
         }
     }

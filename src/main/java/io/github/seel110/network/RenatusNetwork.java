@@ -32,6 +32,12 @@ public final class RenatusNetwork {
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.openClinic(payload)));
         registrar.playToServer(io.github.seel110.villager.ClinicPayloads.Action.TYPE, io.github.seel110.villager.ClinicPayloads.Action.STREAM_CODEC,
                 io.github.seel110.villager.ClinicPayloads.Action::handleOnServer);
+        registrar.playToClient(io.github.seel110.death.DeathPayloads.DownedState.TYPE, io.github.seel110.death.DeathPayloads.DownedState.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.downed(payload)));
+        registrar.playToClient(io.github.seel110.death.DeathPayloads.CloseSelection.TYPE, io.github.seel110.death.DeathPayloads.CloseSelection.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(ClientPayloadHandler::closeSelection));
+        registrar.playToServer(io.github.seel110.death.DeathPayloads.GiveUp.TYPE, io.github.seel110.death.DeathPayloads.GiveUp.STREAM_CODEC,
+                io.github.seel110.death.DeathPayloads.GiveUp::handleOnServer);
         registrar.playToServer(SelectionPayload.TYPE, SelectionPayload.STREAM_CODEC,
                 SelectionPayload::handleOnServer);
         registrar.playToServer(LearnNodePayload.TYPE, LearnNodePayload.STREAM_CODEC,
@@ -62,6 +68,10 @@ public final class RenatusNetwork {
     }
 
     /** 選択画面を開かせる */
+    public static void closeSelection(ServerPlayer player) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, io.github.seel110.death.DeathPayloads.CloseSelection.INSTANCE);
+    }
+
     public static void openSelection(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, OpenSelectionPayload.INSTANCE);
     }

@@ -235,5 +235,13 @@
   "job.renatus.doctor.node.calm_mind": "静かな心",
   "entity.minecraft.villager.renatus.doctor": "医者",
   "entity.minecraft.villager.doctor": "医者",
-  "entity.minecraft.zombie_villager.renatus.doctor": "医者"
+  "entity.minecraft.zombie_villager.renatus.doctor": "医者",
+  "item.renatus.notebook_record": "手記",
+  "entity.renatus.remains": "亡骸",
+  "skill.renatus.resurrection": "蘇生",
+  "key.renatus.give_up": "諦める（瀕死のとき）",
+  "attribute.renatus.mana_transfer_efficiency": "魔素譲渡の効率",
+  "gamerule.renatusDeathPenalty": "デスペナルティ（0おまかせ・1なし・2軽い・3標準・4肉体ロスト・5魂ロスト）",
+  "ailment.renatus.vessel_crack": "器のひび",
+  "symptom.renatus.cracked_vessel": "器にひびが入っている"
 }

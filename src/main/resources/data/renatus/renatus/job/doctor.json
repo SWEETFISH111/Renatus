@@ -75,7 +75,8 @@
       ],
       "cost": 1,
       "attributes": {
-        "renatus:max_mana": 10
+        "renatus:max_mana": 10,
+        "renatus:mana_transfer_efficiency": 0.1
       },
       "x": 4,
       "y": 1

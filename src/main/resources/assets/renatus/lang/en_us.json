@@ -242,5 +242,13 @@
   "job.renatus.doctor.node.calm_mind": "Calm Mind",
   "entity.minecraft.villager.renatus.doctor": "Doctor",
   "entity.minecraft.villager.doctor": "Doctor",
-  "entity.minecraft.zombie_villager.renatus.doctor": "Doctor"
+  "entity.minecraft.zombie_villager.renatus.doctor": "Doctor",
+  "item.renatus.notebook_record": "Notebook",
+  "entity.renatus.remains": "Remains",
+  "skill.renatus.resurrection": "Resurrection",
+  "key.renatus.give_up": "Give Up (while downed)",
+  "attribute.renatus.mana_transfer_efficiency": "Mana Transfer Efficiency",
+  "gamerule.renatusDeathPenalty": "Death penalty (0 auto, 1 none, 2 light, 3 standard, 4 body loss, 5 soul loss)",
+  "ailment.renatus.vessel_crack": "Cracked Vessel",
+  "symptom.renatus.cracked_vessel": "A cracked vessel"
 }

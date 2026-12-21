@@ -74,6 +74,11 @@ public class RenatusCommands {
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         // 治療の申し出を受け入れる（チャットのボタンから。だれでも使える）
+        dispatcher.register(Commands.literal("renatus_rebirth")
+                .then(Commands.literal("yes").executes(ctx -> io.github.seel110.death.DeathPenalty.rebirth(ctx.getSource().getPlayerOrException(), true) ? 1 : 0))
+                .then(Commands.literal("no").executes(ctx -> io.github.seel110.death.DeathPenalty.rebirth(ctx.getSource().getPlayerOrException(), false) ? 1 : 0)));
+        dispatcher.register(Commands.literal("renatus_revive_accept")
+                .executes(ctx -> io.github.seel110.death.Resurrection.accept(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         dispatcher.register(Commands.literal("renatus_accept")
                 .executes(ctx -> io.github.seel110.medicine.Treatments.accept(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         dispatcher.register(Commands.literal("renatus")

@@ -85,12 +85,22 @@ public final class Clinic {
                 Ailments.definition(player, entry.getKey()).ifPresent(def ->
                         entries.add(new ClinicPayloads.Entry(entry.getKey(), options(player, level, entry.getKey(), def, entry.getValue()))));
             }
+            if (io.github.seel110.profile.Profiles.get(player).body().cracks() > 0) {
+                entries.add(new ClinicPayloads.Entry(VESSEL_CRACK, crackOptions(player, level)));
+            }
         }
         return new ClinicPayloads.Open(doctor.getId(), level, diagnosed, diagnoseCost(level),
                 count(player.getInventory(), Items.EMERALD) >= diagnoseCost(level), entries);
     }
 
     // ===== 治療の選択肢 =====
+
+    /** 器のひび（デスペナルティ）。不調の一覧には入らないが、診療所では治せる（達人だけ。1回でひび1つ） */
+    public static final ResourceLocation VESSEL_CRACK = ResourceLocation.fromNamespaceAndPath("renatus", "vessel_crack");
+
+    private static List<ClinicPayloads.Option> crackOptions(ServerPlayer player, int level) {
+        return List.of(option(player, "restore", 20, List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.AMETHYST_SHARD, 2)), level >= 5));
+    }
 
     private static List<ClinicPayloads.Option> options(ServerPlayer player, int level, ResourceLocation id, Ailment def, AilmentInstance instance) {
         List<ClinicPayloads.Option> list = new ArrayList<>();
@@ -279,6 +289,19 @@ public final class Clinic {
 
     private static void treat(ServerPlayer player, Villager doctor, ResourceLocation id, int index) {
         if (id == null || !isDiagnosed(player, doctor)) {
+            return;
+        }
+        if (id.equals(VESSEL_CRACK)) {
+            int cracks = io.github.seel110.profile.Profiles.get(player).body().cracks();
+            List<ClinicPayloads.Option> options = crackOptions(player, doctor.getVillagerData().getLevel());
+            if (cracks <= 0 || index != 0 || !options.get(0).problem().isEmpty()) {
+                return;
+            }
+            pay(player, options.get(0).emeralds(), options.get(0).materials());
+            io.github.seel110.profile.Profiles.update(player, p -> p.withBody(p.body().withCracks(cracks - 1)));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.2f);
+            player.sendSystemMessage(Component.literal("《器のひびをひとつ繕ってもらった》").withStyle(ChatFormatting.GOLD));
+            reward(doctor, 25);
             return;
         }
         AilmentInstance instance = Ailments.of(player).get(id);

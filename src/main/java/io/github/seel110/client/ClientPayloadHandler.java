@@ -28,6 +28,28 @@ public final class ClientPayloadHandler {
         }
     }
 
+    /** 瀕死の人の見た目（這う姿勢）と、自分なら瀕死の表示 */
+    public static void downed(io.github.seel110.death.DeathPayloads.DownedState payload) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) {
+            return;
+        }
+        var entity = minecraft.level.getEntity(payload.entity());
+        if (entity instanceof net.minecraft.world.entity.player.Player player) {
+            player.setForcedPose(payload.ticks() > 0 ? net.minecraft.world.entity.Pose.SWIMMING : null);
+        }
+        if (minecraft.player != null && payload.entity() == minecraft.player.getId()) {
+            DownedHud.setTicks(payload.ticks());
+        }
+    }
+
+    public static void closeSelection() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof SelectionScreen) {
+            minecraft.setScreen(null);
+        }
+    }
+
     public static void cast(CastPayload payload) {
         CastHud.onCast(payload.skill(), payload.ticks(), payload.bonus());
     }

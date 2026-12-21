@@ -1,0 +1,284 @@
+package io.github.seel110.death;
+
+import io.github.seel110.Renatus;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * 瀕死（design/renatus-medicine.md「瀕死」）。プレイヤーだけ。
+ * - HPが0になると瀕死になる。30秒で死ぬ。Gキー（諦める）でいつでもそのまま死ねるので、ソロは今と変わらない
+ * - 這うことしかできない（攻撃・アイテム・ブロックの操作もできない）。自然回復しない
+ * - モブは瀕死の人に興味を失い、攻撃もしない。ただし溶岩や爆発のような周りのダメージは受ける（受けたら死ぬ）
+ * - PvP：瀕死の相手にとどめを刺せる（刺されたらその場で死ぬ）
+ * - 助け起こし：誰でもできる。何も持たずに瀕死の人を右クリックし続ける（3秒）と、HPが少し戻って起き上がる
+ * - /kill や奈落のような、無敵を貫くダメージでは瀕死にならずにそのまま死ぬ
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class Downed {
+
+    public static final int DOWNED_TICKS = 600;
+    public static final int REVIVE_TICKS = 60;
+    private static final ResourceLocation SLOW = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "downed");
+
+    private record State(int ticks, DamageSource source) {
+    }
+
+    private record Revive(UUID target, int progress, long last) {
+    }
+
+    private static final Map<UUID, State> DOWNED = new HashMap<>();
+    private static final Map<UUID, Revive> REVIVING = new HashMap<>();
+    /** 本当に死なせるときの目印（LivingDeathEvent を通す） */
+    private static final java.util.Set<UUID> DYING = new java.util.HashSet<>();
+
+    private Downed() {
+    }
+
+    public static boolean isDowned(LivingEntity entity) {
+        return DOWNED.containsKey(entity.getUUID());
+    }
+
+    // ===== 瀕死になる =====
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
+            return;
+        }
+        UUID id = player.getUUID();
+        if (DYING.remove(id) || DOWNED.containsKey(id)) {
+            clear(player);
+            return; // 本当に死ぬ
+        }
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || player.isCreative()) {
+            return;
+        }
+        event.setCanceled(true);
+        player.setHealth(1.0f);
+        DOWNED.put(id, new State(DOWNED_TICKS, source));
+        player.setForcedPose(Pose.SWIMMING);
+        player.stopUsingItem();
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(SLOW);
+            speed.addTransientModifier(new AttributeModifier(SLOW, -0.75, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            jump.removeModifier(SLOW);
+            jump.addTransientModifier(new AttributeModifier(SLOW, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        // 狙っていたモブは興味を失う
+        for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32), m -> m.getTarget() == player)) {
+            mob.setTarget(null);
+        }
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1f, 0.6f);
+        player.sendSystemMessage(Component.literal("《意識が遠のいていく……》").withStyle(ChatFormatting.DARK_RED));
+        broadcast(player, DOWNED_TICKS);
+        // 周りのプレイヤーに知らせる
+        for (ServerPlayer other : player.serverLevel().players()) {
+            if (other != player && other.distanceTo(player) < 64) {
+                other.sendSystemMessage(Component.empty().append(player.getDisplayName())
+                        .append(" が瀕死です（何も持たずに右クリックし続けると助け起こせる）").withStyle(ChatFormatting.RED));
+            }
+        }
+    }
+
+    private static void broadcast(ServerPlayer player, int ticks) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new DeathPayloads.DownedState(player.getId(), ticks));
+    }
+
+    private static void clear(ServerPlayer player) {
+        DOWNED.remove(player.getUUID());
+        player.setForcedPose(null);
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(SLOW);
+        }
+        var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            jump.removeModifier(SLOW);
+        }
+        broadcast(player, 0);
+    }
+
+    /** 本当に死なせる（時間切れ・諦める・ログアウト） */
+    private static void die(ServerPlayer player) {
+        State state = DOWNED.get(player.getUUID());
+        DamageSource source = state != null ? state.source() : player.damageSources().generic();
+        clear(player);
+        DYING.add(player.getUUID());
+        player.setHealth(0.0f);
+        player.die(source);
+        DYING.remove(player.getUUID());
+    }
+
+    public static void giveUp(ServerPlayer player) {
+        if (isDowned(player)) {
+            die(player);
+        }
+    }
+
+    // ===== 瀕死のあいだ =====
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        State state = DOWNED.get(player.getUUID());
+        if (state == null) {
+            return;
+        }
+        int ticks = state.ticks() - 1;
+        if (ticks <= 0 || !player.isAlive()) {
+            die(player);
+            return;
+        }
+        DOWNED.put(player.getUUID(), new State(ticks, state.source()));
+        player.setForcedPose(Pose.SWIMMING);
+        if (ticks % 20 == 0) {
+            broadcast(player, ticks);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHeal(LivingHealEvent event) {
+        if (isDowned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !isDowned(player)) {
+            return;
+        }
+        var attacker = event.getSource().getEntity();
+        if (attacker instanceof Player) {
+            event.setAmount(Float.MAX_VALUE); // とどめ
+        } else if (attacker instanceof LivingEntity) {
+            event.setCanceled(true); // モブは瀕死の人を攻撃しない
+        }
+        // それ以外（溶岩・爆発・落下など）はそのまま受ける → HPが0になれば死ぬ
+    }
+
+    @SubscribeEvent
+    public static void onChangeTarget(LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() != null && isDowned(event.getNewAboutToBeSetTarget())
+                && !(event.getEntity() instanceof Player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    // 瀕死のあいだは何もできない
+    @SubscribeEvent
+    public static void onAttack(AttackEntityEvent event) {
+        if (isDowned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (isDowned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (isDowned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBreakBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (isDowned(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isDowned(player)) {
+            die(player);
+        }
+        REVIVING.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && isDowned(target) && event.getEntity() instanceof ServerPlayer watcher) {
+            PacketDistributor.sendToPlayer(watcher, new DeathPayloads.DownedState(target.getId(), DOWNED.get(target.getUUID()).ticks()));
+        }
+    }
+
+    // ===== 助け起こし =====
+
+    @SubscribeEvent
+    public static void onInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getTarget() instanceof ServerPlayer target)
+                || !(event.getEntity() instanceof ServerPlayer helper) || isDowned(helper) || helper.isShiftKeyDown()
+                || !helper.getMainHandItem().isEmpty()) {
+            return;
+        }
+        if (!isDowned(target)) {
+            return;
+        }
+        event.setCanceled(true);
+        long now = helper.serverLevel().getGameTime();
+        Revive revive = REVIVING.get(helper.getUUID());
+        int progress = 0;
+        if (revive != null && revive.target().equals(target.getUUID()) && now - revive.last() <= 10) {
+            progress = revive.progress() + (int) (now - revive.last());
+        }
+        if (progress >= REVIVE_TICKS) {
+            REVIVING.remove(helper.getUUID());
+            clear(target);
+            target.setHealth(Math.min(target.getMaxHealth(), 6.0f));
+            target.serverLevel().playSound(null, target.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+            Component text = Component.empty().append(helper.getDisplayName()).append(" が ").append(target.getDisplayName())
+                    .append(" を助け起こした").withStyle(ChatFormatting.GREEN);
+            helper.sendSystemMessage(text);
+            target.sendSystemMessage(text);
+            return;
+        }
+        REVIVING.put(helper.getUUID(), new Revive(target.getUUID(), progress, now));
+        int bars = progress * 10 / REVIVE_TICKS;
+        Component bar = Component.literal("助け起こしています  " + "█".repeat(bars) + "░".repeat(10 - bars)).withStyle(ChatFormatting.GREEN);
+        helper.displayClientMessage(bar, true);
+        target.displayClientMessage(bar, true);
+    }
+}

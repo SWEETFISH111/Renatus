@@ -31,6 +31,10 @@ public final class RenatusKeys {
             "key.renatus.open_status", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
 
     /** 魔法保存：準備完了の魔法をストックする／ストックした魔法を即座に発動する（初期設定：R） */
+    /** 瀕死のときに諦める */
+    public static final KeyMapping GIVE_UP = new KeyMapping(
+            "key.renatus.give_up", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+
     /** 手帳（Note） */
     public static final KeyMapping OPEN_NOTEBOOK = new KeyMapping(
             "key.renatus.open_notebook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
@@ -57,6 +61,7 @@ public final class RenatusKeys {
         event.register(OPEN_SKILL_TREE);
         event.register(OPEN_STATUS);
         event.register(OPEN_NOTEBOOK);
+        event.register(GIVE_UP);
         event.register(STOCK);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
@@ -74,6 +79,11 @@ public final class RenatusKeys {
         while (OPEN_STATUS.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) {
                 minecraft.setScreen(new StatusScreen());
+            }
+        }
+        while (GIVE_UP.consumeClick()) {
+            if (DownedHud.isDowned()) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(io.github.seel110.death.DeathPayloads.GiveUp.INSTANCE);
             }
         }
         while (OPEN_NOTEBOOK.consumeClick()) {

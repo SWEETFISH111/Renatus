@@ -69,6 +69,8 @@ public final class RenatusStats {
         addAll(entity, GROWTH_MODIFIER, Growth.bonuses(entity), Map.of());
         // 不調（負傷・病気など）によるステータスの低下
         io.github.seel110.ailment.Ailments.applyStats(entity);
+        // 器のひび（デスペナルティ）
+        io.github.seel110.death.DeathPenalty.applyStats(entity);
 
         // 3. 最大HPが下がったときに、今のHPがはみ出さないようにする
         if (entity.getHealth() > entity.getMaxHealth()) {

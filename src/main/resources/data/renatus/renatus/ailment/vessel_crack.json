@@ -1,0 +1,9 @@
+{
+  "category": "injury",
+  "difficulty": 8,
+  "severity": "strong",
+  "symptoms": [
+    "cracked_vessel"
+  ],
+  "treatment": "unique"
+}

@@ -156,4 +156,38 @@ public record Knowledge(Map<ResourceLocation, List<String>> herbs,
         }
         return new Knowledge(herbs, hints, ailments, List.copyOf(list));
     }
+
+    /** ほかの人（前世の自分）の手記の知識を写す。知っていることは足し合わされる */
+    public Knowledge merge(Knowledge other) {
+        Knowledge k = this;
+        for (var e : other.herbs.entrySet()) {
+            for (String key : e.getValue()) {
+                k = k.withHerbKey(e.getKey(), key);
+            }
+        }
+        for (var e : other.hints.entrySet()) {
+            for (String hint : e.getValue()) {
+                k = k.withHint(e.getKey(), hint);
+            }
+        }
+        for (var e : other.ailments.entrySet()) {
+            Note n = e.getValue();
+            k = k.withSymptoms(e.getKey(), n.symptoms(), n.named());
+            for (Treat t : n.worked()) {
+                k = k.withWorked(e.getKey(), t);
+            }
+            for (Treat t : n.weak()) {
+                k = k.withWeak(e.getKey(), t);
+            }
+            for (Treat t : n.failed()) {
+                k = k.withFailed(e.getKey(), t);
+            }
+        }
+        for (int i = other.mixes.size() - 1; i >= 0; i--) {
+            if (!k.mixes.contains(other.mixes.get(i))) {
+                k = k.withMix(other.mixes.get(i));
+            }
+        }
+        return k;
+    }
 }

@@ -33,4 +33,12 @@ public class RenatusAttachments {
                     .serialize(io.github.seel110.medicine.Knowledge.CODEC)
                     .copyOnDeath()
                     .build());
+
+    /** 死にまつわる状態（転生の予約・魂を失ったか）。普通の死亡では引き継ぐ */
+    public static final Supplier<AttachmentType<io.github.seel110.death.DeathState>> DEATH_STATE =
+            ATTACHMENT_TYPES.register("death_state", () -> AttachmentType
+                    .builder(() -> io.github.seel110.death.DeathState.EMPTY)
+                    .serialize(io.github.seel110.death.DeathState.CODEC)
+                    .copyOnDeath()
+                    .build());
 }

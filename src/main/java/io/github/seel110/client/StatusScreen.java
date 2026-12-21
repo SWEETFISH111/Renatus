@@ -34,6 +34,8 @@ import java.util.Optional;
  */
 public class StatusScreen extends Screen {
 
+    private boolean rebirthArmed;
+
     private static final int ROW = 14;
     private static final int TOP = 40;
 
@@ -59,6 +61,19 @@ public class StatusScreen extends Screen {
     @Override
     protected void init() {
         lastProfile = profile();
+        // 魂だけで漂っているとき：輪廻に身を任せるボタン（2回押すと決定）
+        if (minecraft.player.isSpectator()) {
+            Button rebirth = Button.builder(Component.literal("輪廻に身を任せる"), b -> {
+                if (rebirthArmed) {
+                    minecraft.player.connection.sendCommand("renatus_rebirth yes");
+                    onClose();
+                } else {
+                    rebirthArmed = true;
+                    b.setMessage(Component.literal("すべてを失う。本当に？（もう一度押す）").withStyle(net.minecraft.ChatFormatting.RED));
+                }
+            }).bounds(width / 2 - 110, height - 28, 220, 20).build();
+            addRenderableWidget(rebirth);
+        }
         Optional<Race> race = RaceStats.getRace(minecraft.player);
         if (race.isEmpty()) {
             return;
@@ -107,6 +122,9 @@ public class StatusScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
+        if (minecraft.player.isSpectator()) {
+            graphics.drawCenteredString(font, Component.literal("―― 色あせた、生前の記憶 ――"), width / 2, 26, 0x9090A0);
+        }
 
         Optional<Race> race = RaceStats.getRace(minecraft.player);
         Optional<ResourceLocation> raceId = profile().body().race();
@@ -202,7 +220,7 @@ public class StatusScreen extends Screen {
         graphics.drawString(font, Component.literal("不調"), ex, ey, 0xFFD080);
         ey += 14;
         var ailments = profile().ailments();
-        if (ailments.isEmpty()) {
+        if (ailments.isEmpty() && profile().body().cracks() == 0) {
             graphics.drawString(font, Component.literal("（なし）"), ex, ey, 0xA0A0A0);
         }
         var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
@@ -215,6 +233,11 @@ public class StatusScreen extends Screen {
             // 数値は見せない。病気は名前が分かるまで症状だけ
             Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), ailment.get());
             graphics.drawString(font, Component.literal("・").append(line), ex, ey, ailment.get().category().color);
+            ey += 11;
+        }
+        int cracks = profile().body().cracks();
+        if (cracks > 0) {
+            graphics.drawString(font, Component.literal("・器にひびが " + cracks + " つ"), ex, ey, 0xC0A0FF);
             ey += 11;
         }
         if (!ailments.isEmpty()) {

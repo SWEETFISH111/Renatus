@@ -114,6 +114,10 @@ public class NotebookScreen extends Screen {
                     registry.flatMap(r -> r.getOptional(id)).ifPresent(def ->
                             lines.add(new Line(Component.literal("・").append(Ailments.display(k, id, def)), def.category().color, 0)));
                 }
+                int cracks = minecraft.player.getData(RenatusAttachments.PROFILE).body().cracks();
+                if (cracks > 0) {
+                    lines.add(new Line(Component.literal("・器にひびが " + cracks + " つ入っている"), 0xC0A0FF, 0));
+                }
                 lines.add(new Line(Component.empty(), 0, 0));
                 lines.add(new Line(Component.literal("しゃがんで薬草を使う：食べて手がかりを得る"), 0x808080, 0));
                 lines.add(new Line(Component.literal("すり鉢＋反対の手に薬草：性質を1つ調べる"), 0x808080, 0));

@@ -49,6 +49,11 @@ public class RenatusAttributes {
             ATTRIBUTES.register("surgery_power", () -> new RangedAttribute(
                     "attribute.renatus.surgery_power", 0.0, 0.0, 10.0).setSyncable(true));
 
+    // 魔素譲渡の効率：渡した魔素のうち、相手に届く割合（そのままだと半分。技能で上がる）
+    public static final DeferredHolder<Attribute, Attribute> MANA_TRANSFER =
+            ATTRIBUTES.register("mana_transfer_efficiency", () -> new RangedAttribute(
+                    "attribute.renatus.mana_transfer_efficiency", 0.5, 0.0, 1.0).setSyncable(true));
+
     // 耐性：種類ごとのAttributeをまとめて持つ表
     public static final Map<ResistanceType, DeferredHolder<Attribute, Attribute>> RESISTANCES =
             new EnumMap<>(ResistanceType.class);

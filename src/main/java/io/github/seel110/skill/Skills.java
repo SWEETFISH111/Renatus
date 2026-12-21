@@ -236,6 +236,19 @@ public final class Skills {
     });
 
     /** 視線の先にいる生き物（いちばん近いもの） */
+    // ===== 医療の最上位：蘇生（アルティメット） =====
+    /**
+     * 見ている亡骸（8ブロック以内）を生き返らせる。プレイヤーなら、本人が受け入れると亡骸の肉体に戻れる。
+     * バランスは入り口の狭さで取る（ちびちゃんの決定）：アルティメット限定、魔素は決まった量（300。仮）。クールダウンなし。
+     * 仲間から魔素を受け取れば、さらに続けて使える。魔法系：3秒の詠唱
+     */
+    public static final Skill RESURRECTION = register(new Skill(id("resurrection"), 300, 0, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            return io.github.seel110.death.Resurrection.cast(player);
+        }
+    }.rarity(Skill.Rarity.ULTIMATE).magical().cast(60));
+
     private static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));

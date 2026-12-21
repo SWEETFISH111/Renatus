@@ -50,4 +50,9 @@ public class RenatusClient {
         event.register(io.github.seel110.medicine.MedicineItems.MEDICINE_TABLE_MENU.get(),
                 io.github.seel110.client.MedicineTableScreen::new);
     }
+
+    @SubscribeEvent
+    static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(io.github.seel110.death.DeathItems.REMAINS.get(), io.github.seel110.client.RemainsRenderer::new);
+    }
 }

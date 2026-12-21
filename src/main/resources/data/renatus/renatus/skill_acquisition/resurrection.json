@@ -1,0 +1,23 @@
+{
+  "skill": "renatus:resurrection",
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:doctor",
+      "min": 9
+    },
+    {
+      "type": "counter",
+      "key": "treatments",
+      "min": 300
+    },
+    {
+      "type": "level",
+      "min": 40
+    },
+    {
+      "type": "rank",
+      "min": 3
+    }
+  ]
+}
