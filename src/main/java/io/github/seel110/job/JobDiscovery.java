@@ -21,6 +21,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * - 上位職は、なるための条件をすべて満たした瞬間に「見つけた」ことになり、職業を変える画面に出る
  * - 見つけた記録は魂に残る（転生しても一覧に出たまま。条件を満たさなくなっていれば選べない）
  * - その上位職で技能を習得済みなら、見つけた扱い
+ * - 条件の半分以上を満たすと「？？？」として一覧に出る。満たした条件だけが見え、残りは伏せられる
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class JobDiscovery {
@@ -38,6 +39,18 @@ public final class JobDiscovery {
         var soul = Profiles.get(entity).soul();
         return soul.discovered().contains(jobId) || !soul.learnedIn(jobId).isEmpty()
                 || soul.job().map(jobId::equals).orElse(false);
+    }
+
+    /**
+     * まだ見つけていないが、条件の半分以上を満たしている上位職か（ちびちゃんの決定：「？？？」として一覧に出し、ヒントを見せる）。
+     * クライアントでも使える
+     */
+    public static boolean isHinted(LivingEntity entity, ResourceLocation jobId, Job job) {
+        if (isVisible(entity, jobId, job) || job.requirements().isEmpty()) {
+            return false;
+        }
+        long met = job.requirements().stream().filter(r -> r.test(entity)).count();
+        return met >= 1 && met * 2 >= job.requirements().size();
     }
 
     @SubscribeEvent

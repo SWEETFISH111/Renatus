@@ -51,7 +51,8 @@ public class JobSelectScreen extends Screen {
         List<ResourceLocation> ids = new ArrayList<>(jobs().map(Registry::keySet).orElse(java.util.Set.of()));
         // 上位職は見つけたものだけ（道を究めるうちに見つけるもの）
         ids.removeIf(id -> jobs().flatMap(r -> r.getOptional(id))
-                .map(job -> !io.github.seel110.job.JobDiscovery.isVisible(minecraft.player, id, job)).orElse(true));
+                .map(job -> !io.github.seel110.job.JobDiscovery.isVisible(minecraft.player, id, job)
+                        && !io.github.seel110.job.JobDiscovery.isHinted(minecraft.player, id, job)).orElse(true));
         ids.sort(Comparator.comparing((ResourceLocation id) -> jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false))
                 .thenComparing(ResourceLocation::toString));
         return ids;
@@ -59,6 +60,12 @@ public class JobSelectScreen extends Screen {
 
     private Optional<ResourceLocation> currentJob() {
         return minecraft.player.getData(RenatusAttachments.PROFILE).soul().job();
+    }
+
+    /** まだ見つけていない上位職（「？？？」として出しているもの） */
+    private boolean hidden(ResourceLocation id) {
+        return jobs().flatMap(r -> r.getOptional(id))
+                .map(job -> io.github.seel110.job.JobDiscovery.isHinted(minecraft.player, id, job)).orElse(false);
     }
 
     private static Component name(ResourceLocation job) {
@@ -76,7 +83,7 @@ public class JobSelectScreen extends Screen {
         for (ResourceLocation id : shown) {
             boolean advanced = jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false);
             Component label = Component.literal(id.equals(selected) ? "▶ " : "")
-                    .append(name(id))
+                    .append(hidden(id) ? Component.literal("？？？") : name(id))
                     .append(advanced ? "（上位）" : "")
                     .append(currentJob().map(id::equals).orElse(false) ? "（今）" : "")
                     .append(PathLocks.isBlocked(minecraft.player, id) ? "（封）" : "");
@@ -110,7 +117,7 @@ public class JobSelectScreen extends Screen {
             PacketDistributor.sendToServer(new ChangeJobPayload(target));
             minecraft.setScreen(new SkillTreeScreen());
         }).bounds(width / 2 + 10, height - 40, 120, 20).build();
-        change.active = selected != null && !currentJob().map(selected::equals).orElse(false)
+        change.active = selected != null && !hidden(selected) && !currentJob().map(selected::equals).orElse(false)
                 && !PathLocks.isBlocked(minecraft.player, selected)
                 && jobs().flatMap(r -> r.getOptional(selected))
                 .map(job -> Requirement.testAll(job.requirements(), minecraft.player)).orElse(false);
@@ -166,7 +173,8 @@ public class JobSelectScreen extends Screen {
         if (job.isEmpty()) {
             return;
         }
-        graphics.drawString(font, name(selected), x, y, 0xFFFFFF);
+        boolean hidden = hidden(selected);
+        graphics.drawString(font, hidden ? Component.literal("？？？（まだ見ぬ道）") : name(selected), x, y, 0xFFFFFF);
         y += 14;
         if (!job.get().inherits().isEmpty()) {
             Component line = Component.literal("継承元：");
@@ -179,7 +187,11 @@ public class JobSelectScreen extends Screen {
             graphics.drawString(font, line, x, y, 0xFFD080);
             y += 12;
         }
-        graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
+        if (hidden) {
+            graphics.drawString(font, Component.literal("条件をすべて満たすと、この道が明らかになる"), x, y, 0xA0A0A0);
+        } else {
+            graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
+        }
         y += 12;
         if (job.get().bodyType().isPresent()) {
             BodyType type = job.get().bodyType().get();
@@ -200,7 +212,9 @@ public class JobSelectScreen extends Screen {
             y += 12;
             for (Requirement requirement : job.get().requirements()) {
                 boolean ok = requirement.test(minecraft.player);
-                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(requirement.describe()),
+                // まだ見ぬ道は、満たした条件だけが見える
+                Component text = !ok && hidden ? Component.literal("？？？") : requirement.describe();
+                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(text),
                         x, y, ok ? 0x7FD34E : 0xD06060);
                 y += 11;
             }
