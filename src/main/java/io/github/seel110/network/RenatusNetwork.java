@@ -38,6 +38,8 @@ public final class RenatusNetwork {
                 (payload, context) -> ClientPayloadHandler.cast(payload));
         registrar.playToServer(SkillPayloads.UseSkill.TYPE, SkillPayloads.UseSkill.STREAM_CODEC,
                 SkillPayloads.UseSkill::handleOnServer);
+        registrar.playToServer(SkillPayloads.ReleaseSkill.TYPE, SkillPayloads.ReleaseSkill.STREAM_CODEC,
+                SkillPayloads.ReleaseSkill::handleOnServer);
         registrar.playToServer(SkillPayloads.AssignSkill.TYPE, SkillPayloads.AssignSkill.STREAM_CODEC,
                 SkillPayloads.AssignSkill::handleOnServer);
         registrar.playToServer(GrowthPayloads.Allocate.TYPE, GrowthPayloads.Allocate.STREAM_CODEC,

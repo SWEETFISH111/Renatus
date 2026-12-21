@@ -23,7 +23,7 @@ public final class SkillPayloads {
     private SkillPayloads() {
     }
 
-    /** スキルバーの slot 番目のスキルを使う（Z・X・C・Vキー） */
+    /** スキルバーの slot 番目のキーを押した（詠唱のないスキルは発動、あるスキルは詠唱開始） */
     public record UseSkill(int slot) implements CustomPacketPayload {
 
         public static final Type<UseSkill> TYPE =
@@ -40,6 +40,27 @@ public final class SkillPayloads {
         public static void handleOnServer(UseSkill payload, IPayloadContext context) {
             if (context.player() instanceof ServerPlayer player) {
                 SkillActions.useSlot(player, payload.slot());
+            }
+        }
+    }
+
+    /** スキルバーの slot 番目のキーを離した（詠唱スキルの発射・やり直し） */
+    public record ReleaseSkill(int slot) implements CustomPacketPayload {
+
+        public static final Type<ReleaseSkill> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "release_skill"));
+
+        public static final StreamCodec<ByteBuf, ReleaseSkill> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(ReleaseSkill::new, ReleaseSkill::slot);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        public static void handleOnServer(ReleaseSkill payload, IPayloadContext context) {
+            if (context.player() instanceof ServerPlayer player) {
+                SkillActions.releaseSlot(player, payload.slot());
             }
         }
     }

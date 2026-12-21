@@ -23,6 +23,7 @@ public final class CastHud {
     private static ResourceLocation skill;
     private static long startAt;
     private static long finishAt;
+    private static boolean ready;
 
     private CastHud() {
     }
@@ -31,13 +32,19 @@ public final class CastHud {
     public static void onCast(ResourceLocation skillId, int ticks) {
         Minecraft minecraft = Minecraft.getInstance();
         long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
+        if (ticks == io.github.seel110.network.CastPayload.READY) {
+            ready = true;
+            return;
+        }
         if (ticks <= 0) {
             skill = null;
+            ready = false;
             return;
         }
         skill = skillId;
         startAt = now;
         finishAt = now + ticks;
+        ready = false;
     }
 
     @SubscribeEvent
@@ -51,15 +58,18 @@ public final class CastHud {
             return;
         }
         float now = minecraft.level.getGameTime() + deltaTracker.getGameTimeDeltaPartialTick(false);
-        float progress = Math.min(1f, (now - startAt) / Math.max(1f, finishAt - startAt));
+        float progress = ready ? 1f : Math.min(1f, (now - startAt) / Math.max(1f, finishAt - startAt));
 
         int width = 80;
         int left = graphics.guiWidth() / 2 - width / 2;
         int top = graphics.guiHeight() / 2 + 14;
         graphics.fill(left - 1, top - 1, left + width + 1, top + 4, 0xFF000000);
-        graphics.fill(left, top, left + Math.round(width * progress), top + 3, 0xFFB98CFF);
+        // 準備完了なら点滅させて「離すと発射」を知らせる
+        boolean blink = ready && (minecraft.level.getGameTime() / 4) % 2 == 0;
+        graphics.fill(left, top, left + Math.round(width * progress), top + 3, ready ? (blink ? 0xFFFFFFFF : 0xFFFFD080) : 0xFFB98CFF);
+        Component name = Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath());
         graphics.drawCenteredString(minecraft.font,
-                Component.literal("詠唱中：").append(Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath())),
-                graphics.guiWidth() / 2, top + 6, 0xE0D0FF);
+                ready ? Component.literal("準備完了：").append(name).append("（離して発射）") : Component.literal("詠唱中：").append(name),
+                graphics.guiWidth() / 2, top + 6, ready ? 0xFFD080 : 0xE0D0FF);
     }
 }

@@ -27,8 +27,13 @@ import java.util.UUID;
 /**
  * スキルバーからのスキル発動（サーバー側）。
  *
- * 流れ：所持・クールダウン・魔素を確認 → 詠唱（あれば）→ 発動 → 魔素を消費 → クールダウン開始
- * 詠唱中にダメージを受けると中断される（魔素は消費しない）。詠唱中は別のスキルを使えない。
+ * 詠唱のあるスキル（ちびちゃんの決定）：
+ * - キーを**押している間**詠唱し、詠唱が終わると「準備完了」になる
+ * - キーを**離したとき**に発射する（準備完了のときだけ）
+ * - 詠唱の途中で離すと、詠唱はやり直し（魔素は消費しない）
+ * - 詠唱中・準備完了中にダメージを受けても中断される
+ *
+ * 詠唱のないスキルは、キーを押した瞬間に発動する。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SkillActions {
@@ -39,7 +44,10 @@ public final class SkillActions {
     /** 詠唱中のプレイヤー → 詠唱しているスキルと、発動するゲーム時刻 */
     private static final Map<UUID, Casting> CASTING = new HashMap<>();
 
-    private record Casting(Skill skill, long finishAt) {
+    private record Casting(Skill skill, int slot, long finishAt, boolean ready) {
+        Casting asReady() {
+            return new Casting(skill, slot, finishAt, true);
+        }
     }
 
     private SkillActions() {
@@ -80,7 +88,7 @@ public final class SkillActions {
             fire(player, skill.get());
             return;
         }
-        CASTING.put(player.getUUID(), new Casting(skill.get(), player.serverLevel().getGameTime() + castTicks));
+        CASTING.put(player.getUUID(), new Casting(skill.get(), slot, player.serverLevel().getGameTime() + castTicks, false));
         PacketDistributor.sendToPlayer(player, new CastPayload(skill.get().id(), castTicks));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE,
                 SoundSource.PLAYERS, 0.6f, 1.4f);
@@ -121,13 +129,35 @@ public final class SkillActions {
             cancel(player, null);
             return;
         }
-        if (player.serverLevel().getGameTime() >= casting.finishAt()) {
-            CASTING.remove(player.getUUID());
-            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            fire(player, casting.skill());
+        if (casting.ready()) {
+            // 準備完了：キーを離すのを待つ
+            if (player.tickCount % 4 == 0) {
+                player.serverLevel().sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1.0, player.getZ(),
+                        2, 0.4, 0.4, 0.4, 0);
+            }
+        } else if (player.serverLevel().getGameTime() >= casting.finishAt()) {
+            CASTING.put(player.getUUID(), casting.asReady());
+            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), CastPayload.READY));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
+                    SoundSource.PLAYERS, 0.8f, 1.6f);
         } else if (player.tickCount % 3 == 0) {
             player.serverLevel().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 0.1, player.getZ(),
                     6, 0.6, 0.05, 0.6, 0.2);
+        }
+    }
+
+    /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
+    public static void releaseSlot(ServerPlayer player, int slot) {
+        Casting casting = CASTING.get(player.getUUID());
+        if (casting == null || casting.slot() != slot) {
+            return;
+        }
+        if (casting.ready()) {
+            CASTING.remove(player.getUUID());
+            PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
+            fire(player, casting.skill());
+        } else {
+            cancel(player, "詠唱をやり直し");
         }
     }
 

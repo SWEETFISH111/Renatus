@@ -38,6 +38,9 @@ public final class RenatusKeys {
             new KeyMapping("key.renatus.skill_4", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY),
     };
 
+    /** 前のtickでスキルキーを押していたか */
+    private static final boolean[] SKILL_HELD = new boolean[4];
+
     private RenatusKeys() {
     }
 
@@ -63,12 +66,18 @@ public final class RenatusKeys {
                 minecraft.setScreen(new StatusScreen());
             }
         }
+        // スキルキー：押した瞬間に UseSkill、離した瞬間に ReleaseSkill を送る（詠唱は長押し、離すと発射）
         for (int i = 0; i < SKILL_SLOTS.length; i++) {
             while (SKILL_SLOTS[i].consumeClick()) {
-                if (minecraft.player != null && minecraft.screen == null) {
-                    PacketDistributor.sendToServer(new SkillPayloads.UseSkill(i));
-                }
+                // 押した回数は isDown の変化で見るので、たまったクリックは捨てる
             }
+            boolean down = minecraft.player != null && minecraft.screen == null && SKILL_SLOTS[i].isDown();
+            if (down && !SKILL_HELD[i]) {
+                PacketDistributor.sendToServer(new SkillPayloads.UseSkill(i));
+            } else if (!down && SKILL_HELD[i] && minecraft.player != null) {
+                PacketDistributor.sendToServer(new SkillPayloads.ReleaseSkill(i));
+            }
+            SKILL_HELD[i] = down;
         }
     }
 }
