@@ -57,7 +57,7 @@ public class MortarItem extends Item {
         }
         String key = unknown.get(serverPlayer.getRandom().nextInt(unknown.size()));
         Knowledges.update(serverPlayer, k -> k.withHerbKey(herbId, key));
-        herb.consume(1, serverPlayer);
+        herb.shrink(1); // クリエイティブでも消える（ちびちゃんの希望）
         mortar.hurtAndBreak(1, serverPlayer, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         level.playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
         serverPlayer.sendSystemMessage(Component.literal("《").append(herb.getHoverName())

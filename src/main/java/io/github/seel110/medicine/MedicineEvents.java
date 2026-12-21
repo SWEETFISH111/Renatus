@@ -44,7 +44,7 @@ public final class MedicineEvents {
         }
         ResourceLocation herbId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         HerbProfile profile = HerbTable.profile(player.level(), stack.getItem());
-        stack.consume(1, player);
+        stack.shrink(1); // クリエイティブでも消える（ちびちゃんの希望）
         player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 0.8f, 1.2f);
         // いちばん強い性質ほど感じ取りやすい
         List<MedProperty> candidates = new ArrayList<>();
