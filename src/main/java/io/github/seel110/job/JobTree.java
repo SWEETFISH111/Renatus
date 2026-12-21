@@ -24,7 +24,8 @@ public final class JobTree {
         UNKNOWN_NODE("その技能はこの職業のツリーにありません"),
         ALREADY_LEARNED("すでに習得しています"),
         MISSING_REQUIREMENT("先に習得が必要な技能があります"),
-        NOT_ENOUGH_POINTS("スキルポイントが足りません");
+        NOT_ENOUGH_POINTS("スキルポイントが足りません"),
+        BLOCKED("この人生では、この道は選べません（同じ系統の別の型に定まっています）");
 
         public final String message;
 
@@ -54,6 +55,9 @@ public final class JobTree {
         if (node.isEmpty()) {
             return LearnResult.UNKNOWN_NODE;
         }
+        if (PathLocks.isBlocked(entity, jobId.get())) {
+            return LearnResult.BLOCKED;
+        }
         SoulData soul = profile.soul();
         if (soul.learnedIn(jobId.get()).contains(nodeId)) {
             return LearnResult.ALREADY_LEARNED;
@@ -75,6 +79,8 @@ public final class JobTree {
         }
         ResourceLocation jobId = Profiles.get(entity).soul().job().orElseThrow();
         JobNode node = currentJob(entity).orElseThrow().node(nodeId).orElseThrow();
+        // 対立する系統の職業なら、技能を1つ習得した瞬間にこの肉体の型が決まる
+        PathLocks.lock(entity, jobId);
 
         Profiles.update(entity, profile -> {
             SoulData soul = profile.soul()
@@ -98,6 +104,9 @@ public final class JobTree {
         if (job.isEmpty() || Profiles.get(entity).soul().job().map(jobId::equals).orElse(false)) {
             return false;
         }
+        if (PathLocks.isBlocked(entity, jobId)) {
+            return false;
+        }
         return io.github.seel110.condition.Requirement.testAll(job.get().requirements(), entity);
     }
 
@@ -107,6 +116,10 @@ public final class JobTree {
             return false;
         }
         Profiles.update(entity, p -> p.withSoul(p.soul().withJob(jobId)));
+        // 前の人生で技能を習得済みの職業なら、その職業になった瞬間に型が決まる
+        if (!Profiles.get(entity).soul().learnedIn(jobId).isEmpty()) {
+            PathLocks.lock(entity, jobId);
+        }
         return true;
     }
 }

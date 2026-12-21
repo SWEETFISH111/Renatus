@@ -75,5 +75,6 @@
       "x": 1,
       "y": 1
     }
-  }
+  },
+  "exclusive_group": "renatus:blade_path"
 }

@@ -159,4 +159,22 @@ public final class Skills {
     /** 魔素の掌握（ユニーク）：過剰充填で暴発しなくなる。精神の壁を7へ。魔素を完全に制御する者の魂に刻まれる */
     public static final Skill MANA_MASTERY = register(new Skill(id("mana_mastery"), 0, 0, true) {
     }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
+
+    /**
+     * ボディチェンジ（ユニーク）：一時的に肉体を作り替え、同じ系統の別の型になる（30秒）。
+     * 切り替え中は、元の型の職業が眠る。魔法系：1秒の詠唱
+     */
+    public static final Skill BODY_CHANGE = register(new Skill(id("body_change"), 30, 1200, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            boolean changed = io.github.seel110.job.PathLocks.startBodyChange(player, 600);
+            if (changed) {
+                ServerLevel level = player.serverLevel();
+                level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(),
+                        60, 0.5, 1.0, 0.5, 0.1);
+                level.playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.0f, 0.8f);
+            }
+            return changed;
+        }
+    }.rarity(Skill.Rarity.UNIQUE).magical().cast(20));
 }

@@ -1,0 +1,13 @@
+{
+  "skill": "renatus:body_change",
+  "requirements": [
+    {
+      "type": "reincarnations",
+      "min": 2
+    },
+    {
+      "type": "level",
+      "min": 20
+    }
+  ]
+}

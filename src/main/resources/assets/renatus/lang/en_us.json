@@ -92,5 +92,7 @@
   "job.renatus.magic_swordsman.node.mana_blade": "Mana Blade",
   "job.renatus.magic_swordsman.node.mana_armor": "Mana Armor",
   "job.renatus.magic_swordsman.node.twin_flow": "Twin Flow",
-  "skill.renatus.flame_slash": "Flame Slash"
+  "skill.renatus.flame_slash": "Flame Slash",
+  "group.renatus.blade_path": "Path of the Blade",
+  "skill.renatus.body_change": "Body Change"
 }

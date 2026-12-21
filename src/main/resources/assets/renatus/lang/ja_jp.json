@@ -84,5 +84,7 @@
   "job.renatus.magic_swordsman.node.mana_blade": "魔力剣",
   "job.renatus.magic_swordsman.node.mana_armor": "魔素の鎧",
   "job.renatus.magic_swordsman.node.twin_flow": "双流",
-  "skill.renatus.flame_slash": "炎斬"
+  "skill.renatus.flame_slash": "炎斬",
+  "group.renatus.blade_path": "剣の道",
+  "skill.renatus.body_change": "ボディチェンジ"
 }

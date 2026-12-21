@@ -4,6 +4,7 @@ import io.github.seel110.Renatus;
 import io.github.seel110.RenatusAttributes;
 import io.github.seel110.growth.Growth;
 import io.github.seel110.job.Job;
+import io.github.seel110.job.PathLocks;
 import io.github.seel110.profile.Profiles;
 import io.github.seel110.race.Race;
 import io.github.seel110.race.RaceStats;
@@ -76,6 +77,7 @@ public final class RenatusStats {
     /**
      * これまでに育てた**すべての職業**のスキルツリーで、習得済みのノードを合計して付ける。
      * たくさんの職業を極めるほど強くなる（ちびちゃんの決定）。今の職業かどうかは関係ない。
+     * ただし、対立する系統でこの肉体の型と違う職業（眠った職業）の分は効かない。
      * ただし耐性の段階は、ダメージ処理の側で壁（関連スキルによる上限）で頭打ちにする。
      */
     private static void applyLearnedNodes(LivingEntity entity) {
@@ -83,7 +85,7 @@ public final class RenatusStats {
         Map<Holder<Attribute>, Double> attributes = new HashMap<>();
         Map<ResistanceType, Integer> resistances = new EnumMap<>(ResistanceType.class);
         Profiles.get(entity).soul().learned().forEach((jobId, nodeIds) ->
-                jobs.getOptional(jobId).ifPresent(job -> {
+                jobs.getOptional(jobId).filter(job -> !PathLocks.isDormant(entity, jobId)).ifPresent(job -> {
                     for (String nodeId : nodeIds) {
                         job.node(nodeId).ifPresent(node -> {
                             node.attributes().forEach((attribute, amount) -> attributes.merge(attribute, amount, Double::sum));

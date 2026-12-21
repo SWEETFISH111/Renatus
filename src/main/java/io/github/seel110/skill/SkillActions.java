@@ -45,6 +45,8 @@ import java.util.UUID;
  *   - 上乗せが「魔力 × 100%」までは安全。超えると1秒ごとに暴発の判定（超えた量に比例）
  *   - 暴発すると自分の位置で爆発し、魔法は消える。魔素の掌握（ユニーク）があれば暴発しない
  * - 魔法保存：準備完了の魔法をストックキーで保存し、あとでストックキーで即座に発動する
+ *
+ * 眠った職業のスキル（肉体の型に合わない）は使えるが、威力に応じてHPが削れる（反動）。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SkillActions {
@@ -220,10 +222,28 @@ public final class SkillActions {
             Mana.consume(player, skill.manaCost());
             startCooldown(player, skill);
         }
+        if (io.github.seel110.job.PathLocks.isDormantSkill(player, skill.id())) {
+            backlash(player, skill, multiplier);
+        }
         if (skill.isMagical()) {
             ProficiencyEvents.onCast(player);
             addCounter(player, Counters.CASTS, 1);
         }
+    }
+
+    /** 反動の大きさ：スキルの魔素コストの半分 × 威力の上乗せ（最低1） */
+    private static final double BACKLASH_PER_MANA = 0.5;
+
+    /**
+     * 肉体の型に合わないスキル（眠った職業のスキル）を使った反動。威力に応じてHPが削れる（HP1は残る）。
+     * 将来：本当に強いスキルなら最大HPが削れ、専用の治療が必要になる「負傷・病気」の仕組みにつなげる。
+     */
+    private static void backlash(ServerPlayer player, Skill skill, double multiplier) {
+        float amount = (float) Math.max(1.0, skill.manaCost() * BACKLASH_PER_MANA * multiplier * skill.power(player));
+        player.setHealth(Math.max(1.0f, player.getHealth() - amount));
+        player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1.2, player.getZ(),
+                (int) Math.min(10, amount), 0.3, 0.3, 0.3, 0.1);
+        player.displayClientMessage(Component.literal(String.format("肉体がついてこない……反動 −%.1f", amount)), true);
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {

@@ -44,13 +44,15 @@ import java.util.Optional;
  * @param inherits            継承元の職業（上位職のとき）。複合職なら2つ以上
  * @param requirements        この職業になるための条件（上位職のとき）。設計メモ：上位職は上位の能力を前提に作られている
  * @param selectable          最初の選択画面で選べるか。上位職は false
+ * @param exclusiveGroup      対立する系統（同じ系統の職業は、1回の人生で1つしか選べない。転生で選び直せる）
  */
 public record Job(int proficiencyPerPoint,
                   List<ProficiencySource> proficiency,
                   Map<String, JobNode> nodes,
                   List<ResourceLocation> inherits,
                   List<Requirement> requirements,
-                  boolean selectable) {
+                  boolean selectable,
+                  Optional<ResourceLocation> exclusiveGroup) {
 
     public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("proficiency_per_point", 100).forGetter(Job::proficiencyPerPoint),
@@ -58,7 +60,8 @@ public record Job(int proficiencyPerPoint,
             Codec.unboundedMap(Codec.STRING, JobNode.CODEC).optionalFieldOf("nodes", Map.of()).forGetter(Job::nodes),
             ResourceLocation.CODEC.listOf().optionalFieldOf("inherits", List.of()).forGetter(Job::inherits),
             Requirement.CODEC.listOf().optionalFieldOf("requirements", List.of()).forGetter(Job::requirements),
-            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable)
+            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable),
+            ResourceLocation.CODEC.optionalFieldOf("exclusive_group").forGetter(Job::exclusiveGroup)
     ).apply(instance, Job::new));
 
     public Optional<JobNode> node(String id) {

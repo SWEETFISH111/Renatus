@@ -47,8 +47,7 @@ public final class Evolutions {
             return false;
         }
 
-        Profiles.update(player, p -> p.withBody(new io.github.seel110.profile.BodyData(
-                Optional.of(target), p.body().ep(), p.body().currentMana(), Map.of())));
+        Profiles.update(player, p -> p.withBody(p.body().evolvedInto(target)));
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);
 

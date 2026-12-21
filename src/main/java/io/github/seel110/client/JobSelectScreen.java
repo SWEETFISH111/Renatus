@@ -2,6 +2,8 @@ package io.github.seel110.client;
 
 import io.github.seel110.condition.Requirement;
 import io.github.seel110.job.Job;
+import io.github.seel110.job.PathLocks;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import io.github.seel110.network.ChangeJobPayload;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.race.RenatusRegistries;
@@ -66,7 +68,8 @@ public class JobSelectScreen extends Screen {
             Component label = Component.literal(id.equals(selected) ? "▶ " : "")
                     .append(name(id))
                     .append(advanced ? "（上位）" : "")
-                    .append(currentJob().map(id::equals).orElse(false) ? "（今）" : "");
+                    .append(currentJob().map(id::equals).orElse(false) ? "（今）" : "")
+                    .append(PathLocks.isBlocked(minecraft.player, id) ? "（封）" : "");
             addRenderableWidget(Button.builder(label, b -> {
                 selected = id;
                 rebuildWidgets();
@@ -75,12 +78,29 @@ public class JobSelectScreen extends Screen {
         }
 
         Button change = Button.builder(Component.literal("この職業になる"), b -> {
-            if (selected != null) {
-                PacketDistributor.sendToServer(new ChangeJobPayload(selected));
-                minecraft.setScreen(new SkillTreeScreen());
+            if (selected == null) {
+                return;
             }
+            ResourceLocation target = selected;
+            boolean locksNow = PathLocks.wouldLock(minecraft.player, target)
+                    && !minecraft.player.getData(RenatusAttachments.PROFILE).soul().learnedIn(target).isEmpty();
+            if (locksNow) {
+                // 前の人生で技能を習得済みの職業になると、その場で型が決まるので確認する
+                minecraft.setScreen(new ConfirmScreen(confirmed -> {
+                    if (confirmed) {
+                        PacketDistributor.sendToServer(new ChangeJobPayload(target));
+                    }
+                    minecraft.setScreen(new SkillTreeScreen());
+                }, Component.literal("肉体の型が定まります"),
+                        Component.literal("この職業になると、この肉体は「").append(name(target))
+                                .append("」の型に定まります。\nこの人生では、同じ系統の他の道は選べなくなります（転生すると選び直せます）。")));
+                return;
+            }
+            PacketDistributor.sendToServer(new ChangeJobPayload(target));
+            minecraft.setScreen(new SkillTreeScreen());
         }).bounds(width / 2 + 10, height - 40, 120, 20).build();
         change.active = selected != null && !currentJob().map(selected::equals).orElse(false)
+                && !PathLocks.isBlocked(minecraft.player, selected)
                 && jobs().flatMap(r -> r.getOptional(selected))
                 .map(job -> Requirement.testAll(job.requirements(), minecraft.player)).orElse(false);
         addRenderableWidget(change);
@@ -120,7 +140,18 @@ public class JobSelectScreen extends Screen {
             y += 12;
         }
         graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
-        y += 14;
+        y += 12;
+        if (job.get().exclusiveGroup().isPresent()) {
+            ResourceLocation group = job.get().exclusiveGroup().get();
+            graphics.drawString(font, Component.literal("系統：").append(Component.translatable(
+                    "group." + group.getNamespace() + "." + group.getPath())).append("（1回の人生で1つだけ）"), x, y, 0xA0D0FF);
+            y += 12;
+            if (PathLocks.isBlocked(minecraft.player, selected)) {
+                graphics.drawString(font, Component.literal("この人生では選べない（別の型に定まっている）"), x, y, 0xD06060);
+                y += 12;
+            }
+        }
+        y += 2;
         if (job.get().requirements().isEmpty()) {
             graphics.drawString(font, Component.literal("条件なし"), x, y, 0xA0A0A0);
         } else {
