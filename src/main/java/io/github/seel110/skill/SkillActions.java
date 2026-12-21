@@ -35,13 +35,16 @@ import java.util.UUID;
  * - キーを**押している間**詠唱し、詠唱が終わると「準備完了」になる
  * - キーを**離したとき**に発射する（準備完了のときだけ）
  * - 詠唱の途中で離すと、詠唱はやり直し（魔素は消費しない）
- * - 詠唱中・準備完了中にダメージを受けても中断される
+ * - **発動に必要な魔素は、詠唱が終わって準備完了になった瞬間に消費する**（ちびちゃんの決定：直感に合わせる）。
+ *   離したときには追加で魔素を求めない
+ * - 詠唱中・準備完了中にダメージを受けても中断される（準備完了後なら、消費した魔素は戻らない）
  *
  * 詠唱のないスキルは、キーを押した瞬間に発動する。
  *
  * 詠唱を変えるスキル（パッシブ）：
  * - 不動詠唱：ダメージを受けても詠唱が途切れない
  * - 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける
+ *   - 魔素が尽きたら注ぎ込みが止まるだけで、溜めた状態はそのまま保たれる（ちびちゃんの決定：消えない）
  *   - 上乗せが「魔力 × 100%」までは安全。超えると1秒ごとに暴発の判定（超えた量に比例）
  *   - 暴発すると自分の位置で爆発し、魔法は消える。魔素の掌握（ユニーク）があれば暴発しない
  * - 魔法保存：準備完了の魔法をストックキーで保存し、あとでストックキーで即座に発動する
@@ -137,7 +140,7 @@ public final class SkillActions {
 
         int castTicks = skill.get().castTicks(player);
         if (castTicks <= 0) {
-            fire(player, skill.get(), 1.0, true);
+            fire(player, skill.get(), 1.0, true, true);
             return;
         }
         CASTING.put(player.getUUID(), new Casting(skill.get(), slot,
@@ -156,7 +159,8 @@ public final class SkillActions {
         if (casting.ready()) {
             CASTING.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            fire(player, casting.skill(), casting.multiplier(), true);
+            // 魔素は準備完了のときに払ってある
+            fire(player, casting.skill(), casting.multiplier(), false, true);
         } else {
             cancel(player, "詠唱をやり直し");
         }
@@ -164,7 +168,7 @@ public final class SkillActions {
 
     /**
      * ストックキー（魔法保存）：
-     * - 準備完了の魔法があれば、それをストックする（魔素はこの時点で消費）
+     * - 準備完了の魔法があれば、それをストックする（魔素は準備完了のときに消費済み。クールダウンはここから）
      * - 詠唱していなくてストックがあれば、ストックした魔法を即座に発動する
      */
     public static void stockKey(ServerPlayer player) {
@@ -180,10 +184,7 @@ public final class SkillActions {
                 player.displayClientMessage(Component.literal("すでに魔法をストックしています"), true);
                 return;
             }
-            if (!Mana.consume(player, casting.skill().manaCost())) {
-                player.displayClientMessage(Component.literal("魔素が足りません"), true);
-                return;
-            }
+            // 魔素は準備完了のときに払ってある
             CASTING.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
             STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier()));
@@ -198,12 +199,12 @@ public final class SkillActions {
         if (stocked != null) {
             PacketDistributor.sendToPlayer(player, new StockPayload(Optional.empty()));
             // 魔素とクールダウンはストックしたときに済んでいる
-            fire(player, stocked.skill(), stocked.multiplier(), false);
+            fire(player, stocked.skill(), stocked.multiplier(), false, false);
         }
     }
 
     /** 実際に発動する */
-    private static void fire(ServerPlayer player, Skill skill, double multiplier, boolean payCost) {
+    private static void fire(ServerPlayer player, Skill skill, double multiplier, boolean payCost, boolean cooldown) {
         if (payCost && Mana.current(player) < skill.manaCost()) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
             return;
@@ -216,10 +217,16 @@ public final class SkillActions {
             CURRENT_MULTIPLIER.remove(player.getUUID());
         }
         if (!activated) {
+            // 不発（ボディチェンジの切り替え先がない、など）：先に払った魔素は返す
+            if (!payCost) {
+                Mana.set(player, Mana.current(player) + skill.manaCost());
+            }
             return;
         }
         if (payCost) {
             Mana.consume(player, skill.manaCost());
+        }
+        if (cooldown) {
             startCooldown(player, skill);
         }
         if (io.github.seel110.job.PathLocks.isDormantSkill(player, skill.id())) {
@@ -304,6 +311,11 @@ public final class SkillActions {
                         2 + (int) Math.min(10, (casting.multiplier() - 1.0) * 4), 0.4, 0.4, 0.4, 0);
             }
         } else if (player.serverLevel().getGameTime() >= casting.finishAt()) {
+            // 準備完了の瞬間に、発動に必要な魔素を払う
+            if (!Mana.consume(player, casting.skill().manaCost())) {
+                cancel(player, "魔素が足りません");
+                return;
+            }
             CASTING.put(player.getUUID(), casting.asReady());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), CastPayload.READY));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
@@ -381,7 +393,7 @@ public final class SkillActions {
         Casting casting = CASTING.remove(player.getUUID());
         if (casting != null) {
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            // 過剰充填で注ぎ込んだ魔素は戻らない
+            // 準備完了後なら、発動に払った魔素も過剰充填で注ぎ込んだ魔素も戻らない
             if (message != null) {
                 player.displayClientMessage(Component.literal(message), true);
             }
