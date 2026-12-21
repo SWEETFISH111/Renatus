@@ -54,4 +54,25 @@ public class RenatusAttributes {
             ).setSyncable(true)));
         }
     }
+
+    // 攻撃点：ダメージ系の属性ごとに、本人が出せる攻撃点（0〜10）。
+    // ダメージの種類の攻撃点と比べて高い方が使われ、壁（関連スキルによる上限）で頭打ちになる。
+    // 職業のノード・種族・装備（アイテムのattribute modifier）から上げられる。
+    public static final Map<ResistanceType, DeferredHolder<Attribute, Attribute>> ATTACK_POINTS =
+            new EnumMap<>(ResistanceType.class);
+
+    static {
+        for (ResistanceType type : ResistanceType.values()) {
+            if (!type.isDamageType()) {
+                continue;
+            }
+            String name = type.attackAttributeName();
+            ATTACK_POINTS.put(type, ATTRIBUTES.register(name, () -> new RangedAttribute(
+                    "attribute.renatus." + name,
+                    0.0,
+                    0.0,
+                    10.0
+            ).setSyncable(true)));
+        }
+    }
 }

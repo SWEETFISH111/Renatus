@@ -26,7 +26,8 @@
       ],
       "cost": 2,
       "attributes": {
-        "renatus:magic_power": 0.2
+        "renatus:magic_power": 0.2,
+        "renatus:attack_point_fire": 2
       },
       "skill": "renatus:fire_bolt",
       "x": -1,

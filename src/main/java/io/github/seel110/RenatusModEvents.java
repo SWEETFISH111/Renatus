@@ -18,6 +18,9 @@ public class RenatusModEvents {
             for (var resistance : RenatusAttributes.RESISTANCES.values()) {
                 event.add(entityType, resistance);
             }
+            for (var attackPoint : RenatusAttributes.ATTACK_POINTS.values()) {
+                event.add(entityType, attackPoint);
+            }
         }
     }
 }

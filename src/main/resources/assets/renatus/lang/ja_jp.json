@@ -64,5 +64,16 @@
   "counter.renatus.casts": "魔法を発動した回数",
   "counter.renatus.cast_interrupted": "詠唱を中断された回数",
   "skill.renatus.mana_mastery": "魔素の掌握",
-  "counter.renatus.overcharge_misfires": "暴発した回数"
+  "counter.renatus.overcharge_misfires": "暴発した回数",
+  "attribute.renatus.attack_point_physical": "攻撃点（物理）",
+  "attribute.renatus.attack_point_fire": "攻撃点（火）",
+  "attribute.renatus.attack_point_water": "攻撃点（水）",
+  "attribute.renatus.attack_point_wind": "攻撃点（風）",
+  "attribute.renatus.attack_point_lightning": "攻撃点（電流）",
+  "attribute.renatus.attack_point_earth": "攻撃点（土）",
+  "attribute.renatus.attack_point_holy": "攻撃点（聖）",
+  "attribute.renatus.attack_point_demonic": "攻撃点（魔）",
+  "attribute.renatus.attack_point_spirit": "攻撃点（精神）",
+  "attribute.renatus.attack_point_space": "攻撃点（空間）",
+  "attribute.renatus.attack_point_soul": "攻撃点（魂）"
 }

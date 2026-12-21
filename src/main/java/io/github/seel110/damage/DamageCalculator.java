@@ -21,6 +21,8 @@ import java.util.Map;
  *
  * 流れ：ダメージを属性ごとに配分 → 各属性の攻撃点と耐性を求める → 倍率表 × 弱点倍率 → 合計
  *
+ * 攻撃点：ダメージの種類の攻撃点と、攻撃した本人の攻撃点（Attribute。壁で頭打ち）の高い方
+ *
  * 耐性を求めるときに入るもの：
  * - 壁（関連スキルによる上限）：スキルなし→3、関連ユニーク→7、関連アルティメット→10
  * - スキルによる保証：特定のスキルがあれば、壁や種族に関係なくその段階以上になる
@@ -128,8 +130,29 @@ public final class DamageCalculator {
         return target.hasData(RenatusAttachments.PROFILE) && Mana.max(target) > 0 && Mana.isDepleted(target);
     }
 
+    /**
+     * 攻撃した本人が出せる攻撃点（Attribute → 壁で頭打ち）。攻撃者がいなければ0。
+     * ダメージの種類の攻撃点と比べて高い方が使われる（足し合わせない。仮）。
+     */
+    public static int attackPoint(LivingEntity attacker, ResistanceType type) {
+        if (attacker == null || !type.isDamageType()) {
+            return 0;
+        }
+        AttributeInstance instance = attacker.getAttribute(RenatusAttributes.ATTACK_POINTS.get(type));
+        int raw = instance == null ? 0 : (int) Math.floor(instance.getValue());
+        if (raw <= 0) {
+            return 0;
+        }
+        // 下限のある属性（空間4・魂8）：下限に届かない攻撃点は持っていない扱い
+        if (raw < type.minTier()) {
+            return 0;
+        }
+        return Math.min(raw, wall(attacker, type));
+    }
+
     public static Result compute(LivingEntity target, DamageSource source, float amount) {
         DamageProfile profile = profileOf(target, source);
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
         float totalRatio = 0;
         for (DamageProfile.Component component : profile.components().values()) {
             totalRatio += component.ratio();
@@ -144,7 +167,7 @@ public final class DamageCalculator {
             ResistanceType type = entry.getKey();
             DamageProfile.Component component = entry.getValue();
             float part = amount * component.ratio() / totalRatio;
-            int attack = Math.max(component.point(), type.minTier());
+            int attack = Math.max(Math.max(component.point(), attackPoint(attacker, type)), type.minTier());
             int resist = effectiveResistance(target, type);
             float multiplier = tierMultiplier(resist, attack) * weaknessMultiplier(resist);
             total += part * multiplier;

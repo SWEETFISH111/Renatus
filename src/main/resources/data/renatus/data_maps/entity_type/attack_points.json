@@ -1,0 +1,78 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:blaze": {
+      "fire": 3
+    },
+    "minecraft:ghast": {
+      "fire": 3
+    },
+    "minecraft:magma_cube": {
+      "fire": 2
+    },
+    "minecraft:wither": {
+      "demonic": 3,
+      "physical": 2
+    },
+    "minecraft:wither_skeleton": {
+      "demonic": 2,
+      "physical": 2
+    },
+    "minecraft:warden": {
+      "physical": 3,
+      "spirit": 3
+    },
+    "minecraft:ender_dragon": {
+      "physical": 3,
+      "demonic": 3
+    },
+    "minecraft:ravager": {
+      "physical": 3
+    },
+    "minecraft:iron_golem": {
+      "physical": 3
+    },
+    "minecraft:piglin_brute": {
+      "physical": 2
+    },
+    "minecraft:evoker": {
+      "spirit": 2
+    },
+    "minecraft:vindicator": {
+      "physical": 2
+    },
+    "minecraft:elder_guardian": {
+      "water": 3
+    },
+    "minecraft:guardian": {
+      "water": 2
+    },
+    "minecraft:breeze": {
+      "wind": 2
+    },
+    "minecraft:stray": {
+      "water": 2
+    },
+    "minecraft:bogged": {
+      "physical": 1
+    },
+    "minecraft:vex": {
+      "physical": 2
+    },
+    "minecraft:zoglin": {
+      "physical": 2
+    },
+    "minecraft:hoglin": {
+      "physical": 2
+    },
+    "minecraft:enderman": {
+      "physical": 2
+    },
+    "minecraft:spider": {
+      "physical": 1
+    },
+    "minecraft:cave_spider": {
+      "physical": 1
+    }
+  }
+}

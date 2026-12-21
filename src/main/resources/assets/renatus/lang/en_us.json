@@ -72,5 +72,16 @@
   "counter.renatus.casts": "Spells cast",
   "counter.renatus.cast_interrupted": "Casts interrupted",
   "skill.renatus.mana_mastery": "Mana Mastery",
-  "counter.renatus.overcharge_misfires": "Overcharge misfires"
+  "counter.renatus.overcharge_misfires": "Overcharge misfires",
+  "attribute.renatus.attack_point_physical": "Physical Attack Point",
+  "attribute.renatus.attack_point_fire": "Fire Attack Point",
+  "attribute.renatus.attack_point_water": "Water Attack Point",
+  "attribute.renatus.attack_point_wind": "Wind Attack Point",
+  "attribute.renatus.attack_point_lightning": "Lightning Attack Point",
+  "attribute.renatus.attack_point_earth": "Earth Attack Point",
+  "attribute.renatus.attack_point_holy": "Holy Attack Point",
+  "attribute.renatus.attack_point_demonic": "Demonic Attack Point",
+  "attribute.renatus.attack_point_spirit": "Spirit Attack Point",
+  "attribute.renatus.attack_point_space": "Space Attack Point",
+  "attribute.renatus.attack_point_soul": "Soul Attack Point"
 }

@@ -41,7 +41,8 @@
       ],
       "cost": 2,
       "attributes": {
-        "minecraft:generic.attack_speed": 0.2
+        "minecraft:generic.attack_speed": 0.2,
+        "renatus:attack_point_physical": 2
       },
       "skill": "renatus:slash",
       "x": 1,

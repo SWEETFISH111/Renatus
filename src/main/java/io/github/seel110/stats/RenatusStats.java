@@ -46,6 +46,7 @@ public final class RenatusStats {
 
         // 1. どの定義が触る可能性のあるステータスも、いったん種族・職業の分を外す
         Set<Holder<Attribute>> touched = new HashSet<>(RenatusAttributes.RESISTANCES.values());
+        touched.addAll(RenatusAttributes.ATTACK_POINTS.values());
         races.forEach(race -> {
             touched.addAll(race.attributes().keySet());
             touched.addAll(race.growth().keySet());

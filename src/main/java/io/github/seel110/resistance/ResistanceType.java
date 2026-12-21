@@ -50,6 +50,16 @@ public enum ResistanceType implements StringRepresentable {
         return minTier;
     }
 
+    /** ダメージ系の属性か（状態異常系でなければ true）。攻撃点を持つのはダメージ系だけ */
+    public boolean isDamageType() {
+        return ordinal() <= SOUL.ordinal();
+    }
+
+    /** 攻撃点のAttributeとして登録するときの名前（例：attack_point_fire） */
+    public String attackAttributeName() {
+        return "attack_point_" + id;
+    }
+
     /** Attributeとして登録するときの名前（例：resistance_fire） */
     public String attributeName() {
         return "resistance_" + id;
