@@ -16,7 +16,8 @@ import java.util.Optional;
  *
  * 1つのノードは「ステータスを上げる技能」「スキルを覚える技能」のどちらにも、両方にもなれる。
  *
- * @param requires    先に習得しておく必要があるノード（同じ職業の中のID）。空なら最初から習得できる
+ * @param requires    先に習得しておく必要があるノード。同じ職業ならノードID、別の職業（継承元など）なら「職業ID/ノードID」
+ *                    （例："renatus:swordsman/swift_blade"）。空なら最初から習得できる
  * @param cost        習得に必要なスキルポイント
  * @param attributes  習得すると上がるステータス
  * @param resistances 習得すると上がる耐性の段階
@@ -43,4 +44,22 @@ public record JobNode(List<String> requires,
             Codec.INT.optionalFieldOf("x", 0).forGetter(JobNode::x),
             Codec.INT.optionalFieldOf("y", 0).forGetter(JobNode::y)
     ).apply(instance, JobNode::new));
+
+    /** 前提がすべて習得済みか。learned は「職業ID → 習得済みノード」 */
+    public boolean requirementsMet(ResourceLocation ownJob, java.util.function.Function<ResourceLocation, java.util.Set<String>> learned) {
+        for (String requirement : requires) {
+            int slash = requirement.indexOf('/');
+            if (slash < 0) {
+                if (!learned.apply(ownJob).contains(requirement)) {
+                    return false;
+                }
+            } else {
+                ResourceLocation otherJob = ResourceLocation.tryParse(requirement.substring(0, slash));
+                if (otherJob == null || !learned.apply(otherJob).contains(requirement.substring(slash + 1))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 }

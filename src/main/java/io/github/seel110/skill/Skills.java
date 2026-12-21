@@ -68,6 +68,27 @@ public final class Skills {
         }
     });
 
+    // ===== 魔剣士：炎斬（上位職のスキル。仮） =====
+    /** 魔素をまとわせた剣で前方を薙ぎ払い、斬撃×魔力のダメージと4秒の炎上。魔法系だが詠唱なし */
+    public static final Skill FLAME_SLASH = register(new Skill(id("flame_slash"), 10, 60, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ServerLevel level = player.serverLevel();
+            Vec3 look = player.getLookAngle();
+            Vec3 center = player.position().add(look.x * 2, 1, look.z * 2);
+            AABB area = new AABB(center, center).inflate(2.2, 1.2, 2.2);
+            float damage = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5 * power(player));
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> e != player && e.isAlive())) {
+                target.hurt(player.damageSources().playerAttack(player), damage);
+                target.igniteForSeconds(4);
+            }
+            level.sendParticles(ParticleTypes.FLAME, center.x, center.y, center.z, 30, 1.2, 0.3, 1.2, 0.02);
+            level.sendParticles(ParticleTypes.SWEEP_ATTACK, center.x, center.y, center.z, 3, 0.8, 0.2, 0.8, 0);
+            level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.8f, 0.8f);
+            return true;
+        }
+    }.magical());
+
     // ===== 魔術師：火球 =====
     /** 視線の方向に小さな火球を放つ。魔法系：1秒の詠唱（魔力で短縮）、威力×魔力 */
     public static final Skill FIRE_BOLT = register(new Skill(id("fire_bolt"), 8, 30, false) {

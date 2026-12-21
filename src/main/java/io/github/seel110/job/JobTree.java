@@ -58,7 +58,7 @@ public final class JobTree {
         if (soul.learnedIn(jobId.get()).contains(nodeId)) {
             return LearnResult.ALREADY_LEARNED;
         }
-        if (!soul.learnedIn(jobId.get()).containsAll(node.get().requires())) {
+        if (!node.get().requirementsMet(jobId.get(), soul::learnedIn)) {
             return LearnResult.MISSING_REQUIREMENT;
         }
         if (soul.skillPointsIn(jobId.get()) < node.get().cost()) {
@@ -88,5 +88,25 @@ public final class JobTree {
             return updated;
         });
         return LearnResult.SUCCESS;
+    }
+
+    // ===== 職業の変更 =====
+
+    /** その職業に変えられるか（存在する・今の職業と違う・条件を満たしている） */
+    public static boolean canChangeTo(LivingEntity entity, ResourceLocation jobId) {
+        Optional<Job> job = entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId));
+        if (job.isEmpty() || Profiles.get(entity).soul().job().map(jobId::equals).orElse(false)) {
+            return false;
+        }
+        return io.github.seel110.condition.Requirement.testAll(job.get().requirements(), entity);
+    }
+
+    /** 職業を変える。熟練度・ポイント・習得済みノードは職業ごとに残っているので、戻ればそのまま続きから */
+    public static boolean changeTo(LivingEntity entity, ResourceLocation jobId) {
+        if (!canChangeTo(entity, jobId)) {
+            return false;
+        }
+        Profiles.update(entity, p -> p.withSoul(p.soul().withJob(jobId)));
+        return true;
     }
 }

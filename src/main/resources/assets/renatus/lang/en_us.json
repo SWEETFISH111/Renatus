@@ -83,5 +83,14 @@
   "attribute.renatus.attack_point_demonic": "Demonic Attack Point",
   "attribute.renatus.attack_point_spirit": "Spirit Attack Point",
   "attribute.renatus.attack_point_space": "Space Attack Point",
-  "attribute.renatus.attack_point_soul": "Soul Attack Point"
+  "attribute.renatus.attack_point_soul": "Soul Attack Point",
+  "job.renatus.sword_saint": "Sword Saint",
+  "job.renatus.magic_swordsman": "Magic Swordsman",
+  "job.renatus.sword_saint.node.blade_mastery": "Blade Mastery",
+  "job.renatus.sword_saint.node.unbroken_stance": "Unbroken Stance",
+  "job.renatus.sword_saint.node.flowing_blade": "Flowing Blade",
+  "job.renatus.magic_swordsman.node.mana_blade": "Mana Blade",
+  "job.renatus.magic_swordsman.node.mana_armor": "Mana Armor",
+  "job.renatus.magic_swordsman.node.twin_flow": "Twin Flow",
+  "skill.renatus.flame_slash": "Flame Slash"
 }

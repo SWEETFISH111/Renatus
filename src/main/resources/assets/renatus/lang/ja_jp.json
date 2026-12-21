@@ -75,5 +75,14 @@
   "attribute.renatus.attack_point_demonic": "攻撃点（魔）",
   "attribute.renatus.attack_point_spirit": "攻撃点（精神）",
   "attribute.renatus.attack_point_space": "攻撃点（空間）",
-  "attribute.renatus.attack_point_soul": "攻撃点（魂）"
+  "attribute.renatus.attack_point_soul": "攻撃点（魂）",
+  "job.renatus.sword_saint": "剣聖",
+  "job.renatus.magic_swordsman": "魔剣士",
+  "job.renatus.sword_saint.node.blade_mastery": "剣の極意",
+  "job.renatus.sword_saint.node.unbroken_stance": "不倒の構え",
+  "job.renatus.sword_saint.node.flowing_blade": "流水の剣",
+  "job.renatus.magic_swordsman.node.mana_blade": "魔力剣",
+  "job.renatus.magic_swordsman.node.mana_armor": "魔素の鎧",
+  "job.renatus.magic_swordsman.node.twin_flow": "双流",
+  "skill.renatus.flame_slash": "炎斬"
 }

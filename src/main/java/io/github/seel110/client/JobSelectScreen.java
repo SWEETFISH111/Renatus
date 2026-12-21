@@ -1,0 +1,142 @@
+package io.github.seel110.client;
+
+import io.github.seel110.condition.Requirement;
+import io.github.seel110.job.Job;
+import io.github.seel110.network.ChangeJobPayload;
+import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.race.RenatusRegistries;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 職業を変える画面（スキルツリー画面の「職業を変える」から開く）。
+ *
+ * - 左：職業の一覧（基本の職業 → 上位職の順）
+ * - 右：選んだ職業の継承元と、なるための条件（✔/✘）、「この職業になる」ボタン
+ *
+ * 職業を変えても、熟練度・スキルポイント・習得済みノードは職業ごとに残る。
+ */
+public class JobSelectScreen extends Screen {
+
+    private static final int BUTTON_WIDTH = 110;
+    private static final int TOP = 40;
+    private static final int ROW = 22;
+
+    private ResourceLocation selected;
+
+    public JobSelectScreen() {
+        super(Component.literal("職業を変える"));
+    }
+
+    private Optional<Registry<Job>> jobs() {
+        return minecraft.level == null ? Optional.empty() : minecraft.level.registryAccess().registry(RenatusRegistries.JOB);
+    }
+
+    private List<ResourceLocation> sortedJobs() {
+        List<ResourceLocation> ids = new ArrayList<>(jobs().map(Registry::keySet).orElse(java.util.Set.of()));
+        ids.sort(Comparator.comparing((ResourceLocation id) -> jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false))
+                .thenComparing(ResourceLocation::toString));
+        return ids;
+    }
+
+    private Optional<ResourceLocation> currentJob() {
+        return minecraft.player.getData(RenatusAttachments.PROFILE).soul().job();
+    }
+
+    private static Component name(ResourceLocation job) {
+        return Component.translatable("job." + job.getNamespace() + "." + job.getPath());
+    }
+
+    @Override
+    protected void init() {
+        int x = width / 2 - 170;
+        int y = TOP;
+        for (ResourceLocation id : sortedJobs()) {
+            boolean advanced = jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false);
+            Component label = Component.literal(id.equals(selected) ? "▶ " : "")
+                    .append(name(id))
+                    .append(advanced ? "（上位）" : "")
+                    .append(currentJob().map(id::equals).orElse(false) ? "（今）" : "");
+            addRenderableWidget(Button.builder(label, b -> {
+                selected = id;
+                rebuildWidgets();
+            }).bounds(x, y, BUTTON_WIDTH, 20).build());
+            y += ROW;
+        }
+
+        Button change = Button.builder(Component.literal("この職業になる"), b -> {
+            if (selected != null) {
+                PacketDistributor.sendToServer(new ChangeJobPayload(selected));
+                minecraft.setScreen(new SkillTreeScreen());
+            }
+        }).bounds(width / 2 + 10, height - 40, 120, 20).build();
+        change.active = selected != null && !currentJob().map(selected::equals).orElse(false)
+                && jobs().flatMap(r -> r.getOptional(selected))
+                .map(job -> Requirement.testAll(job.requirements(), minecraft.player)).orElse(false);
+        addRenderableWidget(change);
+
+        addRenderableWidget(Button.builder(Component.literal("戻る"), b -> minecraft.setScreen(new SkillTreeScreen()))
+                .bounds(width / 2 - 170, height - 40, 60, 20).build());
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
+        graphics.drawString(font, Component.literal("職業を変えても、これまでの熟練度・ポイント・技能は職業ごとに残ります"),
+                width / 2 - 170, 26, 0xA0A0A0);
+
+        int x = width / 2 + 10;
+        int y = TOP;
+        if (selected == null) {
+            graphics.drawString(font, Component.literal("左から職業を選んでください"), x, y, 0xE0E0E0);
+            return;
+        }
+        Optional<Job> job = jobs().flatMap(r -> r.getOptional(selected));
+        if (job.isEmpty()) {
+            return;
+        }
+        graphics.drawString(font, name(selected), x, y, 0xFFFFFF);
+        y += 14;
+        if (!job.get().inherits().isEmpty()) {
+            Component line = Component.literal("継承元：");
+            for (int i = 0; i < job.get().inherits().size(); i++) {
+                if (i > 0) {
+                    line = line.copy().append("＋");
+                }
+                line = line.copy().append(name(job.get().inherits().get(i)));
+            }
+            graphics.drawString(font, line, x, y, 0xFFD080);
+            y += 12;
+        }
+        graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
+        y += 14;
+        if (job.get().requirements().isEmpty()) {
+            graphics.drawString(font, Component.literal("条件なし"), x, y, 0xA0A0A0);
+        } else {
+            graphics.drawString(font, Component.literal("なるための条件"), x, y, 0xFFD080);
+            y += 12;
+            for (Requirement requirement : job.get().requirements()) {
+                boolean ok = requirement.test(minecraft.player);
+                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(requirement.describe()),
+                        x, y, ok ? 0x7FD34E : 0xD06060);
+                y += 11;
+            }
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

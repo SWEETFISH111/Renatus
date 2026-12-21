@@ -82,8 +82,29 @@ public class SkillTreeScreen extends Screen {
             return false;
         }
         SoulData soul = profile().soul();
-        Set<String> learned = soul.learnedIn(jobId().get());
-        return learned.containsAll(node.requires()) && soul.skillPointsIn(jobId().get()) >= node.cost();
+        return node.requirementsMet(jobId().get(), soul::learnedIn) && soul.skillPointsIn(jobId().get()) >= node.cost();
+    }
+
+    /** 前提ノードの表示名（「職業ID/ノードID」なら、その職業の名前つき） */
+    private Component requirementName(String requirement) {
+        int slash = requirement.indexOf('/');
+        if (slash < 0) {
+            return nodeName(requirement);
+        }
+        ResourceLocation job = ResourceLocation.tryParse(requirement.substring(0, slash));
+        if (job == null) {
+            return Component.literal(requirement);
+        }
+        String node = requirement.substring(slash + 1);
+        return Component.translatable("job." + job.getNamespace() + "." + job.getPath())
+                .append("：")
+                .append(Component.translatable("job." + job.getNamespace() + "." + job.getPath() + ".node." + node));
+    }
+
+    @Override
+    protected void init() {
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("職業を変える"),
+                b -> minecraft.setScreen(new JobSelectScreen())).bounds(width - 90, 8, 80, 18).build());
     }
 
     private Component nodeName(String nodeId) {
@@ -268,7 +289,7 @@ public class SkillTreeScreen extends Screen {
                 .append(Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath()))));
         if (!node.requires().isEmpty()) {
             lines.add(Component.literal("前提：" + String.join("、", node.requires().stream()
-                    .map(r -> nodeName(r).getString()).toList())));
+                    .map(r -> requirementName(r).getString()).toList())));
         }
         lines.add(Component.literal(isLearned(nodeId) ? "習得済み"
                 : isAvailable(nodeId, node) ? "クリックで習得" : "まだ習得できない"));

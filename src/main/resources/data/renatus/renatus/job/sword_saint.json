@@ -1,0 +1,72 @@
+{
+  "inherits": [
+    "renatus:swordsman"
+  ],
+  "selectable": false,
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:swordsman",
+      "min": 3
+    },
+    {
+      "type": "attribute",
+      "attribute": "minecraft:generic.attack_damage",
+      "min": 3
+    }
+  ],
+  "proficiency_per_point": 150,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#minecraft:swords",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "items": "#minecraft:swords",
+      "amount": 10
+    }
+  ],
+  "nodes": {
+    "blade_mastery": {
+      "requires": [
+        "renatus:swordsman/swift_blade"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_damage": 1,
+        "renatus:attack_point_physical": 3
+      },
+      "x": 0,
+      "y": 0
+    },
+    "unbroken_stance": {
+      "requires": [
+        "blade_mastery"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.max_health": 4
+      },
+      "resistances": {
+        "physical": 1,
+        "pain": 1
+      },
+      "x": -1,
+      "y": 1
+    },
+    "flowing_blade": {
+      "requires": [
+        "blade_mastery"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.3,
+        "minecraft:generic.movement_speed": 0.01
+      },
+      "x": 1,
+      "y": 1
+    }
+  }
+}

@@ -94,6 +94,9 @@ public class SelectionScreen extends Screen {
         if (needsJob()) {
             y = TOP;
             for (ResourceLocation id : sortedIds(jobs())) {
+                if (!jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)) {
+                    continue; // 上位職は最初の選択では並べない
+                }
                 boolean selected = id.equals(selectedJob);
                 addRenderableWidget(Button.builder(label("job", id, selected), b -> {
                     selectedJob = id;

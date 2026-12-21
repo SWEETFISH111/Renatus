@@ -1,0 +1,79 @@
+{
+  "inherits": [
+    "renatus:swordsman",
+    "renatus:mage"
+  ],
+  "selectable": false,
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:swordsman",
+      "min": 3
+    },
+    {
+      "type": "job_nodes",
+      "job": "renatus:mage",
+      "min": 3
+    },
+    {
+      "type": "attribute",
+      "attribute": "renatus:magic_power",
+      "min": 1.2
+    }
+  ],
+  "proficiency_per_point": 150,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#minecraft:swords",
+      "amount": 2
+    },
+    {
+      "action": "cast",
+      "amount": 5
+    }
+  ],
+  "nodes": {
+    "mana_blade": {
+      "requires": [
+        "renatus:swordsman/swift_blade",
+        "renatus:mage/focus"
+      ],
+      "cost": 3,
+      "attributes": {
+        "renatus:attack_point_fire": 3,
+        "renatus:magic_power": 0.1
+      },
+      "skill": "renatus:flame_slash",
+      "x": 0,
+      "y": 0
+    },
+    "mana_armor": {
+      "requires": [
+        "mana_blade"
+      ],
+      "cost": 3,
+      "attributes": {
+        "renatus:max_mana": 20
+      },
+      "resistances": {
+        "fire": 1,
+        "spirit": 1
+      },
+      "x": -1,
+      "y": 1
+    },
+    "twin_flow": {
+      "requires": [
+        "mana_blade"
+      ],
+      "cost": 3,
+      "attributes": {
+        "renatus:mana_regen": 0.5,
+        "minecraft:generic.attack_damage": 0.5
+      },
+      "x": 1,
+      "y": 1
+    }
+  }
+}

@@ -3,6 +3,9 @@ package io.github.seel110.job;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import io.github.seel110.condition.Requirement;
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +18,11 @@ import java.util.Optional;
  *
  * スキルポイントは、職業ごとの特定の行動（剣士なら剣で戦う、木こりなら木を切る）で熟練度を貯めると手に入る。
  * 熟練度もスキルポイントも職業ごとに別々で、魂に保存されるので転生しても残る。
+ *
+ * 上位職（ちびちゃんの決定）：
+ * - なるための条件をJSONに書く（requirements）。ステータスの値も条件にできる
+ * - 継承（inherits）：元の職業のツリーの続き。ノードの前提に「職業ID/ノードID」で元の職業のノードを書ける
+ * - 複合職：継承元を2つ以上持てる
  *
  * JSONの例：
  * <pre>
@@ -33,16 +41,32 @@ import java.util.Optional;
  * @param proficiencyPerPoint 熟練度がいくつ貯まるとスキルポイントが1つ手に入るか
  * @param proficiency         熟練度が上がる行動
  * @param nodes               スキルツリーのノード（ノードID → ノード）
+ * @param inherits            継承元の職業（上位職のとき）。複合職なら2つ以上
+ * @param requirements        この職業になるための条件（上位職のとき）。設計メモ：上位職は上位の能力を前提に作られている
+ * @param selectable          最初の選択画面で選べるか。上位職は false
  */
-public record Job(int proficiencyPerPoint, List<ProficiencySource> proficiency, Map<String, JobNode> nodes) {
+public record Job(int proficiencyPerPoint,
+                  List<ProficiencySource> proficiency,
+                  Map<String, JobNode> nodes,
+                  List<ResourceLocation> inherits,
+                  List<Requirement> requirements,
+                  boolean selectable) {
 
     public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("proficiency_per_point", 100).forGetter(Job::proficiencyPerPoint),
             ProficiencySource.CODEC.listOf().optionalFieldOf("proficiency", List.of()).forGetter(Job::proficiency),
-            Codec.unboundedMap(Codec.STRING, JobNode.CODEC).optionalFieldOf("nodes", Map.of()).forGetter(Job::nodes)
+            Codec.unboundedMap(Codec.STRING, JobNode.CODEC).optionalFieldOf("nodes", Map.of()).forGetter(Job::nodes),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("inherits", List.of()).forGetter(Job::inherits),
+            Requirement.CODEC.listOf().optionalFieldOf("requirements", List.of()).forGetter(Job::requirements),
+            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable)
     ).apply(instance, Job::new));
 
     public Optional<JobNode> node(String id) {
         return Optional.ofNullable(nodes.get(id));
+    }
+
+    /** 上位職か（継承元がある） */
+    public boolean isAdvanced() {
+        return !inherits.isEmpty();
     }
 }

@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *
  * /renatus profile [player]        データを表示
  * /renatus race <id>               種族を設定
- * /renatus job <id>                職業を設定
+ * /renatus job <id>                職業を設定（条件を無視するデバッグ用。ふつうはスキルツリー画面の「職業を変える」から）
  * /renatus ep add <量>             EPを追加（レベルアップの通知も出る）
  * /renatus evolve <種族>           進化する（条件を満たしているときだけ）
  * /renatus allocate <ステータス> <ポイント>  振り分けポイントを使う（上位の種族だけ）
