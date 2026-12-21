@@ -1,0 +1,95 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "attack",
+      "items": "#renatus:knives",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "items": "#renatus:knives",
+      "amount": 8
+    }
+  ],
+  "nodes": {
+    "light_fingers": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.008
+      },
+      "x": 0,
+      "y": 0
+    },
+    "backstab": {
+      "requires": [
+        "light_fingers"
+      ],
+      "cost": 2,
+      "skill": "renatus:backstab",
+      "x": -1,
+      "y": 1
+    },
+    "stealth": {
+      "requires": [
+        "light_fingers"
+      ],
+      "cost": 2,
+      "skill": "renatus:stealth",
+      "x": 1,
+      "y": 1
+    },
+    "vital_strike": {
+      "requires": [
+        "backstab"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:attack_point_physical": 1,
+        "minecraft:generic.attack_damage": 0.5
+      },
+      "x": -1,
+      "y": 2
+    },
+    "smoke_bomb": {
+      "requires": [
+        "stealth"
+      ],
+      "cost": 2,
+      "skill": "renatus:smoke_bomb",
+      "x": 1,
+      "y": 2
+    },
+    "acrobat": {
+      "requires": [
+        "stealth"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.safe_fall_distance": 3
+      },
+      "resistances": {
+        "pain": 1
+      },
+      "x": 2,
+      "y": 2
+    },
+    "shadow_walker": {
+      "requires": [
+        "vital_strike",
+        "smoke_bomb"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.01,
+        "minecraft:generic.attack_speed": 0.2
+      },
+      "x": 0,
+      "y": 3
+    }
+  },
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "graceful"
+  }
+}

@@ -41,12 +41,12 @@ public final class Skills {
         return SKILLS.values();
     }
 
-    private static <T extends Skill> T register(T skill) {
+    static <T extends Skill> T register(T skill) {
         SKILLS.put(skill.id(), skill);
         return skill;
     }
 
-    private static ResourceLocation id(String path) {
+    static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, path);
     }
 
@@ -249,7 +249,12 @@ public final class Skills {
         }
     }.rarity(Skill.Rarity.ULTIMATE).magical().cast(60));
 
-    private static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
+    // 職業のスキル（JobSkills）もここで登録させる
+    static {
+        JobSkills.init();
+    }
+
+    static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));
         AABB search = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0);

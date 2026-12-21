@@ -1,0 +1,102 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "use",
+      "items": "#c:tools/shield",
+      "amount": 1
+    },
+    {
+      "action": "attack",
+      "items": "#minecraft:swords",
+      "amount": 1
+    },
+    {
+      "action": "kill",
+      "amount": 4
+    }
+  ],
+  "nodes": {
+    "oath": {
+      "cost": 1,
+      "attributes": {
+        "minecraft:generic.armor": 1
+      },
+      "x": 0,
+      "y": 0
+    },
+    "taunt": {
+      "requires": [
+        "oath"
+      ],
+      "cost": 2,
+      "skill": "renatus:taunt",
+      "x": -1,
+      "y": 1
+    },
+    "shield_wall": {
+      "requires": [
+        "oath"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.armor": 2,
+        "minecraft:generic.knockback_resistance": 0.1
+      },
+      "x": 1,
+      "y": 1
+    },
+    "bastion": {
+      "requires": [
+        "taunt"
+      ],
+      "cost": 2,
+      "skill": "renatus:bastion",
+      "x": -1,
+      "y": 2
+    },
+    "iron_will": {
+      "requires": [
+        "taunt"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.max_health": 4
+      },
+      "resistances": {
+        "spirit": 1
+      },
+      "x": -2,
+      "y": 2
+    },
+    "charge": {
+      "requires": [
+        "shield_wall"
+      ],
+      "cost": 2,
+      "skill": "renatus:charge",
+      "x": 1,
+      "y": 2
+    },
+    "unyielding": {
+      "requires": [
+        "bastion",
+        "charge"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.max_health": 4,
+        "minecraft:generic.knockback_resistance": 0.2
+      },
+      "resistances": {
+        "physical": 1
+      },
+      "x": 0,
+      "y": 3
+    }
+  },
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "sturdy"
+  }
+}

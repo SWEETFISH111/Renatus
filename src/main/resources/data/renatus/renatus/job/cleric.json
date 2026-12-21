@@ -1,0 +1,90 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "kill",
+      "entities": "#minecraft:undead",
+      "amount": 6
+    },
+    {
+      "action": "cast",
+      "amount": 3
+    }
+  ],
+  "nodes": {
+    "prayer": {
+      "cost": 1,
+      "attributes": {
+        "renatus:max_mana": 10
+      },
+      "x": 0,
+      "y": 0
+    },
+    "holy_light": {
+      "requires": [
+        "prayer"
+      ],
+      "cost": 2,
+      "skill": "renatus:holy_light",
+      "x": -1,
+      "y": 1
+    },
+    "sacred_guard": {
+      "requires": [
+        "prayer"
+      ],
+      "cost": 2,
+      "resistances": {
+        "holy": 1,
+        "demonic": 1
+      },
+      "x": 1,
+      "y": 1
+    },
+    "smite": {
+      "requires": [
+        "holy_light"
+      ],
+      "cost": 2,
+      "skill": "renatus:smite",
+      "x": -1,
+      "y": 2
+    },
+    "blessing": {
+      "requires": [
+        "sacred_guard"
+      ],
+      "cost": 2,
+      "skill": "renatus:blessing",
+      "x": 1,
+      "y": 2
+    },
+    "devotion": {
+      "requires": [
+        "sacred_guard"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:mana_regen": 0.3
+      },
+      "x": 2,
+      "y": 2
+    },
+    "saintly_aura": {
+      "requires": [
+        "smite",
+        "blessing"
+      ],
+      "cost": 3,
+      "attributes": {
+        "renatus:magic_power": 0.2,
+        "minecraft:generic.max_health": 2
+      },
+      "resistances": {
+        "holy": 1
+      },
+      "x": 0,
+      "y": 3
+    }
+  }
+}

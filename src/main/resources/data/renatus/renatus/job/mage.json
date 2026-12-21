@@ -46,6 +46,65 @@
       },
       "x": 1,
       "y": 1
+    },
+    "water_lore": {
+      "requires": [
+        "focus"
+      ],
+      "cost": 2,
+      "skill": "renatus:water_bolt",
+      "x": -2,
+      "y": 2
+    },
+    "wind_lore": {
+      "requires": [
+        "focus"
+      ],
+      "cost": 2,
+      "skill": "renatus:wind_blade",
+      "x": -1,
+      "y": 2
+    },
+    "earth_lore": {
+      "requires": [
+        "wind_lore"
+      ],
+      "cost": 3,
+      "skill": "renatus:earth_spike",
+      "x": -1,
+      "y": 3
+    },
+    "thunder_lore": {
+      "requires": [
+        "water_lore"
+      ],
+      "cost": 3,
+      "skill": "renatus:thunder",
+      "x": -2,
+      "y": 3
+    },
+    "deep_pool": {
+      "requires": [
+        "spirit_guard"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:max_mana": 20
+      },
+      "x": 1,
+      "y": 2
+    },
+    "clear_mind": {
+      "requires": [
+        "deep_pool"
+      ],
+      "cost": 3,
+      "attributes": {
+        "renatus:magic_power": 0.2,
+        "renatus:mana_regen": 0.2
+      },
+      "x": 1,
+      "y": 3
     }
   }
 }

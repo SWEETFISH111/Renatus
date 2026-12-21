@@ -45,6 +45,57 @@
       "skill": "renatus:tracking",
       "x": 1,
       "y": 1
+    },
+    "aimed_shot": {
+      "requires": [
+        "quick_draw"
+      ],
+      "cost": 2,
+      "skill": "renatus:aimed_shot",
+      "x": -1,
+      "y": 2
+    },
+    "steady_aim": {
+      "requires": [
+        "quick_draw"
+      ],
+      "cost": 2,
+      "attributes": {
+        "renatus:attack_point_physical": 1
+      },
+      "x": -2,
+      "y": 2
+    },
+    "snare": {
+      "requires": [
+        "tracker"
+      ],
+      "cost": 2,
+      "skill": "renatus:snare",
+      "x": 1,
+      "y": 2
+    },
+    "skinning": {
+      "requires": [
+        "tracker"
+      ],
+      "cost": 2,
+      "skill": "renatus:skinning",
+      "x": 2,
+      "y": 2
+    },
+    "wild_body": {
+      "requires": [
+        "aimed_shot",
+        "snare"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.max_health": 4,
+        "minecraft:generic.movement_speed": 0.005
+      },
+      "x": 0,
+      "y": 3
     }
   }
 }

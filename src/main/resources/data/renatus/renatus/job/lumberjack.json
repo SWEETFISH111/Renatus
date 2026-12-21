@@ -40,6 +40,54 @@
       "skill": "renatus:tree_feller",
       "x": 1,
       "y": 1
+    },
+    "cleave": {
+      "requires": [
+        "strong_arms"
+      ],
+      "cost": 2,
+      "skill": "renatus:cleave",
+      "x": -1,
+      "y": 2
+    },
+    "thick_skin": {
+      "requires": [
+        "strong_arms"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.max_health": 4,
+        "minecraft:generic.armor": 1
+      },
+      "x": -2,
+      "y": 2
+    },
+    "forest_stride": {
+      "requires": [
+        "tree_feller"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.008,
+        "minecraft:player.block_break_speed": 0.15
+      },
+      "x": 1,
+      "y": 2
+    },
+    "heavy_swing": {
+      "requires": [
+        "cleave",
+        "thick_skin"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      },
+      "resistances": {
+        "physical": 1
+      },
+      "x": -1,
+      "y": 3
     }
   }
 }

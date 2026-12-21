@@ -47,6 +47,71 @@
       "skill": "renatus:slash",
       "x": 1,
       "y": 1
+    },
+    "lunge": {
+      "requires": [
+        "swift_blade"
+      ],
+      "cost": 2,
+      "skill": "renatus:lunge",
+      "x": 1,
+      "y": 2
+    },
+    "keen_edge": {
+      "requires": [
+        "swift_blade"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      },
+      "x": 2,
+      "y": 2
+    },
+    "parry": {
+      "requires": [
+        "iron_body"
+      ],
+      "cost": 2,
+      "skill": "renatus:parry",
+      "x": -1,
+      "y": 2
+    },
+    "battle_spirit": {
+      "requires": [
+        "iron_body"
+      ],
+      "cost": 2,
+      "attributes": {
+        "minecraft:generic.max_health": 4
+      },
+      "x": -2,
+      "y": 2
+    },
+    "whirlwind": {
+      "requires": [
+        "lunge",
+        "keen_edge"
+      ],
+      "cost": 3,
+      "skill": "renatus:whirlwind",
+      "x": 1,
+      "y": 3
+    },
+    "veteran": {
+      "requires": [
+        "parry",
+        "battle_spirit"
+      ],
+      "cost": 3,
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.2
+      },
+      "resistances": {
+        "pain": 1
+      },
+      "x": -1,
+      "y": 3
     }
   },
   "body_type": {
