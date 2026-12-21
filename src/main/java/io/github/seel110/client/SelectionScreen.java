@@ -75,9 +75,19 @@ public class SelectionScreen extends Screen {
         return centerX() + INFO_WIDTH / 2 + 10;
     }
 
+    /** 並べる数が多いときは間隔を詰める（決定ボタンに重ならないように） */
+    private int row(int count) {
+        int available = height - 40 - TOP;
+        return Math.max(BUTTON_HEIGHT + 1, Math.min(ROW, count <= 0 ? ROW : available / count));
+    }
+
     @Override
     protected void init() {
         int y = TOP;
+        long raceCount = sortedIds(races()).stream().filter(id -> races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)).count();
+        long jobCount = sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)).count();
+        int raceRow = row((int) raceCount);
+        int jobRow = row((int) jobCount);
         for (ResourceLocation id : sortedIds(races())) {
             if (!races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)) {
                 continue; // 進化でしかなれない種族は並べない
@@ -88,7 +98,7 @@ public class SelectionScreen extends Screen {
                 showingJob = false;
                 rebuildWidgets();
             }).bounds(raceColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-            y += ROW;
+            y += raceRow;
         }
 
         if (needsJob()) {
@@ -103,7 +113,7 @@ public class SelectionScreen extends Screen {
                     showingJob = true;
                     rebuildWidgets();
                 }).bounds(jobColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-                y += ROW;
+                y += jobRow;
             }
         }
 

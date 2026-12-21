@@ -22,5 +22,16 @@
     "renatus:max_mana": 3,
     "renatus:magic_power": 0.05
   },
-  "selectable": false
+  "selectable": false,
+  "evolutions": [
+    {
+      "target": "renatus:goblin_lord",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 25
+        }
+      ]
+    }
+  ]
 }

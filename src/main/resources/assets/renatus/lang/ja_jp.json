@@ -359,5 +359,19 @@
   "variant.renatus.corpse_herder": "屍の群れ長",
   "variant.renatus.skeleton_warrior": "骸骨戦士",
   "variant.renatus.rooted_creeper": "根付き",
-  "variant.renatus.venom_spider": "毒蜘蛛"
+  "variant.renatus.venom_spider": "毒蜘蛛",
+  "race.renatus.sennin": "仙人",
+  "race.renatus.seijin": "聖人",
+  "race.renatus.demon_slime": "魔粘性精神体",
+  "race.renatus.goblin_lord": "ゴブリンロード",
+  "race.renatus.ogre": "オーガ",
+  "race.renatus.kijin": "鬼人",
+  "race.renatus.dwarf": "ドワーフ",
+  "race.renatus.elder_dwarf": "古ドワーフ",
+  "race.renatus.elf": "エルフ",
+  "race.renatus.high_elf": "ハイエルフ",
+  "race.renatus.lizardman": "リザードマン",
+  "race.renatus.dragonewt": "竜人",
+  "trait.renatus.aquatic": "水棲（水中で息ができる）",
+  "trait.renatus.dark_vision": "暗視"
 }

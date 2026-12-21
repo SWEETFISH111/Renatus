@@ -1,0 +1,29 @@
+{
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.015,
+    "renatus:max_mana": 30,
+    "renatus:magic_power": 0.3,
+    "renatus:mana_regen": 0.3,
+    "minecraft:generic.scale": 0.05
+  },
+  "resistances": {
+    "wind": 2,
+    "spirit": 2,
+    "holy": 1,
+    "demonic": -1
+  },
+  "traits": [],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 4,
+    "renatus:mana_regen": 0.05
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.06
+  },
+  "selectable": false
+}

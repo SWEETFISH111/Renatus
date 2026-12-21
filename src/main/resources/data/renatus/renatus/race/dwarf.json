@@ -1,0 +1,33 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.scale": -0.15,
+    "minecraft:player.block_break_speed": 0.3,
+    "minecraft:generic.armor": 1,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": 1,
+    "earth": 1
+  },
+  "traits": [
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 1
+  },
+  "evolutions": [
+    {
+      "target": "renatus:elder_dwarf",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 25
+        }
+      ]
+    }
+  ]
+}

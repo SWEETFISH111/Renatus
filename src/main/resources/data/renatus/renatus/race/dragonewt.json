@@ -1,0 +1,32 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "neoforge:swim_speed": 0.8,
+    "minecraft:generic.armor": 4,
+    "minecraft:generic.attack_damage": 1.5,
+    "minecraft:generic.jump_strength": 0.1,
+    "minecraft:generic.scale": 0.08
+  },
+  "resistances": {
+    "water": 2,
+    "fire": 2,
+    "physical": 1,
+    "poison": 1
+  },
+  "traits": [
+    "renatus:aquatic"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.05
+  },
+  "selectable": false
+}

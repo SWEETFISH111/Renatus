@@ -1,0 +1,33 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 1.5,
+    "minecraft:generic.movement_speed": -0.005,
+    "minecraft:generic.scale": 0.15,
+    "minecraft:generic.knockback_resistance": 0.1
+  },
+  "resistances": {
+    "physical": 1,
+    "pain": 1,
+    "spirit": -1
+  },
+  "traits": [
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.15,
+    "renatus:max_mana": 1
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kijin",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 15
+        }
+      ]
+    }
+  ]
+}

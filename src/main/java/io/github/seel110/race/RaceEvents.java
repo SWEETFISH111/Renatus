@@ -21,5 +21,18 @@ public class RaceEvents {
         if (RaceStats.hasTrait(event.getEntity(), RaceStats.TRAIT_BREATHLESS)) {
             event.setCanBreathe(true);
         }
+        if (event.getEntity().isInWater() && RaceStats.hasTrait(event.getEntity(), RaceStats.TRAIT_AQUATIC)) {
+            event.setCanBreathe(true);
+        }
+    }
+
+    /** 種族特性「暗視」：暗視の効果を切らさない（10秒ごとに付け直す。点滅しないよう長めに） */
+    @SubscribeEvent
+    public static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide() || player.tickCount % 200 != 0 || !RaceStats.hasTrait(player, RaceStats.TRAIT_DARK_VISION)) {
+            return;
+        }
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 30, 0, true, false));
     }
 }

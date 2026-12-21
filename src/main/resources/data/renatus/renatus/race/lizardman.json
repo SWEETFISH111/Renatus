@@ -1,0 +1,31 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "neoforge:swim_speed": 0.5,
+    "minecraft:generic.armor": 2
+  },
+  "resistances": {
+    "water": 2,
+    "fire": -1,
+    "poison": 1
+  },
+  "traits": [
+    "renatus:aquatic"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.55,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1
+  },
+  "evolutions": [
+    {
+      "target": "renatus:dragonewt",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 20
+        }
+      ]
+    }
+  ]
+}

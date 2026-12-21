@@ -1,0 +1,32 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -2,
+    "minecraft:generic.movement_speed": 0.01,
+    "renatus:max_mana": 10,
+    "renatus:magic_power": 0.1,
+    "minecraft:generic.scale": 0.03
+  },
+  "resistances": {
+    "wind": 1,
+    "spirit": 1,
+    "demonic": -1
+  },
+  "traits": [],
+  "growth": {
+    "minecraft:generic.max_health": 0.4,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 3,
+    "renatus:mana_regen": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:high_elf",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 25
+        }
+      ]
+    }
+  ]
+}

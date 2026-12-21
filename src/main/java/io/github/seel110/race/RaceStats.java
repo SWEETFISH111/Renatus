@@ -15,6 +15,10 @@ import java.util.Optional;
 public final class RaceStats {
 
     public static final ResourceLocation TRAIT_BREATHLESS = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "breathless");
+    /** 水棲：水の中なら息ができる（陸では普通） */
+    public static final ResourceLocation TRAIT_AQUATIC = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "aquatic");
+    /** 暗視：暗い場所でも見える */
+    public static final ResourceLocation TRAIT_DARK_VISION = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "dark_vision");
 
     private RaceStats() {
     }
