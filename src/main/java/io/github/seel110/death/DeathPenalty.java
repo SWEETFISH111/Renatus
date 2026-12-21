@@ -77,12 +77,12 @@ public final class DeathPenalty {
         level.addFreshEntity(Remains.ofMob(level, entity, data));
     }
 
-    /** 亡骸を残す生き物：飼っている動物・村人・名前を付けたモブ */
+    /** 亡骸を残す生き物：飼っている動物・村人・名札を付けたモブ（上位種の名前だけでは残らない） */
     private static boolean keepsRemains(LivingEntity entity) {
         return entity instanceof Villager
                 || (entity instanceof TamableAnimal tamable && tamable.isTame())
                 || (entity instanceof AbstractHorse horse && horse.isTamed())
-                || entity.hasCustomName();
+                || (entity.hasCustomName() && entity instanceof net.minecraft.world.entity.Mob mob && mob.isPersistenceRequired());
     }
 
     private static void onPlayerDeath(ServerPlayer player, ServerLevel level) {

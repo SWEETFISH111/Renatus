@@ -1,0 +1,23 @@
+{
+  "base": "minecraft:zombie",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.attack_damage": 3,
+    "minecraft:generic.max_health": 16
+  },
+  "resistances": {
+    "physical": 1,
+    "pain": 1
+  },
+  "ep_multiplier": 4,
+  "abilities": [
+    "regen"
+  ],
+  "path": "grotesque",
+  "on_hit": {
+    "ailment": "renatus:wound_infection",
+    "chance": 0.4,
+    "difficulty": 2
+  }
+}

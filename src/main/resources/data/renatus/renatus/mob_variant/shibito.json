@@ -1,0 +1,22 @@
+{
+  "base": "minecraft:zombie",
+  "chance": 0.04,
+  "scale": 1.0,
+  "attributes": {
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.movement_speed": 0.03,
+    "minecraft:generic.max_health": 6
+  },
+  "resistances": {
+    "spirit": 1
+  },
+  "ep_multiplier": 3,
+  "abilities": [
+    "leap"
+  ],
+  "path": "mimic",
+  "equipment": {
+    "mainhand": "minecraft:iron_sword",
+    "head": "minecraft:leather_helmet"
+  }
+}

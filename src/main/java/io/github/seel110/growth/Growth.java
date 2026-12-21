@@ -55,7 +55,7 @@ public final class Growth {
     public static int epOf(LivingEntity entity) {
         Holder<EntityType<?>> holder = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType());
         MobEp data = holder.getData(MOB_EP);
-        return data == null ? 0 : data.ep();
+        return data == null ? 0 : (int) Math.round(data.ep() * io.github.seel110.monster.MobVariants.epMultiplier(entity));
     }
 
     public static int level(LivingEntity entity) {

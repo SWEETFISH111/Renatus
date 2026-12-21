@@ -1,0 +1,22 @@
+{
+  "base": "minecraft:spider",
+  "chance": 0.04,
+  "scale": 1.15,
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "minecraft:generic.attack_damage": 1
+  },
+  "resistances": {
+    "poison": 2
+  },
+  "ep_multiplier": 3,
+  "abilities": [
+    "leap"
+  ],
+  "path": "grotesque",
+  "on_hit": {
+    "ailment": "renatus:toxin",
+    "chance": 0.6,
+    "difficulty": 2
+  }
+}

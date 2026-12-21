@@ -36,6 +36,10 @@ public class RenatusRegistries {
     public static final ResourceKey<Registry<io.github.seel110.ailment.Ailment>> AILMENT =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "ailment"));
 
+    /** モブの上位種。サーバーだけで使う */
+    public static final ResourceKey<Registry<io.github.seel110.monster.MobVariant>> MOB_VARIANT =
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "mob_variant"));
+
     @SubscribeEvent
     public static void onNewDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
         // 2つ目の引数はクライアントへの同期用。種族選択画面で一覧を出すために同期しておく
@@ -44,5 +48,6 @@ public class RenatusRegistries {
         event.dataPackRegistry(DAMAGE_PROFILE, DamageProfile.CODEC);
         event.dataPackRegistry(SKILL_ACQUISITION, SkillAcquisition.CODEC);
         event.dataPackRegistry(AILMENT, io.github.seel110.ailment.Ailment.CODEC, io.github.seel110.ailment.Ailment.CODEC);
+        event.dataPackRegistry(MOB_VARIANT, io.github.seel110.monster.MobVariant.CODEC);
     }
 }

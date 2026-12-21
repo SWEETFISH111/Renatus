@@ -360,5 +360,11 @@
   "death.attack.renatus.lightning_magic": "%1$s was slain by lightning magic",
   "death.attack.renatus.lightning_magic.player": "%1$s was slain by %2$s's lightning magic",
   "death.attack.renatus.holy_magic": "%1$s was slain by holy magic",
-  "death.attack.renatus.holy_magic.player": "%1$s was slain by %2$s's holy magic"
+  "death.attack.renatus.holy_magic.player": "%1$s was slain by %2$s's holy magic",
+  "variant.renatus.shibito": "Shibito",
+  "variant.renatus.ghoul": "Ghoul",
+  "variant.renatus.corpse_herder": "Corpse Herder",
+  "variant.renatus.skeleton_warrior": "Skeleton Warrior",
+  "variant.renatus.rooted_creeper": "Rooted Creeper",
+  "variant.renatus.venom_spider": "Venom Spider"
 }

@@ -52,6 +52,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /renatus ailment add <id> [困難さ] 不調にする（耐性を無視）
  * /renatus ailment cure <id>       その不調を治す
  * /renatus ailment clear           不調をすべて消す
+ * /renatus variant <id>           モブの上位種を目の前に呼び出す（確認用）
  * /renatus herb                    手に持った薬草の、このワールドでの性質を見る（デバッグ）
  * /renatus knowledge reset         手帳を白紙にする
  * /renatus_accept                 治療の申し出を受け入れる（チャットのボタンから。だれでも使える）
@@ -283,6 +284,27 @@ public class RenatusCommands {
                                 .executes(ctx -> {
                                     io.github.seel110.ailment.Ailments.clear(ctx.getSource().getPlayerOrException());
                                     ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 不調をすべて消しました"), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("variant")
+                        .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
+                                        ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.MOB_VARIANT).keySet(), builder))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    ResourceLocation id = ResourceLocationArgument.getId(ctx, "id");
+                                    var variant = ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.MOB_VARIANT).getOptional(id);
+                                    if (variant.isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.literal("[Renatus] その上位種は存在しません"));
+                                        return 0;
+                                    }
+                                    var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(variant.get().base());
+                                    var entity = type.spawn(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3),
+                                            net.minecraft.world.entity.MobSpawnType.COMMAND);
+                                    if (entity instanceof net.minecraft.world.entity.Mob mob) {
+                                        io.github.seel110.monster.MobVariants.become(mob, id, variant.get());
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Renatus] 上位種 " + id + " を呼び出しました"), false);
                                     return 1;
                                 })))
                 .then(Commands.literal("herb")

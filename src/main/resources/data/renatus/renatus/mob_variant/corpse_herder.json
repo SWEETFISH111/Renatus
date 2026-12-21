@@ -1,0 +1,20 @@
+{
+  "base": "minecraft:zombie",
+  "chance": 0.01,
+  "scale": 1.1,
+  "attributes": {
+    "minecraft:generic.max_health": 20,
+    "minecraft:generic.attack_damage": 2
+  },
+  "resistances": {
+    "spirit": 2
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "summon"
+  ],
+  "path": "mimic",
+  "equipment": {
+    "head": "minecraft:chainmail_helmet"
+  }
+}

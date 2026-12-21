@@ -1,0 +1,22 @@
+{
+  "base": "minecraft:skeleton",
+  "chance": 0.04,
+  "scale": 1.05,
+  "attributes": {
+    "minecraft:generic.armor": 4,
+    "minecraft:generic.knockback_resistance": 0.3,
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 2
+  },
+  "resistances": {
+    "physical": 1
+  },
+  "ep_multiplier": 3,
+  "abilities": [],
+  "path": "mimic",
+  "equipment": {
+    "mainhand": "minecraft:iron_sword",
+    "offhand": "minecraft:shield",
+    "chest": "minecraft:chainmail_chestplate"
+  }
+}
