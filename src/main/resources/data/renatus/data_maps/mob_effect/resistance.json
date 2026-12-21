@@ -1,0 +1,50 @@
+{
+  "replace": false,
+  "values": {
+    "minecraft:poison": {
+      "resistance": "poison"
+    },
+    "minecraft:wither": {
+      "resistance": "corrosion"
+    },
+    "minecraft:slowness": {
+      "resistance": "paralysis"
+    },
+    "minecraft:weakness": {
+      "resistance": "debility"
+    },
+    "minecraft:mining_fatigue": {
+      "resistance": "debility"
+    },
+    "minecraft:hunger": {
+      "resistance": "debility"
+    },
+    "minecraft:blindness": {
+      "resistance": "blindness"
+    },
+    "minecraft:darkness": {
+      "resistance": "blindness"
+    },
+    "minecraft:nausea": {
+      "resistance": "spirit"
+    },
+    "minecraft:bad_omen": {
+      "resistance": "spirit"
+    },
+    "minecraft:levitation": {
+      "resistance": "wind"
+    },
+    "minecraft:infested": {
+      "resistance": "poison"
+    },
+    "minecraft:oozing": {
+      "resistance": "poison"
+    },
+    "minecraft:weaving": {
+      "resistance": "paralysis"
+    },
+    "minecraft:wind_charged": {
+      "resistance": "wind"
+    }
+  }
+}
