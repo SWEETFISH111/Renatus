@@ -80,6 +80,7 @@ public class Renatus {
         io.github.seel110.item.RenatusItems.init();
         io.github.seel110.medicine.MedicineItems.init();
         io.github.seel110.death.DeathItems.init();
+        io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);
         io.github.seel110.item.RenatusItems.COMPONENTS.register(modEventBus);
@@ -88,6 +89,7 @@ public class Renatus {
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));
         io.github.seel110.death.DeathItems.ENTITY_TYPES.register(modEventBus);
+        io.github.seel110.medicine.Enhancement.MOB_EFFECTS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 

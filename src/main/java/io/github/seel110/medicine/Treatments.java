@@ -107,6 +107,10 @@ public final class Treatments {
                 }
             }
         }
+        // 増強の性質
+        if (form != MedicineForm.OINTMENT && Enhancement.apply(patient, effect, form)) {
+            anyEffect = true;
+        }
         if (!anyEffect) {
             notify(treater, patient, Component.literal("《何も変わらない》").withStyle(ChatFormatting.DARK_GRAY));
         }

@@ -64,6 +64,13 @@ public class MedicineItem extends Item {
         if (drinkable()) {
             return ItemUtils.startUsingInstantly(level, player, hand);
         }
+        // しゃがんで、反対の手に武器：軟膏を刃に塗る（毒を塗る）
+        if (player.isShiftKeyDown() && Poisons.isWeapon(player.getOffhandItem())) {
+            if (!level.isClientSide() && Poisons.coat(player, player.getOffhandItem(), data(stack))) {
+                stack.consume(1, player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
         if (!level.isClientSide()) {
             Treatments.applyMedicine(player, player, data(stack), form);
             stack.consume(1, player);

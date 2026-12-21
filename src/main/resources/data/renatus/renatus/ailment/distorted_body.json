@@ -1,0 +1,13 @@
+{
+  "category": "injury",
+  "difficulty": 5,
+  "severity": "strong",
+  "symptoms": [
+    "body_misremembered"
+  ],
+  "treatment": "unique",
+  "attributes": {
+    "minecraft:generic.max_health": -6,
+    "minecraft:generic.movement_speed": -0.01
+  }
+}

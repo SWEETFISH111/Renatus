@@ -24,6 +24,12 @@ public enum MedProperty implements StringRepresentable {
     COOL("cool"),
     SEDATE("sedate"),
     EXCITE("excite"),
+    // 増強（design/renatus-medicine.md「増強薬」）：治療薬と同じ配合の仕組みで作る
+    MIGHT("might"),
+    SWIFT("swift"),
+    STURDY("sturdy"),
+    FOCUS("focus"),
+    // 毒性はいつも最後（HerbTable が当てにしている）
     TOXIC("toxic");
 
     public static final Codec<MedProperty> CODEC = StringRepresentable.fromEnum(MedProperty::values);
@@ -50,6 +56,11 @@ public enum MedProperty implements StringRepresentable {
             case EXCITE -> SEDATE;
             default -> null;
         });
+    }
+
+    /** 増強の性質か */
+    public boolean isEnhancement() {
+        return this == MIGHT || this == SWIFT || this == STURDY || this == FOCUS;
     }
 
     public Component displayName() {

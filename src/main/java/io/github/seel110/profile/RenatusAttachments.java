@@ -41,4 +41,11 @@ public class RenatusAttachments {
                     .serialize(io.github.seel110.death.DeathState.CODEC)
                     .copyOnDeath()
                     .build());
+
+    /** 増強薬による体への負担（数値は見せない。時間とともに抜けていく。死ぬと消える） */
+    public static final Supplier<AttachmentType<Double>> BURDEN =
+            ATTACHMENT_TYPES.register("burden", () -> AttachmentType
+                    .builder(() -> 0.0)
+                    .serialize(com.mojang.serialization.Codec.DOUBLE)
+                    .build());
 }

@@ -1,0 +1,17 @@
+{
+  "category": "disease",
+  "difficulty": 1,
+  "severity": "light",
+  "symptoms": [
+    "racing_heart"
+  ],
+  "natural_days": 0.25,
+  "requires": [
+    [
+      "prop:sedate"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.attack_speed": -0.2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "category": "disease",
+  "difficulty": 1,
+  "severity": "light",
+  "symptoms": [
+    "fatigue"
+  ],
+  "natural_days": 0.05,
+  "requires": [
+    [
+      "prop:nourish"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.movement_speed": -0.01,
+    "minecraft:generic.attack_damage": -1.0
+  }
+}

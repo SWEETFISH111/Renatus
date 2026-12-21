@@ -1,0 +1,12 @@
+{
+  "category": "soul",
+  "difficulty": 8,
+  "severity": "strong",
+  "symptoms": [
+    "soul_misremembered"
+  ],
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "renatus:magic_power": -0.1
+  }
+}

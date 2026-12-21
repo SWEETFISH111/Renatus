@@ -1,0 +1,19 @@
+{
+  "category": "disease",
+  "difficulty": 1,
+  "severity": "average",
+  "symptoms": [
+    "numbness",
+    "dizziness"
+  ],
+  "requires": [
+    [
+      "prop:detox"
+    ]
+  ],
+  "attributes": {
+    "minecraft:generic.attack_speed": -0.3,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistance": "poison"
+}
