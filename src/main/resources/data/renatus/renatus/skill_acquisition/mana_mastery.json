@@ -1,0 +1,19 @@
+{
+  "skill": "renatus:mana_mastery",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "overcharge_misfires",
+      "min": 10
+    },
+    {
+      "type": "attribute",
+      "attribute": "renatus:magic_power",
+      "min": 1.5
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:overcharge"
+    }
+  ]
+}

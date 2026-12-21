@@ -134,4 +134,8 @@ public final class Skills {
     /** 魔法保存：準備完了の魔法をストックし、ストックキーで即座に発動する（SkillActions） */
     public static final Skill SPELL_STOCK = register(new Skill(id("spell_stock"), 0, 0, true) {
     }.rarity(Skill.Rarity.EXTRA));
+
+    /** 魔素の掌握（ユニーク）：過剰充填で暴発しなくなる。精神の壁を7へ。魔素を完全に制御する者の魂に刻まれる */
+    public static final Skill MANA_MASTERY = register(new Skill(id("mana_mastery"), 0, 0, true) {
+    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
 }

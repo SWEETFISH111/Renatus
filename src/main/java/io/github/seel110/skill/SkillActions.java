@@ -42,6 +42,8 @@ import java.util.UUID;
  * 詠唱を変えるスキル（パッシブ）：
  * - 不動詠唱：ダメージを受けても詠唱が途切れない
  * - 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける
+ *   - 上乗せが「魔力 × 100%」までは安全。超えると1秒ごとに暴発の判定（超えた量に比例）
+ *   - 暴発すると自分の位置で爆発し、魔法は消える。魔素の掌握（ユニーク）があれば暴発しない
  * - 魔法保存：準備完了の魔法をストックキーで保存し、あとでストックキーで即座に発動する
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -51,6 +53,10 @@ public final class SkillActions {
     private static final double OVERCHARGE_DRAIN_PER_SECOND = 0.5;
     /** 過剰充填：スキルの魔素コスト1回分を注ぎ込むごとの威力の上乗せ */
     private static final double OVERCHARGE_POWER_PER_COST = 0.5;
+    /** 過剰充填：安全に溜められる上乗せ（魔力1あたり） */
+    public static final double OVERCHARGE_SAFE_PER_MAGIC_POWER = 1.0;
+    /** 過剰充填：安全圏を「安全圏の大きさ」ぶん超えたときの、1秒あたりの暴発確率 */
+    private static final double MISFIRE_CHANCE_PER_SAFE = 0.2;
 
     /** プレイヤーごとの「このスキルはこのゲーム時刻まで使えない」。ログアウトで消える */
     private static final Map<UUID, Map<ResourceLocation, Long>> COOLDOWNS = new HashMap<>();
@@ -260,6 +266,9 @@ public final class SkillActions {
                         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
                                 SoundSource.PLAYERS, 0.4f, (float) Math.min(2.0, 1.0 + (casting.multiplier() - 1.0) * 0.3));
                     }
+                    if (checkMisfire(player, casting)) {
+                        return;
+                    }
                 }
             }
             if (player.tickCount % 4 == 0) {
@@ -275,6 +284,52 @@ public final class SkillActions {
             player.serverLevel().sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 0.1, player.getZ(),
                     6, 0.6, 0.05, 0.6, 0.2);
         }
+    }
+
+    /** 過剰充填で安全に溜められる上乗せ（魔力 × 100%） */
+    public static double safeOvercharge(LivingEntity caster) {
+        return Skill.magicPower(caster) * OVERCHARGE_SAFE_PER_MAGIC_POWER;
+    }
+
+    /**
+     * 過剰充填の暴発判定。安全圏を超えていたら1秒ごとに判定し、暴発したら true。
+     * 危険圏ではパチパチと音を鳴らして知らせる。
+     */
+    private static boolean checkMisfire(ServerPlayer player, Casting casting) {
+        if (has(player, Skills.MANA_MASTERY)) {
+            return false;
+        }
+        double bonus = casting.multiplier() - 1.0;
+        double safe = safeOvercharge(player);
+        if (bonus <= safe) {
+            return false;
+        }
+        if (player.tickCount % 10 == 0) {
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.LAVA_POP,
+                    SoundSource.PLAYERS, 1.0f, 1.5f);
+        }
+        if (player.tickCount % 20 != 0) {
+            return false;
+        }
+        double chance = Math.min(0.95, MISFIRE_CHANCE_PER_SAFE * (bonus - safe) / Math.max(0.1, safe));
+        if (player.getRandom().nextDouble() >= chance) {
+            return false;
+        }
+        misfire(player, casting);
+        return true;
+    }
+
+    /** 暴発：自分の位置で爆発する。威力は注ぎ込んだ魔素に応じる。魔法は消える */
+    private static void misfire(ServerPlayer player, Casting casting) {
+        CASTING.remove(player.getUUID());
+        PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
+        addCounter(player, Counters.OVERCHARGE_MISFIRES, 1);
+        float radius = (float) Math.min(6.0, 1.5 + casting.chargedMana() / 10.0);
+        // ブロックは壊さない爆発（自分にも周りにも当たる）
+        player.serverLevel().explode(player, player.getX(), player.getY() + 0.5, player.getZ(), radius,
+                net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        player.igniteForSeconds(3);
+        player.displayClientMessage(Component.literal("魔素が暴発した！"), true);
     }
 
     /** 詠唱中にダメージを受けたら中断する（不動詠唱があれば途切れない） */
