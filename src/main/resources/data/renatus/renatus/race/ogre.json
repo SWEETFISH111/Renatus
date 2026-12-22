@@ -21,7 +21,7 @@
   },
   "evolutions": [
     {
-      "target": "renatus:kijin",
+      "target": "renatus:oni",
       "requirements": [
         {
           "type": "level",

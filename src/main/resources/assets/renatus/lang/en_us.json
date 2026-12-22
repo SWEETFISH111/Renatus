@@ -367,11 +367,8 @@
   "variant.renatus.skeleton_warrior": "Skeleton Warrior",
   "variant.renatus.rooted_creeper": "Rooted Creeper",
   "variant.renatus.venom_spider": "Venom Spider",
-  "race.renatus.sennin": "Sennin",
-  "race.renatus.seijin": "Saint",
   "race.renatus.goblin_lord": "Goblin Lord",
   "race.renatus.ogre": "Ogre",
-  "race.renatus.kijin": "Kijin",
   "race.renatus.dwarf": "Dwarf",
   "race.renatus.elder_dwarf": "Elder Dwarf",
   "race.renatus.elf": "Elf",
@@ -380,5 +377,8 @@
   "race.renatus.dragonewt": "Dragonewt",
   "trait.renatus.aquatic": "Aquatic",
   "trait.renatus.dark_vision": "Dark Vision",
-  "race.renatus.core_slime": "Core Slime"
+  "race.renatus.core_slime": "Core Slime",
+  "race.renatus.oni": "Oni",
+  "race.renatus.awakened": "Awakened",
+  "race.renatus.transcendent": "Transcendent"
 }

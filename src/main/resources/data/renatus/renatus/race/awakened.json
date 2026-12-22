@@ -23,7 +23,7 @@
   "selectable": false,
   "evolutions": [
     {
-      "target": "renatus:seijin",
+      "target": "renatus:transcendent",
       "requirements": [
         {
           "type": "level",
