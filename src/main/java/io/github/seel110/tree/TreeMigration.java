@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * ツリーを作り直したときの払い戻し（ログインのとき）。
  *
- * - 剣士・魔術師・医師のツリーは 2026-12-22 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
+ * - 剣士・魔術師・医師のツリーは 2026-12-22〜23 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
  *   （ポイントが戻り、前のマスで覚えたスキルは手放す。新しいツリーで取り直す）
  * - それ以降も、ツリーからなくなったマスを習得していたら、そのマスを外してポイントを返す
  */
@@ -31,7 +31,8 @@ import java.util.Set;
 public final class TreeMigration {
 
     private static final String VERSION_KEY = "tree_version";
-    private static final int VERSION = 2;
+    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した */
+    private static final int VERSION = 3;
 
     private record Old(int cost, String skill) {
     }
@@ -85,10 +86,12 @@ public final class TreeMigration {
         SoulData soul = profile.soul();
         int refunded = 0;
         Set<String> droppedSkills = new HashSet<>();
-        boolean firstTime = soul.counter(VERSION_KEY) < VERSION;
+        double version = soul.counter(VERSION_KEY);
+        boolean firstTime = version < VERSION;
         for (ResourceLocation jobId : Set.copyOf(soul.learned().keySet())) {
             Optional<Job> job = registry.get().getOptional(jobId);
-            boolean rebuilt = firstTime && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE) || jobId.equals(Perks.DOCTOR));
+            boolean rebuilt = (version < 2 && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE)))
+                    || (version < 3 && jobId.equals(Perks.DOCTOR));
             for (String node : Set.copyOf(soul.learnedIn(jobId))) {
                 String key = jobId + "/" + node;
                 boolean gone = job.isEmpty() || job.get().node(node).isEmpty();

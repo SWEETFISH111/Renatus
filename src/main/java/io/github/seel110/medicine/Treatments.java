@@ -72,8 +72,9 @@ public final class Treatments {
      * @param patient 薬を使われた人
      */
     public static boolean applyMedicine(LivingEntity treater, LivingEntity patient, MedicineData data, MedicineForm form) {
-        int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER);
+        int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER) + DoctorPerks.medicineBonus(treater);
         MedicineEffect effect = MedicineEffect.evaluate(patient.level(), data, form, bonus);
+        DoctorPerks.onMedicineApplied(patient, effect);
         Knowledge.Treat treat = new Knowledge.Treat(data.herbs(), form.id);
         boolean cured = false;
         boolean anyEffect = false;
@@ -94,6 +95,7 @@ public final class Treatments {
                 case CURED -> {
                     cured = true;
                     Ailments.cure(patient, id);
+                    DoctorPerks.onCured(treater, patient, id, def);
                     Knowledges.update(treater, k -> k.withWorked(id, treat).withNamed(id));
                     notify(treater, patient, Component.literal("《").append(Ailments.name(id)).append("が治った》")
                             .withColor(def.category().color));
@@ -108,7 +110,8 @@ public final class Treatments {
             }
         }
         // 増強の性質
-        if (form != MedicineForm.OINTMENT && Enhancement.apply(patient, effect, form)) {
+        if (form != MedicineForm.OINTMENT && Enhancement.apply(patient, effect, form,
+                io.github.seel110.tree.Perks.doctor(treater, "dosage_eye") ? 0.5 : 1.0)) {
             anyEffect = true;
         }
         if (!anyEffect) {
@@ -118,7 +121,8 @@ public final class Treatments {
         if (effect.toxicity() >= 2) {
             Ailments.inflict(patient, Ailments.DRUG_POISONING, Math.min(MedicineEffect.WALL, effect.toxicity() - 1));
         }
-        if (form == MedicineForm.STRONG && patient.getRandom().nextFloat() < 0.3f) {
+        // 秘薬の儀で作った薬は、副作用（二日酔い）が出ない
+        if (form == MedicineForm.STRONG && !data.has("rite") && patient.getRandom().nextFloat() < 0.3f) {
             Ailments.inflict(patient, Ailments.HANGOVER);
         }
         if (cured) {
@@ -155,7 +159,7 @@ public final class Treatments {
             if (!allPresent) {
                 return Result.FAILED; // 前判定で外れ
             }
-            return allEnough && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+            return allEnough && difficulty <= effect.wall() ? Result.CURED : Result.WEAK;
         }
         // ケガ
         String treatment = def.treatment().orElse("");
@@ -164,34 +168,49 @@ public final class Treatments {
             if (strength <= 0) {
                 return Result.FAILED;
             }
-            return strength >= difficulty && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+            return strength >= difficulty && difficulty <= effect.wall() ? Result.CURED : Result.WEAK;
         }
         if (treatment.equals("ointment") && form == MedicineForm.OINTMENT) {
             int points = Math.max(1, effect.maxStrength());
-            return points >= difficulty && difficulty <= MedicineEffect.WALL ? Result.CURED : Result.WEAK;
+            return points >= difficulty && difficulty <= effect.wall() ? Result.CURED : Result.WEAK;
         }
         return Result.NONE;
     }
 
     // ===== 道具（包帯・添え木・湿布） =====
 
+    /** その道具がその不調に合うか。骨の針と糸（縫合）は切り傷に、回路縫合があれば魔漏症にも */
+    private static boolean toolMatches(LivingEntity treater, String tool, ResourceLocation id, Ailment ailment) {
+        String treatment = ailment.treatment().orElse("");
+        if (tool.equals("suture")) {
+            return treatment.equals("bandage") || (id.equals(Ailments.MANA_LEAK) && io.github.seel110.tree.Perks.doctor(treater, "circuit_suture"));
+        }
+        return treatment.equals(tool);
+    }
+
     /** 手当ての道具を使う。合うケガがあれば true（道具を消費する） */
     public static boolean applyTool(LivingEntity treater, LivingEntity patient, String tool) {
-        int points = Math.min(MedicineEffect.WALL, 2 + attribute(treater, RenatusAttributes.SURGERY_POWER));
+        if (tool.equals("suture") && !io.github.seel110.tree.Perks.doctor(treater, "suture")) {
+            notify(treater, patient, Component.literal("《縫い方を知らない（医師の技能「縫合」が要る）》").withStyle(ChatFormatting.DARK_GRAY));
+            return false;
+        }
+        int wall = DoctorPerks.toolWall(treater);
+        int points = Math.min(wall, 2 + attribute(treater, RenatusAttributes.SURGERY_POWER) + DoctorPerks.toolBonus(treater, patient, tool));
         boolean matched = false;
         boolean cured = false;
         for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {
             ResourceLocation id = entry.getKey();
             Optional<Ailment> ailment = Ailments.definition(patient, id);
-            if (ailment.isEmpty() || !ailment.get().treatment().map(tool::equals).orElse(false)) {
+            if (ailment.isEmpty() || !toolMatches(treater, tool, id, ailment.get())) {
                 continue;
             }
             matched = true;
             int difficulty = Ailments.difficulty(ailment.get(), entry.getValue());
             Knowledge.Treat treat = new Knowledge.Treat(List.of(), tool);
-            if (points >= difficulty) {
+            if (points >= difficulty && difficulty <= wall) {
                 cured = true;
                 Ailments.cure(patient, id);
+                DoctorPerks.onCured(treater, patient, id, ailment.get());
                 Knowledges.update(treater, k -> k.withWorked(id, treat));
                 notify(treater, patient, Component.literal("《").append(Ailments.name(id)).append("の手当てが済んだ》")
                         .withColor(ailment.get().category().color));
@@ -213,7 +232,7 @@ public final class Treatments {
 
     /** ヒール：ケガを魔法で治す（治療点 2×威力、壁で3まで）。病気には効かない（薬の知識が要る） */
     public static void healMagic(LivingEntity treater, LivingEntity patient, double power) {
-        int points = (int) Math.max(1, Math.min(MedicineEffect.WALL, Math.round(2 * power)));
+        int points = (int) Math.max(1, Math.min(MedicineEffect.WALL, Math.round(2 * power) + DoctorPerks.medicineBonus(treater)));
         boolean cured = false;
         for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {
             ResourceLocation id = entry.getKey();
@@ -243,7 +262,8 @@ public final class Treatments {
     /** 相手を診察する：不調を一覧で見せ、症状を手帳に記録する。医師の技能「診断」があれば病名も分かる */
     public static void diagnose(ServerPlayer doctor, LivingEntity patient) {
         Map<ResourceLocation, AilmentInstance> ailments = Ailments.of(patient);
-        boolean diagnosis = hasDoctorNode(doctor, "diagnosis");
+        // 医師の根本のマス「診察」があれば、病名まで分かる
+        boolean diagnosis = hasDoctorNode(doctor, "examination");
         doctor.sendSystemMessage(Component.literal("── 診察：").append(patient.getDisplayName()).append(" ──")
                 .withStyle(ChatFormatting.GOLD));
         if (ailments.isEmpty()) {

@@ -87,6 +87,11 @@ public final class Enhancement {
 
     /** 薬の増強の性質を効かせる。何か効いたら true */
     public static boolean apply(LivingEntity patient, MedicineEffect effect, MedicineForm form) {
+        return apply(patient, effect, form, 1.0);
+    }
+
+    /** burdenScale：負担の溜まり方の倍率（医師の「加減の目」で半分） */
+    public static boolean apply(LivingEntity patient, MedicineEffect effect, MedicineForm form, double burdenScale) {
         double added = 0;
         boolean any = false;
         for (Map.Entry<MedProperty, Integer> entry : effect.properties().entrySet()) {
@@ -105,6 +110,7 @@ public final class Enhancement {
         if (form == MedicineForm.STRONG) {
             added *= 1.5;
         }
+        added *= burdenScale;
         double before = burden(patient);
         double after = before + added;
         patient.setData(RenatusAttachments.BURDEN, after);

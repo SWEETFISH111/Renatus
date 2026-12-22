@@ -58,6 +58,15 @@ public final class MedicineItems {
     /** 溶かすもの（アルコール）：強い薬になる */
     public static final DeferredItem<Item> SPIRITS = Renatus.ITEMS.registerSimpleItem("spirits", new Item.Properties().stacksTo(16));
 
+    /** 骨の針と糸：縫合の道具（医師の技能「縫合」で深い切り傷を縫う。回路縫合で魔漏症も） */
+    public static final DeferredItem<TreatmentToolItem> BONE_NEEDLE = Renatus.ITEMS.register("bone_needle",
+            () -> new TreatmentToolItem("suture", new Item.Properties().stacksTo(16)));
+    /** 聖水：医師の「聖別」で水の入った瓶から作る。溶かすものに使うと、薬が少し強くなる */
+    public static final DeferredItem<Item> HOLY_WATER = Renatus.ITEMS.registerSimpleItem("holy_water", new Item.Properties().stacksTo(16));
+    /** 聖油：医師の「聖油」で聖水と薬草から作る */
+    public static final DeferredItem<HolyOilItem> HOLY_OIL = Renatus.ITEMS.register("holy_oil",
+            () -> new HolyOilItem(new Item.Properties().stacksTo(16)));
+
     // ===== 調合台 =====
     public static final DeferredBlock<MedicineTableBlock> MEDICINE_TABLE = Renatus.BLOCKS.register("medicine_table",
             () -> new MedicineTableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD)));
@@ -71,7 +80,7 @@ public final class MedicineItems {
             RECIPE_SERIALIZERS.register("mortar_mixing", () -> new SimpleCraftingRecipeSerializer<>(MortarMixingRecipe::new));
 
     public static List<DeferredItem<? extends Item>> all() {
-        return List.of(MORTAR, MEDICINE_TABLE_ITEM, BANDAGE, SPLINT, POULTICE, DIAGNOSIS_LENS, SPIRITS,
+        return List.of(MORTAR, MEDICINE_TABLE_ITEM, BANDAGE, SPLINT, POULTICE, BONE_NEEDLE, DIAGNOSIS_LENS, SPIRITS, HOLY_WATER, HOLY_OIL,
                 MEDICINE_DRINK, OINTMENT, STRONG_MEDICINE);
     }
 

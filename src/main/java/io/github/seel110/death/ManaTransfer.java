@@ -47,7 +47,9 @@ public final class ManaTransfer {
             giver.displayClientMessage(Component.literal("相手の魔素は満ちている").withStyle(ChatFormatting.GRAY), true);
             return;
         }
-        double amount = Math.min(PER_PULSE, Mana.current(giver));
+        // 譲りの名手：一度に流せる量が倍になる
+        double pulse = io.github.seel110.tree.Perks.doctor(giver, "transfer_master") ? PER_PULSE * 2 : PER_PULSE;
+        double amount = Math.min(pulse, Mana.current(giver));
         if (amount <= 0 || !Mana.consume(giver, amount)) {
             giver.displayClientMessage(Component.literal("渡せる魔素がない").withStyle(ChatFormatting.GRAY), true);
             return;

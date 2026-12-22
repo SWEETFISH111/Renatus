@@ -11,98 +11,475 @@
     }
   ],
   "nodes": {
-    "physician_oath": {
+    "examination": {
       "cost": 1,
-      "attributes": {
-        "minecraft:generic.max_health": 2
-      },
+      "skill": "renatus:examine",
       "x": 0,
       "y": 0
     },
     "herbal_lore": {
       "requires": [
-        "physician_oath"
+        "examination"
       ],
       "cost": 1,
-      "skill": "renatus:appraise",
-      "x": -2,
-      "y": 1
+      "group": "pharmacy",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:appraise"
     },
     "compounding": {
       "requires": [
         "herbal_lore"
       ],
-      "cost": 2,
+      "cost": 1,
+      "group": "pharmacy",
+      "x": -2,
+      "y": -1.6,
       "attributes": {
         "renatus:medicine_power": 1
-      },
-      "x": -2,
-      "y": 2
+      }
     },
-    "diagnosis": {
+    "prescription": {
       "requires": [
-        "physician_oath"
+        "compounding"
       ],
-      "cost": 1,
-      "x": 0,
-      "y": 1
+      "cost": 2,
+      "group": "pharmacy",
+      "x": -3,
+      "y": -2.3
+    },
+    "poison_lore": {
+      "requires": [
+        "prescription"
+      ],
+      "cost": 2,
+      "group": "pharmacy",
+      "x": -3.8,
+      "y": -3.1,
+      "resistances": {
+        "poison": 1
+      }
+    },
+    "dosage_eye": {
+      "requires": [
+        "poison_lore"
+      ],
+      "cost": 2,
+      "group": "pharmacy",
+      "x": -4.4,
+      "y": -4
+    },
+    "herb_care": {
+      "requires": [
+        "dosage_eye"
+      ],
+      "cost": 2,
+      "group": "pharmacy",
+      "x": -4.8,
+      "y": -5
+    },
+    "secret_formula": {
+      "requires": [
+        "herb_care"
+      ],
+      "cost": 3,
+      "group": "pharmacy",
+      "x": -5,
+      "y": -6.1
     },
     "first_aid": {
       "requires": [
-        "physician_oath"
+        "examination"
       ],
       "cost": 1,
+      "group": "surgery",
+      "x": 1,
+      "y": -1,
       "attributes": {
         "renatus:surgery_power": 1
-      },
-      "x": 2,
-      "y": 1
+      }
     },
-    "steady_hands": {
+    "bone_setting": {
       "requires": [
         "first_aid"
       ],
+      "cost": 1,
+      "group": "surgery",
+      "x": 2,
+      "y": -1.6
+    },
+    "lifesaver": {
+      "requires": [
+        "bone_setting"
+      ],
       "cost": 2,
+      "group": "surgery",
+      "x": 3,
+      "y": -2.3
+    },
+    "steady_hands": {
+      "requires": [
+        "lifesaver"
+      ],
+      "cost": 2,
+      "group": "surgery",
+      "x": 3.8,
+      "y": -3.1,
       "attributes": {
         "renatus:surgery_power": 1
+      }
+    },
+    "suture": {
+      "requires": [
+        "steady_hands"
+      ],
+      "cost": 2,
+      "group": "surgery",
+      "x": 4.4,
+      "y": -4
+    },
+    "field_medicine": {
+      "requires": [
+        "suture"
+      ],
+      "cost": 2,
+      "group": "surgery",
+      "x": 4.8,
+      "y": -5
+    },
+    "major_surgery": {
+      "requires": [
+        "field_medicine"
+      ],
+      "cost": 3,
+      "group": "surgery",
+      "x": 5,
+      "y": -6.1
+    },
+    "prayer_hands": {
+      "requires": [
+        "examination"
+      ],
+      "cost": 1,
+      "group": "faith",
+      "x": -1,
+      "y": -7,
+      "skill": "renatus:heal"
+    },
+    "consecrate": {
+      "requires": [
+        "prayer_hands"
+      ],
+      "cost": 1,
+      "group": "faith",
+      "x": -2,
+      "y": -7.7,
+      "skill": "renatus:consecrate"
+    },
+    "invocation": {
+      "requires": [
+        "consecrate"
+      ],
+      "cost": 2,
+      "group": "faith",
+      "x": -2.9,
+      "y": -8.5,
+      "skill": "renatus:invocation"
+    },
+    "faith": {
+      "requires": [
+        "invocation"
+      ],
+      "cost": 2,
+      "group": "faith",
+      "x": -3.5,
+      "y": -9.4,
+      "attributes": {
+        "renatus:max_mana": 10
       },
-      "x": 2,
-      "y": 2
+      "resistances": {
+        "holy": 1
+      }
+    },
+    "deathwatch": {
+      "requires": [
+        "faith"
+      ],
+      "cost": 2,
+      "group": "faith",
+      "x": -3.8,
+      "y": -10.4,
+      "skill": "renatus:deathwatch"
+    },
+    "ritual_site": {
+      "requires": [
+        "deathwatch"
+      ],
+      "cost": 2,
+      "group": "faith",
+      "x": -3.8,
+      "y": -11.4
+    },
+    "soul_prayer": {
+      "requires": [
+        "ritual_site"
+      ],
+      "cost": 3,
+      "group": "faith",
+      "x": -3.4,
+      "y": -12.4,
+      "skill": "renatus:soul_prayer"
+    },
+    "pulse_reading": {
+      "requires": [
+        "examination"
+      ],
+      "cost": 1,
+      "group": "pulse",
+      "x": 1,
+      "y": -7,
+      "skill": "renatus:pulse"
     },
     "mana_flow": {
       "requires": [
-        "physician_oath"
+        "pulse_reading"
       ],
       "cost": 1,
+      "group": "pulse",
+      "x": 2,
+      "y": -7.7,
       "attributes": {
         "renatus:max_mana": 10,
         "renatus:mana_transfer_efficiency": 0.1
-      },
-      "x": 4,
-      "y": 1
+      }
     },
-    "soothing_hands": {
+    "pulse_tuning": {
       "requires": [
         "mana_flow"
       ],
       "cost": 2,
-      "skill": "renatus:heal",
-      "x": 4,
-      "y": 2
+      "group": "pulse",
+      "x": 2.9,
+      "y": -8.5,
+      "skill": "renatus:pulse_tuning"
     },
     "calm_mind": {
       "requires": [
-        "mana_flow"
+        "pulse_tuning"
       ],
       "cost": 2,
+      "group": "pulse",
+      "x": 3.5,
+      "y": -9.4,
       "attributes": {
         "renatus:mana_regen": 0.2
       },
       "resistances": {
         "spirit": 1
+      }
+    },
+    "leak_stop": {
+      "requires": [
+        "calm_mind"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 3.8,
+      "y": -10.4,
+      "skill": "renatus:leak_stop"
+    },
+    "transfer_master": {
+      "requires": [
+        "leak_stop"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 3.8,
+      "y": -11.4,
+      "attributes": {
+        "renatus:mana_transfer_efficiency": 0.3
+      }
+    },
+    "vessel_mending": {
+      "requires": [
+        "transfer_master"
+      ],
+      "cost": 3,
+      "group": "pulse",
+      "x": 3.4,
+      "y": -12.4,
+      "skill": "renatus:vessel_mending"
+    },
+    "anesthesia": {
+      "cost": 2,
+      "x": 0,
+      "y": -2.3,
+      "requires_groups": {
+        "pharmacy": 3,
+        "surgery": 3
       },
-      "x": 5,
-      "y": 2
+      "links": [
+        "compounding",
+        "bone_setting"
+      ],
+      "kind": "stat"
+    },
+    "disinfection": {
+      "cost": 2,
+      "x": 0,
+      "y": -3.8,
+      "requires_groups": {
+        "pharmacy": 3,
+        "surgery": 3
+      },
+      "links": [
+        "compounding",
+        "bone_setting"
+      ],
+      "kind": "stat"
+    },
+    "circuit_suture": {
+      "cost": 2,
+      "x": 2.2,
+      "y": -4.6,
+      "requires_groups": {
+        "surgery": 3,
+        "pulse": 3
+      },
+      "links": [
+        "steady_hands",
+        "mana_flow"
+      ],
+      "kind": "stat"
+    },
+    "pressure_point": {
+      "cost": 2,
+      "x": 3.6,
+      "y": -6.6,
+      "requires_groups": {
+        "surgery": 3,
+        "pulse": 3
+      },
+      "links": [
+        "major_surgery",
+        "mana_flow"
+      ],
+      "kind": "skill",
+      "skill": "renatus:pressure_point"
+    },
+    "breath_prayer": {
+      "cost": 2,
+      "x": -1.2,
+      "y": -9.8,
+      "requires_groups": {
+        "pulse": 3,
+        "faith": 3
+      },
+      "links": [
+        "mana_flow",
+        "invocation"
+      ],
+      "kind": "stat"
+    },
+    "spirit_sight": {
+      "cost": 2,
+      "x": 1.2,
+      "y": -9.8,
+      "requires_groups": {
+        "pulse": 3,
+        "faith": 3
+      },
+      "links": [
+        "pulse_tuning",
+        "consecrate"
+      ],
+      "kind": "skill",
+      "skill": "renatus:spirit_sight"
+    },
+    "holy_oil": {
+      "cost": 2,
+      "x": -3.6,
+      "y": -6.6,
+      "requires_groups": {
+        "faith": 3,
+        "pharmacy": 3
+      },
+      "links": [
+        "consecrate",
+        "secret_formula"
+      ],
+      "kind": "skill",
+      "skill": "renatus:anoint"
+    },
+    "mystic_rite": {
+      "cost": 2,
+      "x": -2.2,
+      "y": -4.6,
+      "requires_groups": {
+        "faith": 3,
+        "pharmacy": 3
+      },
+      "links": [
+        "consecrate",
+        "poison_lore"
+      ],
+      "kind": "stat"
+    },
+    "full_treatment": {
+      "cost": 3,
+      "x": 0,
+      "y": -5.5,
+      "requires_groups": {
+        "pharmacy": 4,
+        "surgery": 4,
+        "pulse": 4
+      },
+      "skill": "renatus:full_treatment"
+    },
+    "life_extension": {
+      "cost": 3,
+      "x": 0,
+      "y": -8.3,
+      "requires_groups": {
+        "surgery": 4,
+        "pulse": 4,
+        "faith": 4
+      },
+      "skill": "renatus:life_extension"
+    },
+    "constitution": {
+      "cost": 3,
+      "x": 0,
+      "y": -11.2,
+      "requires_groups": {
+        "pharmacy": 4,
+        "pulse": 4,
+        "faith": 4
+      }
+    },
+    "plague_ward": {
+      "cost": 3,
+      "x": 0,
+      "y": -12.6,
+      "requires_groups": {
+        "pharmacy": 4,
+        "surgery": 4,
+        "faith": 4
+      },
+      "skill": "renatus:plague_ward"
+    },
+    "threshold": {
+      "cost": 4,
+      "x": 0,
+      "y": -14.2,
+      "kind": "skill",
+      "requires_groups": {
+        "pharmacy": 5,
+        "surgery": 5,
+        "pulse": 5,
+        "faith": 5
+      }
     }
-  }
+  },
+  "layout": "leaf"
 }

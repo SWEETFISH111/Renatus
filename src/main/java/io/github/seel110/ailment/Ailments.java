@@ -218,6 +218,10 @@ public final class Ailments {
         if (ailment.isEmpty() || entity.level().isClientSide()) {
             return false;
         }
+        // 体質改善：治した病に、しばらくかからない
+        if (io.github.seel110.medicine.DoctorPerks.immune(entity, id)) {
+            return false;
+        }
         if (ailment.get().resistance().isPresent()) {
             int tier = DamageCalculator.effectiveResistance(entity, ailment.get().resistance().get());
             if (tier > 0 && entity.getRandom().nextFloat() < Math.min(0.9f, 0.15f * tier)) {
@@ -246,6 +250,25 @@ public final class Ailments {
                     : Component.literal("《体に異変を感じる：").append(symptoms(def)).append("》");
             player.sendSystemMessage(text.withColor(def.category().color));
         }
+        return true;
+    }
+
+    /** 治療の困難さを1下げる（医師の「祈祷」。1より下にはならない）。下がったら true */
+    public static boolean lowerDifficulty(LivingEntity entity, ResourceLocation id) {
+        AilmentInstance instance = of(entity).get(id);
+        Optional<Ailment> ailment = definition(entity, id);
+        if (instance == null || ailment.isEmpty()) {
+            return false;
+        }
+        int current = difficulty(ailment.get(), instance);
+        if (current <= 1) {
+            return false;
+        }
+        Profiles.update(entity, p -> {
+            Map<ResourceLocation, AilmentInstance> map = new HashMap<>(p.ailments());
+            map.put(id, new AilmentInstance(current - 1, instance.ticks(), instance.drained()));
+            return p.withAilments(map);
+        });
         return true;
     }
 
@@ -299,8 +322,11 @@ public final class Ailments {
         }
         Map<Holder<Attribute>, Double> total = new HashMap<>();
         of(entity).forEach((id, instance) -> {
-            registry.get().getOptional(id).ifPresent(ailment ->
-                    ailment.attributes().forEach((attribute, amount) -> total.merge(attribute, amount, Double::sum)));
+            registry.get().getOptional(id).ifPresent(ailment -> {
+                // 魂への祈り・聖油：魂の病の害を和らげる（半分にする。治すことはできない）
+                double scale = ailment.category() == AilmentCategory.SOUL && io.github.seel110.medicine.DoctorPerks.soulEased(entity) ? 0.5 : 1.0;
+                ailment.attributes().forEach((attribute, amount) -> total.merge(attribute, amount * scale, Double::sum));
+            });
             if (instance.drained() > 0) {
                 total.merge(RenatusAttributes.MAX_MANA, -instance.drained(), Double::sum);
             }
@@ -348,7 +374,7 @@ public final class Ailments {
             Ailment def = ailment.get();
             long ticks = instance.ticks() + INTERVAL;
             double drained = instance.drained();
-            if (def.manaLeakPerDay() > 0) {
+            if (def.manaLeakPerDay() > 0 && !io.github.seel110.medicine.DoctorPerks.leakStopped(player)) {
                 drained += def.manaLeakPerDay() * INTERVAL / TICKS_PER_DAY;
                 leaking = true;
             }
@@ -359,7 +385,8 @@ public final class Ailments {
                 }
                 continue;
             }
-            if (def.progressesTo().isPresent() && ticks >= def.progressesTo().get().days() * TICKS_PER_DAY) {
+            if (def.progressesTo().isPresent() && ticks >= def.progressesTo().get().days() * TICKS_PER_DAY
+                    && !io.github.seel110.medicine.DoctorPerks.isDisinfected(player, entry.getKey())) {
                 ResourceLocation next = def.progressesTo().get().ailment();
                 progressed.put(entry.getKey(), next);
                 if (!current.containsKey(next)) {

@@ -105,6 +105,13 @@ public class Remains extends Entity {
         return LIFETIME - age;
     }
 
+    /** 亡骸が消えるまでの時間を延ばす（医師の「看取り」）。残りが ticks より短ければ ticks にする */
+    public void extendTo(int ticks) {
+        if (ticksLeft() < ticks) {
+            age = LIFETIME - ticks;
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();

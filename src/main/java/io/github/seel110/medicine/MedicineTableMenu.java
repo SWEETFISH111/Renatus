@@ -104,6 +104,9 @@ public class MedicineTableMenu extends AbstractContainerMenu {
         if (stack.is(MedicineItems.SPIRITS.get())) {
             return Optional.of(MedicineForm.STRONG);
         }
+        if (stack.is(MedicineItems.HOLY_WATER.get())) {
+            return Optional.of(MedicineForm.DRINK);
+        }
         if (stack.is(Items.POTION)) {
             PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
             if (contents != null && contents.is(Potions.WATER)) {
@@ -124,6 +127,27 @@ public class MedicineTableMenu extends AbstractContainerMenu {
         return herbs;
     }
 
+    /** 医師の腕が乗った印（秘伝の調合・秘薬の儀・聖水・手入れした薬草） */
+    private List<String> flags(Level level, BlockPos pos) {
+        List<String> flags = new ArrayList<>();
+        if (io.github.seel110.tree.Perks.doctor(player, "secret_formula")) {
+            flags.add("secret");
+        }
+        if (io.github.seel110.tree.Perks.doctor(player, "mystic_rite") && DoctorPerks.inRitualSite(player)) {
+            flags.add("rite");
+        }
+        if (inputs.getItem(SOLVENT_SLOT).is(MedicineItems.HOLY_WATER.get())) {
+            flags.add("holy");
+        }
+        for (int i = 0; i < HERB_SLOTS; i++) {
+            if (DoctorPerks.isCultivated(inputs.getItem(i))) {
+                flags.add("cultivated");
+                break;
+            }
+        }
+        return flags;
+    }
+
     private static boolean boiled(Level level, BlockPos pos) {
         BlockState below = level.getBlockState(pos.below());
         return below.getBlock() instanceof CampfireBlock && below.getValue(CampfireBlock.LIT);
@@ -142,7 +166,12 @@ public class MedicineTableMenu extends AbstractContainerMenu {
                     case OINTMENT -> MedicineItems.OINTMENT.get();
                     case STRONG -> MedicineItems.STRONG_MEDICINE.get();
                 });
-                output.set(MedicineItems.MEDICINE.get(), new MedicineData(List.copyOf(herbs), MedicineData.Method.TABLE, boiled(level, pos)));
+                output.set(MedicineItems.MEDICINE.get(), new MedicineData(List.copyOf(herbs), MedicineData.Method.TABLE, boiled(level, pos),
+                        flags(level, pos)));
+                // 処方：1回の調合で薬が2つできる
+                if (io.github.seel110.tree.Perks.doctor(player, "prescription")) {
+                    output.setCount(2);
+                }
             }
             result.setItem(0, output);
             broadcastChanges();
@@ -158,7 +187,7 @@ public class MedicineTableMenu extends AbstractContainerMenu {
                 continue;
             }
             boolean bottle = i == SOLVENT_SLOT && (input.is(Items.POTION) || input.is(Items.HONEY_BOTTLE)
-                    || input.is(MedicineItems.SPIRITS.get()));
+                    || input.is(MedicineItems.SPIRITS.get()) || input.is(MedicineItems.HOLY_WATER.get()));
             input.shrink(1);
             inputs.setItem(i, input);
             if (bottle) {

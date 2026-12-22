@@ -16,7 +16,7 @@ import java.util.Map;
  * - 作り方の上限で頭打ち（すり鉢2・調合台3。壁より上はユニーク以上の技能が要る）
  * - **薬も過ぎれば毒**：上限を超えた分・毒性の性質・煮詰めが毒性になる
  */
-public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, Integer> axes, int toxicity) {
+public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, Integer> axes, int toxicity, int wall) {
 
     /** 強さの壁（ユニーク以上の技能がない限り） */
     public static final int WALL = 3;
@@ -41,14 +41,19 @@ public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, 
                 raw.put(o, -net);
             }
         }
+        // 秘伝の調合：壁を1つ越えて強さ4まで。聖水・手入れした薬草：少し強い
+        int wall = data.has("secret") ? WALL + 1 : WALL;
+        if (data.has("holy") || data.has("cultivated")) {
+            bonus += 1;
+        }
         int boost = (form == MedicineForm.STRONG ? 1 : 0) + (data.boiled() ? 1 : 0);
         int toxicity = raw.getOrDefault(MedProperty.TOXIC, 0) + (data.boiled() ? 1 : 0);
         raw.remove(MedProperty.TOXIC);
-        int cap = Math.min(data.method().cap, WALL);
+        int cap = Math.min(data.method().cap + (wall - WALL), wall);
         EnumMap<MedProperty, Integer> props = new EnumMap<>(MedProperty.class);
         for (var entry : raw.entrySet()) {
             int value = entry.getValue() + boost;
-            toxicity += Math.max(0, value - WALL); // 強くしすぎた分は毒に変わる
+            toxicity += Math.max(0, value - wall); // 強くしすぎた分は毒に変わる
             props.put(entry.getKey(), Math.min(cap, value + bonus));
         }
         EnumMap<Element, Integer> cappedAxes = new EnumMap<>(Element.class);
@@ -58,10 +63,13 @@ public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, 
                 continue;
             }
             int value = Math.abs(v) + boost;
-            toxicity += Math.max(0, value - WALL);
+            toxicity += Math.max(0, value - wall);
             cappedAxes.put(entry.getKey(), Integer.signum(v) * Math.min(cap, value + bonus));
         }
-        return new MedicineEffect(props, cappedAxes, toxicity);
+        if (data.has("rite")) {
+            toxicity = Math.max(0, toxicity - 1);
+        }
+        return new MedicineEffect(props, cappedAxes, toxicity, wall);
     }
 
     /** 1つの条件（"prop:detox"、"axis:fire-"）の強さ。満たしていなければ0 */

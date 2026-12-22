@@ -67,6 +67,30 @@ public final class Downed {
         return DOWNED.containsKey(entity.getUUID());
     }
 
+    /** 救命の手：自分で起き上がった時刻（10分に一度だけ） */
+    private static final Map<UUID, Long> SELF_RISE = new HashMap<>();
+
+    /** 瀕死の残り時間を延ばす（医師の「延命」）。延ばせたら true */
+    public static boolean extend(ServerPlayer player, int ticks) {
+        State state = DOWNED.get(player.getUUID());
+        if (state == null) {
+            return false;
+        }
+        DOWNED.put(player.getUUID(), new State(Math.min(DOWNED_TICKS * 3, state.ticks() + ticks), state.source()));
+        broadcast(player, state.ticks() + ticks);
+        return true;
+    }
+
+    /** 助け起こす（ほかの仕組みから） */
+    public static void rise(ServerPlayer player, float health) {
+        if (!isDowned(player)) {
+            return;
+        }
+        clear(player);
+        player.setHealth(Math.min(player.getMaxHealth(), health));
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+    }
+
     // ===== 瀕死になる =====
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -164,6 +188,17 @@ public final class Downed {
         if (ticks <= 0 || !player.isAlive()) {
             die(player);
             return;
+        }
+        // 救命の手：瀕死になって5秒後、20%の確率で自分で起き上がる（HP1）。一度起き上がったら10分は起きない
+        if (ticks == DOWNED_TICKS - 100 && io.github.seel110.tree.Perks.doctor(player, "lifesaver")) {
+            long now = player.serverLevel().getGameTime();
+            Long last = SELF_RISE.get(player.getUUID());
+            if ((last == null || now - last >= 12000) && player.getRandom().nextFloat() < 0.2f) {
+                SELF_RISE.put(player.getUUID(), now);
+                rise(player, 1.0f);
+                player.sendSystemMessage(Component.literal("《医師の体が覚えていた。自分で起き上がった》").withStyle(ChatFormatting.GREEN));
+                return;
+            }
         }
         DOWNED.put(player.getUUID(), new State(ticks, state.source()));
         player.setForcedPose(Pose.SWIMMING);
@@ -264,10 +299,13 @@ public final class Downed {
         if (revive != null && revive.target().equals(target.getUUID()) && now - revive.last() <= 10) {
             progress = revive.progress() + (int) (now - revive.last());
         }
-        if (progress >= REVIVE_TICKS) {
+        // 救命の手：助け起こす時間が半分になり、起き上がったときのHPが多くなる
+        boolean lifesaver = io.github.seel110.tree.Perks.doctor(helper, "lifesaver");
+        int needed = lifesaver ? REVIVE_TICKS / 2 : REVIVE_TICKS;
+        if (progress >= needed) {
             REVIVING.remove(helper.getUUID());
             clear(target);
-            target.setHealth(Math.min(target.getMaxHealth(), 6.0f));
+            target.setHealth(Math.min(target.getMaxHealth(), lifesaver ? 12.0f : 6.0f));
             target.serverLevel().playSound(null, target.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
             Component text = Component.empty().append(helper.getDisplayName()).append(" が ").append(target.getDisplayName())
                     .append(" を助け起こした").withStyle(ChatFormatting.GREEN);
@@ -276,7 +314,7 @@ public final class Downed {
             return;
         }
         REVIVING.put(helper.getUUID(), new Revive(target.getUUID(), progress, now));
-        int bars = progress * 10 / REVIVE_TICKS;
+        int bars = Math.min(10, progress * 10 / needed);
         Component bar = Component.literal("助け起こしています  " + "█".repeat(bars) + "░".repeat(10 - bars)).withStyle(ChatFormatting.GREEN);
         helper.displayClientMessage(bar, true);
         target.displayClientMessage(bar, true);

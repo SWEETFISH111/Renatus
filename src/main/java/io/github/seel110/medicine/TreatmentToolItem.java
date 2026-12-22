@@ -23,6 +23,11 @@ public class TreatmentToolItem extends Item {
         this.tool = tool;
     }
 
+    /** 手当ての種類（bandage・splint・poultice・suture） */
+    public String tool() {
+        return tool;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
