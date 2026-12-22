@@ -40,10 +40,29 @@ public class SkillTreeScreen extends Screen {
     private static final int GRID_Y = 40;
     private static final int TOP = 60;
 
-    private static final int COLOR_LEARNED = 0xFF3C8C3C;
-    private static final int COLOR_AVAILABLE = 0xFFB8962E;
-    private static final int COLOR_LOCKED = 0xFF4A4A4A;
+    // 色分け：スキルを覚えるマスは青、ステータスが上がるマスは緑（ちびちゃんの希望。2026-12-22）
+    // 明るい＝習得済み、暗い＝まだ。習得できるマスは金色の枠
+    private static final int SKILL_LEARNED = 0xFF3F74D8;
+    private static final int SKILL_LOCKED = 0xFF27334D;
+    private static final int STAT_LEARNED = 0xFF3C8C3C;
+    private static final int STAT_LOCKED = 0xFF2B3B2B;
+    private static final int BORDER_AVAILABLE = 0xFFE0B840;
     private static final int COLOR_LINE = 0xFFA0A0A0;
+    private static final int COLOR_LINE_LEARNED = 0xFFE0E0E0;
+
+    private static final float ZOOM_MIN = 0.4f;
+    private static final float ZOOM_MAX = 2.0f;
+
+    // 見ている場所（ツリーの座標でのずれ）と拡大率。画面を閉じても覚えておく
+    private static float panX;
+    private static float panY;
+    private static float zoom = 1.0f;
+    private static ResourceLocation viewedJob;
+
+    private boolean dragging;
+    private double pressX;
+    private double pressY;
+    private boolean pressedInView;
 
     /** スキルバー編集：選んでいる所持スキル（次に押した枠に入る） */
     private ResourceLocation selectedSkill;
@@ -68,12 +87,102 @@ public class SkillTreeScreen extends Screen {
         return minecraft.level.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(id.get()));
     }
 
+    // ===== ツリーを見る窓 =====
+
+    private int viewLeft() {
+        return 8;
+    }
+
+    private int viewRight() {
+        return width - 8;
+    }
+
+    private int viewTop() {
+        return TOP - 6;
+    }
+
+    private int viewBottom() {
+        return barTop() - 30;
+    }
+
+    private boolean inView(double mouseX, double mouseY) {
+        return mouseX >= viewLeft() && mouseX < viewRight() && mouseY >= viewTop() && mouseY < viewBottom();
+    }
+
+    /** ツリーの原点（x=0, y=0 のマスの中心の上）が画面のどこに来るか */
+    private float originX() {
+        return (viewLeft() + viewRight()) / 2f + panX * zoom;
+    }
+
+    private float originY() {
+        return viewTop() + 14 + panY * zoom;
+    }
+
+    /** ツリーの座標でのマスの左上 */
     private int nodeLeft(JobNode node) {
-        return width / 2 + node.x() * GRID_X - NODE_W / 2;
+        return node.x() * GRID_X - NODE_W / 2;
     }
 
     private int nodeTop(JobNode node) {
-        return TOP + node.y() * GRID_Y;
+        return node.y() * GRID_Y;
+    }
+
+    private double toTreeX(double mouseX) {
+        return (mouseX - originX()) / zoom;
+    }
+
+    private double toTreeY(double mouseY) {
+        return (mouseY - originY()) / zoom;
+    }
+
+    private Optional<String> nodeAt(Job job, double mouseX, double mouseY) {
+        if (!inView(mouseX, mouseY)) {
+            return Optional.empty();
+        }
+        double tx = toTreeX(mouseX);
+        double ty = toTreeY(mouseY);
+        for (Map.Entry<String, JobNode> entry : job.nodes().entrySet()) {
+            JobNode node = entry.getValue();
+            if (tx >= nodeLeft(node) && tx < nodeLeft(node) + NODE_W && ty >= nodeTop(node) && ty < nodeTop(node) + NODE_H) {
+                return Optional.of(entry.getKey());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** 別の職業を開いたときは、ツリーの真ん中が見えるように戻す */
+    private void resetViewIfNeeded(Job job) {
+        if (jobId().isPresent() && jobId().get().equals(viewedJob)) {
+            return;
+        }
+        viewedJob = jobId().orElse(null);
+        centerView(job);
+    }
+
+    private void centerView(Job job) {
+        int minX = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        for (JobNode node : job.nodes().values()) {
+            minX = Math.min(minX, node.x());
+            maxX = Math.max(maxX, node.x());
+        }
+        panX = minX == Integer.MAX_VALUE ? 0 : -(minX + maxX) / 2f * GRID_X;
+        panY = 0;
+        zoom = 1.0f;
+    }
+
+    private void zoomAt(double mouseX, double mouseY, float next) {
+        next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next));
+        // カーソルの下の場所が動かないように拡大する
+        double tx = toTreeX(mouseX);
+        double ty = toTreeY(mouseY);
+        zoom = next;
+        panX = (float) ((mouseX - (viewLeft() + viewRight()) / 2f) / zoom - tx);
+        panY = (float) ((mouseY - viewTop() - 14) / zoom - ty);
+    }
+
+    private boolean isSkillNode(JobNode node) {
+        return node.skill().isPresent();
     }
 
     private boolean isLearned(String nodeId) {
@@ -108,6 +217,14 @@ public class SkillTreeScreen extends Screen {
     protected void init() {
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("職業を変える"),
                 b -> minecraft.setScreen(new JobSelectScreen())).bounds(width - 90, 8, 80, 18).build());
+        // 拡大・縮小・真ん中に戻す
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("＋"),
+                b -> zoomAt((viewLeft() + viewRight()) / 2.0, (viewTop() + viewBottom()) / 2.0, zoom * 1.25f)).bounds(10, 8, 18, 18).build());
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("－"),
+                b -> zoomAt((viewLeft() + viewRight()) / 2.0, (viewTop() + viewBottom()) / 2.0, zoom / 1.25f)).bounds(30, 8, 18, 18).build());
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("中央"),
+                b -> job().ifPresent(this::centerView)).bounds(50, 8, 34, 18).build());
+        job().ifPresent(this::resetViewIfNeeded);
     }
 
     private Component nodeName(String nodeId) {
@@ -145,8 +262,17 @@ public class SkillTreeScreen extends Screen {
                     width / 2, 40, dormant ? 0xD06060 : 0xA0D0FF);
         });
 
-        // 線：前提ノード → ノード（L字）
-        for (JobNode node : job.get().nodes().values()) {
+        // ツリーを見る窓（はみ出す分は切り取る。ドラッグで動かし、ホイールで拡大・縮小）
+        graphics.fill(viewLeft(), viewTop(), viewRight(), viewBottom(), 0x40000000);
+        graphics.enableScissor(viewLeft(), viewTop(), viewRight(), viewBottom());
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(originX(), originY(), 0);
+        pose.scale(zoom, zoom, 1);
+
+        // 線：前提ノード → ノード（L字）。どちらも習得済みなら明るく
+        for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
+            JobNode node = entry.getValue();
             for (String parentId : node.requires()) {
                 job.get().node(parentId).ifPresent(parent -> {
                     int px = nodeLeft(parent) + NODE_W / 2;
@@ -154,30 +280,51 @@ public class SkillTreeScreen extends Screen {
                     int cx = nodeLeft(node) + NODE_W / 2;
                     int cy = nodeTop(node);
                     int midY = (py + cy) / 2;
-                    graphics.vLine(px, py, midY, COLOR_LINE);
-                    graphics.hLine(Math.min(px, cx), Math.max(px, cx), midY, COLOR_LINE);
-                    graphics.vLine(cx, midY, cy, COLOR_LINE);
+                    int color = isLearned(parentId) && isLearned(entry.getKey()) ? COLOR_LINE_LEARNED : COLOR_LINE;
+                    graphics.vLine(px, py, midY, color);
+                    graphics.hLine(Math.min(px, cx), Math.max(px, cx), midY, color);
+                    graphics.vLine(cx, midY, cy, color);
                 });
             }
         }
 
         // ノード
-        String hovered = null;
+        String hovered = nodeAt(job.get(), mouseX, mouseY).orElse(null);
         for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
             String nodeId = entry.getKey();
             JobNode node = entry.getValue();
             int left = nodeLeft(node);
             int top = nodeTop(node);
-            int color = isLearned(nodeId) ? COLOR_LEARNED : isAvailable(nodeId, node) ? COLOR_AVAILABLE : COLOR_LOCKED;
-            boolean hover = mouseX >= left && mouseX < left + NODE_W && mouseY >= top && mouseY < top + NODE_H;
-            graphics.fill(left - 1, top - 1, left + NODE_W + 1, top + NODE_H + 1, hover ? 0xFFFFFFFF : 0xFF000000);
-            graphics.fill(left, top, left + NODE_W, top + NODE_H, color);
-            String text = font.plainSubstrByWidth(nodeName(nodeId).getString(), NODE_W - 4);
-            graphics.drawCenteredString(font, Component.literal(text), left + NODE_W / 2, top + 6, 0xFFFFFF);
-            if (hover) {
-                hovered = nodeId;
+            boolean skill = isSkillNode(node);
+            boolean learned = isLearned(nodeId);
+            boolean available = isAvailable(nodeId, node);
+            int fill = skill ? (learned ? SKILL_LEARNED : SKILL_LOCKED) : (learned ? STAT_LEARNED : STAT_LOCKED);
+            int border = nodeId.equals(hovered) ? 0xFFFFFFFF : available ? BORDER_AVAILABLE : 0xFF000000;
+            graphics.fill(left - 1, top - 1, left + NODE_W + 1, top + NODE_H + 1, border);
+            if (available) {
+                graphics.fill(left - 2, top - 2, left + NODE_W + 2, top + NODE_H + 2, border);
             }
+            graphics.fill(left, top, left + NODE_W, top + NODE_H, fill);
+            // 色だけに頼らないよう、スキルのマスには ◆ を付ける
+            String name = (skill ? "◆" : "") + nodeName(nodeId).getString();
+            String text = font.plainSubstrByWidth(name, NODE_W - 4);
+            graphics.drawCenteredString(font, Component.literal(text), left + NODE_W / 2, top + 6, learned ? 0xFFFFFF : 0xB0B0B0);
         }
+        pose.popPose();
+        graphics.disableScissor();
+
+        // 凡例と操作（窓のすぐ下）
+        int lx = viewLeft() + 2;
+        int ly = viewBottom() + 4;
+        graphics.fill(lx, ly, lx + 8, ly + 8, SKILL_LEARNED);
+        lx += 11;
+        graphics.drawString(font, Component.literal("スキル"), lx, ly, 0xFFFFFF);
+        lx += font.width("スキル") + 8;
+        graphics.fill(lx, ly, lx + 8, ly + 8, STAT_LEARNED);
+        lx += 11;
+        graphics.drawString(font, Component.literal("ステータス"), lx, ly, 0xFFFFFF);
+        lx += font.width("ステータス") + 8;
+        graphics.drawString(font, Component.literal("金枠＝習得できる　ドラッグで移動・ホイールで拡大"), lx, ly, 0x909090);
 
         renderSkillBarEditor(graphics, mouseX, mouseY);
 
@@ -314,36 +461,75 @@ public class SkillTreeScreen extends Screen {
         if (clickSkillBarEditor(mouseX, mouseY, button)) {
             return true;
         }
-        Optional<Job> job = job();
-        if (button == 0 && job.isPresent()) {
-            for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
-                JobNode node = entry.getValue();
-                int left = nodeLeft(node);
-                int top = nodeTop(node);
-                if (mouseX >= left && mouseX < left + NODE_W && mouseY >= top && mouseY < top + NODE_H) {
-                    if (!isLearned(entry.getKey()) && isAvailable(entry.getKey(), node)) {
-                        String nodeId = entry.getKey();
-                        ResourceLocation jobId = jobId().orElseThrow();
-                        if (PathLocks.wouldLock(minecraft.player, jobId)) {
-                            // 対立する系統の職業：この技能を習得すると、この人生の型が決まるので確認する
-                            BodyType type = job.get().lockingType().orElseThrow();
-                            minecraft.setScreen(new ConfirmScreen(confirmed -> {
-                                if (confirmed) {
-                                    PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
-                                }
-                                minecraft.setScreen(new SkillTreeScreen());
-                            }, Component.literal("肉体の型が定まります"),
-                                    Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
-                                            .append("」の型に定まります。\nこの人生では、反対側の上位職は眠ったままになり、選べなくなります（転生すると選び直せます）。\n習得しますか？")));
-                        } else {
-                            PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
-                        }
-                    }
-                    return true;
-                }
-            }
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        if (button == 0 && inView(mouseX, mouseY)) {
+            pressedInView = true;
+            dragging = false;
+            pressX = mouseX;
+            pressY = mouseY;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (pressedInView && button == 0) {
+            if (!dragging && Math.abs(mouseX - pressX) + Math.abs(mouseY - pressY) > 3) {
+                dragging = true;
+            }
+            if (dragging) {
+                panX += (float) (dragX / zoom);
+                panY += (float) (dragY / zoom);
+            }
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        boolean wasPressed = pressedInView;
+        pressedInView = false;
+        if (wasPressed && button == 0 && !dragging) {
+            job().flatMap(job -> nodeAt(job, mouseX, mouseY).map(id -> Map.entry(id, job))).ifPresent(e -> learn(e.getValue(), e.getKey()));
+            return true;
+        }
+        dragging = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (inView(mouseX, mouseY) && scrollY != 0) {
+            zoomAt(mouseX, mouseY, (float) (zoom * (scrollY > 0 ? 1.15 : 1 / 1.15)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    private void learn(Job job, String nodeId) {
+        JobNode node = job.node(nodeId).orElseThrow();
+        if (isLearned(nodeId) || !isAvailable(nodeId, node)) {
+            return;
+        }
+        ResourceLocation jobId = jobId().orElseThrow();
+        if (PathLocks.wouldLock(minecraft.player, jobId)) {
+            // 対立する系統の職業：この技能を習得すると、この人生の型が決まるので確認する
+            BodyType type = job.lockingType().orElseThrow();
+            minecraft.setScreen(new ConfirmScreen(confirmed -> {
+                if (confirmed) {
+                    PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
+                }
+                minecraft.setScreen(new SkillTreeScreen());
+            }, Component.literal("肉体の型が定まります"),
+                    Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
+                            .append("」の型に定まります。\nこの人生では、反対側の上位職は眠ったままになり、選べなくなります（転生すると選び直せます）。\n習得しますか？")));
+        } else {
+            PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
+        }
     }
 
     private static String signed(double value) {
