@@ -362,7 +362,6 @@
   "variant.renatus.venom_spider": "毒蜘蛛",
   "race.renatus.sennin": "仙人",
   "race.renatus.seijin": "聖人",
-  "race.renatus.demon_slime": "魔粘性精神体",
   "race.renatus.goblin_lord": "ゴブリンロード",
   "race.renatus.ogre": "オーガ",
   "race.renatus.kijin": "鬼人",
@@ -373,5 +372,6 @@
   "race.renatus.lizardman": "リザードマン",
   "race.renatus.dragonewt": "竜人",
   "trait.renatus.aquatic": "水棲（水中で息ができる）",
-  "trait.renatus.dark_vision": "暗視"
+  "trait.renatus.dark_vision": "暗視",
+  "race.renatus.core_slime": "霊核スライム"
 }

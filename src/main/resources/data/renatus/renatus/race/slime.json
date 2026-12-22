@@ -20,7 +20,7 @@
   },
   "evolutions": [
     {
-      "target": "renatus:demon_slime",
+      "target": "renatus:core_slime",
       "requirements": [
         {
           "type": "level",
