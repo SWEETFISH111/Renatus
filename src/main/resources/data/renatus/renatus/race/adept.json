@@ -23,7 +23,7 @@
   "selectable": false,
   "evolutions": [
     {
-      "target": "renatus:transcendent",
+      "target": "renatus:attained",
       "requirements": [
         {
           "type": "level",

@@ -9,7 +9,7 @@
   },
   "evolutions": [
     {
-      "target": "renatus:awakened",
+      "target": "renatus:adept",
       "requirements": [
         {
           "type": "level",

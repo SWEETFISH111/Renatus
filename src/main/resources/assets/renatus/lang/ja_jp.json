@@ -370,8 +370,8 @@
   "race.renatus.dragonewt": "竜人",
   "trait.renatus.aquatic": "水棲（水中で息ができる）",
   "trait.renatus.dark_vision": "暗視",
-  "race.renatus.core_slime": "霊核スライム",
   "race.renatus.oni": "鬼",
-  "race.renatus.awakened": "覚醒者",
-  "race.renatus.transcendent": "超越者"
+  "race.renatus.adept": "練達者",
+  "race.renatus.attained": "到達者",
+  "race.renatus.soul_slime": "魂魄スライム"
 }
