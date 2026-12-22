@@ -75,45 +75,51 @@ public class SelectionScreen extends Screen {
         return centerX() + INFO_WIDTH / 2 + 10;
     }
 
-    /** 並べる数が多いときは間隔を詰める（決定ボタンに重ならないように） */
-    private int row(int count) {
-        int available = height - 40 - TOP;
-        return Math.max(BUTTON_HEIGHT + 1, Math.min(ROW, count <= 0 ? ROW : available / count));
+    private int raceScroll;
+    private int jobScroll;
+
+    /** 一度に並べられる数（はみ出す分はマウスホイールでスクロール） */
+    private int visibleRows() {
+        return Math.max(1, (height - 44 - TOP) / ROW);
+    }
+
+    private List<ResourceLocation> selectableRaces() {
+        return sortedIds(races()).stream().filter(id -> races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)).toList();
+    }
+
+    private List<ResourceLocation> selectableJobs() {
+        return sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)).toList();
     }
 
     @Override
     protected void init() {
+        List<ResourceLocation> raceIds = selectableRaces();
+        raceScroll = Math.max(0, Math.min(raceScroll, raceIds.size() - visibleRows()));
         int y = TOP;
-        long raceCount = sortedIds(races()).stream().filter(id -> races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)).count();
-        long jobCount = sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)).count();
-        int raceRow = row((int) raceCount);
-        int jobRow = row((int) jobCount);
-        for (ResourceLocation id : sortedIds(races())) {
-            if (!races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)) {
-                continue; // 進化でしかなれない種族は並べない
-            }
+        for (int i = raceScroll; i < Math.min(raceIds.size(), raceScroll + visibleRows()); i++) {
+            ResourceLocation id = raceIds.get(i);
             boolean selected = id.equals(selectedRace);
             addRenderableWidget(Button.builder(label("race", id, selected), b -> {
                 selectedRace = id;
                 showingJob = false;
                 rebuildWidgets();
             }).bounds(raceColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-            y += raceRow;
+            y += ROW;
         }
 
         if (needsJob()) {
+            List<ResourceLocation> jobIds = selectableJobs();
+            jobScroll = Math.max(0, Math.min(jobScroll, jobIds.size() - visibleRows()));
             y = TOP;
-            for (ResourceLocation id : sortedIds(jobs())) {
-                if (!jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)) {
-                    continue; // 上位職は最初の選択では並べない
-                }
+            for (int i = jobScroll; i < Math.min(jobIds.size(), jobScroll + visibleRows()); i++) {
+                ResourceLocation id = jobIds.get(i);
                 boolean selected = id.equals(selectedJob);
                 addRenderableWidget(Button.builder(label("job", id, selected), b -> {
                     selectedJob = id;
                     showingJob = true;
                     rebuildWidgets();
                 }).bounds(jobColumnX(), y, BUTTON_WIDTH, BUTTON_HEIGHT).build());
-                y += jobRow;
+                y += ROW;
             }
         }
 
@@ -121,6 +127,30 @@ public class SelectionScreen extends Screen {
                 .bounds(centerX() - 75, height - 32, 150, BUTTON_HEIGHT).build();
         confirm.active = selectedRace != null && (!needsJob() || selectedJob != null);
         addRenderableWidget(confirm);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int step = (int) -Math.signum(scrollY);
+        if (mouseX < centerX()) {
+            int max = Math.max(0, selectableRaces().size() - visibleRows());
+            raceScroll = Math.max(0, Math.min(max, raceScroll + step));
+        } else if (needsJob()) {
+            int max = Math.max(0, selectableJobs().size() - visibleRows());
+            jobScroll = Math.max(0, Math.min(max, jobScroll + step));
+        }
+        rebuildWidgets();
+        return true;
+    }
+
+    /** はみ出しているときの▲▼ */
+    private void drawScrollMarks(GuiGraphics graphics, int x, int scroll, int total) {
+        if (scroll > 0) {
+            graphics.drawCenteredString(font, "▲", x + BUTTON_WIDTH / 2, TOP - 11, 0xFFFFFF);
+        }
+        if (scroll + visibleRows() < total) {
+            graphics.drawCenteredString(font, "▼", x + BUTTON_WIDTH / 2, TOP + visibleRows() * ROW, 0xFFFFFF);
+        }
     }
 
     private static Component label(String kind, ResourceLocation id, boolean selected) {
@@ -140,6 +170,10 @@ public class SelectionScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        drawScrollMarks(graphics, raceColumnX(), raceScroll, selectableRaces().size());
+        if (needsJob()) {
+            drawScrollMarks(graphics, jobColumnX(), jobScroll, selectableJobs().size());
+        }
         graphics.drawCenteredString(font, Component.literal(needsJob()
                 ? "種族と職業を選んでください" : "新しい肉体（種族）を選んでください"), centerX(), 16, 0xFFFFFF);
         graphics.drawString(font, Component.literal("種族"), raceColumnX(), TOP - 12, 0xFFD080);

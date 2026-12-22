@@ -74,7 +74,28 @@ public final class DeathPenalty {
         for (String key : new String[]{"UUID", "Health", "DeathTime", "HurtTime", "HurtByTimestamp", "Fire", "active_effects", "Passengers", "Leash"}) {
             data.remove(key);
         }
-        level.addFreshEntity(Remains.ofMob(level, entity, data));
+        // 亡骸は次のtickに置く。そのあいだに別のものに変わっていたら（ゾンビに襲われた村人がゾンビ村人になる、など）置かない
+        PENDING_MOBS.add(new PendingMob(entity, Remains.ofMob(level, entity, data)));
+    }
+
+    private record PendingMob(LivingEntity dead, Remains remains) {
+    }
+
+    private static final java.util.List<PendingMob> PENDING_MOBS = new java.util.ArrayList<>();
+
+    @SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (PENDING_MOBS.isEmpty()) {
+            return;
+        }
+        for (PendingMob pending : java.util.List.copyOf(PENDING_MOBS)) {
+            PENDING_MOBS.remove(pending);
+            var reason = pending.dead().getRemovalReason();
+            boolean converted = pending.dead().isRemoved() && reason != net.minecraft.world.entity.Entity.RemovalReason.KILLED;
+            if (!converted) {
+                pending.dead().level().addFreshEntity(pending.remains());
+            }
+        }
     }
 
     /** 亡骸を残す生き物：飼っている動物・村人・名札を付けたモブ（上位種の名前だけでは残らない） */

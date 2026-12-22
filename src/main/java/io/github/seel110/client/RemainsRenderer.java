@@ -59,10 +59,10 @@ public class RemainsRenderer extends EntityRenderer<Remains> {
         if (body != null) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(-remains.getYRot()));
-            // 横たわらせる
-            poseStack.translate(0, 0.15, 0);
+            // 横たわらせる：Z軸で90°倒すと、体の高さは横（-X）へ、体の幅は上下（Y）へ向く。
+            // 倒したあとの向きで (幅/2, -高さ/2) ずらすと、ワールドでは (高さ/2, 幅/2) ＝ 真ん中に寄せて地面の上に乗る
             poseStack.mulPose(Axis.ZP.rotationDegrees(90));
-            poseStack.translate(-body.getBbHeight() / 2.0, -body.getBbWidth() / 2.0, 0);
+            poseStack.translate(body.getBbWidth() / 2.0, -body.getBbHeight() / 2.0, 0);
             Minecraft.getInstance().getEntityRenderDispatcher().render(body, 0, 0, 0, 0, 0, poseStack, buffer, light);
             poseStack.popPose();
         }
