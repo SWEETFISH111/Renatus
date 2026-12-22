@@ -93,7 +93,19 @@ public final class SkillActions {
         }
     }
 
-    private record Stocked(Skill skill, double multiplier) {
+    private record Stocked(Skill skill, double multiplier, java.util.Optional<io.github.seel110.magic.MagicElement> element) {
+    }
+
+    private record Charging(ChargeSkill skill, int slot, long start) {
+    }
+
+    /** 溜めているプレイヤー */
+    private static final Map<UUID, Charging> CHARGING = new HashMap<>();
+
+    /** 溜め始めてからの時間（溜めていなければ -1） */
+    public static int chargedTicks(ServerPlayer player) {
+        Charging charging = CHARGING.get(player.getUUID());
+        return charging == null ? -1 : (int) (player.serverLevel().getGameTime() - charging.start());
     }
 
     private SkillActions() {
@@ -119,7 +131,7 @@ public final class SkillActions {
 
     /** スキルバーの slot 番目のキーを押した */
     public static void useSlot(ServerPlayer player, int slot) {
-        if (isCasting(player)) {
+        if (isCasting(player) || CHARGING.containsKey(player.getUUID())) {
             return;
         }
         Optional<ResourceLocation> skillId = Profiles.get(player).skillInSlot(slot);
@@ -133,8 +145,14 @@ public final class SkillActions {
         if (remainingCooldown(player, skillId.get()) > 0) {
             return;
         }
-        if (Mana.current(player) < skill.get().manaCost()) {
+        if (Mana.current(player) < skill.get().cost(player)) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
+            return;
+        }
+        if (skill.get() instanceof ChargeSkill charge) {
+            // 溜めるスキル：押しているあいだ溜め、離したときに放つ
+            CHARGING.put(player.getUUID(), new Charging(charge, slot, player.serverLevel().getGameTime()));
+            PacketDistributor.sendToPlayer(player, new CastPayload(charge.id(), charge.optimalTicks(player)));
             return;
         }
 
@@ -152,6 +170,25 @@ public final class SkillActions {
 
     /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
     public static void releaseSlot(ServerPlayer player, int slot) {
+        Charging charging = CHARGING.get(player.getUUID());
+        if (charging != null && charging.slot() == slot) {
+            CHARGING.remove(player.getUUID());
+            PacketDistributor.sendToPlayer(player, new CastPayload(charging.skill().id(), 0));
+            int held = (int) (player.serverLevel().getGameTime() - charging.start());
+            if (!Mana.consume(player, charging.skill().cost(player))) {
+                player.displayClientMessage(Component.literal("魔素が足りません"), true);
+                return;
+            }
+            if (charging.skill().release(player, held)) {
+                startCooldown(player, charging.skill());
+                if (io.github.seel110.job.PathLocks.isDormantSkill(player, charging.skill().id())) {
+                    backlash(player, charging.skill(), 1.0);
+                }
+            } else {
+                Mana.set(player, Mana.current(player) + charging.skill().cost(player));
+            }
+            return;
+        }
         Casting casting = CASTING.get(player.getUUID());
         if (casting == null || casting.slot() != slot) {
             return;
@@ -187,7 +224,8 @@ public final class SkillActions {
             // 魔素は準備完了のときに払ってある
             CASTING.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier()));
+            STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier(),
+                    java.util.Optional.of(io.github.seel110.magic.Elements.current(player))));
             startCooldown(player, casting.skill());
             PacketDistributor.sendToPlayer(player, new StockPayload(Optional.of(casting.skill().id())));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
@@ -199,13 +237,19 @@ public final class SkillActions {
         if (stocked != null) {
             PacketDistributor.sendToPlayer(player, new StockPayload(Optional.empty()));
             // 魔素とクールダウンはストックしたときに済んでいる
-            fire(player, stocked.skill(), stocked.multiplier(), false, false);
+            // 魔法保存は、しまったときの属性のまま出る（あとで属性を切り替えても変わらない）
+            stocked.element().ifPresent(e -> io.github.seel110.magic.Elements.override(player, e));
+            try {
+                fire(player, stocked.skill(), stocked.multiplier(), false, false);
+            } finally {
+                io.github.seel110.magic.Elements.clearOverride(player);
+            }
         }
     }
 
     /** 実際に発動する */
     private static void fire(ServerPlayer player, Skill skill, double multiplier, boolean payCost, boolean cooldown) {
-        if (payCost && Mana.current(player) < skill.manaCost()) {
+        if (payCost && Mana.current(player) < skill.cost(player)) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
             return;
         }
@@ -219,12 +263,12 @@ public final class SkillActions {
         if (!activated) {
             // 不発（ボディチェンジの切り替え先がない、など）：先に払った魔素は返す
             if (!payCost) {
-                Mana.set(player, Mana.current(player) + skill.manaCost());
+                Mana.set(player, Mana.current(player) + skill.cost(player));
             }
             return;
         }
         if (payCost) {
-            Mana.consume(player, skill.manaCost());
+            Mana.consume(player, skill.cost(player));
         }
         if (cooldown) {
             startCooldown(player, skill);
@@ -263,7 +307,7 @@ public final class SkillActions {
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {
-        int cooldown = skill.cooldownTicks();
+        int cooldown = skill.cooldown(player);
         if (cooldown > 0) {
             COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
                     .put(skill.id(), player.serverLevel().getGameTime() + cooldown);
@@ -313,7 +357,7 @@ public final class SkillActions {
             }
         } else if (player.serverLevel().getGameTime() >= casting.finishAt()) {
             // 準備完了の瞬間に、発動に必要な魔素を払う
-            if (!Mana.consume(player, casting.skill().manaCost())) {
+            if (!Mana.consume(player, casting.skill().cost(player))) {
                 cancel(player, "魔素が足りません");
                 return;
             }
@@ -406,6 +450,7 @@ public final class SkillActions {
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             cancel(player, null);
+            CHARGING.remove(player.getUUID());
             if (STOCK.remove(player.getUUID()) != null) {
                 PacketDistributor.sendToPlayer(player, new StockPayload(Optional.empty()));
             }
@@ -417,6 +462,7 @@ public final class SkillActions {
         UUID id = event.getEntity().getUUID();
         COOLDOWNS.remove(id);
         CASTING.remove(id);
+        CHARGING.remove(id);
         STOCK.remove(id);
         CURRENT_MULTIPLIER.remove(id);
     }

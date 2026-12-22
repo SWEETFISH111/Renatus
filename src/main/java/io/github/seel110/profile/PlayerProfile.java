@@ -57,6 +57,18 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
         return new PlayerProfile(body, soul, List.copyOf(list), skillBar, ailments);
     }
 
+    /** スキルを手放す（スキルバーからも外す） */
+    public PlayerProfile withoutSkill(ResourceLocation skillId) {
+        if (!skills.contains(skillId)) {
+            return this;
+        }
+        List<ResourceLocation> list = new ArrayList<>(skills);
+        list.remove(skillId);
+        Map<String, ResourceLocation> bar = new HashMap<>(skillBar);
+        bar.values().removeIf(skillId::equals);
+        return new PlayerProfile(body, soul, List.copyOf(list), Map.copyOf(bar), ailments);
+    }
+
     public PlayerProfile withAilments(Map<ResourceLocation, io.github.seel110.ailment.AilmentInstance> newAilments) {
         return new PlayerProfile(body, soul, skills, skillBar, Map.copyOf(newAilments));
     }

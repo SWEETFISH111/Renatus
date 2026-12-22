@@ -62,7 +62,7 @@ public final class JobTree {
         if (soul.learnedIn(jobId.get()).contains(nodeId)) {
             return LearnResult.ALREADY_LEARNED;
         }
-        if (!node.get().requirementsMet(jobId.get(), soul::learnedIn)) {
+        if (!node.get().requirementsMet(job.get(), jobId.get(), soul::learnedIn)) {
             return LearnResult.MISSING_REQUIREMENT;
         }
         if (soul.skillPointsIn(jobId.get()) < node.get().cost()) {
@@ -93,6 +93,7 @@ public final class JobTree {
             }
             return updated;
         });
+        io.github.seel110.tree.TreeEvents.onLearned(entity, jobId, nodeId);
         return LearnResult.SUCCESS;
     }
 

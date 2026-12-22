@@ -44,6 +44,7 @@ import java.util.Optional;
  * @param inherits            継承元の職業（上位職のとき）。複合職なら2つ以上
  * @param requirements        この職業になるための条件（上位職のとき）。設計メモ：上位職は上位の能力を前提に作られている
  * @param selectable          最初の選択画面で選べるか。上位職は false
+ * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）
  * @param bodyType            この職業が求める肉体の型（軸と側）。上位職のときだけ効く：
  *                            反対側の型に定まった肉体では眠る。基本の職業は誰でも気軽に試せるように、型と無関係
  */
@@ -53,7 +54,8 @@ public record Job(int proficiencyPerPoint,
                   List<ResourceLocation> inherits,
                   List<Requirement> requirements,
                   boolean selectable,
-                  Optional<BodyType> bodyType) {
+                  Optional<BodyType> bodyType,
+                  String layout) {
 
     public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("proficiency_per_point", 100).forGetter(Job::proficiencyPerPoint),
@@ -62,11 +64,24 @@ public record Job(int proficiencyPerPoint,
             ResourceLocation.CODEC.listOf().optionalFieldOf("inherits", List.of()).forGetter(Job::inherits),
             Requirement.CODEC.listOf().optionalFieldOf("requirements", List.of()).forGetter(Job::requirements),
             Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable),
-            BodyType.CODEC.optionalFieldOf("body_type").forGetter(Job::bodyType)
+            BodyType.CODEC.optionalFieldOf("body_type").forGetter(Job::bodyType),
+            Codec.STRING.optionalFieldOf("layout", "tree").forGetter(Job::layout)
     ).apply(instance, Job::new));
 
     public Optional<JobNode> node(String id) {
         return Optional.ofNullable(nodes.get(id));
+    }
+
+    /** その分野（group）のマスを、いくつ習得しているか */
+    public int countInGroup(String group, java.util.Set<String> learned) {
+        int count = 0;
+        for (String id : learned) {
+            JobNode node = nodes.get(id);
+            if (node != null && node.group().map(group::equals).orElse(false)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /** 肉体の型を決める・型に縛られる職業なら、その型（上位職だけ。ちびちゃんの決定） */

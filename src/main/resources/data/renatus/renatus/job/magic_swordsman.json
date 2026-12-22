@@ -36,8 +36,8 @@
   "nodes": {
     "mana_blade": {
       "requires": [
-        "renatus:swordsman/swift_blade",
-        "renatus:mage/focus"
+        "renatus:swordsman/slash",
+        "renatus:mage/mana_bolt"
       ],
       "cost": 3,
       "attributes": {

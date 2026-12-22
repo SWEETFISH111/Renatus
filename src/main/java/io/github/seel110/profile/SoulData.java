@@ -122,7 +122,23 @@ public record SoulData(Optional<ResourceLocation> job,
         return new SoulData(job, rank, reincarnations, defeatedBosses, proficiency, skillPoints, Map.copyOf(map), counters, discovered);
     }
 
+    /** ノードを習得していないことにする（ツリーの作り直しでなくなったマスの払い戻しに使う） */
+    public SoulData withoutLearned(ResourceLocation jobId, String nodeId) {
+        Map<ResourceLocation, Set<String>> map = new HashMap<>(learned);
+        Set<String> nodes = new HashSet<>(learnedIn(jobId));
+        nodes.remove(nodeId);
+        map.put(jobId, Set.copyOf(nodes));
+        return new SoulData(job, rank, reincarnations, defeatedBosses, proficiency, skillPoints, Map.copyOf(map), counters, discovered);
+    }
+
     // ===== 経験の記録 =====
+
+    /** 経験の記録を、足すのではなく値で置き換える（属性の選択など、状態を覚えるのに使う） */
+    public SoulData withCounter(String key, double value) {
+        Map<String, Double> map = new HashMap<>(counters);
+        map.put(key, value);
+        return new SoulData(job, rank, reincarnations, defeatedBosses, proficiency, skillPoints, learned, Map.copyOf(map), discovered);
+    }
 
     public double counter(String key) {
         return counters.getOrDefault(key, 0.0);

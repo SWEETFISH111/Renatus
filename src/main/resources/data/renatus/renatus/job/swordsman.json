@@ -13,109 +13,300 @@
     }
   ],
   "nodes": {
-    "basic_stance": {
+    "slash": {
       "cost": 1,
-      "attributes": {
-        "minecraft:generic.attack_damage": 0.5
-      },
+      "skill": "renatus:slash",
       "x": 0,
       "y": 0
     },
-    "iron_body": {
-      "requires": [
-        "basic_stance"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.max_health": 2
-      },
-      "resistances": {
-        "physical": 1
-      },
-      "x": -1,
-      "y": 1
-    },
-    "swift_blade": {
-      "requires": [
-        "basic_stance"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.attack_speed": 0.2,
-        "renatus:attack_point_physical": 2
-      },
-      "skill": "renatus:slash",
-      "x": 1,
-      "y": 1
-    },
     "lunge": {
       "requires": [
-        "swift_blade"
+        "slash"
       ],
-      "cost": 2,
-      "skill": "renatus:lunge",
+      "cost": 1,
+      "group": "flash",
       "x": 1,
-      "y": 2
+      "y": -1,
+      "skill": "renatus:lunge"
     },
-    "keen_edge": {
+    "light_grip": {
       "requires": [
-        "swift_blade"
+        "lunge"
       ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.attack_damage": 1.0
-      },
+      "cost": 1,
+      "group": "flash",
       "x": 2,
-      "y": 2
-    },
-    "parry": {
-      "requires": [
-        "iron_body"
-      ],
-      "cost": 2,
-      "skill": "renatus:parry",
-      "x": -1,
-      "y": 2
-    },
-    "battle_spirit": {
-      "requires": [
-        "iron_body"
-      ],
-      "cost": 2,
+      "y": -2,
       "attributes": {
-        "minecraft:generic.max_health": 4
-      },
+        "minecraft:generic.attack_speed": 0.3
+      }
+    },
+    "rhythm": {
+      "requires": [
+        "light_grip"
+      ],
+      "cost": 2,
+      "group": "flash",
+      "x": 3,
+      "y": -3,
+      "kind": "skill"
+    },
+    "keen_eye": {
+      "requires": [
+        "rhythm"
+      ],
+      "cost": 2,
+      "group": "flash",
+      "x": 4,
+      "y": -4
+    },
+    "swift_feet": {
+      "requires": [
+        "keen_eye"
+      ],
+      "cost": 2,
+      "group": "flash",
+      "x": 5,
+      "y": -5,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.01
+      }
+    },
+    "clarity": {
+      "requires": [
+        "swift_feet"
+      ],
+      "cost": 2,
+      "group": "flash",
+      "x": 6,
+      "y": -6
+    },
+    "flash": {
+      "requires": [
+        "clarity"
+      ],
+      "cost": 3,
+      "group": "flash",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:flash"
+    },
+    "charge_slash": {
+      "requires": [
+        "slash"
+      ],
+      "cost": 1,
+      "group": "might",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:charge_slash"
+    },
+    "trained_arm": {
+      "requires": [
+        "charge_slash"
+      ],
+      "cost": 1,
+      "group": "might",
       "x": -2,
-      "y": 2
+      "y": -2,
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.5
+      }
     },
     "whirlwind": {
       "requires": [
-        "lunge",
-        "keen_edge"
+        "trained_arm"
       ],
-      "cost": 3,
-      "skill": "renatus:whirlwind",
-      "x": 1,
-      "y": 3
+      "cost": 2,
+      "group": "might",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:whirlwind"
     },
-    "veteran": {
+    "heavy_step": {
       "requires": [
-        "parry",
-        "battle_spirit"
+        "whirlwind"
+      ],
+      "cost": 2,
+      "group": "might",
+      "x": -4,
+      "y": -4
+    },
+    "sturdy_body": {
+      "requires": [
+        "heavy_step"
+      ],
+      "cost": 2,
+      "group": "might",
+      "x": -5,
+      "y": -5,
+      "attributes": {
+        "minecraft:generic.max_health": 4,
+        "minecraft:generic.knockback_resistance": 0.2
+      }
+    },
+    "crushing_force": {
+      "requires": [
+        "sturdy_body"
+      ],
+      "cost": 2,
+      "group": "might",
+      "x": -6,
+      "y": -6
+    },
+    "rock_splitter": {
+      "requires": [
+        "crushing_force"
       ],
       "cost": 3,
-      "attributes": {
-        "minecraft:generic.attack_speed": 0.2
-      },
-      "resistances": {
-        "pain": 1
-      },
+      "group": "might",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:rock_splitter"
+    },
+    "parry": {
+      "requires": [
+        "slash"
+      ],
+      "cost": 1,
+      "group": "flow",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:parry"
+    },
+    "calm_breath": {
+      "requires": [
+        "parry"
+      ],
+      "cost": 1,
+      "group": "flow",
+      "x": 2,
+      "y": 2
+    },
+    "foresight": {
+      "requires": [
+        "calm_breath"
+      ],
+      "cost": 2,
+      "group": "flow",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:foresight"
+    },
+    "keen_senses": {
+      "requires": [
+        "foresight"
+      ],
+      "cost": 2,
+      "group": "flow",
+      "x": 4,
+      "y": 4
+    },
+    "willow": {
+      "requires": [
+        "keen_senses"
+      ],
+      "cost": 2,
+      "group": "flow",
+      "x": 5,
+      "y": 5
+    },
+    "circulating_flow": {
+      "requires": [
+        "willow"
+      ],
+      "cost": 2,
+      "group": "flow",
+      "x": 6,
+      "y": 6
+    },
+    "flowing_stance": {
+      "requires": [
+        "circulating_flow"
+      ],
+      "cost": 3,
+      "group": "flow",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:flowing_stance"
+    },
+    "stomp": {
+      "requires": [
+        "slash"
+      ],
+      "cost": 1,
+      "group": "steadfast",
       "x": -1,
-      "y": 3
+      "y": 1,
+      "skill": "renatus:stomp"
+    },
+    "trained_legs": {
+      "requires": [
+        "stomp"
+      ],
+      "cost": 1,
+      "group": "steadfast",
+      "x": -2,
+      "y": 2
+    },
+    "endure": {
+      "requires": [
+        "trained_legs"
+      ],
+      "cost": 2,
+      "group": "steadfast",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:endure"
+    },
+    "thick_body": {
+      "requires": [
+        "endure"
+      ],
+      "cost": 2,
+      "group": "steadfast",
+      "x": -4,
+      "y": 4,
+      "attributes": {
+        "minecraft:generic.max_health": 4
+      }
+    },
+    "settled_hips": {
+      "requires": [
+        "thick_body"
+      ],
+      "cost": 2,
+      "group": "steadfast",
+      "x": -5,
+      "y": 5
+    },
+    "iron_will": {
+      "requires": [
+        "settled_hips"
+      ],
+      "cost": 2,
+      "group": "steadfast",
+      "x": -6,
+      "y": 6,
+      "resistances": {
+        "pain": 1,
+        "spirit": 1
+      }
+    },
+    "nio": {
+      "requires": [
+        "iron_will"
+      ],
+      "cost": 3,
+      "group": "steadfast",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:nio"
     }
   },
   "body_type": {
     "axis": "renatus:physique",
     "side": "sturdy"
-  }
+  },
+  "layout": "x"
 }

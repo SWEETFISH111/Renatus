@@ -1,0 +1,144 @@
+package io.github.seel110.tree;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.job.Job;
+import io.github.seel110.profile.PlayerProfile;
+import io.github.seel110.profile.Profiles;
+import io.github.seel110.profile.SoulData;
+import io.github.seel110.race.RenatusRegistries;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * ツリーを作り直したときの払い戻し（ログインのとき）。
+ *
+ * - 剣士・魔術師・医師のツリーは 2026-12-22 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
+ *   （ポイントが戻り、前のマスで覚えたスキルは手放す。新しいツリーで取り直す）
+ * - それ以降も、ツリーからなくなったマスを習得していたら、そのマスを外してポイントを返す
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class TreeMigration {
+
+    private static final String VERSION_KEY = "tree_version";
+    private static final int VERSION = 2;
+
+    private record Old(int cost, String skill) {
+    }
+
+    /** 作り直す前のマス（コストと覚えたスキル） */
+    private static final Map<String, Old> OLD = Map.ofEntries(
+            Map.entry("renatus:swordsman/basic_stance", new Old(1, null)),
+            Map.entry("renatus:swordsman/iron_body", new Old(2, null)),
+            Map.entry("renatus:swordsman/swift_blade", new Old(2, "renatus:slash")),
+            Map.entry("renatus:swordsman/lunge", new Old(2, "renatus:lunge")),
+            Map.entry("renatus:swordsman/keen_edge", new Old(2, null)),
+            Map.entry("renatus:swordsman/parry", new Old(2, "renatus:parry")),
+            Map.entry("renatus:swordsman/battle_spirit", new Old(2, null)),
+            Map.entry("renatus:swordsman/whirlwind", new Old(3, "renatus:whirlwind")),
+            Map.entry("renatus:swordsman/veteran", new Old(3, null)),
+            Map.entry("renatus:mage/mana_sense", new Old(1, null)),
+            Map.entry("renatus:mage/focus", new Old(2, "renatus:fire_bolt")),
+            Map.entry("renatus:mage/spirit_guard", new Old(2, null)),
+            Map.entry("renatus:mage/water_lore", new Old(2, "renatus:water_bolt")),
+            Map.entry("renatus:mage/wind_lore", new Old(2, "renatus:wind_blade")),
+            Map.entry("renatus:mage/earth_lore", new Old(3, "renatus:earth_spike")),
+            Map.entry("renatus:mage/thunder_lore", new Old(3, "renatus:thunder")),
+            Map.entry("renatus:mage/deep_pool", new Old(2, null)),
+            Map.entry("renatus:mage/clear_mind", new Old(3, null)),
+            Map.entry("renatus:doctor/physician_oath", new Old(1, null)),
+            Map.entry("renatus:doctor/herbal_lore", new Old(1, "renatus:appraise")),
+            Map.entry("renatus:doctor/compounding", new Old(2, null)),
+            Map.entry("renatus:doctor/diagnosis", new Old(1, null)),
+            Map.entry("renatus:doctor/first_aid", new Old(1, null)),
+            Map.entry("renatus:doctor/steady_hands", new Old(2, null)),
+            Map.entry("renatus:doctor/mana_flow", new Old(1, null)),
+            Map.entry("renatus:doctor/soothing_hands", new Old(2, "renatus:heal")),
+            Map.entry("renatus:doctor/calm_mind", new Old(2, null)));
+
+    private TreeMigration() {
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            migrate(player);
+        }
+    }
+
+    public static void migrate(ServerPlayer player) {
+        var registry = player.registryAccess().registry(RenatusRegistries.JOB);
+        if (registry.isEmpty()) {
+            return;
+        }
+        PlayerProfile profile = Profiles.get(player);
+        SoulData soul = profile.soul();
+        int refunded = 0;
+        Set<String> droppedSkills = new HashSet<>();
+        boolean firstTime = soul.counter(VERSION_KEY) < VERSION;
+        for (ResourceLocation jobId : Set.copyOf(soul.learned().keySet())) {
+            Optional<Job> job = registry.get().getOptional(jobId);
+            boolean rebuilt = firstTime && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE) || jobId.equals(Perks.DOCTOR));
+            for (String node : Set.copyOf(soul.learnedIn(jobId))) {
+                String key = jobId + "/" + node;
+                boolean gone = job.isEmpty() || job.get().node(node).isEmpty();
+                if (!rebuilt && !gone) {
+                    continue;
+                }
+                Old old = OLD.get(key);
+                int cost = old != null ? old.cost() : job.flatMap(j -> j.node(node)).map(n -> n.cost()).orElse(1);
+                if (old != null && old.skill() != null) {
+                    droppedSkills.add(old.skill());
+                }
+                if (rebuilt && !gone) {
+                    job.get().node(node).flatMap(n -> n.skill()).ifPresent(s -> droppedSkills.add(s.toString()));
+                }
+                soul = soul.withoutLearned(jobId, node).withSkillPoints(jobId, soul.skillPointsIn(jobId) + cost);
+                refunded += cost;
+            }
+        }
+        if (firstTime) {
+            soul = soul.withCounter(VERSION_KEY, VERSION);
+        }
+        profile = profile.withSoul(soul);
+        // 払い戻したマスで覚えたスキルは手放す（まだ習得しているほかのマスでも覚えるものは残す）
+        for (String skill : droppedSkills) {
+            ResourceLocation id = ResourceLocation.tryParse(skill);
+            if (id != null && !grantedElsewhere(profile, id, registry.get())) {
+                profile = profile.withoutSkill(id);
+            }
+        }
+        PlayerProfile result = profile;
+        Profiles.update(player, p -> result);
+        if (refunded > 0) {
+            io.github.seel110.stats.RenatusStats.apply(player);
+            player.sendSystemMessage(Component.literal("《スキルツリーが新しくなりました。習得していた技能を払い戻しました（スキルポイント +"
+                    + refunded + "）。Kキーで取り直せます》").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    private static boolean grantedElsewhere(PlayerProfile profile, ResourceLocation skill, net.minecraft.core.Registry<Job> registry) {
+        for (var entry : profile.soul().learned().entrySet()) {
+            Optional<Job> job = registry.getOptional(entry.getKey());
+            if (job.isEmpty()) {
+                continue;
+            }
+            for (String node : entry.getValue()) {
+                if (job.get().node(node).flatMap(n -> n.skill()).map(skill::equals).orElse(false)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}

@@ -120,11 +120,19 @@ public class SkillTreeScreen extends Screen {
 
     /** ツリーの座標でのマスの左上 */
     private int nodeLeft(JobNode node) {
-        return node.x() * GRID_X - NODE_W / 2;
+        return (int) Math.round(node.x() * GRID_X) - NODE_W / 2;
     }
 
     private int nodeTop(JobNode node) {
-        return node.y() * GRID_Y;
+        return (int) Math.round(node.y() * GRID_Y);
+    }
+
+    private int centerX(JobNode node) {
+        return nodeLeft(node) + NODE_W / 2;
+    }
+
+    private int centerY(JobNode node) {
+        return nodeTop(node) + NODE_H / 2;
     }
 
     private double toTreeX(double mouseX) {
@@ -160,15 +168,31 @@ public class SkillTreeScreen extends Screen {
     }
 
     private void centerView(Job job) {
-        int minX = Integer.MAX_VALUE;
-        int maxX = Integer.MIN_VALUE;
+        double minX = Double.MAX_VALUE;
+        double maxX = -Double.MAX_VALUE;
+        double minY = Double.MAX_VALUE;
+        double maxY = -Double.MAX_VALUE;
         for (JobNode node : job.nodes().values()) {
             minX = Math.min(minX, node.x());
             maxX = Math.max(maxX, node.x());
+            minY = Math.min(minY, node.y());
+            maxY = Math.max(maxY, node.y());
         }
-        panX = minX == Integer.MAX_VALUE ? 0 : -(minX + maxX) / 2f * GRID_X;
-        panY = 0;
-        zoom = 1.0f;
+        if (minX == Double.MAX_VALUE) {
+            panX = 0;
+            panY = 0;
+            zoom = 1.0f;
+            return;
+        }
+        // ツリー全体が窓に収まるように縮め、真ん中を合わせる
+        double treeW = (maxX - minX) * GRID_X + NODE_W + 16;
+        double treeH = (maxY - minY) * GRID_Y + NODE_H + 16;
+        double viewW = viewRight() - viewLeft();
+        double viewH = viewBottom() - viewTop();
+        zoom = (float) Math.max(ZOOM_MIN, Math.min(1.0, Math.min(viewW / treeW, viewH / treeH)));
+        panX = (float) (-(minX + maxX) / 2 * GRID_X);
+        double midY = (minY + maxY) / 2 * GRID_Y + NODE_H / 2.0;
+        panY = (float) ((viewH / 2 - 14) / zoom - midY);
     }
 
     private void zoomAt(double mouseX, double mouseY, float next) {
@@ -182,7 +206,7 @@ public class SkillTreeScreen extends Screen {
     }
 
     private boolean isSkillNode(JobNode node) {
-        return node.skill().isPresent();
+        return node.isSkillKind(id -> Skills.get(id).map(skill -> !skill.isPassive()).orElse(false));
     }
 
     private boolean isLearned(String nodeId) {
@@ -194,7 +218,8 @@ public class SkillTreeScreen extends Screen {
             return false;
         }
         SoulData soul = profile().soul();
-        return node.requirementsMet(jobId().get(), soul::learnedIn) && soul.skillPointsIn(jobId().get()) >= node.cost();
+        return job().map(job -> node.requirementsMet(job, jobId().get(), soul::learnedIn)).orElse(false)
+                && soul.skillPointsIn(jobId().get()) >= node.cost();
     }
 
     /** 前提ノードの表示名（「職業ID/ノードID」なら、その職業の名前つき） */
@@ -227,9 +252,13 @@ public class SkillTreeScreen extends Screen {
         job().ifPresent(this::resetViewIfNeeded);
     }
 
-    private Component nodeName(String nodeId) {
+    private String nodeKey(String nodeId) {
         ResourceLocation id = jobId().orElseThrow();
-        return Component.translatable("job." + id.getNamespace() + "." + id.getPath() + ".node." + nodeId);
+        return "job." + id.getNamespace() + "." + id.getPath() + ".node." + nodeId;
+    }
+
+    private Component nodeName(String nodeId) {
+        return Component.translatable(nodeKey(nodeId));
     }
 
     @Override
@@ -270,20 +299,26 @@ public class SkillTreeScreen extends Screen {
         pose.translate(originX(), originY(), 0);
         pose.scale(zoom, zoom, 1);
 
-        // 線：前提ノード → ノード（L字）。どちらも習得済みなら明るく
+        // 葉っぱの形（医師）：葉の輪郭と主脈をうっすら描く
+        String layout = job.get().layout();
+        if (layout.equals("leaf")) {
+            drawLeaf(graphics, job.get());
+        }
+        // 線：前提ノード → ノード。形ごとに引き方を変える（tree＝L字、x＝まっすぐ、leaf＝葉脈の曲線）
         for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
             JobNode node = entry.getValue();
-            for (String parentId : node.requires()) {
+            List<String> parents = new ArrayList<>(node.requires());
+            parents.addAll(node.anyOf());
+            for (String parentId : parents) {
                 job.get().node(parentId).ifPresent(parent -> {
-                    int px = nodeLeft(parent) + NODE_W / 2;
-                    int py = nodeTop(parent) + NODE_H;
-                    int cx = nodeLeft(node) + NODE_W / 2;
-                    int cy = nodeTop(node);
-                    int midY = (py + cy) / 2;
                     int color = isLearned(parentId) && isLearned(entry.getKey()) ? COLOR_LINE_LEARNED : COLOR_LINE;
-                    graphics.vLine(px, py, midY, color);
-                    graphics.hLine(Math.min(px, cx), Math.max(px, cx), midY, color);
-                    graphics.vLine(cx, midY, cy, color);
+                    drawLink(graphics, layout, parent, node, color);
+                });
+            }
+            for (String linkId : node.links()) {
+                job.get().node(linkId).ifPresent(other -> {
+                    int color = isLearned(linkId) && isLearned(entry.getKey()) ? 0xC0E0E0E0 : 0x70A0A0A0;
+                    drawLink(graphics, layout, other, node, color);
                 });
             }
         }
@@ -331,6 +366,82 @@ public class SkillTreeScreen extends Screen {
         if (hovered != null) {
             graphics.renderComponentTooltip(font, tooltip(hovered, job.get().node(hovered).orElseThrow()), mouseX, mouseY);
         }
+    }
+
+    // ===== 線の引き方 =====
+
+    private void drawLink(GuiGraphics graphics, String layout, JobNode parent, JobNode node, int color) {
+        switch (layout) {
+            case "x" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
+            case "leaf" -> {
+                // 葉脈：親から子へ、主脈に沿って上がってから外へ開く曲線
+                double x0 = centerX(parent);
+                double y0 = centerY(parent);
+                double x1 = centerX(node);
+                double y1 = centerY(node);
+                double cx = parent.x() == 0 ? x0 : (x0 + x1) / 2;
+                double cy = parent.x() == 0 ? y1 + (y0 - y1) * 0.25 : Math.min(y0, y1) + Math.abs(y1 - y0) * 0.1;
+                drawCurve(graphics, x0, y0, cx, cy, x1, y1, color);
+            }
+            default -> {
+                int px = centerX(parent);
+                int py = nodeTop(parent) + NODE_H;
+                int cx = centerX(node);
+                int cy = nodeTop(node);
+                int midY = (py + cy) / 2;
+                graphics.vLine(px, py, midY, color);
+                graphics.hLine(Math.min(px, cx), Math.max(px, cx), midY, color);
+                graphics.vLine(cx, midY, cy, color);
+            }
+        }
+    }
+
+    private static void drawLine(GuiGraphics graphics, double x0, double y0, double x1, double y1, int color) {
+        double length = Math.hypot(x1 - x0, y1 - y0);
+        int steps = (int) Math.max(1, length);
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            int x = (int) Math.round(x0 + (x1 - x0) * t);
+            int y = (int) Math.round(y0 + (y1 - y0) * t);
+            graphics.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    private static void drawCurve(GuiGraphics graphics, double x0, double y0, double cx, double cy, double x1, double y1, int color) {
+        double length = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
+        int steps = (int) Math.max(2, length);
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            double u = 1 - t;
+            int x = (int) Math.round(u * u * x0 + 2 * u * t * cx + t * t * x1);
+            int y = (int) Math.round(u * u * y0 + 2 * u * t * cy + t * t * y1);
+            graphics.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    /** 葉の輪郭：根本（葉柄）から先端まで、ふくらんだ形をうっすらと */
+    private void drawLeaf(GuiGraphics graphics, Job job) {
+        double minY = 0;
+        double maxAbsX = 1;
+        for (JobNode node : job.nodes().values()) {
+            minY = Math.min(minY, node.y());
+            maxAbsX = Math.max(maxAbsX, Math.abs(node.x()));
+        }
+        double baseY = GRID_Y * 0.3;
+        double tipY = (minY - 1.2) * GRID_Y;
+        double halfWidth = (maxAbsX + 1.0) * GRID_X;
+        int rows = (int) (baseY - tipY);
+        for (int i = 0; i <= rows; i += 2) {
+            double y = baseY - i;
+            double s = i / (double) rows; // 0＝根本、1＝先端
+            double w = halfWidth * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.8)), 0.85);
+            int iy = (int) Math.round(y);
+            graphics.fill((int) -w, iy, (int) w, iy + 2, 0x1838A048);
+            graphics.fill((int) -w - 1, iy, (int) -w + 1, iy + 2, 0x6058B060);
+            graphics.fill((int) w - 1, iy, (int) w + 1, iy + 2, 0x6058B060);
+        }
+        // 主脈と葉柄
+        graphics.fill(-1, (int) tipY + 8, 1, (int) (baseY + GRID_Y * 0.8), 0x5070C070);
     }
 
     // ===== スキルバー編集（画面下部） =====
@@ -438,6 +549,13 @@ public class SkillTreeScreen extends Screen {
     private List<Component> tooltip(String nodeId, JobNode node) {
         List<Component> lines = new ArrayList<>();
         lines.add(nodeName(nodeId));
+        // マスの中身（言語ファイルの「〇〇.desc」）。長い説明は複数行に分けて書ける（\n）
+        String descKey = nodeKey(nodeId) + ".desc";
+        if (net.minecraft.client.resources.language.I18n.exists(descKey)) {
+            for (String line : net.minecraft.client.resources.language.I18n.get(descKey).split("\n")) {
+                lines.add(Component.literal(line).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        }
         lines.add(Component.literal("必要ポイント：" + node.cost()));
         node.attributes().forEach((attribute, amount) -> lines.add(Component.literal("  ")
                 .append(Component.translatable(attribute.value().getDescriptionId()))
@@ -450,6 +568,17 @@ public class SkillTreeScreen extends Screen {
         if (!node.requires().isEmpty()) {
             lines.add(Component.literal("前提：" + String.join("、", node.requires().stream()
                     .map(r -> requirementName(r).getString()).toList())));
+        }
+        if (!node.anyOf().isEmpty()) {
+            lines.add(Component.literal("前提（どれか1つ）：" + String.join("、", node.anyOf().stream()
+                    .map(r -> requirementName(r).getString()).toList())));
+        }
+        if (!node.requiresGroups().isEmpty()) {
+            Job job = job().orElseThrow();
+            List<String> parts = new ArrayList<>();
+            node.requiresGroups().forEach((group, count) -> parts.add(Component.translatable(nodeKey("group." + group)).getString()
+                    + " " + job.countInGroup(group, profile().soul().learnedIn(jobId().orElseThrow())) + "/" + count));
+            lines.add(Component.literal("前提（分野のマス）：" + String.join("、", parts)));
         }
         lines.add(Component.literal(isLearned(nodeId) ? "習得済み"
                 : isAvailable(nodeId, node) ? "クリックで習得" : "まだ習得できない"));

@@ -41,12 +41,17 @@ public final class Skills {
         return SKILLS.values();
     }
 
+    /** ほかのパッケージからスキルを登録する */
+    public static Skill registerSkill(Skill skill) {
+        return register(skill);
+    }
+
     static <T extends Skill> T register(T skill) {
         SKILLS.put(skill.id(), skill);
         return skill;
     }
 
-    static ResourceLocation id(String path) {
+    public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, path);
     }
 
@@ -252,9 +257,12 @@ public final class Skills {
     // 職業のスキル（JobSkills）もここで登録させる
     static {
         JobSkills.init();
+        io.github.seel110.combat.SwordSkills.init();
+        io.github.seel110.magic.MageSkills.init();
+        io.github.seel110.medicine.DoctorSkills.init();
     }
 
-    static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
+    public static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));
         AABB search = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0);

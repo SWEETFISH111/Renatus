@@ -1,0 +1,44 @@
+package io.github.seel110.tree;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.profile.Profiles;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * マスの効果（パーク）。マスを習得しているかを見て、コードで効かせる。
+ * 習得したマスは職業ごとに魂に残るので、別の職業に移っても効く（スキルと同じ扱い）。
+ */
+public final class Perks {
+
+    public static final ResourceLocation SWORDSMAN = id("swordsman");
+    public static final ResourceLocation MAGE = id("mage");
+    public static final ResourceLocation DOCTOR = id("doctor");
+
+    private Perks() {
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, path);
+    }
+
+    public static boolean has(Entity entity, ResourceLocation job, String node) {
+        if (!(entity instanceof LivingEntity living) || !living.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
+            return false;
+        }
+        return Profiles.get(living).soul().learnedIn(job).contains(node);
+    }
+
+    public static boolean sword(Entity entity, String node) {
+        return has(entity, SWORDSMAN, node);
+    }
+
+    public static boolean mage(Entity entity, String node) {
+        return has(entity, MAGE, node);
+    }
+
+    public static boolean doctor(Entity entity, String node) {
+        return has(entity, DOCTOR, node);
+    }
+}

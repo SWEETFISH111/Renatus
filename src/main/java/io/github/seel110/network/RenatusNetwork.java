@@ -23,6 +23,16 @@ public final class RenatusNetwork {
         var registrar = event.registrar("1");
         registrar.playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
                 ProfileSyncPayload::handleOnClient);
+        registrar.playToClient(CorePayloads.CoreState.TYPE, CorePayloads.CoreState.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.coreState(payload));
+        registrar.playToClient(CorePayloads.Gauge.TYPE, CorePayloads.Gauge.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.gauge(payload));
+        registrar.playToServer(CorePayloads.RingChoice.TYPE, CorePayloads.RingChoice.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        io.github.seel110.magic.Elements.onRingChoice(player, payload.passage(), payload.index());
+                    }
+                }));
         registrar.playToClient(ManaSyncPayload.TYPE, ManaSyncPayload.STREAM_CODEC,
                 ManaSyncPayload::handleOnClient);
         // 画面を開く処理はクライアント専用のクラスに分けている（専用サーバーで画面のクラスを読み込まないため）

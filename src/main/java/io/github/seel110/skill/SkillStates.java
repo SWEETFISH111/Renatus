@@ -106,16 +106,6 @@ public final class SkillStates {
             event.setCanceled(true);
             return;
         }
-        // 受け流し：近接攻撃を無効にして反撃
-        if (active(target, PARRY) && melee(source) && source.getEntity() instanceof LivingEntity attacker && target instanceof ServerPlayer player) {
-            event.setCanceled(true);
-            end(target, PARRY);
-            attacker.hurt(player.damageSources().playerAttack(player), (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
-            attacker.knockback(0.8, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1f, 1.3f);
-            player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, player.getX(), player.getY() + 1.2, player.getZ(), 12, 0.4, 0.4, 0.4, 0.2);
-            return;
-        }
         if (!(source.getEntity() instanceof ServerPlayer attacker) || !melee(source)) {
             return;
         }

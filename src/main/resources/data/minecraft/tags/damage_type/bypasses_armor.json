@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "renatus:mana_leak"
+    "renatus:mana_leak",
+    "renatus:space_magic"
   ]
 }

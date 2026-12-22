@@ -31,7 +31,7 @@
   "nodes": {
     "blade_mastery": {
       "requires": [
-        "renatus:swordsman/swift_blade"
+        "renatus:swordsman/slash"
       ],
       "cost": 3,
       "attributes": {
@@ -39,7 +39,13 @@
         "renatus:attack_point_physical": 3
       },
       "x": 0,
-      "y": 0
+      "y": 0,
+      "any_of": [
+        "renatus:swordsman/rhythm",
+        "renatus:swordsman/whirlwind",
+        "renatus:swordsman/foresight",
+        "renatus:swordsman/endure"
+      ]
     },
     "unbroken_stance": {
       "requires": [

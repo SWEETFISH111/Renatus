@@ -118,8 +118,13 @@ public final class JobSkills {
     // 剣士
     // =====================================================================
 
-    /** 突進：視線の方向へ一気に踏み込み、通り道の敵に攻撃力の1.8倍 */
+    /** 縮地（スキルIDは前の「突進」のまま）：視線の方向へ一気に踏み込み、通り道の敵に攻撃力の1.8倍。疾き足で再使用が短くなる */
     public static final Skill LUNGE = Skills.register(new Skill(Skills.id("lunge"), 6, 80, false) {
+        @Override
+        public int cooldown(LivingEntity caster) {
+            return io.github.seel110.tree.Perks.sword(caster, "swift_feet") ? 56 : 80;
+        }
+
         @Override
         public boolean activate(ServerPlayer player) {
             for (LivingEntity target : path(player, 6)) {
@@ -132,11 +137,19 @@ public final class JobSkills {
         }
     });
 
-    /** 受け流し：1.5秒のあいだ、次に受ける近接攻撃を無効にして反撃する */
-    public static final Skill PARRY = Skills.register(new Skill(Skills.id("parry"), 4, 100, false) {
+    /**
+     * 受け流し（作り直し。design/renatus-swordsman.md）：構えた直後の0.3秒に受けた攻撃は、何体から来ても・どの方向からでもすべていなす。
+     * 間を外したときはダメージ半分だけ。再使用は軽め（1.5秒。静かな呼吸で1.2秒）で、何度も回すスキル
+     */
+    public static final Skill PARRY = Skills.register(new Skill(Skills.id("parry"), 2, 30, false) {
+        @Override
+        public int cooldown(LivingEntity caster) {
+            return io.github.seel110.tree.Perks.sword(caster, "calm_breath") ? 24 : 30;
+        }
+
         @Override
         public boolean activate(ServerPlayer player) {
-            SkillStates.start(player, SkillStates.PARRY, 30);
+            io.github.seel110.combat.SwordCore.startParry(player);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1f, 1.4f);
             return true;
         }

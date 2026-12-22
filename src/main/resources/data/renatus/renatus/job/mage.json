@@ -12,99 +12,328 @@
     }
   ],
   "nodes": {
-    "mana_sense": {
+    "mana_bolt": {
       "cost": 1,
+      "skill": "renatus:mana_bolt",
       "attributes": {
-        "renatus:max_mana": 10
+        "renatus:max_mana": 20
       },
       "x": 0,
       "y": 0
     },
-    "focus": {
+    "magic_shot": {
       "requires": [
-        "mana_sense"
+        "mana_bolt"
       ],
-      "cost": 2,
-      "attributes": {
-        "renatus:magic_power": 0.2,
-        "renatus:attack_point_fire": 2
-      },
-      "skill": "renatus:fire_bolt",
-      "x": -1,
-      "y": 1
-    },
-    "spirit_guard": {
-      "requires": [
-        "mana_sense"
-      ],
-      "cost": 2,
-      "attributes": {
-        "renatus:mana_regen": 0.5
-      },
-      "resistances": {
-        "spirit": 1
-      },
+      "cost": 1,
+      "group": "sniper",
       "x": 1,
-      "y": 1
+      "y": -1,
+      "skill": "renatus:magic_shot"
     },
-    "water_lore": {
+    "steady_eye": {
       "requires": [
-        "focus"
+        "magic_shot"
+      ],
+      "cost": 1,
+      "group": "sniper",
+      "x": 2,
+      "y": -2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "focus_gaze": {
+      "requires": [
+        "steady_eye"
       ],
       "cost": 2,
-      "skill": "renatus:water_bolt",
+      "group": "sniper",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:focus_gaze"
+    },
+    "calm_stance": {
+      "requires": [
+        "focus_gaze"
+      ],
+      "cost": 2,
+      "group": "sniper",
+      "x": 4,
+      "y": -4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "far_sight": {
+      "requires": [
+        "calm_stance"
+      ],
+      "cost": 2,
+      "group": "sniper",
+      "x": 5,
+      "y": -5,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "single_focus": {
+      "requires": [
+        "far_sight"
+      ],
+      "cost": 2,
+      "group": "sniper",
+      "x": 6,
+      "y": -6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "sky_pierce": {
+      "requires": [
+        "single_focus"
+      ],
+      "cost": 3,
+      "group": "sniper",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:sky_pierce"
+    },
+    "rain": {
+      "requires": [
+        "mana_bolt"
+      ],
+      "cost": 1,
+      "group": "annihilation",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:rain"
+    },
+    "dense_rain": {
+      "requires": [
+        "rain"
+      ],
+      "cost": 1,
+      "group": "annihilation",
       "x": -2,
-      "y": 2
+      "y": -2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
     },
-    "wind_lore": {
+    "vortex": {
       "requires": [
-        "focus"
+        "dense_rain"
       ],
       "cost": 2,
-      "skill": "renatus:wind_blade",
-      "x": -1,
-      "y": 2
+      "group": "annihilation",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:vortex"
     },
-    "earth_lore": {
+    "deep_vortex": {
       "requires": [
-        "wind_lore"
+        "vortex"
+      ],
+      "cost": 2,
+      "group": "annihilation",
+      "x": -4,
+      "y": -4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "seeping": {
+      "requires": [
+        "deep_vortex"
+      ],
+      "cost": 2,
+      "group": "annihilation",
+      "x": -5,
+      "y": -5,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "flowing_mana": {
+      "requires": [
+        "seeping"
+      ],
+      "cost": 2,
+      "group": "annihilation",
+      "x": -6,
+      "y": -6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "heaven_fall": {
+      "requires": [
+        "flowing_mana"
       ],
       "cost": 3,
-      "skill": "renatus:earth_spike",
-      "x": -1,
-      "y": 3
+      "group": "annihilation",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:heaven_fall"
     },
-    "thunder_lore": {
+    "blade_imbue": {
       "requires": [
-        "water_lore"
+        "mana_bolt"
+      ],
+      "cost": 1,
+      "group": "imbue",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:blade_imbue"
+    },
+    "familiar_mana": {
+      "requires": [
+        "blade_imbue"
+      ],
+      "cost": 1,
+      "group": "imbue",
+      "x": 2,
+      "y": 2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "armor_imbue": {
+      "requires": [
+        "familiar_mana"
+      ],
+      "cost": 2,
+      "group": "imbue",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:armor_imbue"
+    },
+    "far_hand": {
+      "requires": [
+        "armor_imbue"
+      ],
+      "cost": 2,
+      "group": "imbue",
+      "x": 4,
+      "y": 4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "double_imbue": {
+      "requires": [
+        "far_hand"
+      ],
+      "cost": 2,
+      "group": "imbue",
+      "x": 5,
+      "y": 5,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "deep_imbue": {
+      "requires": [
+        "double_imbue"
+      ],
+      "cost": 2,
+      "group": "imbue",
+      "x": 6,
+      "y": 6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "avatar": {
+      "requires": [
+        "deep_imbue"
       ],
       "cost": 3,
-      "skill": "renatus:thunder",
+      "group": "imbue",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:avatar"
+    },
+    "circle": {
+      "requires": [
+        "mana_bolt"
+      ],
+      "cost": 1,
+      "group": "barrier",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:circle"
+    },
+    "practiced_hand": {
+      "requires": [
+        "circle"
+      ],
+      "cost": 1,
+      "group": "barrier",
       "x": -2,
-      "y": 3
+      "y": 2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
     },
-    "deep_pool": {
+    "barrier": {
       "requires": [
-        "spirit_guard"
+        "practiced_hand"
       ],
       "cost": 2,
-      "attributes": {
-        "renatus:max_mana": 20
-      },
-      "x": 1,
-      "y": 2
+      "group": "barrier",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:barrier"
     },
-    "clear_mind": {
+    "layering": {
       "requires": [
-        "deep_pool"
+        "barrier"
+      ],
+      "cost": 2,
+      "group": "barrier",
+      "x": -4,
+      "y": 4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "circle_breath": {
+      "requires": [
+        "layering"
+      ],
+      "cost": 2,
+      "group": "barrier",
+      "x": -5,
+      "y": 5,
+      "attributes": {
+        "renatus:max_mana": 5,
+        "renatus:mana_regen": 0.1
+      }
+    },
+    "firm_formula": {
+      "requires": [
+        "circle_breath"
+      ],
+      "cost": 2,
+      "group": "barrier",
+      "x": -6,
+      "y": 6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "domain": {
+      "requires": [
+        "firm_formula"
       ],
       "cost": 3,
-      "attributes": {
-        "renatus:magic_power": 0.2,
-        "renatus:mana_regen": 0.2
-      },
-      "x": 1,
-      "y": 3
+      "group": "barrier",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:domain"
     }
-  }
+  },
+  "layout": "x"
 }

@@ -124,6 +124,16 @@ public abstract class Skill {
         return manaCost;
     }
 
+    /** その人が使うときの魔素（マスの効果で軽くなるものは上書きする） */
+    public double cost(LivingEntity caster) {
+        return manaCost;
+    }
+
+    /** その人が使うときの再使用までの時間（マスの効果で短くなるものは上書きする） */
+    public int cooldown(LivingEntity caster) {
+        return cooldownTicks;
+    }
+
     /** 再使用までの時間（tick。20tick＝1秒） */
     public int cooldownTicks() {
         return cooldownTicks;

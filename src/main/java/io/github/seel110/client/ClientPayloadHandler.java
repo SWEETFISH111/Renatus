@@ -61,4 +61,12 @@ public final class ClientPayloadHandler {
     public static void skillCooldown(SkillCooldownPayload payload) {
         ClientSkillState.startCooldown(payload.skill(), payload.ticks());
     }
+
+    public static void coreState(io.github.seel110.network.CorePayloads.CoreState payload) {
+        CoreHud.set(payload);
+    }
+
+    public static void gauge(io.github.seel110.network.CorePayloads.Gauge payload) {
+        CoreHud.gauge(payload);
+    }
 }

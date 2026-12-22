@@ -33,7 +33,7 @@
     "sword_dance": {
       "requires": [
         "renatus:dancer/grace",
-        "renatus:swordsman/basic_stance"
+        "renatus:swordsman/slash"
       ],
       "cost": 3,
       "attributes": {

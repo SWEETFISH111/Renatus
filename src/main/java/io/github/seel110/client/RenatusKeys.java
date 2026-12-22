@@ -39,6 +39,10 @@ public final class RenatusKeys {
     public static final KeyMapping OPEN_NOTEBOOK = new KeyMapping(
             "key.renatus.open_notebook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
 
+    /** 属性のリング（押しているあいだ。しゃがみながらで通過のリング）（初期設定：B） */
+    public static final KeyMapping ELEMENT_RING = new KeyMapping(
+            "key.renatus.element_ring", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
@@ -63,6 +67,7 @@ public final class RenatusKeys {
         event.register(OPEN_NOTEBOOK);
         event.register(GIVE_UP);
         event.register(STOCK);
+        event.register(ELEMENT_RING);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
         }
