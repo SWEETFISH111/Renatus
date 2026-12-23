@@ -65,9 +65,10 @@ public final class MedicineItems {
     public static final DeferredItem<Item> SPIRIT_HERB = Renatus.ITEMS.registerSimpleItem("spirit_herb", new Item.Properties());
     /** 毒の素：毒を持つ生き物から採れる（医師の「毒の抽出」「毒草の栽培」）。どのワールドでも強い毒 */
     public static final DeferredItem<Item> VENOM = Renatus.ITEMS.registerSimpleItem("venom", new Item.Properties());
-    /** 聖水：医師の「聖別」で水の入った瓶から作る。溶かすものに使うと、薬が少し強くなる */
-    public static final DeferredItem<Item> HOLY_WATER = Renatus.ITEMS.registerSimpleItem("holy_water", new Item.Properties().stacksTo(16));
-    /** 聖油：医師の「聖油」で聖水と薬草から作る */
+    /** 聖水：神官の「聖別」で水の入った瓶から作る。溶かすものに使うと、薬が少し強くなる */
+    public static final DeferredItem<io.github.seel110.priest.HolyWaterItem> HOLY_WATER = Renatus.ITEMS.register("holy_water",
+            () -> new io.github.seel110.priest.HolyWaterItem(new Item.Properties().stacksTo(16)));
+    /** 聖油：神官の「聖油」で聖水と薬草から作る */
     public static final DeferredItem<HolyOilItem> HOLY_OIL = Renatus.ITEMS.register("holy_oil",
             () -> new HolyOilItem(new Item.Properties().stacksTo(16)));
 

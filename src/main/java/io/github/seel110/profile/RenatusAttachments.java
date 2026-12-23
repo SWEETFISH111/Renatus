@@ -42,6 +42,13 @@ public class RenatusAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** 呪印（呪詛師の呪い。死ぬと消える。curse/CurseMarks） */
+    public static final Supplier<AttachmentType<java.util.List<io.github.seel110.curse.CurseMarks.Mark>>> CURSES =
+            ATTACHMENT_TYPES.register("curses", () -> AttachmentType
+                    .<java.util.List<io.github.seel110.curse.CurseMarks.Mark>>builder(() -> java.util.List.of())
+                    .serialize(io.github.seel110.curse.CurseMarks.LIST_CODEC)
+                    .build());
+
     /** 増強薬による体への負担（数値は見せない。時間とともに抜けていく。死ぬと消える） */
     public static final Supplier<AttachmentType<Double>> BURDEN =
             ATTACHMENT_TYPES.register("burden", () -> AttachmentType

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:vex",
+    "minecraft:evoker",
+    "minecraft:witch",
+    "minecraft:ghast",
+    "minecraft:blaze",
+    "minecraft:endermite",
+    "minecraft:warden"
+  ]
+}

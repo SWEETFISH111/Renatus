@@ -39,7 +39,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * 医師のスキル（design/renatus-doctor.md）。数値はたたき台。
+ * 医師と神官のスキル（design/renatus-doctor-v2.md・design/renatus-priest.md）。数値はたたき台。
+ * 脈・祈り・聖別・霊脈視・聖油・疫払いは神官のツリーから使う（ここに置いたまま）。
  * 祈りの手（今の「ヒール」）と薬草学（今の「鑑定」）は今あるスキルを使う。
  * 相手がほかのプレイヤーなら、治療と同じく受け入れてもらってから効く（Treatments.withConsent）。
  */
@@ -151,6 +152,19 @@ public final class DoctorSkills {
                         cured = true;
                     }
                 }
+                // 止漏（神官）：整脈で魔漏症の漏れも止まり、魔素回路の損傷もその場で治る
+                if (Perks.priest(doctor, "leak_stop")) {
+                    if (Ailments.has(target, Ailments.MANA_LEAK)) {
+                        DoctorPerks.stopLeak(target, 12000);
+                        say(doctor, target, Component.literal("《魔素の漏れを止めた（しばらくのあいだ）》").withStyle(ChatFormatting.AQUA));
+                        cured = true;
+                    }
+                    if (Ailments.has(target, Ailments.MANA_SCAR)) {
+                        Ailments.cure(target, Ailments.MANA_SCAR);
+                        say(doctor, target, Component.literal("《").append(Ailments.name(Ailments.MANA_SCAR)).append("がふさがった》").withStyle(ChatFormatting.AQUA));
+                        cured = true;
+                    }
+                }
                 if (!cured) {
                     say(doctor, target, Component.literal("《整えるような偏りはない》").withStyle(ChatFormatting.GRAY));
                 }
@@ -243,7 +257,9 @@ public final class DoctorSkills {
     });
 
     /** 祈る（二人とも動けない）。終わったら action。調息の祈りがあれば、そのあいだ周りの仲間の魔素が戻る */
-    private static void pray(ServerPlayer doctor, LivingEntity target, int ticks, Runnable action) {
+    private static void pray(ServerPlayer doctor, LivingEntity target, int baseTicks, Runnable action) {
+        // 深い祈り（神官）：祈りが短い時間で済む
+        int ticks = Perks.priest(doctor, "deep_prayer") ? baseTicks / 2 : baseTicks;
         for (LivingEntity e : List.of(doctor, target)) {
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false));
             e.addEffect(new MobEffectInstance(MobEffects.JUMP, ticks, 128, false, false));
@@ -293,6 +309,18 @@ public final class DoctorSkills {
         @Override
         public boolean activate(ServerPlayer player) {
             Optional<Remains> remains = lookedRemains(player, 5);
+            // 延命（神官）：看取りが瀕死の人にも届く。祈ると、瀕死の残り時間が延びる（+30秒）
+            if (remains.isEmpty() && Perks.priest(player, "life_extension")) {
+                for (Player other : player.serverLevel().getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(5),
+                        p -> p != player && Downed.isDowned(p))) {
+                    if (other instanceof ServerPlayer target && Downed.extend(target, 600)) {
+                        sparkle(target, ParticleTypes.HEART);
+                        DoctorPerks.breathPrayer(player);
+                        say(player, target, Component.literal("《命をつないだ。あと少し持ちこたえられる》").withStyle(ChatFormatting.GREEN));
+                        return true;
+                    }
+                }
+            }
             if (remains.isEmpty()) {
                 player.displayClientMessage(Component.literal("祈る亡骸が見当たりません"), true);
                 return false;
@@ -328,7 +356,7 @@ public final class DoctorSkills {
         public boolean activate(ServerPlayer player) {
             LivingEntity target = patient(player, 4);
             treat(player, target, "魂への祈り", doctor -> pray(doctor, target, 60, () -> {
-                DoctorPerks.easeSoul(target, 24000);
+                DoctorPerks.easeSoul(target, Perks.priest(doctor, "deep_prayer") ? 48000 : 24000);
                 say(doctor, target, Component.literal("《魂の痛みが和らいだ（治ったわけではない）》").withStyle(ChatFormatting.LIGHT_PURPLE));
             }));
             return true;

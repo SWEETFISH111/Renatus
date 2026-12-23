@@ -1,0 +1,167 @@
+package io.github.seel110.curse;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.seel110.Renatus;
+import io.github.seel110.profile.RenatusAttachments;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * 呪印（呪詛師の呪いの共通の仕組み。design/renatus-curser.md）。
+ * - 呪いは相手に「呪印」として残る。種類（kind）ごとに、重ねた数・強さ・切れる時刻・かけた人を持つ
+ * - 神官の解呪・聖なるオーラ・神の息吹・聖水で消せる（{@link #dispel}・{@link #weaken}）
+ * - 執着（tenacious）のある呪印は解かれにくい（解く強さに +2 の抵抗）
+ * - 時間が切れると消える。死んでも消える（持ち越さない）
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class CurseMarks {
+
+    /** 呪印1種類ぶん */
+    public record Mark(String kind, int stacks, int power, long expires, Optional<UUID> caster, boolean tenacious) {
+        public static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
+                Codec.INT.fieldOf("stacks").forGetter(Mark::stacks),
+                Codec.INT.fieldOf("power").forGetter(Mark::power),
+                Codec.LONG.fieldOf("expires").forGetter(Mark::expires),
+                UUIDUtil.CODEC.optionalFieldOf("caster").forGetter(Mark::caster),
+                Codec.BOOL.optionalFieldOf("tenacious", false).forGetter(Mark::tenacious)
+        ).apply(i, Mark::new));
+
+        /** 解くのに要る強さ */
+        public int resistance() {
+            return power + (tenacious ? 2 : 0);
+        }
+    }
+
+    public static final Codec<List<Mark>> LIST_CODEC = Mark.CODEC.listOf();
+
+    private CurseMarks() {
+    }
+
+    public static List<Mark> marks(LivingEntity entity) {
+        return entity.hasData(RenatusAttachments.CURSES) ? entity.getData(RenatusAttachments.CURSES) : List.of();
+    }
+
+    public static Optional<Mark> mark(LivingEntity entity, String kind) {
+        return marks(entity).stream().filter(m -> m.kind().equals(kind)).findFirst();
+    }
+
+    /** 重なっている呪印の数（全部の種類） */
+    public static int stacks(LivingEntity entity) {
+        return marks(entity).stream().mapToInt(Mark::stacks).sum();
+    }
+
+    public static int stacks(LivingEntity entity, String kind) {
+        return mark(entity, kind).map(Mark::stacks).orElse(0);
+    }
+
+    public static boolean isCursed(LivingEntity entity) {
+        return !marks(entity).isEmpty();
+    }
+
+    private static void set(LivingEntity entity, List<Mark> marks) {
+        if (marks.isEmpty()) {
+            entity.removeData(RenatusAttachments.CURSES);
+        } else {
+            entity.setData(RenatusAttachments.CURSES, List.copyOf(marks));
+        }
+    }
+
+    /**
+     * 呪印を刻む（重ねる）。同じ種類があれば重ねた数が増え、強さは高いほう、時間は延びる。
+     * @return 刻んだあとの、その種類の重ねた数
+     */
+    public static int apply(LivingEntity target, String kind, LivingEntity caster, int power, int durationTicks, int maxStacks, boolean tenacious) {
+        long now = target.level().getGameTime();
+        List<Mark> list = new ArrayList<>(marks(target));
+        Optional<UUID> who = Optional.ofNullable(caster).map(LivingEntity::getUUID);
+        int stacks = 1;
+        for (int i = 0; i < list.size(); i++) {
+            Mark m = list.get(i);
+            if (m.kind().equals(kind)) {
+                stacks = Math.min(maxStacks, m.stacks() + 1);
+                list.set(i, new Mark(kind, stacks, Math.max(power, m.power()), Math.max(m.expires(), now + durationTicks),
+                        who.or(m::caster), tenacious || m.tenacious()));
+                set(target, list);
+                return stacks;
+            }
+        }
+        list.add(new Mark(kind, 1, power, now + durationTicks, who, tenacious));
+        set(target, list);
+        if (target.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
+        }
+        return stacks;
+    }
+
+    /** 呪印を1種類、まるごと消す */
+    public static boolean remove(LivingEntity target, String kind) {
+        List<Mark> list = new ArrayList<>(marks(target));
+        boolean removed = list.removeIf(m -> m.kind().equals(kind));
+        if (removed) {
+            set(target, list);
+        }
+        return removed;
+    }
+
+    /**
+     * 解呪：強さ power 以下の呪印を消す（執着の呪印は +2 の抵抗）。
+     * @return 消せた種類の数（解けずに残ったものは残る）
+     */
+    public static int dispel(LivingEntity target, int power) {
+        List<Mark> list = new ArrayList<>(marks(target));
+        int before = list.size();
+        list.removeIf(m -> power >= m.resistance());
+        set(target, list);
+        return before - list.size();
+    }
+
+    /**
+     * 呪いを少し弱める（聖水・神の息吹・聖なるオーラ）：いちばん弱い呪印の重ねた数を1減らす。
+     * 執着の呪印は、強さ power が抵抗に届かないと減らない。
+     */
+    public static boolean weaken(LivingEntity target, int power) {
+        List<Mark> list = new ArrayList<>(marks(target));
+        Optional<Mark> weakest = list.stream().filter(m -> !m.tenacious() || power >= m.resistance())
+                .min(Comparator.comparingInt(Mark::resistance));
+        if (weakest.isEmpty()) {
+            return false;
+        }
+        Mark m = weakest.get();
+        list.remove(m);
+        if (m.stacks() > 1) {
+            list.add(new Mark(m.kind(), m.stacks() - 1, m.power(), m.expires(), m.caster(), m.tenacious()));
+        }
+        set(target, list);
+        return true;
+    }
+
+    /** 時間が切れた呪印を消す（1秒ごと）。呪印のある生き物だけ見る */
+    @SubscribeEvent
+    public static void onTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity living) || living.level().isClientSide()
+                || !living.hasData(RenatusAttachments.CURSES) || living.tickCount % 20 != 0) {
+            return;
+        }
+        long now = living.level().getGameTime();
+        List<Mark> list = new ArrayList<>(marks(living));
+        if (list.removeIf(m -> m.expires() <= now)) {
+            set(living, list);
+        }
+        if (!list.isEmpty() && living.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + living.getBbHeight() * 0.8, living.getZ(), 2, 0.2, 0.2, 0.2, 0.005);
+        }
+    }
+}

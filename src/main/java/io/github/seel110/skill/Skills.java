@@ -272,6 +272,7 @@ public final class Skills {
         io.github.seel110.combat.SwordSkills.init();
         io.github.seel110.magic.MageSkills.init();
         io.github.seel110.medicine.DoctorSkills.init();
+        io.github.seel110.priest.PriestSkills.init();
     }
 
     public static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {

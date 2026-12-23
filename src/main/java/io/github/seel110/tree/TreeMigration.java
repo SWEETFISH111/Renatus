@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * ツリーを作り直したときの払い戻し（ログインのとき）。
  *
- * - 剣士・魔術師・医師のツリーは 2026-12-22〜23 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
+ * - 剣士・魔術師・医師・神官のツリーは 2026-12-22〜23 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
  *   （ポイントが戻り、前のマスで覚えたスキルは手放す。新しいツリーで取り直す）
  * - それ以降も、ツリーからなくなったマスを習得していたら、そのマスを外してポイントを返す
  */
@@ -31,8 +31,8 @@ import java.util.Set;
 public final class TreeMigration {
 
     private static final String VERSION_KEY = "tree_version";
-    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した */
-    private static final int VERSION = 4;
+    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した、5：神官を✕字に作り直した */
+    private static final int VERSION = 5;
 
     private record Old(int cost, String skill) {
     }
@@ -90,7 +90,15 @@ public final class TreeMigration {
             Map.entry("renatus:doctor/plague_ward", new Old(3, "renatus:plague_ward")),
             Map.entry("renatus:doctor/threshold", new Old(4, null)),
             // 2026-12-23：毒は呪詛師のものに。医師の「毒の知識」は「解毒の知識」に
-            Map.entry("renatus:doctor/poison_lore", new Old(2, null)));
+            Map.entry("renatus:doctor/poison_lore", new Old(2, null)),
+            // 2026-12-23：神官を✕字のツリーに作り直した（前の仮のツリー）
+            Map.entry("renatus:cleric/prayer", new Old(1, null)),
+            Map.entry("renatus:cleric/holy_light", new Old(2, "renatus:holy_light")),
+            Map.entry("renatus:cleric/sacred_guard", new Old(2, null)),
+            Map.entry("renatus:cleric/smite", new Old(2, "renatus:smite")),
+            Map.entry("renatus:cleric/blessing", new Old(2, "renatus:blessing")),
+            Map.entry("renatus:cleric/devotion", new Old(2, null)),
+            Map.entry("renatus:cleric/saintly_aura", new Old(3, null)));
 
     private TreeMigration() {
     }
@@ -116,7 +124,8 @@ public final class TreeMigration {
         for (ResourceLocation jobId : Set.copyOf(soul.learned().keySet())) {
             Optional<Job> job = registry.get().getOptional(jobId);
             boolean rebuilt = (version < 2 && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE)))
-                    || (version < 4 && jobId.equals(Perks.DOCTOR));
+                    || (version < 4 && jobId.equals(Perks.DOCTOR))
+                    || (version < 5 && jobId.equals(Perks.PRIEST));
             for (String node : Set.copyOf(soul.learnedIn(jobId))) {
                 String key = jobId + "/" + node;
                 boolean gone = job.isEmpty() || job.get().node(node).isEmpty();

@@ -131,7 +131,7 @@ public final class SkillActions {
 
     /** スキルバーの slot 番目のキーを押した */
     public static void useSlot(ServerPlayer player, int slot) {
-        if (isCasting(player) || CHARGING.containsKey(player.getUUID())) {
+        if (isCasting(player) || CHARGING.containsKey(player.getUUID()) || Channels.isChanneling(player)) {
             return;
         }
         Optional<ResourceLocation> skillId = Profiles.get(player).skillInSlot(slot);
@@ -147,6 +147,11 @@ public final class SkillActions {
         }
         if (Mana.current(player) < skill.get().cost(player)) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
+            return;
+        }
+        if (skill.get() instanceof ChannelSkill channel) {
+            // 押しているあいだ続くスキル
+            Channels.start(player, channel, slot);
             return;
         }
         if (skill.get() instanceof ChargeSkill charge) {
@@ -170,6 +175,9 @@ public final class SkillActions {
 
     /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
     public static void releaseSlot(ServerPlayer player, int slot) {
+        if (Channels.release(player, slot)) {
+            return;
+        }
         Charging charging = CHARGING.get(player.getUUID());
         if (charging != null && charging.slot() == slot) {
             CHARGING.remove(player.getUUID());
@@ -304,6 +312,10 @@ public final class SkillActions {
             case ULTIMATE -> 6;
         };
         io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN, severity);
+    }
+
+    public static void startCooldownPublic(ServerPlayer player, Skill skill) {
+        startCooldown(player, skill);
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {

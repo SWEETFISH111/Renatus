@@ -9,11 +9,17 @@
     {
       "action": "cast",
       "amount": 3
+    },
+    {
+      "action": "treat",
+      "amount": 2
     }
   ],
+  "layout": "x",
   "nodes": {
-    "prayer": {
+    "healing_hands": {
       "cost": 1,
+      "skill": "renatus:heal",
       "attributes": {
         "renatus:max_mana": 10
       },
@@ -22,69 +28,288 @@
     },
     "holy_light": {
       "requires": [
-        "prayer"
+        "healing_hands"
       ],
-      "cost": 2,
-      "skill": "renatus:holy_light",
-      "x": -1,
-      "y": 1
-    },
-    "sacred_guard": {
-      "requires": [
-        "prayer"
-      ],
-      "cost": 2,
-      "resistances": {
-        "holy": 1,
-        "demonic": 1
-      },
+      "cost": 1,
+      "group": "purge",
       "x": 1,
-      "y": 1
+      "y": -1,
+      "skill": "renatus:holy_light"
     },
-    "smite": {
+    "holy_aura": {
       "requires": [
         "holy_light"
       ],
-      "cost": 2,
-      "skill": "renatus:smite",
-      "x": -1,
-      "y": 2
-    },
-    "blessing": {
-      "requires": [
-        "sacred_guard"
-      ],
-      "cost": 2,
-      "skill": "renatus:blessing",
-      "x": 1,
-      "y": 2
-    },
-    "devotion": {
-      "requires": [
-        "sacred_guard"
-      ],
-      "cost": 2,
-      "attributes": {
-        "renatus:mana_regen": 0.3
-      },
+      "cost": 1,
+      "group": "purge",
       "x": 2,
-      "y": 2
+      "y": -2,
+      "kind": "skill"
     },
-    "saintly_aura": {
+    "spirit_sight": {
       "requires": [
-        "smite",
-        "blessing"
+        "holy_aura"
+      ],
+      "cost": 2,
+      "group": "purge",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:spirit_sight"
+    },
+    "consecration": {
+      "requires": [
+        "spirit_sight"
+      ],
+      "cost": 2,
+      "group": "purge",
+      "x": 4,
+      "y": -4,
+      "skill": "renatus:consecrate"
+    },
+    "dispel": {
+      "requires": [
+        "consecration"
+      ],
+      "cost": 2,
+      "group": "purge",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:dispel"
+    },
+    "holy_oil": {
+      "requires": [
+        "dispel"
+      ],
+      "cost": 2,
+      "group": "purge",
+      "x": 6,
+      "y": -6,
+      "skill": "renatus:anoint"
+    },
+    "breath_of_god": {
+      "requires": [
+        "holy_oil"
       ],
       "cost": 3,
+      "group": "purge",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:breath_of_god"
+    },
+    "benediction": {
+      "requires": [
+        "healing_hands"
+      ],
+      "cost": 1,
+      "group": "protection",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:benediction"
+    },
+    "guardian_lore": {
+      "requires": [
+        "benediction"
+      ],
+      "cost": 1,
+      "group": "protection",
+      "x": -2,
+      "y": -2
+    },
+    "sacred_song": {
+      "requires": [
+        "guardian_lore"
+      ],
+      "cost": 2,
+      "group": "protection",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:sacred_song"
+    },
+    "breath_prayer": {
+      "requires": [
+        "sacred_song"
+      ],
+      "cost": 2,
+      "group": "protection",
+      "x": -4,
+      "y": -4
+    },
+    "plague_ward": {
+      "requires": [
+        "breath_prayer"
+      ],
+      "cost": 2,
+      "group": "protection",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:plague_ward"
+    },
+    "ritual_site": {
+      "requires": [
+        "plague_ward"
+      ],
+      "cost": 2,
+      "group": "protection",
+      "x": -6,
+      "y": -6
+    },
+    "heavenly_grace": {
+      "requires": [
+        "ritual_site"
+      ],
+      "cost": 3,
+      "group": "protection",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:heavenly_grace"
+    },
+    "pulse": {
+      "requires": [
+        "healing_hands"
+      ],
+      "cost": 1,
+      "group": "pulse",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:pulse"
+    },
+    "mana_flow": {
+      "requires": [
+        "pulse"
+      ],
+      "cost": 1,
+      "group": "pulse",
+      "x": 2,
+      "y": 2,
       "attributes": {
-        "renatus:magic_power": 0.2,
-        "minecraft:generic.max_health": 2
+        "renatus:max_mana": 20,
+        "renatus:mana_regen": 0.3,
+        "renatus:mana_transfer_efficiency": 0.1
+      }
+    },
+    "pulse_tuning": {
+      "requires": [
+        "mana_flow"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:pulse_tuning"
+    },
+    "leak_stop": {
+      "requires": [
+        "pulse_tuning"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 4,
+      "y": 4
+    },
+    "pressure_point": {
+      "requires": [
+        "leak_stop"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:pressure_point"
+    },
+    "transfer_master": {
+      "requires": [
+        "pressure_point"
+      ],
+      "cost": 2,
+      "group": "pulse",
+      "x": 6,
+      "y": 6,
+      "attributes": {
+        "renatus:mana_transfer_efficiency": 0.2
+      }
+    },
+    "vessel_mending": {
+      "requires": [
+        "transfer_master"
+      ],
+      "cost": 3,
+      "group": "pulse",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:vessel_mending"
+    },
+    "invocation": {
+      "requires": [
+        "healing_hands"
+      ],
+      "cost": 1,
+      "group": "prayer",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:invocation"
+    },
+    "faith": {
+      "requires": [
+        "invocation"
+      ],
+      "cost": 1,
+      "group": "prayer",
+      "x": -2,
+      "y": 2,
+      "attributes": {
+        "renatus:max_mana": 10
       },
       "resistances": {
         "holy": 1
-      },
-      "x": 0,
-      "y": 3
+      }
+    },
+    "deathwatch": {
+      "requires": [
+        "faith"
+      ],
+      "cost": 2,
+      "group": "prayer",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:deathwatch"
+    },
+    "life_extension": {
+      "requires": [
+        "deathwatch"
+      ],
+      "cost": 2,
+      "group": "prayer",
+      "x": -4,
+      "y": 4
+    },
+    "soul_prayer": {
+      "requires": [
+        "life_extension"
+      ],
+      "cost": 2,
+      "group": "prayer",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:soul_prayer"
+    },
+    "deep_prayer": {
+      "requires": [
+        "soul_prayer"
+      ],
+      "cost": 2,
+      "group": "prayer",
+      "x": -6,
+      "y": 6
+    },
+    "recall": {
+      "requires": [
+        "deep_prayer"
+      ],
+      "cost": 3,
+      "group": "prayer",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:recall"
     }
   }
 }
