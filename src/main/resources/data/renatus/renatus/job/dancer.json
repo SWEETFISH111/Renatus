@@ -8,101 +8,294 @@
     {
       "action": "kill",
       "amount": 5
+    },
+    {
+      "action": "cast",
+      "amount": 3
     }
   ],
-  "nodes": {
-    "light_step": {
-      "cost": 1,
-      "attributes": {
-        "minecraft:generic.movement_speed": 0.01
-      },
-      "x": 0,
-      "y": 0
-    },
-    "grace": {
-      "requires": [
-        "light_step"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.attack_speed": 0.3
-      },
-      "x": -1,
-      "y": 1
-    },
-    "soft_landing": {
-      "requires": [
-        "light_step"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.safe_fall_distance": 2,
-        "minecraft:generic.jump_strength": 0.05
-      },
-      "resistances": {
-        "pain": 1
-      },
-      "x": 1,
-      "y": 1
-    },
-    "dodge": {
-      "requires": [
-        "grace"
-      ],
-      "cost": 2,
-      "skill": "renatus:dodge",
-      "x": -1,
-      "y": 2
-    },
-    "inspiring_dance": {
-      "requires": [
-        "grace"
-      ],
-      "cost": 2,
-      "skill": "renatus:inspiring_dance",
-      "x": -2,
-      "y": 2
-    },
-    "charm_dance": {
-      "requires": [
-        "soft_landing"
-      ],
-      "cost": 2,
-      "skill": "renatus:charm_dance",
-      "x": 1,
-      "y": 2
-    },
-    "whirling_step": {
-      "requires": [
-        "soft_landing"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.attack_speed": 0.2,
-        "minecraft:generic.movement_speed": 0.005
-      },
-      "x": 2,
-      "y": 2
-    },
-    "star_of_stage": {
-      "requires": [
-        "dodge",
-        "charm_dance"
-      ],
-      "cost": 3,
-      "attributes": {
-        "minecraft:generic.max_health": 2,
-        "renatus:max_mana": 10
-      },
-      "resistances": {
-        "spirit": 1
-      },
-      "x": 0,
-      "y": 3
-    }
-  },
   "body_type": {
     "axis": "renatus:physique",
     "side": "graceful"
+  },
+  "layout": "x",
+  "nodes": {
+    "clap": {
+      "cost": 1,
+      "skill": "renatus:clap",
+      "x": 0,
+      "y": 0
+    },
+    "light_dance": {
+      "requires": [
+        "clap"
+      ],
+      "cost": 1,
+      "group": "inspire",
+      "x": 1,
+      "y": -1,
+      "skill": "renatus:light_dance"
+    },
+    "bouncy_step": {
+      "requires": [
+        "light_dance"
+      ],
+      "cost": 1,
+      "group": "inspire",
+      "x": 2,
+      "y": -2
+    },
+    "hasten_dance": {
+      "requires": [
+        "bouncy_step"
+      ],
+      "cost": 2,
+      "group": "inspire",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:hasten_dance"
+    },
+    "dance_seam": {
+      "requires": [
+        "hasten_dance"
+      ],
+      "cost": 2,
+      "group": "inspire",
+      "x": 4,
+      "y": -4
+    },
+    "cycle_dance": {
+      "requires": [
+        "dance_seam"
+      ],
+      "cost": 2,
+      "group": "inspire",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:cycle_dance"
+    },
+    "elation": {
+      "requires": [
+        "cycle_dance"
+      ],
+      "cost": 2,
+      "group": "inspire",
+      "x": 6,
+      "y": -6
+    },
+    "grand_finale": {
+      "requires": [
+        "elation"
+      ],
+      "cost": 3,
+      "group": "inspire",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:grand_finale"
+    },
+    "celebration_dance": {
+      "requires": [
+        "clap"
+      ],
+      "cost": 1,
+      "group": "stage",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:celebration_dance"
+    },
+    "audience": {
+      "requires": [
+        "celebration_dance"
+      ],
+      "cost": 1,
+      "group": "stage",
+      "x": -2,
+      "y": -2
+    },
+    "applause": {
+      "requires": [
+        "audience"
+      ],
+      "cost": 2,
+      "group": "stage",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:applause"
+    },
+    "tip": {
+      "requires": [
+        "applause"
+      ],
+      "cost": 2,
+      "group": "stage",
+      "x": -4,
+      "y": -4
+    },
+    "group_dance": {
+      "requires": [
+        "tip"
+      ],
+      "cost": 2,
+      "group": "stage",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:group_dance"
+    },
+    "solo_stage": {
+      "requires": [
+        "group_dance"
+      ],
+      "cost": 2,
+      "group": "stage",
+      "x": -6,
+      "y": -6
+    },
+    "grand_stage": {
+      "requires": [
+        "solo_stage"
+      ],
+      "cost": 3,
+      "group": "stage",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:grand_stage"
+    },
+    "dance_step": {
+      "requires": [
+        "clap"
+      ],
+      "cost": 1,
+      "group": "blade",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:dance_step"
+    },
+    "supple": {
+      "requires": [
+        "dance_step"
+      ],
+      "cost": 1,
+      "group": "blade",
+      "x": 2,
+      "y": 2,
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.01
+      }
+    },
+    "spin_slash": {
+      "requires": [
+        "supple"
+      ],
+      "cost": 2,
+      "group": "blade",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:spin_slash"
+    },
+    "afterglow": {
+      "requires": [
+        "spin_slash"
+      ],
+      "cost": 2,
+      "group": "blade",
+      "x": 4,
+      "y": 4
+    },
+    "shadow_step": {
+      "requires": [
+        "afterglow"
+      ],
+      "cost": 2,
+      "group": "blade",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:shadow_step"
+    },
+    "heat_blade": {
+      "requires": [
+        "shadow_step"
+      ],
+      "cost": 2,
+      "group": "blade",
+      "x": 6,
+      "y": 6
+    },
+    "thousand_dance": {
+      "requires": [
+        "heat_blade"
+      ],
+      "cost": 3,
+      "group": "blade",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:thousand_dance"
+    },
+    "bewilder_dance": {
+      "requires": [
+        "clap"
+      ],
+      "cost": 1,
+      "group": "illusion",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:bewilder_dance"
+    },
+    "allure": {
+      "requires": [
+        "bewilder_dance"
+      ],
+      "cost": 1,
+      "group": "illusion",
+      "x": -2,
+      "y": 2
+    },
+    "entrance_dance": {
+      "requires": [
+        "allure"
+      ],
+      "cost": 2,
+      "group": "illusion",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:entrance_dance"
+    },
+    "shimmer": {
+      "requires": [
+        "entrance_dance"
+      ],
+      "cost": 2,
+      "group": "illusion",
+      "x": -4,
+      "y": 4
+    },
+    "dance_charm": {
+      "requires": [
+        "shimmer"
+      ],
+      "cost": 2,
+      "group": "illusion",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:dance_charm"
+    },
+    "lure": {
+      "requires": [
+        "dance_charm"
+      ],
+      "cost": 2,
+      "group": "illusion",
+      "x": -6,
+      "y": 6
+    },
+    "frenzy_dance": {
+      "requires": [
+        "lure"
+      ],
+      "cost": 3,
+      "group": "illusion",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:frenzy_dance"
+    }
   }
 }

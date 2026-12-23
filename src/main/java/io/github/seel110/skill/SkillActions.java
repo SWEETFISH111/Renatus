@@ -337,6 +337,23 @@ public final class SkillActions {
         startCooldown(player, skill);
     }
 
+    /** 再使用までの時間をまとめて縮める（踊り子の巡りの舞・大団円） */
+    public static void reduceCooldowns(ServerPlayer player, int ticks) {
+        Map<ResourceLocation, Long> map = COOLDOWNS.get(player.getUUID());
+        if (map == null || ticks <= 0) {
+            return;
+        }
+        long now = player.serverLevel().getGameTime();
+        for (var entry : map.entrySet()) {
+            long left = entry.getValue() - now;
+            if (left > 0) {
+                long next = Math.max(now, entry.getValue() - ticks);
+                entry.setValue(next);
+                PacketDistributor.sendToPlayer(player, new SkillCooldownPayload(entry.getKey(), (int) (next - now)));
+            }
+        }
+    }
+
     private static void startCooldown(ServerPlayer player, Skill skill) {
         int cooldown = skill.cooldown(player);
         if (cooldown > 0) {

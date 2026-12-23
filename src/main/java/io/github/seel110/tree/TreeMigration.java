@@ -31,8 +31,8 @@ import java.util.Set;
 public final class TreeMigration {
 
     private static final String VERSION_KEY = "tree_version";
-    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した、5：神官を✕字に作り直した、6：狩人を✕字に作り直した、7：騎士を✕字に作り直した */
-    private static final int VERSION = 7;
+    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した、5：神官を✕字に作り直した、6：狩人を✕字に作り直した、7：騎士を✕字に作り直した、8：踊り子を✕字に作り直した */
+    private static final int VERSION = 8;
 
     private record Old(int cost, String skill) {
     }
@@ -115,7 +115,16 @@ public final class TreeMigration {
             Map.entry("renatus:knight/bastion", new Old(2, "renatus:bastion")),
             Map.entry("renatus:knight/iron_will", new Old(2, null)),
             Map.entry("renatus:knight/charge", new Old(2, "renatus:charge")),
-            Map.entry("renatus:knight/unyielding", new Old(3, null)));
+            Map.entry("renatus:knight/unyielding", new Old(3, null)),
+            // 2026-12-23：踊り子を✕字のツリーに作り直した（前の仮のツリー）
+            Map.entry("renatus:dancer/light_step", new Old(1, null)),
+            Map.entry("renatus:dancer/grace", new Old(2, null)),
+            Map.entry("renatus:dancer/soft_landing", new Old(2, null)),
+            Map.entry("renatus:dancer/dodge", new Old(2, "renatus:dodge")),
+            Map.entry("renatus:dancer/inspiring_dance", new Old(2, "renatus:inspiring_dance")),
+            Map.entry("renatus:dancer/charm_dance", new Old(2, "renatus:charm_dance")),
+            Map.entry("renatus:dancer/whirling_step", new Old(2, null)),
+            Map.entry("renatus:dancer/star_of_stage", new Old(3, null)));
 
     private TreeMigration() {
     }
@@ -144,7 +153,8 @@ public final class TreeMigration {
                     || (version < 4 && jobId.equals(Perks.DOCTOR))
                     || (version < 5 && jobId.equals(Perks.PRIEST))
                     || (version < 6 && jobId.equals(Perks.HUNTER))
-                    || (version < 7 && jobId.equals(Perks.KNIGHT));
+                    || (version < 7 && jobId.equals(Perks.KNIGHT))
+                    || (version < 8 && jobId.equals(Perks.DANCER));
             for (String node : Set.copyOf(soul.learnedIn(jobId))) {
                 String key = jobId + "/" + node;
                 boolean gone = job.isEmpty() || job.get().node(node).isEmpty();
