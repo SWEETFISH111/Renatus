@@ -75,8 +75,15 @@ public class SkillTreeScreen extends Screen {
         return minecraft.player.getData(RenatusAttachments.PROFILE);
     }
 
+    /** 生産職の枠を見ているか（戦闘職と生産職を切り替えて見る） */
+    private static boolean craftView;
+
+    public static boolean isCraftView() {
+        return craftView;
+    }
+
     private Optional<ResourceLocation> jobId() {
-        return profile().soul().job();
+        return craftView ? profile().soul().craft() : profile().soul().job();
     }
 
     private Optional<Job> job() {
@@ -242,6 +249,12 @@ public class SkillTreeScreen extends Screen {
     protected void init() {
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("職業を変える"),
                 b -> minecraft.setScreen(new JobSelectScreen())).bounds(width - 90, 8, 80, 18).build());
+        // 戦闘職と生産職を切り替えて見る
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                Component.literal(craftView ? "生産職 ⇄" : "戦闘職 ⇄"), b -> {
+                    craftView = !craftView;
+                    rebuildWidgets();
+                }).bounds(width - 160, 8, 66, 18).build());
         // 拡大・縮小・真ん中に戻す
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("＋"),
                 b -> zoomAt((viewLeft() + viewRight()) / 2.0, (viewTop() + viewBottom()) / 2.0, zoom * 1.25f)).bounds(10, 8, 18, 18).build());
@@ -267,7 +280,8 @@ public class SkillTreeScreen extends Screen {
 
         Optional<Job> job = job();
         if (job.isEmpty()) {
-            graphics.drawCenteredString(font, Component.literal("職業を選んでいません"), width / 2, height / 2, 0xFFFFFF);
+            graphics.drawCenteredString(font, Component.literal(craftView
+                    ? "生産職を選んでいません（右上の「職業を変える」から選べます）" : "職業を選んでいません"), width / 2, height / 2, 0xFFFFFF);
             renderSkillBarEditor(graphics, mouseX, mouseY);
             return;
         }
@@ -650,14 +664,14 @@ public class SkillTreeScreen extends Screen {
             BodyType type = job.lockingType().orElseThrow();
             minecraft.setScreen(new ConfirmScreen(confirmed -> {
                 if (confirmed) {
-                    PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
+                    PacketDistributor.sendToServer(new LearnNodePayload(nodeId, jobId.toString()));
                 }
                 minecraft.setScreen(new SkillTreeScreen());
             }, Component.literal("肉体の型が定まります"),
                     Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
                             .append("」の型に定まります。\nこの人生では、反対側の上位職は眠ったままになり、選べなくなります（転生すると選び直せます）。\n習得しますか？")));
         } else {
-            PacketDistributor.sendToServer(new LearnNodePayload(nodeId));
+            PacketDistributor.sendToServer(new LearnNodePayload(nodeId, jobId.toString()));
         }
     }
 

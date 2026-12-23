@@ -277,6 +277,10 @@ public final class DoctorPerks {
 
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer gatherer && HerbTable.isHerb(new ItemStack(event.getState().getBlock().asItem()))) {
+            // 生産職：薬草を摘んだ
+            io.github.seel110.job.ProficiencyEvents.onGather(gatherer, event.getState());
+        }
         if (!(event.getPlayer() instanceof ServerPlayer player) || !has(player, "herb_care") || player.isCreative()) {
             return;
         }

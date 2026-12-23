@@ -88,7 +88,7 @@ public class SelectionScreen extends Screen {
     }
 
     private List<ResourceLocation> selectableJobs() {
-        return sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(Job::selectable).orElse(false)).toList();
+        return sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(job -> job.selectable() && !job.isProduction()).orElse(false)).toList();
     }
 
     @Override
@@ -240,6 +240,8 @@ public class SelectionScreen extends Screen {
             case CAST -> "魔法系スキルを発動する";
             case INFUSE -> "魔素を注ぐ（右クリック長押し）";
             case TREAT -> "治療を成功させる（自分でも他人でも）";
+            case CRAFT -> "品物を作る";
+            case GATHER -> "材料を採る";
         };
         StringBuilder sb = new StringBuilder();
         source.items().ifPresent(items -> sb.append(holderSetName(items)).append("で"));

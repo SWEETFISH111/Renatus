@@ -61,7 +61,7 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         if (needsJob) {
             if (payload.job().isEmpty()
                     || !player.registryAccess().registryOrThrow(RenatusRegistries.JOB).getOptional(payload.job().get())
-                    .map(job -> job.selectable()).orElse(false)) {
+                    .map(job -> job.selectable() && !job.isProduction()).orElse(false)) {
                 player.sendSystemMessage(Component.literal("[Renatus] 職業を選んでください"));
                 return;
             }

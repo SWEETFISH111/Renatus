@@ -2,12 +2,16 @@
   "proficiency_per_point": 100,
   "proficiency": [
     {
+      "action": "craft",
+      "amount": 3
+    },
+    {
       "action": "treat",
       "amount": 5
     },
     {
-      "action": "cast",
-      "amount": 2
+      "action": "gather",
+      "amount": 1
     }
   ],
   "nodes": {
@@ -495,5 +499,6 @@
       "requires": []
     }
   },
-  "layout": "leaf"
+  "layout": "leaf",
+  "category": "production"
 }

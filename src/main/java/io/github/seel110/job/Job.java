@@ -44,6 +44,7 @@ import java.util.Optional;
  * @param inherits            継承元の職業（上位職のとき）。複合職なら2つ以上
  * @param requirements        この職業になるための条件（上位職のとき）。設計メモ：上位職は上位の能力を前提に作られている
  * @param selectable          最初の選択画面で選べるか。上位職は false
+ * @param category            "combat"（戦闘職）か "production"（生産職）。生産職は戦闘職とは別の枠に入る
  * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）
  * @param bodyType            この職業が求める肉体の型（軸と側）。上位職のときだけ効く：
  *                            反対側の型に定まった肉体では眠る。基本の職業は誰でも気軽に試せるように、型と無関係
@@ -55,7 +56,8 @@ public record Job(int proficiencyPerPoint,
                   List<Requirement> requirements,
                   boolean selectable,
                   Optional<BodyType> bodyType,
-                  String layout) {
+                  String layout,
+                  String category) {
 
     public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("proficiency_per_point", 100).forGetter(Job::proficiencyPerPoint),
@@ -65,11 +67,17 @@ public record Job(int proficiencyPerPoint,
             Requirement.CODEC.listOf().optionalFieldOf("requirements", List.of()).forGetter(Job::requirements),
             Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable),
             BodyType.CODEC.optionalFieldOf("body_type").forGetter(Job::bodyType),
-            Codec.STRING.optionalFieldOf("layout", "tree").forGetter(Job::layout)
+            Codec.STRING.optionalFieldOf("layout", "tree").forGetter(Job::layout),
+            Codec.STRING.optionalFieldOf("category", "combat").forGetter(Job::category)
     ).apply(instance, Job::new));
 
     public Optional<JobNode> node(String id) {
         return Optional.ofNullable(nodes.get(id));
+    }
+
+    /** 生産職か（生産職の枠に入る） */
+    public boolean isProduction() {
+        return category.equals("production");
     }
 
     /** その分野（group）のマスを、いくつ習得しているか */

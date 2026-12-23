@@ -25,6 +25,8 @@ import java.util.Optional;
  * { "action": "infuse", "items": "#renatus:staves", "amount": 1 }          杖に魔素を1注ぐ（魔法を覚えた後は半分のペース）
  * { "action": "cast", "amount": 5 }                                       魔法系スキルを発動する
  * { "action": "treat", "amount": 5 }                                      治療が成功した（自分でも他人でも同じ）
+ * { "action": "craft", "items": ["renatus:medicine"], "amount": 3 }       生産職：品物を作った（items は作ったもの）
+ * { "action": "gather", "amount": 1 }                                     生産職：材料を採った（blocks は採ったもの）
  * </pre>
  *
  * items / entities / blocks は省略でき、省略したものは「何でもよい」として扱う。
@@ -59,7 +61,11 @@ public record ProficiencySource(Action action,
         /** 杖に魔素を注いだ（StaffItem。右クリック長押し） */
         INFUSE("infuse"),
         /** 治療が成功した（薬・包帯などの手当て・回復魔法。自分を治しても他人を治しても同じ） */
-        TREAT("treat");
+        TREAT("treat"),
+        /** 生産職：作業台で品物を作った（調合台で薬を作る、など）。items は作ったもの */
+        CRAFT("craft"),
+        /** 生産職：材料を採った（薬草を摘む、など）。blocks は採ったもの */
+        GATHER("gather");
 
         public static final Codec<Action> CODEC = StringRepresentable.fromEnum(Action::values);
 

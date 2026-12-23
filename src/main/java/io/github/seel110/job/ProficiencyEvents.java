@@ -85,6 +85,16 @@ public final class ProficiencyEvents {
     }
 
     /** 治療が成功した（Treatments から呼ばれる）。自分を治しても他人を治しても同じ（ちびちゃんの決定） */
+    /** 生産職：品物を作った */
+    public static void onCraft(ServerPlayer player, ItemStack made) {
+        gain(player, ProficiencySource.Action.CRAFT, source -> source.items().map(set -> set.contains(made.getItemHolder())).orElse(true));
+    }
+
+    /** 生産職：材料を採った */
+    public static void onGather(ServerPlayer player, net.minecraft.world.level.block.state.BlockState state) {
+        gain(player, ProficiencySource.Action.GATHER, source -> source.blocks().map(set -> set.contains(state.getBlockHolder())).orElse(true));
+    }
+
     public static void onTreat(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         gain(player, ProficiencySource.Action.TREAT, source -> source.matches(held, Optional.empty()));
@@ -111,8 +121,8 @@ public final class ProficiencyEvents {
      * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しはしない（熟練度ではステータスは変わらないため）。
      */
     private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches) {
-        Optional<ResourceLocation> currentId = Profiles.get(player).soul().job();
-        if (currentId.isEmpty()) {
+        SoulData before = Profiles.get(player).soul();
+        if (before.job().isEmpty() && before.craft().isEmpty()) {
             return;
         }
         var registry = player.registryAccess().registry(RenatusRegistries.JOB);
@@ -122,10 +132,12 @@ public final class ProficiencyEvents {
 
         SoulData soul = Profiles.get(player).soul();
         int gainedPoints = 0;
+        ResourceLocation gainedJob = null;
         for (var entry : registry.get().entrySet()) {
             ResourceLocation jobId = entry.getKey().location();
             Job job = entry.getValue();
-            boolean current = jobId.equals(currentId.get());
+            // 戦闘職・生産職のどちらかの枠に入っていれば「今の職業」として満額
+            boolean current = soul.isActive(jobId);
             if (!current && !io.github.seel110.condition.Requirement.testAll(job.requirements(), player)) {
                 continue;
             }
@@ -158,6 +170,7 @@ public final class ProficiencyEvents {
                 soul = soul.withSkillPoints(jobId, soul.skillPointsIn(jobId) + newPoints);
                 if (current) {
                     gainedPoints += newPoints;
+                    gainedJob = jobId;
                 } else {
                     player.displayClientMessage(Component.literal("（").append(Component.translatable(
                             "job." + jobId.getNamespace() + "." + jobId.getPath())).append(" のスキルポイントを " + newPoints + " 獲得）"), true);
@@ -169,9 +182,9 @@ public final class ProficiencyEvents {
         // スキルツリー画面の熟練度表示のため、毎回送る（データは小さいので負荷は軽い）
         Profiles.sync(player);
 
-        if (gainedPoints > 0) {
-            player.displayClientMessage(Component.literal("スキルポイントを " + gainedPoints + " 獲得しました（所持："
-                    + soul.skillPointsIn(currentId.get()) + "）"), true);
+        if (gainedPoints > 0 && gainedJob != null) {
+            player.displayClientMessage(Component.translatable("job." + gainedJob.getNamespace() + "." + gainedJob.getPath())
+                    .append(" のスキルポイントを " + gainedPoints + " 獲得しました（所持：" + soul.skillPointsIn(gainedJob) + "）"), true);
         }
     }
 }

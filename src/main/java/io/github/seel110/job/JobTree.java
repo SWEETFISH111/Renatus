@@ -43,12 +43,28 @@ public final class JobTree {
         return entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId.get()));
     }
 
-    /** そのノードを今習得できるか（ポイント以外の条件も含めて判定） */
+    /** 生産職の枠の職業 */
+    public static Optional<Job> currentCraft(LivingEntity entity) {
+        Optional<ResourceLocation> jobId = Profiles.get(entity).soul().craft();
+        if (jobId.isEmpty()) {
+            return Optional.empty();
+        }
+        return entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId.get()));
+    }
+
+    /** そのノードを今習得できるか（戦闘職の枠の職業） */
     public static LearnResult check(LivingEntity entity, String nodeId) {
+        return check(entity, Profiles.get(entity).soul().job(), nodeId);
+    }
+
+    /** そのノードを今習得できるか（ポイント以外の条件も含めて判定）。職業は戦闘職か生産職の枠に入っているもの */
+    public static LearnResult check(LivingEntity entity, Optional<ResourceLocation> jobId, String nodeId) {
         PlayerProfile profile = Profiles.get(entity);
-        Optional<ResourceLocation> jobId = profile.soul().job();
-        Optional<Job> job = currentJob(entity);
-        if (jobId.isEmpty() || job.isEmpty()) {
+        if (jobId.isEmpty() || !profile.soul().isActive(jobId.get())) {
+            return LearnResult.NO_JOB;
+        }
+        Optional<Job> job = entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId.get()));
+        if (job.isEmpty()) {
             return LearnResult.NO_JOB;
         }
         Optional<JobNode> node = job.get().node(nodeId);
@@ -73,12 +89,17 @@ public final class JobTree {
 
     /** ノードを習得する。ポイントを消費し、ステータスを付け直し、スキルがあれば覚える */
     public static LearnResult learn(LivingEntity entity, String nodeId) {
-        LearnResult result = check(entity, nodeId);
+        return learn(entity, Profiles.get(entity).soul().job(), nodeId);
+    }
+
+    /** 職業を指定してノードを習得する（戦闘職か生産職の枠に入っている職業） */
+    public static LearnResult learn(LivingEntity entity, Optional<ResourceLocation> jobOpt, String nodeId) {
+        LearnResult result = check(entity, jobOpt, nodeId);
         if (result != LearnResult.SUCCESS) {
             return result;
         }
-        ResourceLocation jobId = Profiles.get(entity).soul().job().orElseThrow();
-        JobNode node = currentJob(entity).orElseThrow().node(nodeId).orElseThrow();
+        ResourceLocation jobId = jobOpt.orElseThrow();
+        JobNode node = entity.registryAccess().registry(RenatusRegistries.JOB).orElseThrow().get(jobId).node(nodeId).orElseThrow();
         // 対立する系統の職業なら、技能を1つ習得した瞬間にこの肉体の型が決まる
         PathLocks.lock(entity, jobId);
 
@@ -102,7 +123,7 @@ public final class JobTree {
     /** その職業に変えられるか（存在する・今の職業と違う・条件を満たしている） */
     public static boolean canChangeTo(LivingEntity entity, ResourceLocation jobId) {
         Optional<Job> job = entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId));
-        if (job.isEmpty() || Profiles.get(entity).soul().job().map(jobId::equals).orElse(false)) {
+        if (job.isEmpty() || Profiles.get(entity).soul().isActive(jobId)) {
             return false;
         }
         if (PathLocks.isBlocked(entity, jobId)) {
@@ -116,7 +137,10 @@ public final class JobTree {
         if (!canChangeTo(entity, jobId)) {
             return false;
         }
-        Profiles.update(entity, p -> p.withSoul(p.soul().withJob(jobId)));
+        boolean production = entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId))
+                .map(Job::isProduction).orElse(false);
+        // 生産職は生産職の枠に、それ以外は戦闘職の枠に入る
+        Profiles.update(entity, p -> p.withSoul(production ? p.soul().withCraft(jobId) : p.soul().withJob(jobId)));
         // 前の人生で技能を習得済みの職業なら、その職業になった瞬間に型が決まる
         if (!Profiles.get(entity).soul().learnedIn(jobId).isEmpty()) {
             PathLocks.lock(entity, jobId);

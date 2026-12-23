@@ -40,7 +40,7 @@ public class JobSelectScreen extends Screen {
     private int scroll;
 
     public JobSelectScreen() {
-        super(Component.literal("職業を変える"));
+        super(Component.literal(SkillTreeScreen.isCraftView() ? "生産職を変える" : "職業を変える"));
     }
 
     private Optional<Registry<Job>> jobs() {
@@ -53,13 +53,17 @@ public class JobSelectScreen extends Screen {
         ids.removeIf(id -> jobs().flatMap(r -> r.getOptional(id))
                 .map(job -> !io.github.seel110.job.JobDiscovery.isVisible(minecraft.player, id, job)
                         && !io.github.seel110.job.JobDiscovery.isHinted(minecraft.player, id, job)).orElse(true));
+        // 戦闘職の枠なら戦闘職、生産職の枠なら生産職だけ
+        boolean craft = SkillTreeScreen.isCraftView();
+        ids.removeIf(id -> jobs().flatMap(r -> r.getOptional(id)).map(job -> job.isProduction() != craft).orElse(true));
         ids.sort(Comparator.comparing((ResourceLocation id) -> jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false))
                 .thenComparing(ResourceLocation::toString));
         return ids;
     }
 
     private Optional<ResourceLocation> currentJob() {
-        return minecraft.player.getData(RenatusAttachments.PROFILE).soul().job();
+        var soul = minecraft.player.getData(RenatusAttachments.PROFILE).soul();
+        return SkillTreeScreen.isCraftView() ? soul.craft() : soul.job();
     }
 
     /** まだ見つけていない上位職（「？？？」として出しているもの） */

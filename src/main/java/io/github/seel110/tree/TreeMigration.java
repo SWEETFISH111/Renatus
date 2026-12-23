@@ -123,6 +123,15 @@ public final class TreeMigration {
                 profile = profile.withoutSkill(id);
             }
         }
+        // 生産職（医師など）を戦闘職の枠に入れていたら、生産職の枠へ移す
+        Optional<ResourceLocation> combat = profile.soul().job();
+        if (combat.isPresent() && registry.get().getOptional(combat.get()).map(Job::isProduction).orElse(false)) {
+            ResourceLocation moved = combat.get();
+            profile = profile.withSoul(profile.soul().withoutJob().withCraft(moved));
+            player.sendSystemMessage(Component.translatable("job." + moved.getNamespace() + "." + moved.getPath())
+                    .append("は生産職になりました。生産職の枠に移しました。戦闘職は、Kキーの画面の「職業を変える」から選び直してください")
+                    .withStyle(ChatFormatting.GOLD));
+        }
         PlayerProfile result = profile;
         Profiles.update(player, p -> result);
         if (refunded > 0) {
