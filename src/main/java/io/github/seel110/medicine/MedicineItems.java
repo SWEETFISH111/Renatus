@@ -61,6 +61,10 @@ public final class MedicineItems {
     /** 骨の針と糸：縫合の道具（医師の技能「縫合」で深い切り傷を縫う。回路縫合で魔漏症も） */
     public static final DeferredItem<TreatmentToolItem> BONE_NEEDLE = Renatus.ITEMS.register("bone_needle",
             () -> new TreatmentToolItem("suture", new Item.Properties().stacksTo(16)));
+    /** 霊草：魔素を帯びた珍しい薬草（医師の「珍草の目」「薬草園」）。性質が強く出る */
+    public static final DeferredItem<Item> SPIRIT_HERB = Renatus.ITEMS.registerSimpleItem("spirit_herb", new Item.Properties());
+    /** 毒の素：毒を持つ生き物から採れる（医師の「毒の抽出」「毒草の栽培」）。どのワールドでも強い毒 */
+    public static final DeferredItem<Item> VENOM = Renatus.ITEMS.registerSimpleItem("venom", new Item.Properties());
     /** 聖水：医師の「聖別」で水の入った瓶から作る。溶かすものに使うと、薬が少し強くなる */
     public static final DeferredItem<Item> HOLY_WATER = Renatus.ITEMS.registerSimpleItem("holy_water", new Item.Properties().stacksTo(16));
     /** 聖油：医師の「聖油」で聖水と薬草から作る */
@@ -80,7 +84,7 @@ public final class MedicineItems {
             RECIPE_SERIALIZERS.register("mortar_mixing", () -> new SimpleCraftingRecipeSerializer<>(MortarMixingRecipe::new));
 
     public static List<DeferredItem<? extends Item>> all() {
-        return List.of(MORTAR, MEDICINE_TABLE_ITEM, BANDAGE, SPLINT, POULTICE, BONE_NEEDLE, DIAGNOSIS_LENS, SPIRITS, HOLY_WATER, HOLY_OIL,
+        return List.of(MORTAR, MEDICINE_TABLE_ITEM, BANDAGE, SPLINT, POULTICE, BONE_NEEDLE, DIAGNOSIS_LENS, SPIRITS, HOLY_WATER, HOLY_OIL, SPIRIT_HERB, VENOM,
                 MEDICINE_DRINK, OINTMENT, STRONG_MEDICINE);
     }
 

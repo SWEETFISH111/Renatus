@@ -133,14 +133,32 @@ public class MedicineTableMenu extends AbstractContainerMenu {
         if (io.github.seel110.tree.Perks.doctor(player, "secret_formula")) {
             flags.add("secret");
         }
-        if (io.github.seel110.tree.Perks.doctor(player, "mystic_rite") && DoctorPerks.inRitualSite(player)) {
+        // 匙加減：強く作りすぎた薬の毒性が出にくい
+        if (io.github.seel110.tree.Perks.doctor(player, "measure")) {
             flags.add("rite");
+        }
+        // 丸薬：効き目が長く続く
+        if (io.github.seel110.tree.Perks.doctor(player, "pills")) {
+            flags.add("pill");
+        }
+        // 薬師の銘：名前が入り、少し強くなる
+        if (io.github.seel110.tree.Perks.doctor(player, "healer_seal")) {
+            flags.add("sealed");
+        }
+        // 血清：毒から、その毒に効く薬を作れる
+        if (io.github.seel110.tree.Perks.doctor(player, "serum")) {
+            for (int i = 0; i < HERB_SLOTS; i++) {
+                if (inputs.getItem(i).is(MedicineItems.VENOM.get())) {
+                    flags.add("serum");
+                    break;
+                }
+            }
         }
         if (inputs.getItem(SOLVENT_SLOT).is(MedicineItems.HOLY_WATER.get())) {
             flags.add("holy");
         }
         for (int i = 0; i < HERB_SLOTS; i++) {
-            if (DoctorPerks.isCultivated(inputs.getItem(i))) {
+            if (DoctorPerks.isCultivated(inputs.getItem(i)) || inputs.getItem(i).is(MedicineItems.SPIRIT_HERB.get())) {
                 flags.add("cultivated");
                 break;
             }
@@ -168,6 +186,11 @@ public class MedicineTableMenu extends AbstractContainerMenu {
                 });
                 output.set(MedicineItems.MEDICINE.get(), new MedicineData(List.copyOf(herbs), MedicineData.Method.TABLE, boiled(level, pos),
                         flags(level, pos)));
+                if (flags(level, pos).contains("sealed")) {
+                    output.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(java.util.List.of(
+                            net.minecraft.network.chat.Component.literal(player.getGameProfile().getName() + " の調合")
+                                    .withStyle(net.minecraft.ChatFormatting.GOLD))));
+                }
                 // 処方：1回の調合で薬が2つできる
                 if (io.github.seel110.tree.Perks.doctor(player, "prescription")) {
                     output.setCount(2);

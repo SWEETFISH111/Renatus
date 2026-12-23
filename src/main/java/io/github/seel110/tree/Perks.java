@@ -15,6 +15,9 @@ public final class Perks {
     public static final ResourceLocation SWORDSMAN = id("swordsman");
     public static final ResourceLocation MAGE = id("mage");
     public static final ResourceLocation DOCTOR = id("doctor");
+    /** 神官（IDは前の仮の職業の cleric のまま） */
+    public static final ResourceLocation PRIEST = id("cleric");
+    public static final ResourceLocation CURSER = id("curser");
 
     private Perks() {
     }
@@ -40,5 +43,13 @@ public final class Perks {
 
     public static boolean doctor(Entity entity, String node) {
         return has(entity, DOCTOR, node);
+    }
+
+    public static boolean priest(Entity entity, String node) {
+        return has(entity, PRIEST, node);
+    }
+
+    public static boolean curser(Entity entity, String node) {
+        return has(entity, CURSER, node);
     }
 }

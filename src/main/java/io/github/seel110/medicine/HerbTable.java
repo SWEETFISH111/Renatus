@@ -144,6 +144,17 @@ public final class HerbTable {
         if (id.equals(LILY)) {
             props.put(MedProperty.TOXIC, 3);
         }
+        // 毒の素：どのワールドでも強い毒だけ
+        if (id.equals(ResourceLocation.fromNamespaceAndPath("renatus", "venom"))) {
+            props.clear();
+            props.put(MedProperty.TOXIC, 3);
+        }
+        // 霊草：魔素を帯びて、どの性質も強く出る（毒にはならない）
+        if (id.equals(ResourceLocation.fromNamespaceAndPath("renatus", "spirit_herb"))) {
+            props.remove(MedProperty.TOXIC);
+            props.replaceAll((p, v) -> 3);
+            props.putIfAbsent(MedProperty.MANA_CALM, 2);
+        }
         return HerbProfile.of(props, axes);
     }
 

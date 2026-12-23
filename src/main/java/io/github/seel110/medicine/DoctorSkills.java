@@ -495,4 +495,45 @@ public final class DoctorSkills {
     static boolean hasThreshold(LivingEntity entity) {
         return Perks.doctor(entity, "threshold");
     }
+    // =====================================================================
+    // 医師（生産職）：薬草学
+    // =====================================================================
+
+    /** 薬草の気配：しばらくのあいだ、周りの薬草が淡く光って見える（自分にだけ）。魔素を帯びた薬草も探しやすい */
+    public static final Skill HERB_SENSE = Skills.registerSkill(new Skill(Skills.id("herb_sense"), 6, 600, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ServerLevel level = player.serverLevel();
+            java.util.List<net.minecraft.core.BlockPos> found = new java.util.ArrayList<>();
+            net.minecraft.core.BlockPos center = player.blockPosition();
+            for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-16, -6, -16), center.offset(16, 6, 16))) {
+                var state = level.getBlockState(pos);
+                if (!state.isAir() && HerbTable.isHerb(new ItemStack(state.getBlock().asItem()))) {
+                    found.add(pos.immutable());
+                    if (found.size() >= 200) {
+                        break;
+                    }
+                }
+            }
+            if (found.isEmpty()) {
+                player.displayClientMessage(Component.literal("近くに薬草の気配はない"), true);
+                return true;
+            }
+            int[] age = {0};
+            Scheduler.every(() -> {
+                if (!player.isAlive() || player.level() != level || age[0]++ > 600) {
+                    return false;
+                }
+                if (age[0] % 10 == 0) {
+                    for (net.minecraft.core.BlockPos pos : found) {
+                        level.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, true, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
+                                1, 0.15, 0.15, 0.15, 0);
+                    }
+                }
+                return true;
+            });
+            player.displayClientMessage(Component.literal("薬草の気配を " + found.size() + " か所に感じる").withStyle(ChatFormatting.GREEN), true);
+            return true;
+        }
+    });
 }

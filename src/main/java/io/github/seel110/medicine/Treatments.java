@@ -115,7 +115,7 @@ public final class Treatments {
         }
         // 増強の性質
         if (form != MedicineForm.OINTMENT && Enhancement.apply(patient, effect, form,
-                io.github.seel110.tree.Perks.doctor(treater, "dosage_eye") ? 0.5 : 1.0)) {
+                io.github.seel110.tree.Perks.doctor(treater, "dosage_eye") ? 0.5 : 1.0, data.has("pill") ? 1.5 : 1.0)) {
             anyEffect = true;
         }
         if (!anyEffect) {
@@ -125,7 +125,19 @@ public final class Treatments {
         if (effect.toxicity() >= 2) {
             Ailments.inflict(patient, Ailments.DRUG_POISONING, Math.min(MedicineEffect.WALL, effect.toxicity() - 1));
         }
-        // 秘薬の儀で作った薬は、副作用（二日酔い）が出ない
+        // 血清：毒の不調を治し、しばらくその毒にかからない
+        if (data.has("serum")) {
+            for (ResourceLocation id : java.util.List.copyOf(Ailments.of(patient).keySet())) {
+                if (Ailments.definition(patient, id).flatMap(Ailment::resistance)
+                        .map(r -> r == io.github.seel110.resistance.ResistanceType.POISON).orElse(false)) {
+                    Ailments.cure(patient, id);
+                }
+            }
+            for (ResourceLocation id : java.util.List.of(Poisons.TOXIN, ResourceLocation.fromNamespaceAndPath("renatus", "food_poisoning"))) {
+                DoctorPerks.immunize(patient, id, 12000);
+            }
+        }
+        // 匙加減で作った薬は、副作用（二日酔い）が出ない
         if (form == MedicineForm.STRONG && !data.has("rite") && patient.getRandom().nextFloat() < 0.3f) {
             Ailments.inflict(patient, Ailments.HANGOVER);
         }

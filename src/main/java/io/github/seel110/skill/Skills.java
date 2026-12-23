@@ -215,6 +215,18 @@ public final class Skills {
     public static final Skill APPRAISE = register(new Skill(id("appraise"), 8, 20, false) {
         @Override
         public boolean activate(ServerPlayer player) {
+            // 見立て：毒を仕込まれた食べ物・飲み物も見抜ける
+            for (net.minecraft.world.item.ItemStack held : new net.minecraft.world.item.ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+                if (!held.isEmpty() && !io.github.seel110.medicine.HerbTable.isHerb(held)
+                        && (held.has(net.minecraft.core.component.DataComponents.FOOD) || held.is(net.minecraft.world.item.Items.POTION)
+                        || held.getItem() instanceof io.github.seel110.medicine.MedicineItem)) {
+                    int laced = io.github.seel110.medicine.DoctorPerks.lacedStrength(held);
+                    player.sendSystemMessage(Component.literal("《見立て：").append(held.getHoverName())
+                            .append(laced > 0 ? "に毒が仕込まれている（強さ" + laced + "）》" : "に怪しいところはない》")
+                            .withStyle(laced > 0 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.AQUA));
+                    return true;
+                }
+            }
             net.minecraft.world.item.ItemStack herb = player.getOffhandItem();
             if (!io.github.seel110.medicine.HerbTable.isHerb(herb)) {
                 herb = player.getMainHandItem();

@@ -70,12 +70,13 @@ public final class Poisons {
     public static boolean coat(Player player, ItemStack weapon, MedicineData data) {
         MedicineEffect effect = MedicineEffect.evaluate(player.level(), data, MedicineForm.OINTMENT, 0);
         // 毒の知識：刃に塗った毒が強くなる
-        int strength = Math.min(MedicineEffect.WALL, effect.toxicity());
+        // 刃の毒で強く・長く、秘毒で壁4まで（医師）
+        int strength = DoctorPerks.poisonStrength(player, effect);
         if (strength <= 0) {
             player.displayClientMessage(Component.literal("この軟膏に毒はない"), true);
             return false;
         }
-        weapon.set(POISON_COAT.get(), new Coat(strength, HITS));
+        weapon.set(POISON_COAT.get(), new Coat(strength, io.github.seel110.tree.Perks.doctor(player, "blade_poison") ? HITS + 4 : HITS));
         player.level().playSound(null, player.blockPosition(), SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 1f, 0.8f);
         player.displayClientMessage(Component.literal("刃に毒を塗った").withStyle(ChatFormatting.DARK_GREEN), true);
         return true;

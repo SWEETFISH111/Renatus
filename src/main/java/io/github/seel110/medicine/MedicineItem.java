@@ -61,6 +61,16 @@ public class MedicineItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // しゃがんで毒のある薬：遅効毒を仕込む・毒瓶を投げる（医師）。刃に塗るのは軟膏で、下の処理
+        if (player.isShiftKeyDown() && !Poisons.isWeapon(player.getOffhandItem())) {
+            if (level.isClientSide()) {
+                if (io.github.seel110.tree.Perks.doctor(player, "delayed_poison") || io.github.seel110.tree.Perks.doctor(player, "poison_flask")) {
+                    return InteractionResultHolder.success(stack);
+                }
+            } else if (player instanceof net.minecraft.server.level.ServerPlayer server && DoctorPerks.poisonUse(server, stack, data(stack))) {
+                return InteractionResultHolder.success(stack);
+            }
+        }
         if (drinkable()) {
             return ItemUtils.startUsingInstantly(level, player, hand);
         }

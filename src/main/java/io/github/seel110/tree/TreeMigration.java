@@ -31,8 +31,8 @@ import java.util.Set;
 public final class TreeMigration {
 
     private static final String VERSION_KEY = "tree_version";
-    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した */
-    private static final int VERSION = 3;
+    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した */
+    private static final int VERSION = 4;
 
     private record Old(int cost, String skill) {
     }
@@ -66,6 +66,29 @@ public final class TreeMigration {
             Map.entry("renatus:doctor/mana_flow", new Old(1, null)),
             Map.entry("renatus:doctor/soothing_hands", new Old(2, "renatus:heal")),
             Map.entry("renatus:doctor/calm_mind", new Old(2, null)),
+            Map.entry("renatus:doctor/herb_care", new Old(2, null)),
+            Map.entry("renatus:doctor/prayer_hands", new Old(1, "renatus:heal")),
+            Map.entry("renatus:doctor/consecrate", new Old(1, "renatus:consecrate")),
+            Map.entry("renatus:doctor/invocation", new Old(2, "renatus:invocation")),
+            Map.entry("renatus:doctor/faith", new Old(2, null)),
+            Map.entry("renatus:doctor/deathwatch", new Old(2, "renatus:deathwatch")),
+            Map.entry("renatus:doctor/ritual_site", new Old(2, null)),
+            Map.entry("renatus:doctor/soul_prayer", new Old(3, "renatus:soul_prayer")),
+            Map.entry("renatus:doctor/pulse_reading", new Old(1, "renatus:pulse")),
+            Map.entry("renatus:doctor/pulse_tuning", new Old(2, "renatus:pulse_tuning")),
+            Map.entry("renatus:doctor/leak_stop", new Old(2, "renatus:leak_stop")),
+            Map.entry("renatus:doctor/transfer_master", new Old(2, null)),
+            Map.entry("renatus:doctor/vessel_mending", new Old(3, "renatus:vessel_mending")),
+            Map.entry("renatus:doctor/pressure_point", new Old(2, "renatus:pressure_point")),
+            Map.entry("renatus:doctor/breath_prayer", new Old(2, null)),
+            Map.entry("renatus:doctor/spirit_sight", new Old(2, "renatus:spirit_sight")),
+            Map.entry("renatus:doctor/holy_oil", new Old(2, "renatus:anoint")),
+            Map.entry("renatus:doctor/mystic_rite", new Old(2, null)),
+            Map.entry("renatus:doctor/full_treatment", new Old(3, "renatus:full_treatment")),
+            Map.entry("renatus:doctor/life_extension", new Old(3, "renatus:life_extension")),
+            Map.entry("renatus:doctor/constitution", new Old(3, null)),
+            Map.entry("renatus:doctor/plague_ward", new Old(3, "renatus:plague_ward")),
+            Map.entry("renatus:doctor/threshold", new Old(4, null)),
             // 2026-12-23：毒は呪詛師のものに。医師の「毒の知識」は「解毒の知識」に
             Map.entry("renatus:doctor/poison_lore", new Old(2, null)));
 
@@ -93,7 +116,7 @@ public final class TreeMigration {
         for (ResourceLocation jobId : Set.copyOf(soul.learned().keySet())) {
             Optional<Job> job = registry.get().getOptional(jobId);
             boolean rebuilt = (version < 2 && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE)))
-                    || (version < 3 && jobId.equals(Perks.DOCTOR));
+                    || (version < 4 && jobId.equals(Perks.DOCTOR));
             for (String node : Set.copyOf(soul.learnedIn(jobId))) {
                 String key = jobId + "/" + node;
                 boolean gone = job.isEmpty() || job.get().node(node).isEmpty();

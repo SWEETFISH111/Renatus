@@ -46,6 +46,11 @@ public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, 
         if (data.has("holy") || data.has("cultivated")) {
             bonus += 1;
         }
+        if (data.has("sealed")) {
+            bonus += 1;
+        }
+        // 血清：毒の素から作っても、毒にならない
+        boolean serum = data.has("serum");
         int boost = (form == MedicineForm.STRONG ? 1 : 0) + (data.boiled() ? 1 : 0);
         int toxicity = raw.getOrDefault(MedProperty.TOXIC, 0) + (data.boiled() ? 1 : 0);
         raw.remove(MedProperty.TOXIC);
@@ -68,6 +73,9 @@ public record MedicineEffect(Map<MedProperty, Integer> properties, Map<Element, 
         }
         if (data.has("rite")) {
             toxicity = Math.max(0, toxicity - 1);
+        }
+        if (serum) {
+            toxicity = 0;
         }
         return new MedicineEffect(props, cappedAxes, toxicity, wall);
     }

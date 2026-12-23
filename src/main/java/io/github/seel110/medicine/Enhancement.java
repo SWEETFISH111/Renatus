@@ -87,11 +87,14 @@ public final class Enhancement {
 
     /** 薬の増強の性質を効かせる。何か効いたら true */
     public static boolean apply(LivingEntity patient, MedicineEffect effect, MedicineForm form) {
-        return apply(patient, effect, form, 1.0);
+        return apply(patient, effect, form, 1.0, 1.0);
     }
 
-    /** burdenScale：負担の溜まり方の倍率（医師の「加減の目」で半分） */
-    public static boolean apply(LivingEntity patient, MedicineEffect effect, MedicineForm form, double burdenScale) {
+    /**
+     * burdenScale：負担の溜まり方の倍率（医師の「加減の目」で半分）
+     * durationScale：効き目の長さの倍率（医師の「丸薬」で1.5倍）
+     */
+    public static boolean apply(LivingEntity patient, MedicineEffect effect, MedicineForm form, double burdenScale, double durationScale) {
         double added = 0;
         boolean any = false;
         for (Map.Entry<MedProperty, Integer> entry : effect.properties().entrySet()) {
@@ -101,7 +104,7 @@ public final class Enhancement {
                 continue;
             }
             any = true;
-            patient.addEffect(new MobEffectInstance(mob, 20 * (60 + 30 * strength), strength - 1));
+            patient.addEffect(new MobEffectInstance(mob, (int) (20 * (60 + 30 * strength) * durationScale), strength - 1));
             added += (1 << strength) - 1;
         }
         if (!any) {
