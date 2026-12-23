@@ -65,7 +65,9 @@ public final class TreeMigration {
             Map.entry("renatus:doctor/steady_hands", new Old(2, null)),
             Map.entry("renatus:doctor/mana_flow", new Old(1, null)),
             Map.entry("renatus:doctor/soothing_hands", new Old(2, "renatus:heal")),
-            Map.entry("renatus:doctor/calm_mind", new Old(2, null)));
+            Map.entry("renatus:doctor/calm_mind", new Old(2, null)),
+            // 2026-12-23：毒は呪詛師のものに。医師の「毒の知識」は「解毒の知識」に
+            Map.entry("renatus:doctor/poison_lore", new Old(2, null)));
 
     private TreeMigration() {
     }

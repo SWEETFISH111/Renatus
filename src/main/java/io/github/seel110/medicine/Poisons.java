@@ -70,8 +70,7 @@ public final class Poisons {
     public static boolean coat(Player player, ItemStack weapon, MedicineData data) {
         MedicineEffect effect = MedicineEffect.evaluate(player.level(), data, MedicineForm.OINTMENT, 0);
         // 毒の知識：刃に塗った毒が強くなる
-        int strength = effect.toxicity() <= 0 ? 0
-                : Math.min(MedicineEffect.WALL, effect.toxicity() + (io.github.seel110.tree.Perks.doctor(player, "poison_lore") ? 1 : 0));
+        int strength = Math.min(MedicineEffect.WALL, effect.toxicity());
         if (strength <= 0) {
             player.displayClientMessage(Component.literal("この軟膏に毒はない"), true);
             return false;

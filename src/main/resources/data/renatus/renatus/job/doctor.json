@@ -15,7 +15,8 @@
       "cost": 1,
       "skill": "renatus:examine",
       "x": 0,
-      "y": 0
+      "y": 0,
+      "requires": []
     },
     "herbal_lore": {
       "requires": [
@@ -48,7 +49,7 @@
       "x": -3,
       "y": -2.3
     },
-    "poison_lore": {
+    "antidote_lore": {
       "requires": [
         "prescription"
       ],
@@ -62,7 +63,7 @@
     },
     "dosage_eye": {
       "requires": [
-        "poison_lore"
+        "antidote_lore"
       ],
       "cost": 2,
       "group": "pharmacy",
@@ -322,7 +323,8 @@
         "compounding",
         "bone_setting"
       ],
-      "kind": "stat"
+      "kind": "stat",
+      "requires": []
     },
     "disinfection": {
       "cost": 2,
@@ -336,7 +338,8 @@
         "compounding",
         "bone_setting"
       ],
-      "kind": "stat"
+      "kind": "stat",
+      "requires": []
     },
     "circuit_suture": {
       "cost": 2,
@@ -350,7 +353,8 @@
         "steady_hands",
         "mana_flow"
       ],
-      "kind": "stat"
+      "kind": "stat",
+      "requires": []
     },
     "pressure_point": {
       "cost": 2,
@@ -365,7 +369,8 @@
         "mana_flow"
       ],
       "kind": "skill",
-      "skill": "renatus:pressure_point"
+      "skill": "renatus:pressure_point",
+      "requires": []
     },
     "breath_prayer": {
       "cost": 2,
@@ -379,7 +384,8 @@
         "mana_flow",
         "invocation"
       ],
-      "kind": "stat"
+      "kind": "stat",
+      "requires": []
     },
     "spirit_sight": {
       "cost": 2,
@@ -394,7 +400,8 @@
         "consecrate"
       ],
       "kind": "skill",
-      "skill": "renatus:spirit_sight"
+      "skill": "renatus:spirit_sight",
+      "requires": []
     },
     "holy_oil": {
       "cost": 2,
@@ -409,7 +416,8 @@
         "secret_formula"
       ],
       "kind": "skill",
-      "skill": "renatus:anoint"
+      "skill": "renatus:anoint",
+      "requires": []
     },
     "mystic_rite": {
       "cost": 2,
@@ -421,9 +429,10 @@
       },
       "links": [
         "consecrate",
-        "poison_lore"
+        "antidote_lore"
       ],
-      "kind": "stat"
+      "kind": "stat",
+      "requires": []
     },
     "full_treatment": {
       "cost": 3,
@@ -434,7 +443,8 @@
         "surgery": 4,
         "pulse": 4
       },
-      "skill": "renatus:full_treatment"
+      "skill": "renatus:full_treatment",
+      "requires": []
     },
     "life_extension": {
       "cost": 3,
@@ -445,7 +455,8 @@
         "pulse": 4,
         "faith": 4
       },
-      "skill": "renatus:life_extension"
+      "skill": "renatus:life_extension",
+      "requires": []
     },
     "constitution": {
       "cost": 3,
@@ -455,7 +466,8 @@
         "pharmacy": 4,
         "pulse": 4,
         "faith": 4
-      }
+      },
+      "requires": []
     },
     "plague_ward": {
       "cost": 3,
@@ -466,7 +478,8 @@
         "surgery": 4,
         "faith": 4
       },
-      "skill": "renatus:plague_ward"
+      "skill": "renatus:plague_ward",
+      "requires": []
     },
     "threshold": {
       "cost": 4,
@@ -478,7 +491,8 @@
         "surgery": 5,
         "pulse": 5,
         "faith": 5
-      }
+      },
+      "requires": []
     }
   },
   "layout": "leaf"

@@ -75,6 +75,9 @@ public final class Treatments {
         int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER) + DoctorPerks.medicineBonus(treater);
         MedicineEffect effect = MedicineEffect.evaluate(patient.level(), data, form, bonus);
         DoctorPerks.onMedicineApplied(patient, effect);
+        // 解毒の知識：毒の不調には、薬が1強く効く
+        MedicineEffect antidote = io.github.seel110.tree.Perks.doctor(treater, "antidote_lore")
+                ? MedicineEffect.evaluate(patient.level(), data, form, bonus + 1) : effect;
         Knowledge.Treat treat = new Knowledge.Treat(data.herbs(), form.id);
         boolean cured = false;
         boolean anyEffect = false;
@@ -86,7 +89,8 @@ public final class Treatments {
             }
             Ailment def = ailment.get();
             int difficulty = Ailments.difficulty(def, entry.getValue());
-            Result result = judge(def, difficulty, effect, form);
+            boolean poison = def.resistance().map(r -> r == io.github.seel110.resistance.ResistanceType.POISON).orElse(false);
+            Result result = judge(def, difficulty, poison ? antidote : effect, form);
             if (result == Result.NONE) {
                 continue;
             }

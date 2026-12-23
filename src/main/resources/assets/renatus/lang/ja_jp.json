@@ -533,8 +533,6 @@
   "job.renatus.doctor.node.compounding.desc": "【薬学】薬学の腕が上がる。作る薬が少し強くなる",
   "job.renatus.doctor.node.prescription": "処方",
   "job.renatus.doctor.node.prescription.desc": "【薬学】調合台での1回の調合で薬が2つできる",
-  "job.renatus.doctor.node.poison_lore": "毒の知識",
-  "job.renatus.doctor.node.poison_lore.desc": "【薬学】刃に塗った毒が強くなり、自分が毒にかかりにくくなる",
   "job.renatus.doctor.node.dosage_eye": "加減の目",
   "job.renatus.doctor.node.dosage_eye.desc": "【薬学】自分が使った増強薬の負担が溜まりにくくなる（半分）",
   "job.renatus.doctor.node.herb_care": "薬草の手入れ",
@@ -622,5 +620,7 @@
   "skill.renatus.plague_ward": "疫払い",
   "item.renatus.bone_needle": "骨の針と糸",
   "item.renatus.holy_water": "聖水",
-  "item.renatus.holy_oil": "聖油"
+  "item.renatus.holy_oil": "聖油",
+  "job.renatus.doctor.node.antidote_lore": "解毒の知識",
+  "job.renatus.doctor.node.antidote_lore.desc": "【薬学】毒にかかった人を治すとき、薬が1強く効く。自分も毒にかかりにくくなる"
 }

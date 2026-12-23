@@ -540,8 +540,6 @@
   "job.renatus.doctor.node.compounding.desc": "【薬学】薬学の腕が上がる。作る薬が少し強くなる",
   "job.renatus.doctor.node.prescription": "Prescription",
   "job.renatus.doctor.node.prescription.desc": "【薬学】調合台での1回の調合で薬が2つできる",
-  "job.renatus.doctor.node.poison_lore": "Poison Lore",
-  "job.renatus.doctor.node.poison_lore.desc": "【薬学】刃に塗った毒が強くなり、自分が毒にかかりにくくなる",
   "job.renatus.doctor.node.dosage_eye": "Eye for Dosage",
   "job.renatus.doctor.node.dosage_eye.desc": "【薬学】自分が使った増強薬の負担が溜まりにくくなる（半分）",
   "job.renatus.doctor.node.herb_care": "Herb Care",
@@ -629,5 +627,7 @@
   "skill.renatus.plague_ward": "Plague Ward",
   "item.renatus.bone_needle": "Bone Needle and Thread",
   "item.renatus.holy_water": "Holy Water",
-  "item.renatus.holy_oil": "Holy Oil"
+  "item.renatus.holy_oil": "Holy Oil",
+  "job.renatus.doctor.node.antidote_lore": "Antidote Lore",
+  "job.renatus.doctor.node.antidote_lore.desc": "[Pharmacy] Medicine works one step stronger on poisons; you resist poison"
 }
