@@ -86,6 +86,10 @@ public final class CurseMarks {
      * @return 刻んだあとの、その種類の重ねた数
      */
     public static int apply(LivingEntity target, String kind, LivingEntity caster, int power, int durationTicks, int maxStacks, boolean tenacious) {
+        // 騎士の揺るがぬ心：誓いを立てているあいだ、呪印を半分の確率で弾く
+        if (caster != target && io.github.seel110.knight.KnightOaths.resistsCurse(target)) {
+            return 0;
+        }
         long now = target.level().getGameTime();
         List<Mark> list = new ArrayList<>(marks(target));
         Optional<UUID> who = Optional.ofNullable(caster).map(LivingEntity::getUUID);

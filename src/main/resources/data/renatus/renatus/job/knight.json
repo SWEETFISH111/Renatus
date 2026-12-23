@@ -16,8 +16,13 @@
       "amount": 4
     }
   ],
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "sturdy"
+  },
+  "layout": "x",
   "nodes": {
-    "oath": {
+    "shield_bearer": {
       "cost": 1,
       "attributes": {
         "minecraft:generic.armor": 1
@@ -25,78 +30,276 @@
       "x": 0,
       "y": 0
     },
-    "taunt": {
+    "cover": {
       "requires": [
-        "oath"
+        "shield_bearer"
       ],
-      "cost": 2,
-      "skill": "renatus:taunt",
-      "x": -1,
-      "y": 1
-    },
-    "shield_wall": {
-      "requires": [
-        "oath"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.armor": 2,
-        "minecraft:generic.knockback_resistance": 0.1
-      },
+      "cost": 1,
+      "group": "cover",
       "x": 1,
-      "y": 1
+      "y": -1,
+      "skill": "renatus:cover"
     },
-    "bastion": {
+    "sturdy_body": {
       "requires": [
-        "taunt"
+        "cover"
+      ],
+      "cost": 1,
+      "group": "cover",
+      "x": 2,
+      "y": -2,
+      "attributes": {
+        "minecraft:generic.max_health": 4,
+        "minecraft:generic.armor": 2
+      }
+    },
+    "provoke": {
+      "requires": [
+        "sturdy_body"
       ],
       "cost": 2,
-      "skill": "renatus:bastion",
+      "group": "cover",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:provoke"
+    },
+    "proxy_mastery": {
+      "requires": [
+        "provoke"
+      ],
+      "cost": 2,
+      "group": "cover",
+      "x": 4,
+      "y": -4
+    },
+    "aegis": {
+      "requires": [
+        "proxy_mastery"
+      ],
+      "cost": 2,
+      "group": "cover",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:aegis"
+    },
+    "unyielding_spirit": {
+      "requires": [
+        "aegis"
+      ],
+      "cost": 2,
+      "group": "cover",
+      "x": 6,
+      "y": -6
+    },
+    "devotion": {
+      "requires": [
+        "unyielding_spirit"
+      ],
+      "cost": 3,
+      "group": "cover",
+      "x": 7,
+      "y": -7
+    },
+    "guardian_oath": {
+      "requires": [
+        "shield_bearer"
+      ],
+      "cost": 1,
+      "group": "oath",
       "x": -1,
+      "y": -1,
+      "skill": "renatus:guardian_oath"
+    },
+    "oath_weight": {
+      "requires": [
+        "guardian_oath"
+      ],
+      "cost": 1,
+      "group": "oath",
+      "x": -2,
+      "y": -2
+    },
+    "vengeance_oath": {
+      "requires": [
+        "oath_weight"
+      ],
+      "cost": 2,
+      "group": "oath",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:vengeance_oath"
+    },
+    "steadfast_heart": {
+      "requires": [
+        "vengeance_oath"
+      ],
+      "cost": 2,
+      "group": "oath",
+      "x": -4,
+      "y": -4
+    },
+    "no_retreat_oath": {
+      "requires": [
+        "steadfast_heart"
+      ],
+      "cost": 2,
+      "group": "oath",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:no_retreat_oath"
+    },
+    "twin_oath": {
+      "requires": [
+        "no_retreat_oath"
+      ],
+      "cost": 2,
+      "group": "oath",
+      "x": -6,
+      "y": -6
+    },
+    "life_oath": {
+      "requires": [
+        "twin_oath"
+      ],
+      "cost": 3,
+      "group": "oath",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:life_oath"
+    },
+    "shield_bash": {
+      "requires": [
+        "shield_bearer"
+      ],
+      "cost": 1,
+      "group": "shield",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:shield_bash"
+    },
+    "firm_stance": {
+      "requires": [
+        "shield_bash"
+      ],
+      "cost": 1,
+      "group": "shield",
+      "x": 2,
       "y": 2
     },
-    "iron_will": {
+    "reflect": {
       "requires": [
-        "taunt"
+        "firm_stance"
       ],
       "cost": 2,
-      "attributes": {
-        "minecraft:generic.max_health": 4
-      },
-      "resistances": {
-        "spirit": 1
-      },
+      "group": "shield",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:reflect"
+    },
+    "shield_mastery": {
+      "requires": [
+        "reflect"
+      ],
+      "cost": 2,
+      "group": "shield",
+      "x": 4,
+      "y": 4
+    },
+    "shield_charge": {
+      "requires": [
+        "shield_mastery"
+      ],
+      "cost": 2,
+      "group": "shield",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:shield_charge"
+    },
+    "ward_shield": {
+      "requires": [
+        "shield_charge"
+      ],
+      "cost": 2,
+      "group": "shield",
+      "x": 6,
+      "y": 6
+    },
+    "unbreakable_shield": {
+      "requires": [
+        "ward_shield"
+      ],
+      "cost": 3,
+      "group": "shield",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:unbreakable_shield"
+    },
+    "whistle": {
+      "requires": [
+        "shield_bearer"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:whistle"
+    },
+    "horse_bond": {
+      "requires": [
+        "whistle"
+      ],
+      "cost": 1,
+      "group": "mount",
       "x": -2,
       "y": 2
     },
-    "charge": {
+    "mounted_charge": {
       "requires": [
-        "shield_wall"
+        "horse_bond"
       ],
       "cost": 2,
-      "skill": "renatus:charge",
-      "x": 1,
-      "y": 2
+      "group": "mount",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:mounted_charge"
     },
-    "unyielding": {
+    "horsemanship": {
       "requires": [
-        "bastion",
-        "charge"
+        "mounted_charge"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -4,
+      "y": 4
+    },
+    "hoof_strike": {
+      "requires": [
+        "horsemanship"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:hoof_strike"
+    },
+    "centaur": {
+      "requires": [
+        "hoof_strike"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -6,
+      "y": 6
+    },
+    "march": {
+      "requires": [
+        "centaur"
       ],
       "cost": 3,
-      "attributes": {
-        "minecraft:generic.max_health": 4,
-        "minecraft:generic.knockback_resistance": 0.2
-      },
-      "resistances": {
-        "physical": 1
-      },
-      "x": 0,
-      "y": 3
+      "group": "mount",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:march"
     }
-  },
-  "body_type": {
-    "axis": "renatus:physique",
-    "side": "sturdy"
   }
 }

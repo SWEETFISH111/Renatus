@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "renatus:fire_magic",
+    "renatus:water_magic",
+    "renatus:wind_magic",
+    "renatus:earth_magic",
+    "renatus:lightning_magic",
+    "renatus:holy_magic",
+    "renatus:dark_magic",
+    "renatus:space_magic"
+  ]
+}
