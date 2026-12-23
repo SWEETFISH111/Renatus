@@ -93,6 +93,8 @@ public class Renatus {
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));
         io.github.seel110.death.DeathItems.ENTITY_TYPES.register(modEventBus);
+        io.github.seel110.spirit.SpiritItems.ENTITY_TYPES.register(modEventBus);
+        modEventBus.addListener(io.github.seel110.spirit.SpiritItems::onAttributes);
         io.github.seel110.hunter.HunterItems.BLOCK_ENTITIES.register(modEventBus);
         io.github.seel110.monster.MobVariants.ATTACHMENTS.register(modEventBus);
         io.github.seel110.medicine.Enhancement.MOB_EFFECTS.register(modEventBus);

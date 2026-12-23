@@ -55,4 +55,12 @@ public class RenatusAttachments {
                     .builder(() -> 0.0)
                     .serialize(com.mojang.serialization.Codec.DOUBLE)
                     .build());
+
+    /** 契約した精霊（精霊術師。魂に残るので、死んでも転生しても残る。spirit/SpiritPacts） */
+    public static final Supplier<AttachmentType<java.util.List<io.github.seel110.spirit.SpiritPacts.Pact>>> SPIRIT_PACTS =
+            ATTACHMENT_TYPES.register("spirit_pacts", () -> AttachmentType
+                    .<java.util.List<io.github.seel110.spirit.SpiritPacts.Pact>>builder(() -> java.util.List.of())
+                    .serialize(io.github.seel110.spirit.SpiritPacts.LIST_CODEC)
+                    .copyOnDeath()
+                    .build());
 }

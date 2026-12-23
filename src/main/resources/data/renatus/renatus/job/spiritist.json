@@ -1,0 +1,293 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "cast",
+      "amount": 4
+    },
+    {
+      "action": "kill",
+      "amount": 2
+    }
+  ],
+  "layout": "x",
+  "nodes": {
+    "spirit_voice": {
+      "cost": 1,
+      "skill": "renatus:spirit_voice",
+      "attributes": {
+        "renatus:max_mana": 5
+      },
+      "x": 0,
+      "y": 0
+    },
+    "summon_spirit": {
+      "requires": [
+        "spirit_voice"
+      ],
+      "cost": 1,
+      "group": "summon",
+      "x": 1,
+      "y": -1,
+      "skill": "renatus:summon_spirit"
+    },
+    "field_reading": {
+      "requires": [
+        "summon_spirit"
+      ],
+      "cost": 1,
+      "group": "summon",
+      "x": 2,
+      "y": -2
+    },
+    "command_spirits": {
+      "requires": [
+        "field_reading"
+      ],
+      "cost": 2,
+      "group": "summon",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:command_spirits"
+    },
+    "spirit_count": {
+      "requires": [
+        "command_spirits"
+      ],
+      "cost": 2,
+      "group": "summon",
+      "x": 4,
+      "y": -4
+    },
+    "swarm_summon": {
+      "requires": [
+        "spirit_count"
+      ],
+      "cost": 2,
+      "group": "summon",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:swarm_summon"
+    },
+    "dense_field": {
+      "requires": [
+        "swarm_summon"
+      ],
+      "cost": 2,
+      "group": "summon",
+      "x": 6,
+      "y": -6
+    },
+    "great_spirit": {
+      "requires": [
+        "dense_field"
+      ],
+      "cost": 3,
+      "group": "summon",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:great_spirit"
+    },
+    "resonance": {
+      "requires": [
+        "spirit_voice"
+      ],
+      "cost": 1,
+      "group": "communion",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:resonance"
+    },
+    "field_affinity": {
+      "requires": [
+        "resonance"
+      ],
+      "cost": 1,
+      "group": "communion",
+      "x": -2,
+      "y": -2
+    },
+    "field_blessing": {
+      "requires": [
+        "field_affinity"
+      ],
+      "cost": 2,
+      "group": "communion",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:field_blessing"
+    },
+    "threshold": {
+      "requires": [
+        "field_blessing"
+      ],
+      "cost": 2,
+      "group": "communion",
+      "x": -4,
+      "y": -4
+    },
+    "call_field": {
+      "requires": [
+        "threshold"
+      ],
+      "cost": 2,
+      "group": "communion",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:call_field"
+    },
+    "deep_communion": {
+      "requires": [
+        "call_field"
+      ],
+      "cost": 2,
+      "group": "communion",
+      "x": -6,
+      "y": -6
+    },
+    "cataclysm": {
+      "requires": [
+        "deep_communion"
+      ],
+      "cost": 3,
+      "group": "communion",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:cataclysm"
+    },
+    "pact": {
+      "requires": [
+        "spirit_voice"
+      ],
+      "cost": 1,
+      "group": "pact",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:pact"
+    },
+    "bond": {
+      "requires": [
+        "pact"
+      ],
+      "cost": 1,
+      "group": "pact",
+      "x": 2,
+      "y": 2
+    },
+    "dwelling": {
+      "requires": [
+        "bond"
+      ],
+      "cost": 2,
+      "group": "pact",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:dwelling"
+    },
+    "grow_together": {
+      "requires": [
+        "dwelling"
+      ],
+      "cost": 2,
+      "group": "pact",
+      "x": 4,
+      "y": 4
+    },
+    "spirit_art": {
+      "requires": [
+        "grow_together"
+      ],
+      "cost": 2,
+      "group": "pact",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:spirit_art"
+    },
+    "second_pact": {
+      "requires": [
+        "spirit_art"
+      ],
+      "cost": 2,
+      "group": "pact",
+      "x": 6,
+      "y": 6
+    },
+    "ascension": {
+      "requires": [
+        "second_pact"
+      ],
+      "cost": 3,
+      "group": "pact",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:ascension"
+    },
+    "possess": {
+      "requires": [
+        "spirit_voice"
+      ],
+      "cost": 1,
+      "group": "possession",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:possess"
+    },
+    "attuned_body": {
+      "requires": [
+        "possess"
+      ],
+      "cost": 1,
+      "group": "possession",
+      "x": -2,
+      "y": 2
+    },
+    "spirit_strike": {
+      "requires": [
+        "attuned_body"
+      ],
+      "cost": 2,
+      "group": "possession",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:spirit_strike"
+    },
+    "pact_possession": {
+      "requires": [
+        "spirit_strike"
+      ],
+      "cost": 2,
+      "group": "possession",
+      "x": -4,
+      "y": 4
+    },
+    "spirit_eyes": {
+      "requires": [
+        "pact_possession"
+      ],
+      "cost": 2,
+      "group": "possession",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:spirit_eyes"
+    },
+    "deep_sync": {
+      "requires": [
+        "spirit_eyes"
+      ],
+      "cost": 2,
+      "group": "possession",
+      "x": -6,
+      "y": 6
+    },
+    "spiritization": {
+      "requires": [
+        "deep_sync"
+      ],
+      "cost": 3,
+      "group": "possession",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:spiritization"
+    }
+  }
+}

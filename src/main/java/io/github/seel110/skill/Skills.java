@@ -276,6 +276,7 @@ public final class Skills {
         io.github.seel110.curse.CurserSkills.init();
         io.github.seel110.hunter.HunterSkills.init();
         io.github.seel110.knight.KnightSkills.init();
+        io.github.seel110.spirit.SpiritSkills.init();
     }
 
     public static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {
