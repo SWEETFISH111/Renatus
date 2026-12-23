@@ -31,8 +31,8 @@ import java.util.Set;
 public final class TreeMigration {
 
     private static final String VERSION_KEY = "tree_version";
-    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した、5：神官を✕字に作り直した */
-    private static final int VERSION = 5;
+    /** 2：剣士・魔術師を作り直した、3：医師を葉っぱのツリーに作り直した、4：医師を生産職として作り直した、5：神官を✕字に作り直した、6：狩人を✕字に作り直した */
+    private static final int VERSION = 6;
 
     private record Old(int cost, String skill) {
     }
@@ -98,7 +98,16 @@ public final class TreeMigration {
             Map.entry("renatus:cleric/smite", new Old(2, "renatus:smite")),
             Map.entry("renatus:cleric/blessing", new Old(2, "renatus:blessing")),
             Map.entry("renatus:cleric/devotion", new Old(2, null)),
-            Map.entry("renatus:cleric/saintly_aura", new Old(3, null)));
+            Map.entry("renatus:cleric/saintly_aura", new Old(3, null)),
+            // 2026-12-23：狩人を✕字のツリーに作り直した（前の仮のツリー）
+            Map.entry("renatus:hunter/keen_eye", new Old(1, null)),
+            Map.entry("renatus:hunter/quick_draw", new Old(2, null)),
+            Map.entry("renatus:hunter/tracker", new Old(2, "renatus:tracking")),
+            Map.entry("renatus:hunter/aimed_shot", new Old(2, "renatus:aimed_shot")),
+            Map.entry("renatus:hunter/steady_aim", new Old(2, null)),
+            Map.entry("renatus:hunter/snare", new Old(2, "renatus:snare")),
+            Map.entry("renatus:hunter/skinning", new Old(2, "renatus:skinning")),
+            Map.entry("renatus:hunter/wild_body", new Old(3, null)));
 
     private TreeMigration() {
     }
@@ -125,7 +134,8 @@ public final class TreeMigration {
             Optional<Job> job = registry.get().getOptional(jobId);
             boolean rebuilt = (version < 2 && (jobId.equals(Perks.SWORDSMAN) || jobId.equals(Perks.MAGE)))
                     || (version < 4 && jobId.equals(Perks.DOCTOR))
-                    || (version < 5 && jobId.equals(Perks.PRIEST));
+                    || (version < 5 && jobId.equals(Perks.PRIEST))
+                    || (version < 6 && jobId.equals(Perks.HUNTER));
             for (String node : Set.copyOf(soul.learnedIn(jobId))) {
                 String key = jobId + "/" + node;
                 boolean gone = job.isEmpty() || job.get().node(node).isEmpty();

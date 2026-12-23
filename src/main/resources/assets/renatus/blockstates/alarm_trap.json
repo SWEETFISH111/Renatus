@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "armed=true": {
+      "model": "renatus:block/alarm_trap"
+    },
+    "armed=false": {
+      "model": "renatus:block/alarm_trap_sprung"
+    }
+  }
+}

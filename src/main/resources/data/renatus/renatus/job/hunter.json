@@ -17,8 +17,9 @@
       "amount": 8
     }
   ],
+  "layout": "x",
   "nodes": {
-    "keen_eye": {
+    "hunter_sense": {
       "cost": 1,
       "attributes": {
         "minecraft:generic.movement_speed": 0.005
@@ -26,76 +27,272 @@
       "x": 0,
       "y": 0
     },
-    "quick_draw": {
-      "requires": [
-        "keen_eye"
-      ],
-      "cost": 2,
-      "attributes": {
-        "minecraft:generic.attack_speed": 0.2
-      },
-      "x": -1,
-      "y": 1
-    },
-    "tracker": {
-      "requires": [
-        "keen_eye"
-      ],
-      "cost": 2,
-      "skill": "renatus:tracking",
-      "x": 1,
-      "y": 1
-    },
-    "aimed_shot": {
-      "requires": [
-        "quick_draw"
-      ],
-      "cost": 2,
-      "skill": "renatus:aimed_shot",
-      "x": -1,
-      "y": 2
-    },
     "steady_aim": {
       "requires": [
-        "quick_draw"
+        "hunter_sense"
       ],
-      "cost": 2,
-      "attributes": {
-        "renatus:attack_point_physical": 1
-      },
-      "x": -2,
-      "y": 2
-    },
-    "snare": {
-      "requires": [
-        "tracker"
-      ],
-      "cost": 2,
-      "skill": "renatus:snare",
+      "cost": 1,
+      "group": "bow",
       "x": 1,
-      "y": 2
+      "y": -1,
+      "skill": "renatus:steady_aim"
     },
-    "skinning": {
+    "strong_string": {
       "requires": [
-        "tracker"
+        "steady_aim"
+      ],
+      "cost": 1,
+      "group": "bow",
+      "x": 2,
+      "y": -2
+    },
+    "volley": {
+      "requires": [
+        "strong_string"
       ],
       "cost": 2,
-      "skill": "renatus:skinning",
+      "group": "bow",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:volley"
+    },
+    "vital_shot": {
+      "requires": [
+        "volley"
+      ],
+      "cost": 2,
+      "group": "bow",
+      "x": 4,
+      "y": -4
+    },
+    "piercing_arrow": {
+      "requires": [
+        "vital_shot"
+      ],
+      "cost": 2,
+      "group": "bow",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:piercing_arrow"
+    },
+    "silent_bow": {
+      "requires": [
+        "piercing_arrow"
+      ],
+      "cost": 2,
+      "group": "bow",
+      "x": 6,
+      "y": -6
+    },
+    "finishing_arrow": {
+      "requires": [
+        "silent_bow"
+      ],
+      "cost": 3,
+      "group": "bow",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:finishing_arrow"
+    },
+    "coup_de_grace": {
+      "requires": [
+        "hunter_sense"
+      ],
+      "cost": 1,
+      "group": "butcher",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:coup_de_grace"
+    },
+    "blade_handling": {
+      "requires": [
+        "coup_de_grace"
+      ],
+      "cost": 1,
+      "group": "butcher",
+      "x": -2,
+      "y": -2
+    },
+    "flay": {
+      "requires": [
+        "blade_handling"
+      ],
+      "cost": 2,
+      "group": "butcher",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:flay"
+    },
+    "part_eye": {
+      "requires": [
+        "flay"
+      ],
+      "cost": 2,
+      "group": "butcher",
+      "x": -4,
+      "y": -4
+    },
+    "vital_stab": {
+      "requires": [
+        "part_eye"
+      ],
+      "cost": 2,
+      "group": "butcher",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:vital_stab"
+    },
+    "clean_cut": {
+      "requires": [
+        "vital_stab"
+      ],
+      "cost": 2,
+      "group": "butcher",
+      "x": -6,
+      "y": -6
+    },
+    "big_game": {
+      "requires": [
+        "clean_cut"
+      ],
+      "cost": 3,
+      "group": "butcher",
+      "x": -7,
+      "y": -7
+    },
+    "snare_trap": {
+      "requires": [
+        "hunter_sense"
+      ],
+      "cost": 1,
+      "group": "trap",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:snare_trap"
+    },
+    "trap_craft": {
+      "requires": [
+        "snare_trap"
+      ],
+      "cost": 1,
+      "group": "trap",
       "x": 2,
       "y": 2
     },
-    "wild_body": {
+    "alarm": {
       "requires": [
-        "aimed_shot",
-        "snare"
+        "trap_craft"
+      ],
+      "cost": 2,
+      "group": "trap",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:alarm"
+    },
+    "lure": {
+      "requires": [
+        "alarm"
+      ],
+      "cost": 2,
+      "group": "trap",
+      "x": 4,
+      "y": 4
+    },
+    "disguise": {
+      "requires": [
+        "lure"
+      ],
+      "cost": 2,
+      "group": "trap",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:disguise"
+    },
+    "barbs": {
+      "requires": [
+        "disguise"
+      ],
+      "cost": 2,
+      "group": "trap",
+      "x": 6,
+      "y": 6
+    },
+    "hunting_ground": {
+      "requires": [
+        "barbs"
       ],
       "cost": 3,
-      "attributes": {
-        "minecraft:generic.max_health": 4,
-        "minecraft:generic.movement_speed": 0.005
-      },
-      "x": 0,
-      "y": 3
+      "group": "trap",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:hunting_ground"
+    },
+    "footprints": {
+      "requires": [
+        "hunter_sense"
+      ],
+      "cost": 1,
+      "group": "track",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:footprints"
+    },
+    "keen_senses": {
+      "requires": [
+        "footprints"
+      ],
+      "cost": 1,
+      "group": "track",
+      "x": -2,
+      "y": 2
+    },
+    "blood_scent": {
+      "requires": [
+        "keen_senses"
+      ],
+      "cost": 2,
+      "group": "track",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:blood_scent"
+    },
+    "conceal": {
+      "requires": [
+        "blood_scent"
+      ],
+      "cost": 2,
+      "group": "track",
+      "x": -4,
+      "y": 4
+    },
+    "beast_sense": {
+      "requires": [
+        "conceal"
+      ],
+      "cost": 2,
+      "group": "track",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:beast_sense"
+    },
+    "prey_habits": {
+      "requires": [
+        "beast_sense"
+      ],
+      "cost": 2,
+      "group": "track",
+      "x": -6,
+      "y": 6
+    },
+    "prey_mark": {
+      "requires": [
+        "prey_habits"
+      ],
+      "cost": 3,
+      "group": "track",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:prey_mark"
     }
   }
 }

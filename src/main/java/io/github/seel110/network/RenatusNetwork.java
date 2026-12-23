@@ -23,6 +23,10 @@ public final class RenatusNetwork {
         var registrar = event.registrar("1");
         registrar.playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
                 ProfileSyncPayload::handleOnClient);
+        registrar.playToClient(HunterPayloads.Preview.TYPE, HunterPayloads.Preview.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.preview(payload));
+        registrar.playToClient(HunterPayloads.Highlight.TYPE, HunterPayloads.Highlight.STREAM_CODEC,
+                (payload, context) -> ClientPayloadHandler.highlight(payload));
         registrar.playToClient(CorePayloads.CoreState.TYPE, CorePayloads.CoreState.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.coreState(payload));
         registrar.playToClient(CorePayloads.Gauge.TYPE, CorePayloads.Gauge.STREAM_CODEC,

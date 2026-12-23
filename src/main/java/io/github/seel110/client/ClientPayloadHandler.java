@@ -69,4 +69,12 @@ public final class ClientPayloadHandler {
     public static void gauge(io.github.seel110.network.CorePayloads.Gauge payload) {
         CoreHud.gauge(payload);
     }
+
+    public static void preview(io.github.seel110.network.HunterPayloads.Preview payload) {
+        HunterHud.preview(payload);
+    }
+
+    public static void highlight(io.github.seel110.network.HunterPayloads.Highlight payload) {
+        HunterHud.highlight(payload);
+    }
 }

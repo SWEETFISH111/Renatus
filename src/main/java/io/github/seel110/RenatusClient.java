@@ -54,5 +54,6 @@ public class RenatusClient {
     @SubscribeEvent
     static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(io.github.seel110.death.DeathItems.REMAINS.get(), io.github.seel110.client.RemainsRenderer::new);
+        event.registerBlockEntityRenderer(io.github.seel110.hunter.HunterItems.FAKE_BE.get(), io.github.seel110.client.FakeBlockRenderer::new);
     }
 }

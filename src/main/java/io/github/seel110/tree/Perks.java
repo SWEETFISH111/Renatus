@@ -18,6 +18,8 @@ public final class Perks {
     /** 神官（IDは前の仮の職業の cleric のまま） */
     public static final ResourceLocation PRIEST = id("cleric");
     public static final ResourceLocation CURSER = id("curser");
+    public static final ResourceLocation HUNTER = id("hunter");
+    public static final ResourceLocation KNIGHT = id("knight");
 
     private Perks() {
     }
@@ -51,5 +53,13 @@ public final class Perks {
 
     public static boolean curser(Entity entity, String node) {
         return has(entity, CURSER, node);
+    }
+
+    public static boolean hunter(Entity entity, String node) {
+        return has(entity, HUNTER, node);
+    }
+
+    public static boolean knight(Entity entity, String node) {
+        return has(entity, KNIGHT, node);
     }
 }

@@ -65,6 +65,7 @@ public class Renatus {
                 io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get()));
                 io.github.seel110.medicine.MedicineItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.curse.CurseItems.all().forEach(item -> output.accept(item.get()));
+                io.github.seel110.hunter.HunterItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
             })
             .build());
@@ -82,6 +83,7 @@ public class Renatus {
         io.github.seel110.medicine.MedicineItems.init();
         io.github.seel110.death.DeathItems.init();
         io.github.seel110.curse.CurseItems.init();
+        io.github.seel110.hunter.HunterItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);
@@ -91,6 +93,7 @@ public class Renatus {
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));
         io.github.seel110.death.DeathItems.ENTITY_TYPES.register(modEventBus);
+        io.github.seel110.hunter.HunterItems.BLOCK_ENTITIES.register(modEventBus);
         io.github.seel110.monster.MobVariants.ATTACHMENTS.register(modEventBus);
         io.github.seel110.medicine.Enhancement.MOB_EFFECTS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
