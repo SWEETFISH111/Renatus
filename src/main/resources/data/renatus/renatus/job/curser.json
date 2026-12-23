@@ -1,0 +1,318 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "cast",
+      "amount": 4
+    },
+    {
+      "action": "kill",
+      "amount": 2
+    }
+  ],
+  "layout": "x",
+  "nodes": {
+    "curse_word": {
+      "cost": 1,
+      "skill": "renatus:curse_word",
+      "attributes": {
+        "renatus:max_mana": 10
+      },
+      "x": 0,
+      "y": 0
+    },
+    "erosion": {
+      "requires": [
+        "curse_word"
+      ],
+      "cost": 1,
+      "group": "erosion",
+      "x": 1,
+      "y": -1,
+      "skill": "renatus:erosion"
+    },
+    "deep_grudge": {
+      "requires": [
+        "erosion"
+      ],
+      "cost": 1,
+      "group": "erosion",
+      "x": 2,
+      "y": -2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "miasma": {
+      "requires": [
+        "deep_grudge"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 3,
+      "y": -3,
+      "skill": "renatus:miasma"
+    },
+    "tenacity": {
+      "requires": [
+        "miasma"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 4,
+      "y": -4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "contagion": {
+      "requires": [
+        "tenacity"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 5,
+      "y": -5,
+      "skill": "renatus:contagion"
+    },
+    "eclosion": {
+      "requires": [
+        "contagion"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 6,
+      "y": -6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "corrosion": {
+      "requires": [
+        "eclosion"
+      ],
+      "cost": 3,
+      "group": "erosion",
+      "x": 7,
+      "y": -7,
+      "skill": "renatus:corrosion"
+    },
+    "blood_curse": {
+      "requires": [
+        "curse_word"
+      ],
+      "cost": 1,
+      "group": "sacrifice",
+      "x": -1,
+      "y": -1,
+      "skill": "renatus:blood_curse"
+    },
+    "turbidity": {
+      "requires": [
+        "blood_curse"
+      ],
+      "cost": 1,
+      "group": "sacrifice",
+      "x": -2,
+      "y": -2,
+      "resistances": {
+        "pain": 1
+      }
+    },
+    "curse_return": {
+      "requires": [
+        "turbidity"
+      ],
+      "cost": 2,
+      "group": "sacrifice",
+      "x": -3,
+      "y": -3,
+      "skill": "renatus:curse_return"
+    },
+    "karma": {
+      "requires": [
+        "curse_return"
+      ],
+      "cost": 2,
+      "group": "sacrifice",
+      "x": -4,
+      "y": -4
+    },
+    "cursed_tool": {
+      "requires": [
+        "karma"
+      ],
+      "cost": 2,
+      "group": "sacrifice",
+      "x": -5,
+      "y": -5,
+      "skill": "renatus:cursed_tool"
+    },
+    "obsession": {
+      "requires": [
+        "cursed_tool"
+      ],
+      "cost": 2,
+      "group": "sacrifice",
+      "x": -6,
+      "y": -6
+    },
+    "soul_price": {
+      "requires": [
+        "obsession"
+      ],
+      "cost": 3,
+      "group": "sacrifice",
+      "x": -7,
+      "y": -7,
+      "skill": "renatus:soul_price"
+    },
+    "shackle": {
+      "requires": [
+        "curse_word"
+      ],
+      "cost": 1,
+      "group": "binding",
+      "x": 1,
+      "y": 1,
+      "skill": "renatus:shackle"
+    },
+    "tightening": {
+      "requires": [
+        "shackle"
+      ],
+      "cost": 1,
+      "group": "binding",
+      "x": 2,
+      "y": 2,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "silence": {
+      "requires": [
+        "tightening"
+      ],
+      "cost": 2,
+      "group": "binding",
+      "x": 3,
+      "y": 3,
+      "skill": "renatus:silence"
+    },
+    "entangle": {
+      "requires": [
+        "silence"
+      ],
+      "cost": 2,
+      "group": "binding",
+      "x": 4,
+      "y": 4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "seal": {
+      "requires": [
+        "entangle"
+      ],
+      "cost": 2,
+      "group": "binding",
+      "x": 5,
+      "y": 5,
+      "skill": "renatus:seal"
+    },
+    "binding_net": {
+      "requires": [
+        "seal"
+      ],
+      "cost": 2,
+      "group": "binding",
+      "x": 6,
+      "y": 6,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "paralysis": {
+      "requires": [
+        "binding_net"
+      ],
+      "cost": 3,
+      "group": "binding",
+      "x": 7,
+      "y": 7,
+      "skill": "renatus:paralysis"
+    },
+    "straw_doll": {
+      "requires": [
+        "curse_word"
+      ],
+      "cost": 1,
+      "group": "effigy",
+      "x": -1,
+      "y": 1,
+      "skill": "renatus:straw_doll"
+    },
+    "blood_tie": {
+      "requires": [
+        "straw_doll"
+      ],
+      "cost": 1,
+      "group": "effigy",
+      "x": -2,
+      "y": 2
+    },
+    "nail": {
+      "requires": [
+        "blood_tie"
+      ],
+      "cost": 2,
+      "group": "effigy",
+      "x": -3,
+      "y": 3,
+      "skill": "renatus:nail"
+    },
+    "idol": {
+      "requires": [
+        "nail"
+      ],
+      "cost": 2,
+      "group": "effigy",
+      "x": -4,
+      "y": 4,
+      "attributes": {
+        "renatus:max_mana": 5
+      }
+    },
+    "substitute": {
+      "requires": [
+        "idol"
+      ],
+      "cost": 2,
+      "group": "effigy",
+      "x": -5,
+      "y": 5,
+      "skill": "renatus:substitute"
+    },
+    "cursed_object": {
+      "requires": [
+        "substitute"
+      ],
+      "cost": 2,
+      "group": "effigy",
+      "x": -6,
+      "y": 6,
+      "skill": "renatus:cursed_object"
+    },
+    "mad_love": {
+      "requires": [
+        "cursed_object"
+      ],
+      "cost": 3,
+      "group": "effigy",
+      "x": -7,
+      "y": 7,
+      "skill": "renatus:mad_love"
+    }
+  }
+}

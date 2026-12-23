@@ -412,12 +412,46 @@ public final class DoctorSkills {
                             .append(DoctorPerks.soulEased(target) ? "（和らいでいる）" : "").withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
             }
+            // 呪印（呪詛師の呪い）と、呪った人の方角
+            for (io.github.seel110.curse.CurseMarks.Mark m : io.github.seel110.curse.CurseMarks.marks(target)) {
+                any = true;
+                Component line = Component.literal("  ・呪印：" + curseName(m.kind()) + " ×" + m.stacks() + "（強さ " + m.resistance() + "）")
+                        .withStyle(ChatFormatting.DARK_PURPLE);
+                player.sendSystemMessage(line);
+                m.caster().map(id -> player.serverLevel().getEntity(id)).filter(c -> c != player).ifPresent(c -> {
+                    Vec3 d = c.position().subtract(target.position());
+                    player.sendSystemMessage(Component.literal("    呪った者の気配：" + direction(d)).withStyle(ChatFormatting.GRAY));
+                });
+            }
             if (!any) {
                 player.sendSystemMessage(Component.literal("  魂は澄んでいる。呪いはない").withStyle(ChatFormatting.GRAY));
             }
             return true;
         }
     });
+
+    private static String curseName(String kind) {
+        return switch (kind) {
+            case "word" -> "呪言";
+            case "erode" -> "蝕み";
+            case "miasma" -> "瘴気";
+            case "rot" -> "腐蝕";
+            case "bind" -> "足枷";
+            case "silence" -> "沈黙";
+            case "seal" -> "封印";
+            case "paralysis" -> "金縛り";
+            case "soul" -> "魂の呪い";
+            default -> kind;
+        };
+    }
+
+    /** 方角（東西南北の8方位） */
+    private static String direction(Vec3 d) {
+        String[] names = {"南", "南西", "西", "北西", "北", "北東", "東", "南東"};
+        double deg = Math.toDegrees(Math.atan2(-d.x, d.z));
+        int i = (int) Math.floorMod(Math.round(deg / 45.0), 8);
+        return names[i] + "（およそ " + (int) d.length() + " ブロック）";
+    }
 
     /** 聖油作り：聖水1つと薬草1つから聖油を作る */
     public static final Skill ANOINT = Skills.registerSkill(new Skill(Skills.id("anoint"), 5, 20, false) {

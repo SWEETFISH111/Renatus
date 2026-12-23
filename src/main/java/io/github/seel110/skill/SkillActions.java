@@ -142,6 +142,10 @@ public final class SkillActions {
         if (skill.isEmpty() || skill.get().isPassive() || !has(player, skill.get())) {
             return;
         }
+        // 沈黙・封印・金縛り（呪詛師の呪印）
+        if (io.github.seel110.curse.CurserEvents.blocks(player, skill.get())) {
+            return;
+        }
         if (remainingCooldown(player, skillId.get()) > 0) {
             return;
         }
@@ -312,6 +316,21 @@ public final class SkillActions {
             case ULTIMATE -> 6;
         };
         io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN, severity);
+    }
+
+    /** 詠唱・溜め・長押しをまとめて途切れさせる（沈黙・金縛り） */
+    public static void interrupt(ServerPlayer player, String message) {
+        Casting casting = CASTING.get(player.getUUID());
+        boolean any = casting != null || CHARGING.containsKey(player.getUUID()) || Channels.isChanneling(player);
+        cancel(player, null);
+        Charging charging = CHARGING.remove(player.getUUID());
+        if (charging != null) {
+            PacketDistributor.sendToPlayer(player, new CastPayload(charging.skill().id(), 0));
+        }
+        Channels.stop(player, null);
+        if (any && message != null) {
+            player.displayClientMessage(Component.literal(message), true);
+        }
     }
 
     public static void startCooldownPublic(ServerPlayer player, Skill skill) {

@@ -64,6 +64,7 @@ public class Renatus {
             .displayItems((parameters, output) -> {
                 io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get()));
                 io.github.seel110.medicine.MedicineItems.all().forEach(item -> output.accept(item.get()));
+                io.github.seel110.curse.CurseItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
             })
             .build());
@@ -80,6 +81,7 @@ public class Renatus {
         io.github.seel110.item.RenatusItems.init();
         io.github.seel110.medicine.MedicineItems.init();
         io.github.seel110.death.DeathItems.init();
+        io.github.seel110.curse.CurseItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);

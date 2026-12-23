@@ -77,6 +77,8 @@ public final class CurseMarks {
         } else {
             entity.setData(RenatusAttachments.CURSES, List.copyOf(marks));
         }
+        // 腐蝕の呪印が解けたら、削られていた最大HPを戻す
+        CurserEvents.updateRot(entity);
     }
 
     /**

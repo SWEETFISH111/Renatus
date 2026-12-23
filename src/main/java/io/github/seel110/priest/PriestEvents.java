@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *   - 差が1〜2：オーラの中で少しずつ焼ける（1秒に 差×1 の聖のダメージ）
  *   - 差が0以下：効かない
  * - 相手の格＝聖の耐性 ＋ 上位種なら2 ＋ ボスなら6 ＋ 最大HP/20
- * - 周りの仲間：聖と魔のダメージを15%軽くする（聖の耐性が少し上がるかわり。仮）
+ * - 周りの仲間：聖と魔のダメージを15%軽くする（聖の耐性が少し上がるかわり。仮）。呪いもときどき1つ弱める
  * - 自分の近接攻撃：魔のものには+1.5、ほかには+0.5
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -90,6 +90,17 @@ public final class PriestEvents {
         }
     }
 
+    /** オーラの中の仲間（自分を含む）の呪いを、ときどき（1秒に20%）1つ弱める */
+    public static void cleanseAllies(ServerPlayer priest) {
+        int strength = auraStrength(priest);
+        for (Player ally : priest.serverLevel().getEntitiesOfClass(Player.class, priest.getBoundingBox().inflate(AURA_RADIUS),
+                p -> p.distanceTo(priest) <= AURA_RADIUS && (p == priest || Party.isAlly(priest, p)))) {
+            if (CurseMarks.isCursed(ally) && priest.getRandom().nextFloat() < 0.2f) {
+                CurseMarks.weaken(ally, strength);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || !player.isAlive()
@@ -97,6 +108,7 @@ public final class PriestEvents {
             return;
         }
         pulseAura(player);
+        cleanseAllies(player);
     }
 
     @SubscribeEvent
@@ -109,7 +121,7 @@ public final class PriestEvents {
         }
         // 周りの仲間は聖・魔に少し強くなる
         String path = source.typeHolder().unwrapKey().map(k -> k.location().getPath()).orElse("");
-        if (victim instanceof Player && (path.startsWith("holy") || path.startsWith("demonic"))) {
+        if (victim instanceof Player && (path.startsWith("holy") || path.startsWith("dark"))) {
             boolean shielded = !victim.level().getEntitiesOfClass(Player.class, victim.getBoundingBox().inflate(AURA_RADIUS),
                     p -> p != source.getEntity() && hasAura(p) && (p == victim || Party.isAlly(p, victim))).isEmpty();
             if (shielded) {
