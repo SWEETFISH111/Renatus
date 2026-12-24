@@ -228,6 +228,9 @@ public final class RaceMechanics {
         if (race.has("familiar")) {
             Familiars.ensure(player);
         }
+        if (race.has("lotus")) {
+            player.sendSystemMessage(Component.literal("《泥中の蓮》").withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 
     static void choices(ServerPlayer player, String title, String key, String[][] options) {
