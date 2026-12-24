@@ -108,7 +108,7 @@ public final class Resurrection {
         AABB search = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.0);
         Remains best = null;
         double bestDistance = Double.MAX_VALUE;
-        for (Remains remains : player.serverLevel().getEntitiesOfClass(Remains.class, search)) {
+        for (Remains remains : player.serverLevel().getEntitiesOfClass(Remains.class, search, r -> !r.possessed())) {
             Optional<Vec3> hit = remains.getBoundingBox().inflate(0.4).clip(eye, end);
             if (hit.isPresent() && eye.distanceToSqr(hit.get()) < bestDistance) {
                 best = remains;
@@ -147,6 +147,11 @@ public final class Resurrection {
         ServerLevel level = player.server.getLevel(pending.dimension());
         if (level == null || !(level.getEntity(pending.remains()) instanceof Remains remains) || !remains.isAlive()) {
             player.sendSystemMessage(Component.literal("亡骸はもう、残っていない……").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        if (remains.possessed()) {
+            PENDING.put(player.getUUID(), pending);
+            player.sendSystemMessage(Component.literal("亡骸は今、何かに奪われている……").withStyle(ChatFormatting.DARK_PURPLE));
             return false;
         }
         if (!player.isAlive()) {

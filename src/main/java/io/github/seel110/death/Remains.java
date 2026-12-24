@@ -29,6 +29,8 @@ public class Remains extends Entity {
     private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> OWNER_NAME = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.STRING);
+    /** 亡霊に宿られている（見えない・時間が止まる・蘇生できない） */
+    private static final EntityDataAccessor<Boolean> POSSESSED = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.BOOLEAN);
 
     /** モブの中身（生き返らせるときに使う） */
     private CompoundTag mob = new CompoundTag();
@@ -50,6 +52,7 @@ public class Remains extends Entity {
         builder.define(KIND, "minecraft:pig");
         builder.define(OWNER, Optional.empty());
         builder.define(OWNER_NAME, "");
+        builder.define(POSSESSED, false);
     }
 
     public static Remains ofMob(ServerLevel level, Entity dead, CompoundTag data) {
@@ -101,6 +104,16 @@ public class Remains extends Entity {
         return snapshot;
     }
 
+    /** 亡霊に宿られているか（design/renatus-evolution-undead.md：奪われているあいだは時間が止まり、蘇生できない） */
+    public boolean possessed() {
+        return entityData.get(POSSESSED);
+    }
+
+    public void setPossessed(boolean value) {
+        entityData.set(POSSESSED, value);
+        setInvisible(value);
+    }
+
     public int ticksLeft() {
         return LIFETIME - age;
     }
@@ -124,8 +137,13 @@ public class Remains extends Entity {
             setDeltaMovement(getDeltaMovement().multiply(0.5, -0.5, 0.5));
         }
         if (level() instanceof ServerLevel level) {
-            age++;
-            if (age % 40 == 0) {
+            if (!possessed()) {
+                age++;
+            } else if (tickCount % 100 == 0 && !io.github.seel110.race.Possession.heldBy(level, getUUID())) {
+                // 宿っていた人がいなくなっていたら（落ちたなど）、元に戻す
+                setPossessed(false);
+            }
+            if (age % 40 == 0 && !possessed()) {
                 level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.4, getZ(), 1, 0.3, 0.1, 0.3, 0.01);
             }
             if (age >= LIFETIME || getY() < level.getMinBuildHeight() - 64) {
@@ -142,7 +160,7 @@ public class Remains extends Entity {
 
     @Override
     public boolean isPickable() {
-        return true;
+        return !possessed();
     }
 
     @Override
@@ -160,6 +178,7 @@ public class Remains extends Entity {
         mob = tag.getCompound("mob");
         snapshot = tag.getCompound("snapshot");
         age = tag.getInt("age");
+        setPossessed(tag.getBoolean("possessed"));
     }
 
     @Override
@@ -170,5 +189,6 @@ public class Remains extends Entity {
         tag.put("mob", mob);
         tag.put("snapshot", snapshot);
         tag.putInt("age", age);
+        tag.putBoolean("possessed", possessed());
     }
 }

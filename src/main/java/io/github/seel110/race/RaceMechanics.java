@@ -363,6 +363,7 @@ public final class RaceMechanics {
         }
         traitsEverySecond(player, race, mods, dmg);
         applyDynamic(player, mods);
+        Possession.applyBody(player);
         DAMAGE_MULT.put(player.getUUID(), dmg);
         if (regen > 0 && player.getHealth() < player.getMaxHealth()) {
             heal(player, (float) regen);
@@ -868,13 +869,8 @@ public final class RaceMechanics {
         if (target instanceof ServerPlayer player && race(player).isPresent()) {
             Race race = race(player).get();
             float amount = event.getAmount();
-            // 乗っ取っているあいだ：体が受ける
-            if (Possession.redirect(player, source, amount)) {
-                event.setCanceled(true);
-                return;
-            }
-            // 亡霊：物理がまったく効かない
-            if (race.has("ghost") && isPhysical(player, source) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // 亡霊：物理がまったく効かない（体を乗っ取っているあいだは、体が受ける）
+            if (race.has("ghost") && !Possession.possessing(player) && isPhysical(player, source) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 event.setCanceled(true);
                 return;
             }
@@ -1279,7 +1275,7 @@ public final class RaceMechanics {
         if (victim instanceof ServerPlayer player && race(player).isPresent()) {
             life(player, "deaths", 1);
             if (Possession.possessing(player)) {
-                Possession.release(player, "");
+                Possession.release(player, "", false);
             }
             // 這い上がる道：負けた相手を覚えておく
             if (has(player, "revenge") || has(player, "dropout")) {

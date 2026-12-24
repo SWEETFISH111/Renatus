@@ -190,6 +190,7 @@ public final class PriestSkills {
             LivingEntity target = Skills.lookedAt(player, 8).orElse(player);
             int power = 2 + holyStrength(player);
             int before = CurseMarks.marks(target).size();
+            io.github.seel110.race.Possession.exorcise(target, power);
             int removed = CurseMarks.dispel(target, power);
             int boss = 0;
             if (power >= 8) {

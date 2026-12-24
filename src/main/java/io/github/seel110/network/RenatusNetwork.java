@@ -29,6 +29,10 @@ public final class RenatusNetwork {
                 (payload, context) -> ClientPayloadHandler.preview(payload));
         registrar.playToClient(HunterPayloads.Highlight.TYPE, HunterPayloads.Highlight.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.highlight(payload));
+        registrar.playToClient(PossessionPayloads.Morph.TYPE, PossessionPayloads.Morph.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.morph(payload)));
+        registrar.playToClient(PossessionPayloads.Body.TYPE, PossessionPayloads.Body.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.body(payload)));
         registrar.playToClient(SmithPayloads.Open.TYPE, SmithPayloads.Open.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.openForge(payload)));
         registrar.playToClient(SmithPayloads.Ores.TYPE, SmithPayloads.Ores.STREAM_CODEC,

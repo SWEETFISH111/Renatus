@@ -74,6 +74,14 @@ public final class ClientPayloadHandler {
         HunterHud.preview(payload);
     }
 
+    public static void morph(io.github.seel110.network.PossessionPayloads.Morph payload) {
+        PossessionClient.morph(payload);
+    }
+
+    public static void body(io.github.seel110.network.PossessionPayloads.Body payload) {
+        PossessionClient.body(payload);
+    }
+
     public static void highlight(io.github.seel110.network.HunterPayloads.Highlight payload) {
         HunterHud.highlight(payload);
     }

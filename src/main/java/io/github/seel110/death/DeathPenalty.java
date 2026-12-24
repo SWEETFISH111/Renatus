@@ -111,7 +111,11 @@ public final class DeathPenalty {
         CompoundTag snapshot = new CompoundTag();
         PlayerProfile.CODEC.encodeStart(NbtOps.INSTANCE, Profiles.get(player)).result().ifPresent(tag -> snapshot.put("profile", tag));
         Knowledge.CODEC.encodeStart(NbtOps.INSTANCE, Knowledges.get(player)).result().ifPresent(tag -> snapshot.put("knowledge", tag));
-        level.addFreshEntity(Remains.ofPlayer(level, player, snapshot));
+        // 亡霊に体を乗っ取られて死んだときは、体は亡霊のもとにあるので亡骸は残らない
+        if (!player.getPersistentData().getBoolean(io.github.seel110.race.Possession.BODY_TAKEN)) {
+            level.addFreshEntity(Remains.ofPlayer(level, player, snapshot));
+        }
+        player.getPersistentData().remove(io.github.seel110.race.Possession.BODY_TAKEN);
 
         DeathRules.Penalty penalty = DeathRules.penalty(level);
         DeathState state = DeathRules.state(player);

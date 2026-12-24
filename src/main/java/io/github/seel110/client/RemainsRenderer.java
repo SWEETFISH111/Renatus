@@ -55,6 +55,9 @@ public class RemainsRenderer extends EntityRenderer<Remains> {
 
     @Override
     public void render(Remains remains, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int light) {
+        if (remains.possessed()) {
+            return; // 亡霊に宿られているあいだは見えない
+        }
         Entity body = body(remains);
         if (body != null) {
             poseStack.pushPose();

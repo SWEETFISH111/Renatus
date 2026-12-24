@@ -49,7 +49,7 @@ public final class RaceCommands {
 
     public static void rebirth(ServerPlayer player) {
         if (Possession.possessing(player)) {
-            Possession.release(player, "");
+            Possession.release(player, "", false);
         }
         if (Broom.flying(player)) {
             Broom.stop(player, "");
