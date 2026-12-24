@@ -1369,5 +1369,6 @@
   "skill.renatus.fish_sense": "Fish Sense",
   "skill.renatus.cast_net": "Cast Net",
   "skill.renatus.read_waters": "Read the Waters",
-  "skill.renatus.lord_fishing": "Lord of the Waters"
+  "skill.renatus.lord_fishing": "Lord of the Waters",
+  "item.renatus.guide": "Guide"
 }

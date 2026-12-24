@@ -1362,5 +1362,6 @@
   "skill.renatus.fish_sense": "魚の気配",
   "skill.renatus.cast_net": "網打ち",
   "skill.renatus.read_waters": "水場読み",
-  "skill.renatus.lord_fishing": "主釣り"
+  "skill.renatus.lord_fishing": "主釣り",
+  "item.renatus.guide": "手引き"
 }

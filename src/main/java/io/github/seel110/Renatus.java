@@ -70,6 +70,7 @@ public class Renatus {
                 io.github.seel110.artifice.ArtificeItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.cook.CookItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
+                output.accept(io.github.seel110.guide.GuideItems.GUIDE.get());
             })
             .build());
 
@@ -90,6 +91,7 @@ public class Renatus {
         io.github.seel110.smith.SmithItems.init();
         io.github.seel110.artifice.ArtificeItems.init();
         io.github.seel110.cook.CookItems.init();
+        io.github.seel110.guide.GuideItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);
