@@ -63,6 +63,15 @@ public final class Treatments {
         return instance == null ? 0 : (int) Math.floor(instance.getValue());
     }
 
+    /** 医師のボーナス：自分への薬・手当てが、確率で1強く効く（就いている間だけ。壁は越えない） */
+    private static int selfBonus(LivingEntity treater, LivingEntity patient) {
+        if (treater != patient) {
+            return 0;
+        }
+        double v = io.github.seel110.job.JobBonus.value(treater, io.github.seel110.job.JobBonus.Bonus.SELF_TREAT);
+        return v > 0 && treater.getRandom().nextDouble() < v ? 1 : 0;
+    }
+
     // ===== 薬 =====
 
     /**
@@ -72,7 +81,7 @@ public final class Treatments {
      * @param patient 薬を使われた人
      */
     public static boolean applyMedicine(LivingEntity treater, LivingEntity patient, MedicineData data, MedicineForm form) {
-        int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER) + DoctorPerks.medicineBonus(treater);
+        int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER) + DoctorPerks.medicineBonus(treater) + selfBonus(treater, patient);
         MedicineEffect effect = MedicineEffect.evaluate(patient.level(), data, form, bonus);
         DoctorPerks.onMedicineApplied(patient, effect);
         // 解毒の知識：毒の不調には、薬が1強く効く
@@ -211,7 +220,8 @@ public final class Treatments {
             return false;
         }
         int wall = DoctorPerks.toolWall(treater);
-        int points = Math.min(wall, 2 + attribute(treater, RenatusAttributes.SURGERY_POWER) + DoctorPerks.toolBonus(treater, patient, tool));
+        int points = Math.min(wall, 2 + attribute(treater, RenatusAttributes.SURGERY_POWER) + DoctorPerks.toolBonus(treater, patient, tool)
+                + selfBonus(treater, patient));
         boolean matched = false;
         boolean cured = false;
         for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {

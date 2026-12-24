@@ -190,7 +190,7 @@ public final class Engravings {
                 Engraving e = list.get(i);
                 if (DISPEL.equals(e.element()) && !e.worn()) {
                     event.setAmount(event.getAmount() * (1.4f + 0.1f * e.strength()));
-                    wear(weapon, i, 2, e);
+                    wear(weapon, i, io.github.seel110.job.JobBonus.spend(attacker, 2), e);
                     level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.1);
                     break;
                 }
@@ -238,7 +238,7 @@ public final class Engravings {
         float reduced = event.getAmount() * best.cut();
         event.setAmount(event.getAmount() - reduced);
         Engraving e = list(best.stack()).get(best.index());
-        wear(best.stack(), best.index(), Math.max(1, Math.round(reduced * (e.deep() ? 1 : 2))), e);
+        wear(best.stack(), best.index(), io.github.seel110.job.JobBonus.spend(target, Math.max(1, Math.round(reduced * (e.deep() ? 1 : 2)))), e);
         level.sendParticles(ParticleTypes.ENCHANT, target.getX(), target.getY(0.6), target.getZ(), 12, 0.4, 0.5, 0.4, 0.4);
         if (list(best.stack()).get(best.index()).worn()) {
             level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 0.8f, 1.2f);

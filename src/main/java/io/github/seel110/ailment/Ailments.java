@@ -222,6 +222,11 @@ public final class Ailments {
         if (io.github.seel110.medicine.DoctorPerks.immune(entity, id)) {
             return false;
         }
+        // 医師のボーナス：病気にかかりにくい（就いている間だけ）
+        if (ailment.get().category() == AilmentCategory.DISEASE
+                && entity.getRandom().nextDouble() < io.github.seel110.job.JobBonus.value(entity, io.github.seel110.job.JobBonus.Bonus.ILLNESS_RESIST)) {
+            return false;
+        }
         if (ailment.get().resistance().isPresent()) {
             int tier = DamageCalculator.effectiveResistance(entity, ailment.get().resistance().get());
             if (tier > 0 && entity.getRandom().nextFloat() < Math.min(0.9f, 0.15f * tier)) {

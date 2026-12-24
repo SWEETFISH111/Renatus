@@ -246,6 +246,28 @@ public class StatusScreen extends Screen {
         }
         if (!ailments.isEmpty()) {
             graphics.drawString(font, Component.literal("くわしくは手帳（Nキー）"), ex, ey + 2, 0x808080);
+            ey += 12;
+        }
+
+        // ===== 右：職業のボーナス（就いている間だけ） =====
+        ey += 14;
+        graphics.drawString(font, Component.literal("職業のボーナス"), ex, ey, 0xFFD080);
+        ey += 14;
+        var soulNow = profile().soul();
+        boolean anyJob = false;
+        for (var jobId : java.util.stream.Stream.of(soulNow.job(), soulNow.craft()).flatMap(java.util.Optional::stream).toList()) {
+            anyJob = true;
+            graphics.drawString(font, Component.translatable("job." + jobId.getNamespace() + "." + jobId.getPath())
+                    .append(String.format("（%d%%）", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, jobId) * 100))), ex, ey, 0xFFFFFF);
+            ey += 11;
+            var lines = io.github.seel110.job.JobBonus.describe(minecraft.player, jobId);
+            for (int i = 1; i < lines.size() - 1; i++) {
+                graphics.drawString(font, Component.literal("・").append(lines.get(i)), ex, ey, 0xA0E0A0);
+                ey += 11;
+            }
+        }
+        if (!anyJob) {
+            graphics.drawString(font, Component.literal("（職業に就いていない）"), ex, ey, 0xA0A0A0);
         }
     }
 

@@ -90,6 +90,12 @@ public final class CurseMarks {
         if (caster != target && io.github.seel110.knight.KnightOaths.resistsCurse(target)) {
             return 0;
         }
+        // 呪詛師のボーナス：かけた呪いは長く、受ける呪いは短く（就いている間だけ）
+        if (caster != target) {
+            durationTicks = (int) Math.max(1, Math.round(durationTicks
+                    * io.github.seel110.job.JobBonus.boost(caster, io.github.seel110.job.JobBonus.Bonus.CURSE_DURATION)
+                    * io.github.seel110.job.JobBonus.reduce(target, io.github.seel110.job.JobBonus.Bonus.CURSE_RESIST)));
+        }
         long now = target.level().getGameTime();
         List<Mark> list = new ArrayList<>(marks(target));
         Optional<UUID> who = Optional.ofNullable(caster).map(LivingEntity::getUUID);

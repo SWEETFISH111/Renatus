@@ -141,7 +141,7 @@ public class DeviceItem extends Item {
                 if (d.charges() <= 0) {
                     say(player, "水晶の魔素が尽きている（魔石で戻せる）");
                 } else if (call(server, stack, null)) {
-                    setData(stack, d.withCharges(d.charges() - 1));
+                    setData(stack, d.withCharges(d.charges() - io.github.seel110.job.JobBonus.spend(player, 1)));
                 }
             }
             default -> {
@@ -198,7 +198,7 @@ public class DeviceItem extends Item {
             // 火打ち石と同じ動き（この品には耐久がないので、回数はここで減らす）
             InteractionResult result = Items.FLINT_AND_STEEL.useOn(context);
             if (result.consumesAction() && !context.getLevel().isClientSide()) {
-                setData(stack, d.withCharges(d.charges() - 1));
+                setData(stack, d.withCharges(d.charges() - io.github.seel110.job.JobBonus.spend(context.getPlayer(), 1)));
             }
             return result;
         }
@@ -215,7 +215,7 @@ public class DeviceItem extends Item {
                 level.setBlock(pos, Blocks.WATER.defaultBlockState(), 11);
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f);
             }
-            setData(stack, d.withCharges(d.charges() - 1));
+            setData(stack, d.withCharges(d.charges() - io.github.seel110.job.JobBonus.spend(context.getPlayer(), 1)));
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -228,7 +228,7 @@ public class DeviceItem extends Item {
         DeviceData d = data(stack);
         boolean held = player.getMainHandItem() == stack || player.getOffhandItem() == stack;
         if (d.lit() && held) {
-            DeviceData next = d.withCharges(d.charges() - 1);
+            DeviceData next = d.withCharges(d.charges() - io.github.seel110.job.JobBonus.spend(player, 1));
             setData(stack, next.charges() <= 0 ? next.withLit(false) : next);
         }
     }

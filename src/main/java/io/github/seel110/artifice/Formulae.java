@@ -337,6 +337,10 @@ public final class Formulae {
                 case BARRIER -> 0.5;
                 default -> 0;
             } * (c.steady ? 0.5 : 1.0);
+            // 魔道具師のボーナス：描いた人が魔道具師に就いていて、この世界にいるあいだは減りが少ない
+            if (drain > 0 && level.getServer().getPlayerList().getPlayer(c.owner) instanceof ServerPlayer owner) {
+                drain *= io.github.seel110.job.JobBonus.drainFactor(owner);
+            }
             if (drain > 0) {
                 c.mana -= drain;
                 if (c.mana <= 0 && c.type == Type.BARRIER) {

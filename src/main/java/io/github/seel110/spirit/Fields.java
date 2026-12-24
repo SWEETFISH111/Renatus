@@ -114,7 +114,8 @@ public final class Fields {
             return 0;
         }
         long now = player.serverLevel().getGameTime();
-        double rate = 0.02 * (Perks.has(player, Perks.SPIRITIST, "field_affinity") ? 2 : 1);
+        double rate = 0.02 * (Perks.has(player, Perks.SPIRITIST, "field_affinity") ? 2 : 1)
+                * io.github.seel110.job.JobBonus.boost(player, io.github.seel110.job.JobBonus.Bonus.FIELD_RECOVERY);
         d[0] = Math.max(0, d[0] - rate * (now - d[1]) / 20.0);
         d[1] = now;
         return d[0];
@@ -175,7 +176,8 @@ public final class Fields {
     }
 
     public static void drain(ServerPlayer player, double amount) {
-        double scale = Perks.has(player, Perks.SPIRITIST, "field_affinity") ? 0.6 : 1.0;
+        double scale = (Perks.has(player, Perks.SPIRITIST, "field_affinity") ? 0.6 : 1.0)
+                * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.FIELD_DEPLETION);
         depletion(player);
         double[] d = DEPLETION.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
                 .computeIfAbsent(cell(player.blockPosition()), k -> new double[]{0, player.serverLevel().getGameTime()});

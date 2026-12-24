@@ -117,7 +117,8 @@ public final class PriestSkills {
         target.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0));
         target.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 0));
         if (lore) {
-            target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ticks, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,
+                    (int) (ticks * io.github.seel110.job.JobBonus.boost(priest, io.github.seel110.job.JobBonus.Bonus.HEAL_GIVEN)), 0));
         }
         sparkle(target, ParticleTypes.WAX_OFF, 16);
         priest.serverLevel().playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
@@ -164,8 +165,9 @@ public final class PriestSkills {
             for (Player ally : allies(player, 10)) {
                 ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0));
                 ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, ticks, 1));
-                ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, 0));
-                ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ticks, 1));
+                int heal = (int) (ticks * io.github.seel110.job.JobBonus.boost(player, io.github.seel110.job.JobBonus.Bonus.HEAL_GIVEN));
+                ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, heal, 0));
+                ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, heal, 1));
                 sparkle(ally, ParticleTypes.END_ROD, 20);
             }
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.2f);

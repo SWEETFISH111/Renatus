@@ -289,7 +289,10 @@ public class SkillTreeScreen extends Screen {
         SoulData soul = profile().soul();
 
         // 見出し：職業名・スキルポイント・熟練度
-        graphics.drawCenteredString(font, Component.translatable("job." + id.getNamespace() + "." + id.getPath()),
+        graphics.drawCenteredString(font, Component.translatable("job." + id.getNamespace() + "." + id.getPath())
+                        .append(Component.literal(io.github.seel110.job.JobBonus.active(minecraft.player, id)
+                                ? String.format("　★ボーナス %d%%", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, id) * 100)) : "")
+                                .withColor(0xA0E0A0)),
                 width / 2, 14, 0xFFD080);
         graphics.drawCenteredString(font, Component.literal("スキルポイント：" + soul.skillPointsIn(id)
                         + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint()),
@@ -382,6 +385,12 @@ public class SkillTreeScreen extends Screen {
 
         if (hovered != null && !dropdownOpen) {
             graphics.renderComponentTooltip(font, tooltip(hovered, job.get().node(hovered).orElseThrow()), mouseX, mouseY);
+        } else if (!dropdownOpen && mouseY >= 10 && mouseY <= 38 && Math.abs(mouseX - width / 2) <= 110) {
+            // 見出しにカーソル：就いている間のボーナス
+            List<Component> bonus = io.github.seel110.job.JobBonus.describe(minecraft.player, id);
+            if (!bonus.isEmpty()) {
+                graphics.renderComponentTooltip(font, bonus, mouseX, mouseY);
+            }
         }
     }
 

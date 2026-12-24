@@ -71,6 +71,8 @@ public final class RenatusStats {
         io.github.seel110.ailment.Ailments.applyStats(entity);
         // 器のひび（デスペナルティ）
         io.github.seel110.death.DeathPenalty.applyStats(entity);
+        // 職業のボーナス（就いている間だけ）
+        io.github.seel110.job.JobBonus.applyAttributes(entity);
 
         // 3. 最大HPが下がったときに、今のHPがはみ出さないようにする
         if (entity.getHealth() > entity.getMaxHealth()) {

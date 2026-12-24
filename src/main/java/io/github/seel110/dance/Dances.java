@@ -241,7 +241,7 @@ public final class Dances {
             if (moved > 0.08) {
                 addHeat(player, 0.3 * (Perks.dancer(player, "bouncy_step") ? 1.5 : 1));
             } else if (!stage) {
-                addHeat(player, -0.5);
+                addHeat(player, -0.5 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
             }
             if (player.tickCount % 20 == 0) {
                 if (!Mana.consume(player, 1)) {
@@ -253,7 +253,7 @@ public final class Dances {
                 }
             }
         } else if (!stage) {
-            addHeat(player, -1);
+            addHeat(player, -1 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
         }
         int shown = (int) Math.round(s.heat / 10);
         if (shown != s.lastHeatShown) {
@@ -480,6 +480,8 @@ public final class Dances {
                 if (Perks.dancer(dancer, "shimmer") && current(dancer) != null) {
                     chance += 0.25 * heat(dancer) / 100;
                 }
+                // 踊り子のボーナス（就いている間だけ）
+                chance += io.github.seel110.job.JobBonus.value(dancer, io.github.seel110.job.JobBonus.Bonus.DODGE);
                 dodge = chance > 0 && dancer.getRandom().nextDouble() < chance;
             }
             if (dodge) {
