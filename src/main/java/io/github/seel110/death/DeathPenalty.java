@@ -111,6 +111,10 @@ public final class DeathPenalty {
         CompoundTag snapshot = new CompoundTag();
         PlayerProfile.CODEC.encodeStart(NbtOps.INSTANCE, Profiles.get(player)).result().ifPresent(tag -> snapshot.put("profile", tag));
         Knowledge.CODEC.encodeStart(NbtOps.INSTANCE, Knowledges.get(player)).result().ifPresent(tag -> snapshot.put("knowledge", tag));
+        // 亡霊が宿ったときに使う、その人の体（種族・姿・育ったステータス・進化先ごとの条件）
+        if (!io.github.seel110.race.Possession.possessing(player)) {
+            snapshot.put("body", io.github.seel110.race.Possession.bodyRecord(player));
+        }
         // 亡霊に体を乗っ取られて死んだときは、体は亡霊のもとにあるので亡骸は残らない
         if (!player.getPersistentData().getBoolean(io.github.seel110.race.Possession.BODY_TAKEN)) {
             level.addFreshEntity(Remains.ofPlayer(level, player, snapshot));

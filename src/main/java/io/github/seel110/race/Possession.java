@@ -240,31 +240,20 @@ public final class Possession {
     private static void winContest(ServerPlayer ghost, ServerPlayer victim) {
         Evo.update(ghost, b -> b.withMeta("possess_target", "").withMeta("possess_kind", ""));
         PacketDistributor.sendToPlayer(victim, new PossessionPayloads.Body(0, 0, "", 0, true));
-        // 体の力を写す（耐性は精神と魂を除く）
-        Map<String, Double> nums = new HashMap<>();
-        nums.put("php", (double) victim.getMaxHealth());
-        nums.put("pmax", (double) victim.getMaxHealth());
-        nums.put("patk", attr(victim, Attributes.ATTACK_DAMAGE, 1));
-        nums.put("parmor", attr(victim, Attributes.ARMOR, 0));
-        nums.put("ptough", attr(victim, Attributes.ARMOR_TOUGHNESS, 0));
-        nums.put("pspeed", attr(victim, Attributes.MOVEMENT_SPEED, 0.1));
-        nums.put("pscale", attr(victim, Attributes.SCALE, 1));
-        for (ResistanceType type : ResistanceType.values()) {
-            if (!ownResistance(type)) {
-                nums.put("pres_" + type.name().toLowerCase(), (double) DamageCalculator.effectiveResistance(victim, type));
-            }
-        }
+        // 体の力を写す（その人の種族・姿・育ったステータス。耐性は精神と魂を除く）
+        CompoundTag record = bodyRecord(victim);
+        Map<String, Double> nums = numsFrom(record);
         String label = victim.getGameProfile().getName() + "の体";
         boolean forced = false;
+        String borrowed = record.getString("race");
         if (RaceMechanics.has(ghost, "usurp")) {
-            // 強いた進化：その種族の次の姿へ、無理やり進める（仮：最初の進化先。力は1.3倍）
-            Optional<Race> race = RaceMechanics.race(victim);
-            String next = race.flatMap(r -> r.evolutions().stream().findFirst()).map(e -> e.target().getPath()).orElse("");
-            for (String key : new String[]{"php", "pmax", "patk", "parmor"}) {
-                nums.computeIfPresent(key, (k, v) -> v * 1.3);
+            // 強いた進化：その人の生き方に一番合う、次の姿へ無理やり進める
+            Optional<String> next = forceEvolveBody(ghost.serverLevel(), record, nums);
+            if (next.isPresent()) {
+                borrowed = next.get();
             }
             forced = true;
-            label = victim.getGameProfile().getName() + "の体（無理やり進めた" + (next.isEmpty() ? "" : "：" + next) + "）";
+            label = victim.getGameProfile().getName() + "の体（無理やり進めた" + next.map(n -> "：" + formName(n)).orElse("") + "）";
             ghost.displayClientMessage(Component.literal("《体を、無理やり先へ進めた》").withStyle(ChatFormatting.DARK_RED), false);
         }
         double mastery = RaceMechanics.param(ghost, "host_mastery", 1.0);
@@ -275,6 +264,7 @@ public final class Possession {
         meta.put("pprof", victim.getUUID().toString());
         meta.put("pname", victim.getGameProfile().getName());
         meta.put("plabel", label);
+        meta.put("prace", borrowed);
         boolean f = forced;
         begin(ghost, meta, nums, f);
         // 乗っ取られた人は死んだ扱い（持ち物はふつうに落ち、亡骸は残らない）
@@ -365,31 +355,24 @@ public final class Possession {
         ServerLevel level = player.serverLevel();
         boolean forced = false;
         if (remains.isPlayer()) {
-            nums = new HashMap<>();
-            nums.put("php", 20.0);
-            nums.put("pmax", 20.0);
-            nums.put("patk", 1.0);
-            nums.put("parmor", 0.0);
-            nums.put("ptough", 0.0);
-            nums.put("pspeed", 0.1);
-            nums.put("pscale", 1.0);
-            for (ResistanceType type : ResistanceType.values()) {
-                if (!ownResistance(type)) {
-                    nums.put("pres_" + type.name().toLowerCase(), 0.0);
-                }
-            }
+            // 亡骸に入っている、死ぬ直前のその人の体（種族・姿・育ったステータス）
+            CompoundTag record = remains.snapshot().getCompound("body");
+            nums = numsFrom(record);
+            String borrowed = record.getString("race");
             meta.put("ptype", "minecraft:player");
             meta.put("pprof", remains.owner().map(UUID::toString).orElse(""));
             meta.put("pname", remains.ownerName());
             meta.put("plabel", remains.ownerName() + "の亡骸");
             if (RaceMechanics.has(player, "usurp")) {
-                for (String key : new String[]{"php", "pmax", "patk", "parmor"}) {
-                    nums.computeIfPresent(key, (k, v) -> v * 1.3);
+                Optional<String> next = forceEvolveBody(level, record, nums);
+                if (next.isPresent()) {
+                    borrowed = next.get();
                 }
                 forced = true;
-                meta.put("plabel", remains.ownerName() + "の亡骸（無理やり進めた）");
+                meta.put("plabel", remains.ownerName() + "の亡骸（無理やり進めた" + next.map(n -> "：" + formName(n)).orElse("") + "）");
                 player.displayClientMessage(Component.literal("《亡骸を、無理やり先へ進めた。抜ければ燃え尽きる》").withStyle(ChatFormatting.DARK_RED), false);
             }
+            meta.put("prace", borrowed);
         } else {
             Entity loaded = EntityType.loadEntityRecursive(remains.mobData(), level, e -> e);
             if (!(loaded instanceof Mob mob)) {
@@ -486,7 +469,7 @@ public final class Possession {
         }
         Evo.update(player, b -> {
             EvoBody out = b;
-            for (String key : new String[]{"pk", "ptype", "pnbt", "pprof", "pname", "plabel", "premains", "pdim"}) {
+            for (String key : new String[]{"pk", "ptype", "pnbt", "pprof", "pname", "plabel", "premains", "pdim", "prace"}) {
                 out = out.withMeta(key, "");
             }
             return out.withNum("php", 0).withNum("pmax", 0).withNum("pforced", 0);
@@ -604,6 +587,150 @@ public final class Possession {
         return tag;
     }
 
+
+    // ===== 借りた体（プレイヤーの体・亡骸）=====
+
+    /**
+     * その人の今の体の記録：種族と姿、姿のレベル、育ったステータス（耐性は精神と魂を除く）、
+     * 次の姿への進化先ごとの「条件をどれだけ満たしているか」。亡骸にも入れておく（死ぬ直前の体）
+     */
+    public static CompoundTag bodyRecord(ServerPlayer p) {
+        CompoundTag tag = new CompoundTag();
+        RaceMechanics.raceId(p).ifPresent(id -> tag.putString("race", id.toString()));
+        tag.putInt("level", io.github.seel110.growth.Growth.level(p));
+        CompoundTag nums = new CompoundTag();
+        nums.putDouble("pmax", p.getMaxHealth());
+        nums.putDouble("php", p.getMaxHealth());
+        nums.putDouble("patk", attr(p, Attributes.ATTACK_DAMAGE, 1));
+        nums.putDouble("parmor", attr(p, Attributes.ARMOR, 0));
+        nums.putDouble("ptough", attr(p, Attributes.ARMOR_TOUGHNESS, 0));
+        nums.putDouble("pspeed", attr(p, Attributes.MOVEMENT_SPEED, 0.1));
+        nums.putDouble("pscale", attr(p, Attributes.SCALE, 1));
+        nums.putDouble("pmana", attr(p, RenatusAttributes.MAX_MANA, 20));
+        for (ResistanceType type : ResistanceType.values()) {
+            if (!ownResistance(type)) {
+                nums.putDouble("pres_" + type.name().toLowerCase(), DamageCalculator.effectiveResistance(p, type));
+            }
+        }
+        tag.put("nums", nums);
+        CompoundTag evo = new CompoundTag();
+        RaceMechanics.race(p).ifPresent(race -> {
+            for (Evolution e : race.evolutions()) {
+                var reqs = e.requirements();
+                double score = reqs.isEmpty() ? 1.0 : reqs.stream().filter(r -> r.test(p)).count() / (double) reqs.size();
+                evo.putDouble(e.target().toString(), score);
+            }
+        });
+        tag.put("evo", evo);
+        return tag;
+    }
+
+    /** 記録から体の値を取り出す（古い亡骸で記録がなければ、ふつうの人間の体） */
+    private static Map<String, Double> numsFrom(CompoundTag record) {
+        Map<String, Double> nums = new HashMap<>();
+        CompoundTag t = record.getCompound("nums");
+        nums.put("pmax", t.contains("pmax") ? t.getDouble("pmax") : 20.0);
+        nums.put("php", t.contains("php") ? t.getDouble("php") : 20.0);
+        nums.put("patk", t.contains("patk") ? t.getDouble("patk") : 1.0);
+        nums.put("parmor", t.getDouble("parmor"));
+        nums.put("ptough", t.getDouble("ptough"));
+        nums.put("pspeed", t.contains("pspeed") ? t.getDouble("pspeed") : 0.1);
+        nums.put("pscale", t.contains("pscale") ? t.getDouble("pscale") : 1.0);
+        if (t.contains("pmana")) {
+            nums.put("pmana", t.getDouble("pmana"));
+        }
+        for (ResistanceType type : ResistanceType.values()) {
+            if (!ownResistance(type)) {
+                nums.put("pres_" + type.name().toLowerCase(), t.getDouble("pres_" + type.name().toLowerCase()));
+            }
+        }
+        return nums;
+    }
+
+    /**
+     * 強いた進化（プレイヤーの体）：その種族の次の姿のうち、その人の生き方（条件）に一番合うものへ進め、
+     * 姿の違いぶん（体の値・大きさ・耐性）を体に足す。進めた先の姿のIDを返す
+     */
+    static Optional<String> forceEvolveBody(ServerLevel level, CompoundTag record, Map<String, Double> nums) {
+        String raceId = record.getString("race");
+        if (raceId.isEmpty()) {
+            return Optional.empty();
+        }
+        var registry = level.registryAccess().registry(RenatusRegistries.RACE);
+        if (registry.isEmpty()) {
+            return Optional.empty();
+        }
+        Race current = registry.get().get(ResourceLocation.parse(raceId));
+        if (current == null || current.evolutions().isEmpty()) {
+            return Optional.empty();
+        }
+        CompoundTag evo = record.getCompound("evo");
+        Evolution best = null;
+        double bestScore = -1;
+        for (Evolution e : current.evolutions()) {
+            if (registry.get().get(e.target()) == null) {
+                continue;
+            }
+            double score = evo.contains(e.target().toString()) ? evo.getDouble(e.target().toString()) : 0;
+            if (score > bestScore) {
+                bestScore = score;
+                best = e;
+            }
+        }
+        if (best == null) {
+            return Optional.empty();
+        }
+        Race target = registry.get().get(best.target());
+        applyFormDelta(nums, current, target);
+        return Optional.of(best.target().toString());
+    }
+
+    /** 姿の違いぶんを体に足す（種族の値は足し算の修正なので、その差を足す。大きさも差。次の段の体なので、少しだけ力も上乗せ） */
+    private static void applyFormDelta(Map<String, Double> nums, Race from, Race to) {
+        bump(nums, "pmax", from, to, Attributes.MAX_HEALTH);
+        bump(nums, "patk", from, to, Attributes.ATTACK_DAMAGE);
+        bump(nums, "parmor", from, to, Attributes.ARMOR);
+        bump(nums, "ptough", from, to, Attributes.ARMOR_TOUGHNESS);
+        bump(nums, "pspeed", from, to, Attributes.MOVEMENT_SPEED);
+        bump(nums, "pmana", from, to, RenatusAttributes.MAX_MANA);
+        bump(nums, "pscale", from, to, Attributes.SCALE);
+        for (ResistanceType type : ResistanceType.values()) {
+            if (!ownResistance(type)) {
+                int d = to.resistances().getOrDefault(type, 0) - from.resistances().getOrDefault(type, 0);
+                if (d != 0) {
+                    nums.computeIfPresent("pres_" + type.name().toLowerCase(), (k, v) -> v + d);
+                }
+            }
+        }
+        // 段が一つ上がったぶんの伸び（姿のレベル上限の差の分だけ、育ち方で伸びる。仮に1割）
+        for (String key : new String[]{"pmax", "patk", "parmor"}) {
+            nums.computeIfPresent(key, (k, v) -> v * 1.1);
+        }
+        nums.put("php", nums.getOrDefault("pmax", 20.0));
+    }
+
+    private static void bump(Map<String, Double> nums, String key, Race from, Race to, Holder<Attribute> holder) {
+        double d = to.attributes().getOrDefault(holder, 0.0) - from.attributes().getOrDefault(holder, 0.0);
+        if (Math.abs(d) > 1e-6 && nums.containsKey(key)) {
+            nums.put(key, Math.max(key.equals("pspeed") ? 0.01 : key.equals("pscale") ? 0.2 : 0, nums.get(key) + d));
+        }
+    }
+
+    private static String formName(String id) {
+        ResourceLocation rl = ResourceLocation.parse(id);
+        return Component.translatableWithFallback("race." + rl.getNamespace() + "." + rl.getPath(), rl.getPath()).getString();
+    }
+
+    /** 乗っ取っているプレイヤーの体（亡骸を含む）の、種族と姿。亡霊自身の種族とは別に持つ */
+    public static Optional<Race> borrowedRace(LivingEntity entity) {
+        EvoBody body = Evo.body(entity);
+        String id = body.meta("prace");
+        if (id.isEmpty() || body.meta("pk").isEmpty()) {
+            return Optional.empty();
+        }
+        return entity.registryAccess().registry(RenatusRegistries.RACE).flatMap(r -> r.getOptional(ResourceLocation.parse(id)));
+    }
+
     private static Holder<Attribute> resistanceHolder(ResistanceType type) {
         return BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.RESISTANCES.get(type).get());
     }
@@ -619,6 +746,9 @@ public final class Possession {
         set(player, Attributes.ARMOR_TOUGHNESS, body.num("ptough"));
         set(player, Attributes.MOVEMENT_SPEED, body.num("pspeed"));
         set(player, Attributes.SCALE, body.num("pscale"));
+        if (body.nums().containsKey("pmana")) {
+            set(player, RenatusAttributes.MAX_MANA, body.num("pmana"));
+        }
         for (ResistanceType type : ResistanceType.values()) {
             if (!ownResistance(type)) {
                 set(player, resistanceHolder(type), body.num("pres_" + type.name().toLowerCase()));
@@ -640,7 +770,7 @@ public final class Possession {
 
     private static void clearBody(ServerPlayer player) {
         for (Holder<Attribute> h : new Holder[]{Attributes.ATTACK_DAMAGE, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS,
-                Attributes.MOVEMENT_SPEED, Attributes.SCALE}) {
+                Attributes.MOVEMENT_SPEED, Attributes.SCALE, RenatusAttributes.MAX_MANA}) {
             AttributeInstance inst = player.getAttribute(h);
             if (inst != null) {
                 inst.removeModifier(MODIFIER);

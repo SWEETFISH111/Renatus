@@ -40,6 +40,7 @@ public final class RaceStats {
 
     /** 種族の特性を持っているか */
     public static boolean hasTrait(Entity entity, ResourceLocation trait) {
-        return entity instanceof LivingEntity living && getRace(living).map(r -> r.hasTrait(trait)).orElse(false);
+        return entity instanceof LivingEntity living && (getRace(living).map(r -> r.hasTrait(trait)).orElse(false)
+                || Possession.borrowedRace(living).map(r -> r.hasTrait(trait)).orElse(false));
     }
 }

@@ -95,12 +95,20 @@ public final class RaceMechanics {
         return RaceStats.getRace(entity);
     }
 
+    /** 種族の仕組みを持っているか。プレイヤーの体を乗っ取っているあいだは、借りた体の姿の仕組みも持つ */
     public static boolean has(LivingEntity entity, String trait) {
-        return race(entity).map(r -> r.has(trait)).orElse(false);
+        return race(entity).map(r -> r.has(trait)).orElse(false)
+                || Possession.borrowedRace(entity).map(r -> r.has(trait)).orElse(false);
     }
 
+    /** 種族の値。亡霊自身の値が優先、なければ借りた体の姿の値 */
     public static double param(LivingEntity entity, String key, double fallback) {
-        return race(entity).map(r -> r.param(key, fallback)).orElse(fallback);
+        Optional<Race> own = race(entity);
+        if (own.isPresent() && own.get().params().containsKey(key)) {
+            return own.get().params().get(key);
+        }
+        return Possession.borrowedRace(entity).map(r -> r.param(key, fallback))
+                .orElseGet(() -> own.map(r -> r.param(key, fallback)).orElse(fallback));
     }
 
     static Optional<ResourceLocation> raceId(LivingEntity entity) {
