@@ -103,7 +103,7 @@ public final class HuntingGround {
         }
         Vec3 c = center(player);
         for (LivingEntity e : Targets.enemiesAround(player, c, RADIUS)) {
-            PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(e.getId(), ChatFormatting.GOLD.getId(), 30));
+            PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(e.getId(), ChatFormatting.WHITE.getId(), 30));
         }
         if (player.tickCount % 100 < 20) {
             ring(player.serverLevel(), c, player);

@@ -212,7 +212,7 @@ public final class HunterEvents {
                 if (level == player.level()) {
                     player.displayClientMessage(Component.literal("獲物：" + living.getDisplayName().getString() + "　"
                             + HunterSkills.direction(player, living.position())).withStyle(ChatFormatting.GOLD), true);
-                    PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(living.getId(), ChatFormatting.GOLD.getId(), 20));
+                    PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(living.getId(), ChatFormatting.WHITE.getId(), 20));
                 } else {
                     player.displayClientMessage(Component.literal("獲物：" + living.getDisplayName().getString() + "　（別の世界にいる："
                             + level.dimension().location().getPath() + "）").withStyle(ChatFormatting.GOLD), true);
