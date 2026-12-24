@@ -39,7 +39,7 @@ public final class Resurrection {
     private Resurrection() {
     }
 
-    /** スキルの発動：見ている亡骸（8ブロック以内）に蘇生をかける。かからなければ false（魔素は戻る） */
+    /** 技能の発動：見ている亡骸（8ブロック以内）に蘇生をかける。かからなければ false（魔素は戻る） */
     public static boolean cast(ServerPlayer caster) {
         Optional<Remains> target = lookedAt(caster, 8.0);
         if (target.isEmpty()) {

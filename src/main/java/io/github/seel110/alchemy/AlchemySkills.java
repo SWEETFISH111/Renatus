@@ -38,7 +38,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 import java.util.Set;
 
-/** 錬金術師のスキル（design/renatus-alchemist.md）。数値は仮 */
+/** 錬金術師の技能（design/renatus-alchemist.md）。数値は仮 */
 public final class AlchemySkills {
 
     private AlchemySkills() {

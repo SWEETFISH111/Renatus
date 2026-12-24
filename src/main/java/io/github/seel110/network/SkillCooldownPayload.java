@@ -8,9 +8,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * サーバー → クライアント：スキルを使ったので、クールダウンを表示してほしい。
+ * サーバー → クライアント：技能を使ったので、クールダウンを表示してほしい。
  *
- * @param skill スキルID
+ * @param skill 技能ID
  * @param ticks 使えるようになるまでの時間
  */
 public record SkillCooldownPayload(ResourceLocation skill, int ticks) implements CustomPacketPayload {

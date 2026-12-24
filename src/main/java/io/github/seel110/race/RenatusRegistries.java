@@ -24,7 +24,7 @@ public class RenatusRegistries {
     public static final ResourceKey<Registry<Job>> JOB =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "job"));
 
-    /** スキルの獲得条件。サーバーだけで判定するので同期しない */
+    /** 技能の獲得条件。サーバーだけで判定するので同期しない */
     public static final ResourceKey<Registry<SkillAcquisition>> SKILL_ACQUISITION =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "skill_acquisition"));
 

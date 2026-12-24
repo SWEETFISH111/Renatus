@@ -31,14 +31,14 @@ import java.util.Optional;
  * 攻撃点：ダメージの種類の攻撃点と、攻撃した本人の攻撃点（Attribute。壁で頭打ち）の高い方
  *
  * 耐性を求めるときに入るもの：
- * - 壁（関連スキルによる上限）：スキルなし→3、関連ユニーク→7、関連アルティメット→10
- * - スキルによる保証：特定のスキルがあれば、壁や種族に関係なくその段階以上になる
+ * - 壁（関連技能による上限）：技能なし→3、関連ユニーク→7、関連アルティメット→10
+ * - 技能による保証：特定の技能があれば、壁や種族に関係なくその段階以上になる
  * - 下限のある属性（空間4・魂8）：下限未満のプラスの耐性は「持っていない」扱い
  * - 魔素枯渇：魔素の最大量を持つ者が魔素0なら、耐性を2段階下げる
  */
 public final class DamageCalculator {
 
-    /** 壁：スキルなしで届く耐性の上限 */
+    /** 壁：技能なしで届く耐性の上限 */
     public static final int WALL_COMMON = 3;
     /** 魔素枯渇で下がる耐性の段階 */
     public static final int DEPLETION_PENALTY = 2;
@@ -128,7 +128,7 @@ public final class DamageCalculator {
         return state.is(Blocks.SOUL_FIRE) || state.is(Blocks.SOUL_CAMPFIRE);
     }
 
-    /** 実効の耐性：Attribute → 下限 → 壁 → スキルによる保証 → 魔素枯渇 の順に当てる */
+    /** 実効の耐性：Attribute → 下限 → 壁 → 技能による保証 → 魔素枯渇 の順に当てる */
     public static int effectiveResistance(LivingEntity target, ResistanceType type) {
         AttributeInstance instance = target.getAttribute(RenatusAttributes.RESISTANCES.get(type));
         int raw = instance == null ? 0 : (int) Math.floor(instance.getValue());
@@ -137,9 +137,9 @@ public final class DamageCalculator {
         if (raw > 0 && raw < type.minTier()) {
             raw = 0;
         }
-        // 壁：関連スキルがなければ3まで（職業・種族の分も含めて頭打ち）
+        // 壁：関連技能がなければ3まで（職業・種族の分も含めて頭打ち）
         int resist = Math.min(raw, wall(target, type) + io.github.seel110.smith.SmithEffects.armorWallBonus(target, type));
-        // スキルによる保証（例：物理耐性を最低4に）
+        // 技能による保証（例：物理耐性を最低4に）
         resist = Math.max(resist, floor(target, type));
         // 魔素枯渇
         if (isDepleted(target)) {
@@ -148,7 +148,7 @@ public final class DamageCalculator {
         return Math.max(-3, resist);
     }
 
-    /** 壁の高さ：関連するユニークスキルがあれば7、アルティメットスキルがあれば10 */
+    /** 壁の高さ：関連する冠があれば7、王冠があれば10 */
     public static int wall(LivingEntity target, ResistanceType type) {
         int wall = WALL_COMMON;
         for (Skill skill : skillsOf(target)) {
@@ -157,7 +157,7 @@ public final class DamageCalculator {
         return wall;
     }
 
-    /** スキルによる耐性の保証（いちばん高いもの） */
+    /** 技能による耐性の保証（いちばん高いもの） */
     public static int floor(LivingEntity target, ResistanceType type) {
         int floor = 0;
         for (Skill skill : skillsOf(target)) {

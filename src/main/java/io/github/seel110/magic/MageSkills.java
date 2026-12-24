@@ -23,10 +23,10 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 
 /**
- * 魔術師の新しいスキル（design/renatus-skilltrees.md）。数値はたたき台。
+ * 魔術師の新しい技能（design/renatus-skilltrees.md）。数値はたたき台。
  *
  * どの魔法も「今の属性」（Elements.current）を素材として受け取る。威力は魔力と過剰充填（SkillActions）の倍率を掛ける。
- * 過剰充填・魔法保存は上位職のマスで覚える予定（どの魔法系スキルにも効く作りのまま）。
+ * 過剰充填・魔法保存は上位職のマスで覚える予定（どの魔法系技能にも効く作りのまま）。
  */
 public final class MageSkills {
 

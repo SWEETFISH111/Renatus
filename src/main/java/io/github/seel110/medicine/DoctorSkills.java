@@ -39,9 +39,9 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * 医師と神官のスキル（design/renatus-doctor-v2.md・design/renatus-priest.md）。数値はたたき台。
+ * 医師と神官の技能（design/renatus-doctor-v2.md・design/renatus-priest.md）。数値はたたき台。
  * 脈・祈り・聖別・霊脈視・聖油・疫払いは神官のツリーから使う（ここに置いたまま）。
- * 祈りの手（今の「ヒール」）と薬草学（今の「鑑定」）は今あるスキルを使う。
+ * 祈りの手（今の「ヒール」）と薬草学（今の「鑑定」）は今ある技能を使う。
  * 相手がほかのプレイヤーなら、治療と同じく受け入れてもらってから効く（Treatments.withConsent）。
  */
 public final class DoctorSkills {

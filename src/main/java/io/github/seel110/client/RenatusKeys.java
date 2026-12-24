@@ -22,7 +22,7 @@ public final class RenatusKeys {
 
     public static final String CATEGORY = "key.categories.renatus";
 
-    /** スキルツリー画面を開く（初期設定：K） */
+    /** 技能ツリー画面を開く（初期設定：K） */
     public static final KeyMapping OPEN_SKILL_TREE = new KeyMapping(
             "key.renatus.open_skill_tree", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
 
@@ -50,7 +50,7 @@ public final class RenatusKeys {
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
-    /** スキルバーの1〜4枠目を使う（初期設定：Z・X・C・V） */
+    /** 技能バーの1〜4枠目を使う（初期設定：Z・X・C・V） */
     public static final KeyMapping[] SKILL_SLOTS = {
             new KeyMapping("key.renatus.skill_1", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY),
             new KeyMapping("key.renatus.skill_2", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY),
@@ -58,7 +58,7 @@ public final class RenatusKeys {
             new KeyMapping("key.renatus.skill_4", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY),
     };
 
-    /** 前のtickでスキルキーを押していたか */
+    /** 前のtickで技能キーを押していたか */
     private static final boolean[] SKILL_HELD = new boolean[4];
 
     private RenatusKeys() {
@@ -78,7 +78,7 @@ public final class RenatusKeys {
         }
     }
 
-    /** 精霊術師のスキルを使ったら、場の力の表示を2秒だけ見せる */
+    /** 精霊術師の技能を使ったら、場の力の表示を2秒だけ見せる */
     private static void peekForSkill(Minecraft minecraft, int slot) {
         var skill = minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.PROFILE)
                 .skillInSlot(slot).flatMap(io.github.seel110.skill.Skills::get);
@@ -115,7 +115,7 @@ public final class RenatusKeys {
                 PacketDistributor.sendToServer(SkillPayloads.StockKey.INSTANCE);
             }
         }
-        // スキルキー：押した瞬間に UseSkill、離した瞬間に ReleaseSkill を送る（詠唱は長押し、離すと発射）
+        // 技能キー：押した瞬間に UseSkill、離した瞬間に ReleaseSkill を送る（詠唱は長押し、離すと発射）
         for (int i = 0; i < SKILL_SLOTS.length; i++) {
             while (SKILL_SLOTS[i].consumeClick()) {
                 // 押した回数は isDown の変化で見るので、たまったクリックは捨てる

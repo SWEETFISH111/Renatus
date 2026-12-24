@@ -36,7 +36,7 @@ import java.util.UUID;
  * - 倒したのが誰かではなく、**そのボスにダメージを与えたプレイヤー全員**が対象（協力して倒せる）
  * - 格は魂側なので転生しても残る。格が高いほど、肉体の成長（EPの獲得）が速くなる＝転生後に早く強くなれる
  *   （設計メモ 6章「魂の成長の後半は死後の成長速度アップ」。逓減する式：1 + 0.3 × ln(1 + 格)）
- * - スキルの獲得条件・上位職・進化の条件にも使える（Requirement の "rank"）
+ * - 技能の獲得条件・上位職・進化の条件にも使える（Requirement の "rank"）
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class Rank {

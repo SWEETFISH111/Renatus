@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 呪詛師（戦闘職）のスキル（design/renatus-curser.md）。数値はたたき台。
+ * 呪詛師（戦闘職）の技能（design/renatus-curser.md）。数値はたたき台。
  * 呪いは相手に呪印（CurseMarks）として残る。呪印の働き（削る・縛るなど）は CurserEvents。
  *
  * 呪いの強さ＝1＋魔の攻撃点（業：HPが半分以下で+1、4分の1以下で+2）。呪印の強さになり、解呪と比べられる。
@@ -453,7 +453,7 @@ public final class CurserSkills {
         }
     });
 
-    /** 封印：相手のスキルを1つ、しばらく（8秒）使えなくする。モンスターなら得意な技（爆発・弓など）を封じる */
+    /** 封印：相手の技能を1つ、しばらく（8秒）使えなくする。モンスターなら得意な技（爆発・弓など）を封じる */
     public static final Skill SEAL_SKILL = Skills.registerSkill(new Skill(Skills.id("seal"), 20, 600, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -471,7 +471,7 @@ public final class CurserSkills {
                 if (!bar.isEmpty()) {
                     ResourceLocation sealed = bar.get(p.getRandom().nextInt(bar.size()));
                     CurserEvents.sealSkill(p, sealed);
-                    p.displayClientMessage(Component.literal("スキルが封じられた：").append(Component.translatable("skill." + sealed.getNamespace() + "." + sealed.getPath()))
+                    p.displayClientMessage(Component.literal("技能が封じられた：").append(Component.translatable("skill." + sealed.getNamespace() + "." + sealed.getPath()))
                             .withStyle(ChatFormatting.DARK_PURPLE), true);
                     player.displayClientMessage(Component.literal("封じた：").append(Component.translatable("skill." + sealed.getNamespace() + "." + sealed.getPath())), true);
                 }

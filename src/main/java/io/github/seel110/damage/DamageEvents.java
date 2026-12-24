@@ -48,7 +48,7 @@ public final class DamageEvents {
         if (target.level().isClientSide() || event.getSource().is(BYPASSES_RESISTANCE)) {
             return;
         }
-        // 魔法系スキルで撃ったもの（火球など）は、撃ったときの魔力を威力に掛ける
+        // 魔法系技能で撃ったもの（火球など）は、撃ったときの魔力を威力に掛ける
         double power = SkillPower.of(event.getSource().getDirectEntity());
         if (power != 1.0) {
             event.setAmount((float) (event.getAmount() * power));

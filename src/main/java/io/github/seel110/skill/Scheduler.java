@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /**
- * サーバーで「〇tick後に」「毎tick、終わるまで」処理を走らせる小さな仕組み（スキルの連撃や、陣・雨のような続く魔法に使う）。
+ * サーバーで「〇tick後に」「毎tick、終わるまで」処理を走らせる小さな仕組み（技能の連撃や、陣・雨のような続く魔法に使う）。
  * サーバーのメモリにだけ持つ（再起動で消える。どれも数秒〜数十秒なので問題ない）。
  */
 @EventBusSubscriber(modid = Renatus.MODID)

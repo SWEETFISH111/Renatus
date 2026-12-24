@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * モブも使える職業の技（ユニーク個体用）。プレイヤーのスキルの多くは ServerPlayer を前提に書かれているので、
+ * モブも使える職業の技（ユニーク個体用）。プレイヤーの技能の多くは ServerPlayer を前提に書かれているので、
  * まずは各職業の代表的な技を、LivingEntity を使い手として作り直したもの。マスのIDで、プレイヤーのツリーとつながる。
  * ここにないマスの技は、まだプレイヤーだけのもの（{@link #PLAYER_ONLY_NOTE}）。
  */

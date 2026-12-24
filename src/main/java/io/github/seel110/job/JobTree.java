@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.Optional;
 
 /**
- * スキルツリーの習得処理。
+ * 技能ツリーの習得処理。
  */
 public final class JobTree {
 
@@ -24,7 +24,7 @@ public final class JobTree {
         UNKNOWN_NODE("その技能はこの職業のツリーにありません"),
         ALREADY_LEARNED("すでに習得しています"),
         MISSING_REQUIREMENT("先に習得が必要な技能があります"),
-        NOT_ENOUGH_POINTS("スキルポイントが足りません"),
+        NOT_ENOUGH_POINTS("技能ポイントが足りません"),
         BLOCKED("この人生では、この道は選べません（同じ系統の別の型に定まっています）");
 
         public final String message;
@@ -87,7 +87,7 @@ public final class JobTree {
         return LearnResult.SUCCESS;
     }
 
-    /** ノードを習得する。ポイントを消費し、ステータスを付け直し、スキルがあれば覚える */
+    /** ノードを習得する。ポイントを消費し、ステータスを付け直し、技能があれば覚える */
     public static LearnResult learn(LivingEntity entity, String nodeId) {
         return learn(entity, Profiles.get(entity).soul().job(), nodeId);
     }
@@ -108,7 +108,7 @@ public final class JobTree {
                     .withSkillPoints(jobId, profile.soul().skillPointsIn(jobId) - node.cost())
                     .withLearned(jobId, nodeId);
             PlayerProfile updated = profile.withSoul(soul);
-            // 覚えたスキルは職業と切り離して所持スキルに入る。別の職業に移っても使える
+            // 覚えた技能は職業と切り離して所持技能に入る。別の職業に移っても使える
             if (node.skill().isPresent()) {
                 updated = updated.withSkill(node.skill().get());
             }

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * クライアント → サーバー：スキルツリー画面でノードを押した。
+ * クライアント → サーバー：技能ツリー画面でノードを押した。
  * 習得できるかどうかはサーバーで判定する（JobTree#learn）。
  *
  * @param node 今の職業のツリーの中のノードID

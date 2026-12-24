@@ -24,7 +24,7 @@ import java.util.Set;
  * ツリーを作り直したときの払い戻し（ログインのとき）。
  *
  * - 剣士・魔術師・医師・神官のツリーは 2026-12-22〜23 に作り直した。前のツリーで習得していたマスは、一度だけすべて払い戻す
- *   （ポイントが戻り、前のマスで覚えたスキルは手放す。新しいツリーで取り直す）
+ *   （ポイントが戻り、前のマスで覚えた技能は手放す。新しいツリーで取り直す）
  * - それ以降も、ツリーからなくなったマスを習得していたら、そのマスを外してポイントを返す
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -37,7 +37,7 @@ public final class TreeMigration {
     private record Old(int cost, String skill) {
     }
 
-    /** 作り直す前のマス（コストと覚えたスキル） */
+    /** 作り直す前のマス（コストと覚えた技能） */
     private static final Map<String, Old> OLD = Map.ofEntries(
             Map.entry("renatus:swordsman/basic_stance", new Old(1, null)),
             Map.entry("renatus:swordsman/iron_body", new Old(2, null)),
@@ -177,7 +177,7 @@ public final class TreeMigration {
             soul = soul.withCounter(VERSION_KEY, VERSION);
         }
         profile = profile.withSoul(soul);
-        // 払い戻したマスで覚えたスキルは手放す（まだ習得しているほかのマスでも覚えるものは残す）
+        // 払い戻したマスで覚えた技能は手放す（まだ習得しているほかのマスでも覚えるものは残す）
         for (String skill : droppedSkills) {
             ResourceLocation id = ResourceLocation.tryParse(skill);
             if (id != null && !grantedElsewhere(profile, id, registry.get())) {
@@ -197,7 +197,7 @@ public final class TreeMigration {
         Profiles.update(player, p -> result);
         if (refunded > 0) {
             io.github.seel110.stats.RenatusStats.apply(player);
-            player.sendSystemMessage(Component.literal("《スキルツリーが新しくなりました。習得していた技能を払い戻しました（スキルポイント +"
+            player.sendSystemMessage(Component.literal("《技能ツリーが新しくなりました。習得していた技能を払い戻しました（技能ポイント +"
                     + refunded + "）。Kキーで取り直せます》").withStyle(ChatFormatting.GOLD));
         }
     }

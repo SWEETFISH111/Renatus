@@ -166,7 +166,7 @@ public class StaffItem extends Item {
         }
     }
 
-    /** 魔法系スキルを1つでも覚えているか */
+    /** 魔法系技能を1つでも覚えているか */
     private static boolean knowsMagic(ServerPlayer player) {
         return Profiles.get(player).skills().stream().anyMatch(id -> Skills.get(id).map(Skill::isMagical).orElse(false));
     }

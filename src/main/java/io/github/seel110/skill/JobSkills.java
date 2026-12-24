@@ -33,7 +33,7 @@ import java.util.Optional;
 import static net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
 
 /**
- * 職業のスキル（2026-12-22。数値はすべて仮）。
+ * 職業の技能（2026-12-22。数値はすべて仮）。
  * 魔法系（magical）は威力×魔力・詠唱÷魔力。属性の魔法は専用のダメージの種類（data/renatus/damage_type/〇〇_magic.json）で、
  * 耐性・攻撃点の計算に乗る。
  */
@@ -118,7 +118,7 @@ public final class JobSkills {
     // 剣士
     // =====================================================================
 
-    /** 縮地（スキルIDは前の「突進」のまま）：視線の方向へ一気に踏み込み、通り道の敵に攻撃力の1.8倍。疾き足で再使用が短くなる */
+    /** 縮地（技能IDは前の「突進」のまま）：視線の方向へ一気に踏み込み、通り道の敵に攻撃力の1.8倍。疾き足で再使用が短くなる */
     public static final Skill LUNGE = Skills.register(new Skill(Skills.id("lunge"), 6, 80, false) {
         @Override
         public int cooldown(LivingEntity caster) {
@@ -139,7 +139,7 @@ public final class JobSkills {
 
     /**
      * 受け流し（作り直し。design/renatus-swordsman.md）：構えた直後の0.3秒に受けた攻撃は、何体から来ても・どの方向からでもすべていなす。
-     * 間を外したときはダメージ半分だけ。再使用は軽め（1.5秒。静かな呼吸で1.2秒）で、何度も回すスキル
+     * 間を外したときはダメージ半分だけ。再使用は軽め（1.5秒。静かな呼吸で1.2秒）で、何度も回す技能
      */
     public static final Skill PARRY = Skills.register(new Skill(Skills.id("parry"), 2, 30, false) {
         @Override

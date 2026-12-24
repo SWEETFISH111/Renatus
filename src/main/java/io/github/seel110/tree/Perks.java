@@ -8,7 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * マスの効果（パーク）。マスを習得しているかを見て、コードで効かせる。
- * 習得したマスは職業ごとに魂に残るので、別の職業に移っても効く（スキルと同じ扱い）。
+ * 習得したマスは職業ごとに魂に残るので、別の職業に移っても効く（技能と同じ扱い）。
  */
 public final class Perks {
 

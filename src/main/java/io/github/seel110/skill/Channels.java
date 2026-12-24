@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 押しているあいだ続くスキルの状態（SkillActions から呼ばれる） */
+/** 押しているあいだ続く技能の状態（SkillActions から呼ばれる） */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class Channels {
 

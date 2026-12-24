@@ -55,9 +55,9 @@ import java.util.UUID;
  * - 蝕み：受けるダメージ +5%／重ね。3つ以上で弱体化II（それまではI）
  * - 瘴気：回復が半分しか効かない
  * - 足枷：鈍足（重ねるほど強い）、跳べない
- * - 沈黙：魔法（詠唱のある魔法系スキル・長押しのスキル）を使えない
- * - 封印：封じられたスキルが使えない。モンスターは爆発や弓が封じられる
- * - 金縛り：動けず、攻撃もスキルも使えない
+ * - 沈黙：魔法（詠唱のある魔法系技能・長押しの技能）を使えない
+ * - 封印：封じられた技能が使えない。モンスターは爆発や弓が封じられる
+ * - 金縛り：動けず、攻撃も技能も使えない
  * - 腐蝕：重ね×2だけ最大HPが減ったまま
  * - 羽化：呪った相手が倒れると、呪いが黒い蛾のように近くの敵（8ブロック）へ飛び移る
  */
@@ -80,10 +80,10 @@ public final class CurserEvents {
     }
 
     // =====================================================================
-    // スキルを使えるか（SkillActions.useSlot から）
+    // 技能を使えるか（SkillActions.useSlot から）
     // =====================================================================
 
-    /** 沈黙・封印・金縛りで、このスキルを使えないなら true（本人に知らせる） */
+    /** 沈黙・封印・金縛りで、この技能を使えないなら true（本人に知らせる） */
     public static boolean blocks(ServerPlayer player, Skill skill) {
         if (!player.hasData(RenatusAttachments.CURSES)) {
             return false;
@@ -94,7 +94,7 @@ public final class CurserEvents {
         } else if (CurseMarks.mark(player, CurserSkills.SILENCE).isPresent() && (skill.isMagical() || skill instanceof ChannelSkill)) {
             why = "沈黙の呪いで、魔法を唱えられない";
         } else if (CurseMarks.mark(player, CurserSkills.SEAL).isPresent() && skill.id().equals(SEALED.get(player.getUUID()))) {
-            why = "このスキルは封じられている";
+            why = "この技能は封じられている";
         }
         if (why != null) {
             player.displayClientMessage(Component.literal(why).withStyle(ChatFormatting.DARK_PURPLE), true);

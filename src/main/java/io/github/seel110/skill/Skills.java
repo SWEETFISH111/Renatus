@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Renatusのスキル一覧。新しいスキルはここに register で足す。
+ * Renatusの技能一覧。新しい技能はここに register で足す。
  * （数値は動作確認用の仮のもの）
  */
 public final class Skills {
@@ -41,7 +41,7 @@ public final class Skills {
         return SKILLS.values();
     }
 
-    /** ほかのパッケージからスキルを登録する */
+    /** ほかのパッケージから技能を登録する */
     public static Skill registerSkill(Skill skill) {
         return register(skill);
     }
@@ -74,7 +74,7 @@ public final class Skills {
         }
     });
 
-    // ===== 魔剣士：炎斬（上位職のスキル。仮） =====
+    // ===== 魔剣士：炎斬（上位職の技能。仮） =====
     /** 魔素をまとわせた剣で前方を薙ぎ払い、斬撃×魔力のダメージと4秒の炎上。魔法系だが詠唱なし */
     public static final Skill FLAME_SLASH = register(new Skill(id("flame_slash"), 10, 60, false) {
         @Override
@@ -133,7 +133,7 @@ public final class Skills {
     public static final Skill TREE_FELLER = register(new Skill(id("tree_feller"), 1, 0, true) {
     });
 
-    // ===== ユニークスキル（仮。獲得条件は data/renatus/renatus/skill_acquisition/） =====
+    // ===== 冠（仮。獲得条件は data/renatus/renatus/skill_acquisition/） =====
 
     /** 堅牢者：物理の壁を7へ。物理耐性を最低4に保証する。攻撃を受け続けた者の魂に刻まれる */
     public static final Skill BULWARK = register(new Skill(id("bulwark"), 0, 0, true) {
@@ -148,7 +148,7 @@ public final class Skills {
     public static final Skill MANA_EATER = register(new Skill(id("mana_eater"), 0, 0, true) {
     }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
 
-    // ===== 詠唱を変えるスキル（エクストラ・パッシブ。仮） =====
+    // ===== 詠唱を変える技能（エクストラ・パッシブ。仮） =====
 
     /** 不動詠唱：ダメージを受けても詠唱が途切れない */
     public static final Skill UNBROKEN_CHANT = register(new Skill(id("unbroken_chant"), 0, 0, true) {
@@ -266,7 +266,7 @@ public final class Skills {
         }
     }.rarity(Skill.Rarity.ULTIMATE).magical().cast(60));
 
-    // 職業のスキル（JobSkills）もここで登録させる
+    // 職業の技能（JobSkills）もここで登録させる
     static {
         JobSkills.init();
         io.github.seel110.combat.SwordSkills.init();

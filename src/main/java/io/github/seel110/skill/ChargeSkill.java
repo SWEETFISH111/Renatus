@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * 溜めるスキル（剛の溜め斬りなど）。キーを押しているあいだ溜め、離したときに release が呼ばれる。
+ * 溜める技能（剛の溜め斬りなど）。キーを押しているあいだ溜め、離したときに release が呼ばれる。
  * 魔素は離したときに払う。ちょうどいい溜め（optimalTicks）を越えて、さらに graceTicks より長く溜めると「溜めすぎ」。
  */
 public abstract class ChargeSkill extends Skill {

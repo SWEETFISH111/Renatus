@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * 職業ごとの行動で熟練度を貯め、一定量でスキルポイントに変える。
+ * 職業ごとの行動で熟練度を貯め、一定量で技能ポイントに変える。
  * 熟練度は主に「今の職業」に貯まる。ほかの職業にも、当てはまる行動なら10分の1だけ入る。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -73,7 +73,7 @@ public final class ProficiencyEvents {
         }
     }
 
-    /** 魔法系スキルを発動した（SkillActions から呼ばれる） */
+    /** 魔法系技能を発動した（SkillActions から呼ばれる） */
     public static void onCast(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         gain(player, ProficiencySource.Action.CAST, source -> source.matches(held, Optional.empty()));
@@ -173,18 +173,18 @@ public final class ProficiencyEvents {
                     gainedJob = jobId;
                 } else {
                     player.displayClientMessage(Component.literal("（").append(Component.translatable(
-                            "job." + jobId.getNamespace() + "." + jobId.getPath())).append(" のスキルポイントを " + newPoints + " 獲得）"), true);
+                            "job." + jobId.getNamespace() + "." + jobId.getPath())).append(" の技能ポイントを " + newPoints + " 獲得）"), true);
                 }
             }
         }
 
         player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(soul));
-        // スキルツリー画面の熟練度表示のため、毎回送る（データは小さいので負荷は軽い）
+        // 技能ツリー画面の熟練度表示のため、毎回送る（データは小さいので負荷は軽い）
         Profiles.sync(player);
 
         if (gainedPoints > 0 && gainedJob != null) {
             player.displayClientMessage(Component.translatable("job." + gainedJob.getNamespace() + "." + gainedJob.getPath())
-                    .append(" のスキルポイントを " + gainedPoints + " 獲得しました（所持：" + soul.skillPointsIn(gainedJob) + "）"), true);
+                    .append(" の技能ポイントを " + gainedPoints + " 獲得しました（所持：" + soul.skillPointsIn(gainedJob) + "）"), true);
         }
     }
 }

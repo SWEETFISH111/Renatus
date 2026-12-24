@@ -16,14 +16,14 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.Optional;
 
 /**
- * スキルバーまわりのクライアント → サーバーのパケット。
+ * 技能バーまわりのクライアント → サーバーのパケット。
  */
 public final class SkillPayloads {
 
     private SkillPayloads() {
     }
 
-    /** スキルバーの slot 番目のキーを押した（詠唱のないスキルは発動、あるスキルは詠唱開始） */
+    /** 技能バーの slot 番目のキーを押した（詠唱のない技能は発動、ある技能は詠唱開始） */
     public record UseSkill(int slot) implements CustomPacketPayload {
 
         public static final Type<UseSkill> TYPE =
@@ -44,7 +44,7 @@ public final class SkillPayloads {
         }
     }
 
-    /** スキルバーの slot 番目のキーを離した（詠唱スキルの発射・やり直し） */
+    /** 技能バーの slot 番目のキーを離した（詠唱技能の発射・やり直し） */
     public record ReleaseSkill(int slot) implements CustomPacketPayload {
 
         public static final Type<ReleaseSkill> TYPE =
@@ -87,7 +87,7 @@ public final class SkillPayloads {
         }
     }
 
-    /** スキルバーの slot 番目にスキルを入れる／外す（スキルツリー画面で操作） */
+    /** 技能バーの slot 番目に技能を入れる／外す（技能ツリー画面で操作） */
     public record AssignSkill(int slot, Optional<ResourceLocation> skill) implements CustomPacketPayload {
 
         public static final Type<AssignSkill> TYPE =
@@ -112,7 +112,7 @@ public final class SkillPayloads {
             }
             if (payload.skill().isPresent()) {
                 ResourceLocation id = payload.skill().get();
-                // 持っているアクティブスキルだけ入れられる
+                // 持っているアクティブ技能だけ入れられる
                 boolean owned = Profiles.get(player).skills().contains(id);
                 boolean active = Skills.get(id).map(s -> !s.isPassive()).orElse(false);
                 if (!owned || !active) {

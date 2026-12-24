@@ -14,19 +14,19 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * スキルツリーの1マス（技能）。
+ * 技能ツリーの1マス（技能）。
  *
- * 1つのノードは「ステータスを上げる技能」「スキルを覚える技能」のどちらにも、両方にもなれる。
+ * 1つのノードは「ステータスを上げる技能」「技能を覚える技能」のどちらにも、両方にもなれる。
  * マスの効果（パーク）はJSONではなくコードで、習得済みかどうか（Perks）を見て効かせる。
  *
  * @param requires       先に習得しておく必要があるノード（すべて）。同じ職業ならノードID、別の職業なら「職業ID/ノードID」
- * @param cost           習得に必要なスキルポイント
+ * @param cost           習得に必要な技能ポイント
  * @param attributes     習得すると上がるステータス
  * @param resistances    習得すると上がる耐性の段階
- * @param skill          習得すると覚えるスキルのID
+ * @param skill          習得すると覚える技能のID
  * @param x              ツリー画面での横位置（升目の単位。小数も書ける）
  * @param y              ツリー画面での縦位置（上がマイナス）
- * @param kind           画面での見た目："skill"（青・◆）か "stat"（緑）。書かなければ、使うスキルを覚えるマスは skill
+ * @param kind           画面での見た目："skill"（青・◆）か "stat"（緑）。書かなければ、使う技能を覚えるマスは skill
  * @param group          このマスが属する分野（医師の「薬学」など）。分野ごとの数を前提にするときに使う
  * @param anyOf          このうちどれか1つを習得していればよい（requires と両方あれば、両方を満たす）
  * @param requiresGroups 分野ごとに、習得済みのマスがいくつ以上要るか（例：{"pharmacy": 3, "surgery": 3}）
@@ -94,7 +94,7 @@ public record JobNode(List<String> requires,
         return true;
     }
 
-    /** 画面でスキルのマス（青・◆）として見せるか */
+    /** 画面で技能のマス（青・◆）として見せるか */
     public boolean isSkillKind(Function<ResourceLocation, Boolean> isActiveSkill) {
         if (kind.isPresent()) {
             return kind.get().equals("skill");

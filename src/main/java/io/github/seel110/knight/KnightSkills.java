@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * 騎士（戦闘職）のスキル（design/renatus-knight.md）。数値はたたき台。
+ * 騎士（戦闘職）の技能（design/renatus-knight.md）。数値はたたき台。
  * 盾・かばう・騎乗・誓いの4列。マスの働きは KnightEvents、誓いは KnightOaths、馬は KnightHorses。
  */
 public final class KnightSkills {

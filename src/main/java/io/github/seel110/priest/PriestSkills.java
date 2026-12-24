@@ -36,8 +36,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 神官（戦闘職）のスキル（design/renatus-priest.md）。数値はたたき台。
- * 脈・祈りのスキル（脈診・整脈・点穴・器の繕い・祈祷・看取り・魂への祈り）と聖光・聖別・霊脈視・聖油・疫払いは、
+ * 神官（戦闘職）の技能（design/renatus-priest.md）。数値はたたき台。
+ * 脈・祈りの技能（脈診・整脈・点穴・器の繕い・祈祷・看取り・魂への祈り）と聖光・聖別・霊脈視・聖油・疫払いは、
  * 前からあるもの（DoctorSkills・JobSkills）を神官のツリーから使う。ここは神官で新しく足したもの。
  */
 public final class PriestSkills {

@@ -22,7 +22,7 @@ import java.util.Optional;
  * { "type": "level", "min": 10 }                                       レベル10以上
  * { "type": "rank", "min": 2 }                                         格2以上
  * { "type": "reincarnations", "min": 1 }                               1回以上転生している
- * { "type": "skill", "skill": "renatus:slash" }                        そのスキルを持っている
+ * { "type": "skill", "skill": "renatus:slash" }                        その技能を持っている
  * { "type": "attribute", "attribute": "renatus:magic_power", "min": 1.5 }  ステータスが一定以上
  * { "type": "job_nodes", "job": "renatus:swordsman", "min": 3 }        その職業のツリーで3マス以上習得
  * { "type": "counter", "key": "damage_taken.physical", "min": 500 }    魂に刻まれた経験の記録が一定以上（Counters）
@@ -95,7 +95,7 @@ public record Requirement(Type type,
             case LEVEL -> Component.literal("レベル " + number + " 以上");
             case RANK -> Component.literal("格 " + number + " 以上");
             case REINCARNATIONS -> Component.literal("転生 " + number + " 回以上");
-            case SKILL -> Component.literal("スキル「").append(skill.map(id ->
+            case SKILL -> Component.literal("技能「").append(skill.map(id ->
                     (Component) Component.translatable("skill." + id.getNamespace() + "." + id.getPath()))
                     .orElse(Component.literal("?"))).append("」を持っている");
             case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder)

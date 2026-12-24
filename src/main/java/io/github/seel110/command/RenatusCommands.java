@@ -38,16 +38,16 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *
  * /renatus profile [player]        データを表示
  * /renatus race <id>               種族を設定
- * /renatus job <id>                職業を設定（条件を無視するデバッグ用。ふつうはスキルツリー画面の「職業を変える」から）
+ * /renatus job <id>                職業を設定（条件を無視するデバッグ用。ふつうは技能ツリー画面の「職業を変える」から）
  * /renatus ep add <量>             EPを追加（レベルアップの通知も出る）
  * /renatus evolve <種族>           進化する（条件を満たしているときだけ）
  * /renatus allocate <ステータス> <ポイント>  振り分けポイントを使う（上位の種族だけ）
- * /renatus points add <量>         スキルポイントを追加
- * /renatus learn <技能>            今の職業のスキルツリーで技能を習得
+ * /renatus points add <量>         技能ポイントを追加
+ * /renatus learn <技能>            今の職業の技能ツリーで技能を習得
  * /renatus mana use <量> / fill     魔素を消費する／満タンにする
  * /renatus debug damage            ダメージの内訳をチャットに出す（切り替え）
  * /renatus rank set <値>           格を設定
- * /renatus skill add <id>          スキルを追加（定義のあるスキルは「世界の声」つき）
+ * /renatus skill add <id>          技能を追加（定義のある技能は「世界の声」つき）
  * /renatus counter add <key> <量>  経験の記録を加える（例："damage_taken.physical"）
  * /renatus ailment add <id> [困難さ] 不調にする（耐性を無視）
  * /renatus ailment cure <id>       その不調を治す
@@ -172,7 +172,7 @@ public class RenatusCommands {
                                             return edit(ctx.getSource(), p -> {
                                                 ResourceLocation job = p.soul().job().orElseThrow();
                                                 return p.withSoul(p.soul().withSkillPoints(job, p.soul().skillPointsIn(job) + amount));
-                                            }, "スキルポイントを " + amount + " 追加しました（今の職業）");
+                                            }, "技能ポイントを " + amount + " 追加しました（今の職業）");
                                         }))))
 
                 .then(Commands.literal("learn")
@@ -246,7 +246,7 @@ public class RenatusCommands {
                                                 return 1;
                                             }
                                             return edit(ctx.getSource(), p -> p.withSkill(id),
-                                                    "スキル " + id + " を追加しました（効果の定義はまだありません）");
+                                                    "技能 " + id + " を追加しました（効果の定義はまだありません）");
                                         }))))
 
                 .then(Commands.literal("counter")
@@ -379,9 +379,9 @@ public class RenatusCommands {
                 + "  転生回数: " + p.soul().reincarnations() + "\n"
                 + "  撃破済みボス: " + p.soul().defeatedBosses().size() + "体\n"
                 + "  熟練度: " + p.soul().job().map(id -> String.valueOf(p.soul().proficiencyIn(id))).orElse("-") + "\n"
-                + "  スキルポイント: " + p.soul().job().map(id -> String.valueOf(p.soul().skillPointsIn(id))).orElse("-") + "\n"
+                + "  技能ポイント: " + p.soul().job().map(id -> String.valueOf(p.soul().skillPointsIn(id))).orElse("-") + "\n"
                 + "  習得済みの技能: " + p.soul().job().map(id -> p.soul().learnedIn(id).toString()).orElse("（なし）") + "\n"
-                + "― スキル ―\n"
+                + "― 技能 ―\n"
                 + "  " + (p.skills().isEmpty() ? "（なし）" : p.skills().stream()
                         .map(id -> Skills.get(id).map(sk -> "[" + sk.rarity().label + "]").orElse("") + id)
                         .collect(java.util.stream.Collectors.joining(", "))) + "\n"

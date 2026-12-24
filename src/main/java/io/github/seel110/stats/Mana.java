@@ -66,7 +66,7 @@ public final class Mana {
 
     /**
      * 魔素を消費する。足りなければ消費せずに false を返す。
-     * スキルや魔法を作るときは、発動前にこれを呼ぶ。
+     * 技能や魔法を作るときは、発動前にこれを呼ぶ。
      */
     public static boolean consume(LivingEntity entity, double amount) {
         if (amount <= 0) {

@@ -22,12 +22,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 職業を変える画面（スキルツリー画面の「職業を変える」から開く）。
+ * 職業を変える画面（技能ツリー画面の「職業を変える」から開く）。
  *
  * - 左：職業の一覧（基本の職業 → 上位職の順）
  * - 右：選んだ職業の継承元と、なるための条件（✔/✘）、「この職業になる」ボタン
  *
- * 職業を変えても、熟練度・スキルポイント・習得済みノードは職業ごとに残る。
+ * 職業を変えても、熟練度・技能ポイント・習得済みノードは職業ごとに残る。
  */
 public class JobSelectScreen extends Screen {
 
@@ -194,7 +194,7 @@ public class JobSelectScreen extends Screen {
         if (hidden) {
             graphics.drawString(font, Component.literal("条件をすべて満たすと、この道が明らかになる"), x, y, 0xA0A0A0);
         } else {
-            graphics.drawString(font, Component.literal("スキルツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
+            graphics.drawString(font, Component.literal("技能ツリー：" + job.get().nodes().size() + "個の技能"), x, y, 0xE0E0E0);
         }
         y += 12;
         if (job.get().bodyType().isPresent()) {

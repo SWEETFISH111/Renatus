@@ -11,21 +11,21 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * プレイヤー1人分のRenatusのデータ。肉体・魂・スキルをまとめて持つ。
+ * プレイヤー1人分のRenatusのデータ。肉体・魂・技能をまとめて持つ。
  * record なので中身は書き換えられない。変えるときは with〜 で新しいものを作り、
  * Profiles.update(entity, p -> p.with〜(...)) で差し替える。
  *
  * @param body     肉体（転生でリセット）
  * @param soul     魂（転生しても残る）
- * @param skills   所持スキルのIDリスト。肉体に付くか魂に付くかはスキルの定義側に持たせる（設計メモ 2章）
- * @param skillBar スキルバーの割り当て（"0"〜"3" → スキルID）。空いている枠は入っていない
+ * @param skills   所持技能のIDリスト。肉体に付くか魂に付くかは技能の定義側に持たせる（設計メモ 2章）
+ * @param skillBar 技能バーの割り当て（"0"〜"3" → 技能ID）。空いている枠は入っていない
  * @param ailments かかっている不調（不調ID → 状態）。肉体側の不調は死ぬと治り、魂の病気は転生しても残る
  */
 public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation> skills,
                             Map<String, ResourceLocation> skillBar,
                             Map<ResourceLocation, io.github.seel110.ailment.AilmentInstance> ailments) {
 
-    /** スキルバーの枠の数（Z・X・C・Vキー） */
+    /** 技能バーの枠の数（Z・X・C・Vキー） */
     public static final int SKILL_BAR_SIZE = 4;
 
     public static final PlayerProfile EMPTY = new PlayerProfile(BodyData.EMPTY, SoulData.EMPTY, List.of(), Map.of(), Map.of());
@@ -57,7 +57,7 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
         return new PlayerProfile(body, soul, List.copyOf(list), skillBar, ailments);
     }
 
-    /** スキルを手放す（スキルバーからも外す） */
+    /** 技能を手放す（技能バーからも外す） */
     public PlayerProfile withoutSkill(ResourceLocation skillId) {
         if (!skills.contains(skillId)) {
             return this;
@@ -73,12 +73,12 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
         return new PlayerProfile(body, soul, skills, skillBar, Map.copyOf(newAilments));
     }
 
-    /** スキルバーの slot 番目に入っているスキル */
+    /** 技能バーの slot 番目に入っている技能 */
     public Optional<ResourceLocation> skillInSlot(int slot) {
         return Optional.ofNullable(skillBar.get(String.valueOf(slot)));
     }
 
-    /** スキルバーの slot 番目にスキルを入れる（空なら外す）。同じスキルが別の枠にあれば、そちらは外す */
+    /** 技能バーの slot 番目に技能を入れる（空なら外す）。同じ技能が別の枠にあれば、そちらは外す */
     public PlayerProfile withSlot(int slot, Optional<ResourceLocation> skillId) {
         if (slot < 0 || slot >= SKILL_BAR_SIZE) {
             return this;
@@ -95,11 +95,11 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
 
     /**
      * 転生：肉体をまっさらにし、魂の転生回数を1増やす。
-     * 職業のスキルツリーで覚えたスキルは魂に付く扱い。転生しても、職業を変えても使える（ちびちゃんの決定）。
-     * スキルバーの割り当ても残す。
+     * 職業の技能ツリーで覚えた技能は魂に付く扱い。転生しても、職業を変えても使える（ちびちゃんの決定）。
+     * 技能バーの割り当ても残す。
      */
     public PlayerProfile reincarnate() {
-        // 肉体に付くスキルは転生で消える。魂に付くスキル（職業・ユニーク・アルティメット）は残る
+        // 肉体に付く技能は転生で消える。魂に付く技能（職業・ユニーク・アルティメット）は残る
         List<ResourceLocation> kept = skills.stream()
                 .filter(id -> io.github.seel110.skill.Skills.get(id)
                         .map(skill -> skill.binding() == io.github.seel110.skill.Skill.Binding.SOUL)

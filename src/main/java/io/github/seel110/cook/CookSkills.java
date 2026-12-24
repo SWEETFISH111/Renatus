@@ -78,7 +78,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 料理人のスキル・マスの効果・チャットのボタンから呼ぶコマンド（/renatus_cook …）。
+ * 料理人の技能・マスの効果・チャットのボタンから呼ぶコマンド（/renatus_cook …）。
  * 中身は design/renatus-cook.md。数値はたたき台
  */
 @EventBusSubscriber(modid = Renatus.MODID)

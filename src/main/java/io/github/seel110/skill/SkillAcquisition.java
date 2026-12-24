@@ -8,8 +8,8 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 
 /**
- * スキルの獲得条件。data/renatus/renatus/skill_acquisition/〇〇.json から読み込まれる。
- * 条件をすべて満たすと、「世界の声」とともにスキルを獲得する。
+ * 技能の獲得条件。data/renatus/renatus/skill_acquisition/〇〇.json から読み込まれる。
+ * 条件をすべて満たすと、「世界の声」とともに技能を獲得する。
  *
  * <pre>
  * {
@@ -21,7 +21,7 @@ import java.util.List;
  * }
  * </pre>
  *
- * @param skill        獲得するスキル
+ * @param skill        獲得する技能
  * @param requirements すべて満たすと獲得する
  */
 public record SkillAcquisition(ResourceLocation skill, List<Requirement> requirements) {

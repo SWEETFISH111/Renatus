@@ -21,8 +21,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import java.util.Optional;
 
 /**
- * ホットバーの左にスキルバー（4枠）を出す。
- * 枠にはスキル名の頭文字・キー・クールダウン（暗くなる）を表示。魔素が足りないときは赤みがかる。
+ * ホットバーの左に技能バー（4枠）を出す。
+ * 枠には技能名の頭文字・キー・クールダウン（暗くなる）を表示。魔素が足りないときは赤みがかる。
  */
 @EventBusSubscriber(modid = Renatus.MODID, value = Dist.CLIENT)
 public final class SkillHud {
@@ -63,7 +63,7 @@ public final class SkillHud {
         }
     }
 
-    /** スキル枠1つを描く（スキルツリー画面のスキルバー編集でも使う） */
+    /** 技能枠1つを描く（技能ツリー画面の技能バー編集でも使う） */
     public static void drawSlot(GuiGraphics graphics, Font font, int x, int y, Optional<Skill> skill,
                                 float cooldown, boolean lackMana, Component keyLabel) {
         graphics.fill(x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, 0xFF000000);

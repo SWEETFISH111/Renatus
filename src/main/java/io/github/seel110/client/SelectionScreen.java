@@ -192,7 +192,7 @@ public class SelectionScreen extends Screen {
         if (showingJob && selectedJob != null) {
             jobs().flatMap(reg -> reg.getOptional(selectedJob)).ifPresent(job -> {
                 lines.add(Component.translatable("job." + selectedJob.getNamespace() + "." + selectedJob.getPath()));
-                lines.add(Component.literal("スキルツリー：" + job.nodes().size() + "個の技能"));
+                lines.add(Component.literal("技能ツリー：" + job.nodes().size() + "個の技能"));
                 lines.add(Component.literal("熟練度が上がる行動："));
                 for (ProficiencySource source : job.proficiency()) {
                     lines.add(Component.literal("・" + describe(source)));
@@ -237,7 +237,7 @@ public class SelectionScreen extends Screen {
             case KILL -> "倒す";
             case BREAK -> "ブロックを壊す";
             case USE -> "アイテムを使う";
-            case CAST -> "魔法系スキルを発動する";
+            case CAST -> "魔法系技能を発動する";
             case INFUSE -> "魔素を注ぐ（右クリック長押し）";
             case TREAT -> "治療を成功させる（自分でも他人でも）";
             case CRAFT -> "品物を作る";

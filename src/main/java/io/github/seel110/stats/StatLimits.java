@@ -32,7 +32,7 @@ import java.util.function.Predicate;
  * ステータス画面で「素の速さ」から「今出せるいちばんの速さ」までのあいだで自由に決められるように）。
  *
  * しくみ：
- * - 上げる力（Renatusの種族・職業・成長・マス・スキルの加算と、スピードの効果）だけを、選んだ割合まで縮める
+ * - 上げる力（Renatusの種族・職業・成長・マス・技能の加算と、スピードの効果）だけを、選んだ割合まで縮める
  * - 遅くする力（鈍化・息切れ・不調など、マイナスの修正）には手を出さない
  * - ほかのModの修正にも手を出さない
  * - 割合は 0〜1（0＝素の速さ、1＝いちばんの速さ）。プレイヤーごとにサーバーに保存（死んでも転生しても残る）
@@ -73,7 +73,7 @@ public final class StatLimits {
 
     public static final Codec<Map<String, Double>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.DOUBLE);
 
-    /** バニラの「スピード」の効果の修正（スキルや舞いの速さも、ほとんどがこれ） */
+    /** バニラの「スピード」の効果の修正（技能や舞いの速さも、ほとんどがこれ） */
     private static final ResourceLocation SPEED_EFFECT = ResourceLocation.withDefaultNamespace("effect.speed");
 
     private StatLimits() {

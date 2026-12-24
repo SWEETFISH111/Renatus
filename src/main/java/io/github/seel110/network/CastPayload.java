@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * サーバー → クライアント：詠唱を始めた／終わった（中断を含む）。画面中央の詠唱バーの表示用。
  *
- * @param skill 詠唱しているスキル
+ * @param skill 詠唱している技能
  * @param ticks 詠唱にかかる時間。0なら「詠唱が終わった（発射・中断）」、READY（−1）なら「準備完了。キーを離すと発射」
  * @param bonus 過剰充填による威力の上乗せ（0.5なら+50%）
  */

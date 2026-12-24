@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * 剣士の新しいスキル（design/renatus-swordsman.md）。数値はたたき台。
- * 斬撃（根本）・縮地（今の突進）・旋風斬・受け流しは今あるスキルを使う。
+ * 剣士の新しい技能（design/renatus-swordsman.md）。数値はたたき台。
+ * 斬撃（根本）・縮地（今の突進）・旋風斬・受け流しは今ある技能を使う。
  */
 public final class SwordSkills {
 

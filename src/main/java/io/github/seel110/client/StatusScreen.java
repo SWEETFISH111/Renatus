@@ -178,9 +178,9 @@ public class StatusScreen extends Screen {
             y += ROW;
         }
 
-        // ===== 左下：所持スキル =====
+        // ===== 左下：所持技能 =====
         y += 6;
-        graphics.drawString(font, Component.literal("所持スキル"), x, y, 0xFFD080);
+        graphics.drawString(font, Component.literal("所持技能"), x, y, 0xFFD080);
         y += 12;
         if (profile().skills().isEmpty()) {
             graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);

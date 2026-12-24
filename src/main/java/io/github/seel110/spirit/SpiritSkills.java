@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 精霊術師（戦闘職）のスキル（design/renatus-spiritist.md）。数値はたたき台。
+ * 精霊術師（戦闘職）の技能（design/renatus-spiritist.md）。数値はたたき台。
  * 根本は精霊の声。召喚（右上）・契約（右下）・交感（左上）・憑依（左下）の4列。
  * 場の力は Fields、精霊は Spirit、契約は SpiritPacts、毎秒の働きは SpiritEvents。
  */

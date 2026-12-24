@@ -134,7 +134,7 @@ public class Renatus {
 
         //Renatusのステータス値を登録
         RenatusAttributes.ATTRIBUTES.register(modEventBus);
-        //プレイヤーごとの保存データ（肉体・魂・スキル）を登録
+        //プレイヤーごとの保存データ（肉体・魂・技能）を登録
         RenatusAttachments.ATTACHMENT_TYPES.register(modEventBus);
     }
 

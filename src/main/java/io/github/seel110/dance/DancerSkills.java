@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * 踊り子（戦闘職）のスキル（design/renatus-dancer.md）。数値はたたき台。
+ * 踊り子（戦闘職）の技能（design/renatus-dancer.md）。数値はたたき台。
  * 根本は手拍子。鼓舞（右上）・剣舞（右下）・舞台（左上）・幻惑（左下）の4列。熱気と舞いの決まりは Dances。
  */
 public final class DancerSkills {

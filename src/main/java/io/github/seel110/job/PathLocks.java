@@ -29,9 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *   なので、反対側の職業は1回の人生では眠る。同じ側の職業どうしは両立できる。転生すると選び直せる
  * - 型に関わるのは**上位職だけ**。基本の職業（剣士・踊り子など）は誰でも気軽に試せる
  * - 型が決まるのは、上位職で**技能を1つ習得した瞬間**（すでに技能を持っている上位職なら、その職業になった瞬間）
- * - 眠った職業：技能のステータス効果は止まり、スキルは使えるが反動がある（技術は魂に刻まれているが、肉体がついてこない）
+ * - 眠った職業：技能のステータス効果は止まり、技能は使えるが反動がある（技術は魂に刻まれているが、肉体がついてこない）
  * - 型が決まっていない軸の上位職は、すべて眠った状態（肉体がまだどちらにも作り込まれていない）
- * - ボディチェンジ（ユニークスキル）：一時的に肉体を反対側の型に作り替える
+ * - ボディチェンジ（冠）：一時的に肉体を反対側の型に作り替える
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class PathLocks {
@@ -188,12 +188,12 @@ public final class PathLocks {
         BODY_CHANGE.remove(event.getEntity().getUUID());
     }
 
-    // ===== 眠ったスキル =====
+    // ===== 眠った技能 =====
 
     /**
-     * そのスキルが「眠った職業」でしか覚えていないスキルか。
-     * 職業のツリーで覚えたスキルのうち、覚えた職業がすべて眠っていれば true。
-     * 職業以外（獲得条件・コマンド）で覚えたスキルは眠らない。
+     * その技能が「眠った職業」でしか覚えていない技能か。
+     * 職業のツリーで覚えた技能のうち、覚えた職業がすべて眠っていれば true。
+     * 職業以外（獲得条件・コマンド）で覚えた技能は眠らない。
      */
     public static boolean isDormantSkill(LivingEntity entity, ResourceLocation skillId) {
         var registry = entity.registryAccess().registry(RenatusRegistries.JOB);

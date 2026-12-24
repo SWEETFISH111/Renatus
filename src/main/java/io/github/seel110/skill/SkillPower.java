@@ -3,7 +3,7 @@ package io.github.seel110.skill;
 import net.minecraft.world.entity.Entity;
 
 /**
- * 魔法系スキルで撃った飛び道具などに「威力の倍率」を覚えさせておき、当たったときにダメージへ掛ける。
+ * 魔法系技能で撃った飛び道具などに「威力の倍率」を覚えさせておき、当たったときにダメージへ掛ける。
  * （掛ける処理は damage.DamageEvents で、耐性の計算より前に行う）
  */
 public final class SkillPower {

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * 詠唱中、画面中央（照準の下）に詠唱バーとスキル名を出す。
+ * 詠唱中、画面中央（照準の下）に詠唱バーと技能名を出す。
  */
 @EventBusSubscriber(modid = Renatus.MODID, value = Dist.CLIENT)
 public final class CastHud {
@@ -84,7 +84,7 @@ public final class CastHud {
                 graphics.guiWidth() / 2, top + 6, danger ? 0xFF6060 : ready ? 0xFFD080 : 0xE0D0FF);
     }
 
-    /** ストックしている魔法を、スキルバーの上に表示する */
+    /** ストックしている魔法を、技能バーの上に表示する */
     private static void renderStock(GuiGraphics graphics, Minecraft minecraft) {
         ResourceLocation stocked = ClientSkillState.stock();
         if (stocked == null || minecraft.options.hideGui || !HudSettings.shows(HudSettings.Element.CAST)) {

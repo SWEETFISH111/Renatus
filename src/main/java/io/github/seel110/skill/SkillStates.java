@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 職業スキルの「しばらく続く状態」と、パッシブスキルの効果（JobSkills）。
+ * 職業技能の「しばらく続く状態」と、パッシブ技能の効果（JobSkills）。
  * 状態はサーバーのメモリにだけ持つ（ログアウトや再起動で消える。どれも数秒〜十数秒なので問題ない）。
  */
 @EventBusSubscriber(modid = Renatus.MODID)

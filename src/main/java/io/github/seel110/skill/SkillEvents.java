@@ -25,10 +25,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.Map;
 
 /**
- * スキルまわりのイベント：
+ * 技能まわりのイベント：
  * - 魂に刻まれる経験の記録（Counters）
- * - スキルの獲得判定（条件を満たしたら「世界の声」とともに獲得）
- * - ユニークスキルのパッシブ効果
+ * - 技能の獲得判定（条件を満たしたら「世界の声」とともに獲得）
+ * - 冠のパッシブ効果
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SkillEvents {
@@ -98,12 +98,12 @@ public final class SkillEvents {
         });
     }
 
-    /** スキルを与え、「世界の声」で知らせる */
+    /** 技能を与え、「世界の声」で知らせる */
     public static void grant(ServerPlayer player, Skill skill) {
         Profiles.update(player, p -> p.withSkill(skill.id()));
         Component name = Component.translatable("skill." + skill.id().getNamespace() + "." + skill.id().getPath())
                 .withColor(skill.rarity().color);
-        player.sendSystemMessage(Component.literal("《確認しました。" + skill.rarity().label + "スキル『")
+        player.sendSystemMessage(Component.literal("《確認しました。" + skill.rarity().label + "技能『")
                 .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
                 .append(name)
                 .append(Component.literal("』を獲得しました》").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)));

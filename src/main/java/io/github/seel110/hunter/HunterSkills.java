@@ -54,7 +54,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 狩人（戦闘職）のスキル（design/renatus-hunter.md）。数値はたたき台。
+ * 狩人（戦闘職）の技能（design/renatus-hunter.md）。数値はたたき台。
  * 弓・解体・罠・追跡の4列。パッシブ（マス）の働きは HunterEvents、罠は HunterTraps、足跡は Footprints。
  */
 public final class HunterSkills {

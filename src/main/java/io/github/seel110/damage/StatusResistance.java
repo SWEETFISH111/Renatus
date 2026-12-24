@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
  * - ダメージと同じ倍率表を**持続時間**に掛ける。0%なら無効、弱点なら長くなる
  * - 痛覚耐性：ノックバック（のけぞり）を同じ表で弱める。痛覚無効ならのけぞらない
  *
- * 壁・スキルによる保証・魔素枯渇も、ダメージと同じく効く（DamageCalculator#effectiveResistance）。
+ * 壁・技能による保証・魔素枯渇も、ダメージと同じく効く（DamageCalculator#effectiveResistance）。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class StatusResistance {

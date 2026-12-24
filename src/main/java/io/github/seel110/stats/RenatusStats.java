@@ -81,10 +81,10 @@ public final class RenatusStats {
     }
 
     /**
-     * これまでに育てた**すべての職業**のスキルツリーで、習得済みのノードを合計して付ける。
+     * これまでに育てた**すべての職業**の技能ツリーで、習得済みのノードを合計して付ける。
      * たくさんの職業を極めるほど強くなる（ちびちゃんの決定）。今の職業かどうかは関係ない。
      * ただし、対立する系統でこの肉体の型と違う職業（眠った職業）の分は効かない。
-     * ただし耐性の段階は、ダメージ処理の側で壁（関連スキルによる上限）で頭打ちにする。
+     * ただし耐性の段階は、ダメージ処理の側で壁（関連技能による上限）で頭打ちにする。
      */
     private static void applyLearnedNodes(LivingEntity entity) {
         Registry<Job> jobs = entity.registryAccess().registryOrThrow(RenatusRegistries.JOB);

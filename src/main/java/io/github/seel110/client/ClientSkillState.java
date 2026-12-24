@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * クライアント側で覚えておく、スキルのクールダウン（HUDの表示用）。
+ * クライアント側で覚えておく、技能のクールダウン（HUDの表示用）。
  * 本当に使えるかどうかはサーバーが判定する。
  */
 public final class ClientSkillState {

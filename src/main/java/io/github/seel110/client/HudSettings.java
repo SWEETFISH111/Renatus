@@ -23,7 +23,7 @@ import java.util.Properties;
  * ちびちゃんの決定：情報の表示は、見たいときだけ見えて、見たくないときは見えないように。
  * - 常に表示：いつも出す
  * - キーを押しているとき：「情報を見る」キー（初期設定：左Alt）を押しているあいだだけ出す。
- *   スキルを使った直後など、ひと目見たい場面では少しのあいだ（peek）だけ出すこともある
+ *   技能を使った直後など、ひと目見たい場面では少しのあいだ（peek）だけ出すこともある
  * - 表示しない：出さない
  */
 @EventBusSubscriber(modid = Renatus.MODID, value = Dist.CLIENT)
@@ -46,7 +46,7 @@ public final class HudSettings {
     /** 表示の種類。初期設定は「使っている最中に要るもの＝常に表示」「調べるための情報＝キーを押しているとき」 */
     public enum Element {
         MANA("魔素のゲージ", Mode.ALWAYS),
-        SKILL_BAR("スキルバー", Mode.ALWAYS),
+        SKILL_BAR("技能バー", Mode.ALWAYS),
         CAST("詠唱バー・魔法保存", Mode.ALWAYS),
         AILMENT("不調", Mode.ALWAYS),
         CORE("職業の芯（拍・流れ・根・熱気など）", Mode.ALWAYS),
@@ -148,7 +148,7 @@ public final class HudSettings {
         };
     }
 
-    /** 「キーを押しているとき」の表示を、少しのあいだだけ見せる（スキルを使った直後など） */
+    /** 「キーを押しているとき」の表示を、少しのあいだだけ見せる（技能を使った直後など） */
     public static void peek(Element element, int ticks) {
         PEEK.merge(element, clientTicks + ticks, Math::max);
     }

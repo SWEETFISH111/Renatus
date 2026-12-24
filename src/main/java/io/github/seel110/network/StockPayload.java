@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Optional;
 
 /**
- * サーバー → クライアント：今ストックしている魔法（なければ空）。スキルバーの横の表示用。
+ * サーバー → クライアント：今ストックしている魔法（なければ空）。技能バーの横の表示用。
  */
 public record StockPayload(Optional<ResourceLocation> skill) implements CustomPacketPayload {
 

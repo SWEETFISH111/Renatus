@@ -29,9 +29,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * スキルバーからのスキル発動（サーバー側）。
+ * 技能バーからの技能発動（サーバー側）。
  *
- * 詠唱のあるスキル（ちびちゃんの決定）：
+ * 詠唱のある技能（ちびちゃんの決定）：
  * - キーを**押している間**詠唱し、詠唱が終わると「準備完了」になる
  * - キーを**離したとき**に発射する（準備完了のときだけ）
  * - 詠唱の途中で離すと、詠唱はやり直し（魔素は消費しない）
@@ -39,9 +39,9 @@ import java.util.UUID;
  *   離したときには追加で魔素を求めない
  * - 詠唱中・準備完了中にダメージを受けても中断される（準備完了後なら、消費した魔素は戻らない）
  *
- * 詠唱のないスキルは、キーを押した瞬間に発動する。
+ * 詠唱のない技能は、キーを押した瞬間に発動する。
  *
- * 詠唱を変えるスキル（パッシブ）：
+ * 詠唱を変える技能（パッシブ）：
  * - 不動詠唱：ダメージを受けても詠唱が途切れない
  * - 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける
  *   - 魔素が尽きたら注ぎ込みが止まるだけで、溜めた状態はそのまま保たれる（ちびちゃんの決定：消えない）
@@ -49,21 +49,21 @@ import java.util.UUID;
  *   - 暴発すると自分の位置で爆発し、魔法は消える。魔素の掌握（ユニーク）があれば暴発しない
  * - 魔法保存：準備完了の魔法をストックキーで保存し、あとでストックキーで即座に発動する
  *
- * 眠った職業のスキル（肉体の型に合わない）は使えるが、威力に応じてHPが削れる（反動）。
+ * 眠った職業の技能（肉体の型に合わない）は使えるが、威力に応じてHPが削れる（反動）。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SkillActions {
 
-    /** 過剰充填：1秒あたりに注ぎ込む魔素（スキルの魔素コストに対する割合） */
+    /** 過剰充填：1秒あたりに注ぎ込む魔素（技能の魔素コストに対する割合） */
     private static final double OVERCHARGE_DRAIN_PER_SECOND = 0.5;
-    /** 過剰充填：スキルの魔素コスト1回分を注ぎ込むごとの威力の上乗せ */
+    /** 過剰充填：技能の魔素コスト1回分を注ぎ込むごとの威力の上乗せ */
     private static final double OVERCHARGE_POWER_PER_COST = 0.5;
     /** 過剰充填：安全に溜められる上乗せ（魔力1あたり） */
     public static final double OVERCHARGE_SAFE_PER_MAGIC_POWER = 1.0;
     /** 過剰充填：安全圏を「安全圏の大きさ」ぶん超えたときの、1秒あたりの暴発確率 */
     private static final double MISFIRE_CHANCE_PER_SAFE = 0.2;
 
-    /** プレイヤーごとの「このスキルはこのゲーム時刻まで使えない」。ログアウトで消える */
+    /** プレイヤーごとの「この技能はこのゲーム時刻まで使えない」。ログアウトで消える */
     private static final Map<UUID, Map<ResourceLocation, Long>> COOLDOWNS = new HashMap<>();
 
     /** 詠唱中のプレイヤー */
@@ -72,7 +72,7 @@ public final class SkillActions {
     /** ストックしている魔法 */
     private static final Map<UUID, Stocked> STOCK = new HashMap<>();
 
-    /** 発動中のスキルの威力の上乗せ（Skill#power から読む） */
+    /** 発動中の技能の威力の上乗せ（Skill#power から読む） */
     private static final Map<UUID, Double> CURRENT_MULTIPLIER = new HashMap<>();
 
     private record Casting(Skill skill, int slot, long finishAt, boolean ready, double chargedMana) {
@@ -124,12 +124,12 @@ public final class SkillActions {
         return CASTING.containsKey(player.getUUID());
     }
 
-    /** 発動中のスキルに掛ける威力の上乗せ（過剰充填など）。発動中でなければ1 */
+    /** 発動中の技能に掛ける威力の上乗せ（過剰充填など）。発動中でなければ1 */
     public static double currentMultiplier(LivingEntity caster) {
         return CURRENT_MULTIPLIER.getOrDefault(caster.getUUID(), 1.0);
     }
 
-    /** スキルバーの slot 番目のキーを押した */
+    /** 技能バーの slot 番目のキーを押した */
     public static void useSlot(ServerPlayer player, int slot) {
         if (isCasting(player) || CHARGING.containsKey(player.getUUID()) || Channels.isChanneling(player)) {
             return;
@@ -154,12 +154,12 @@ public final class SkillActions {
             return;
         }
         if (skill.get() instanceof ChannelSkill channel) {
-            // 押しているあいだ続くスキル
+            // 押しているあいだ続く技能
             Channels.start(player, channel, slot);
             return;
         }
         if (skill.get() instanceof ChargeSkill charge) {
-            // 溜めるスキル：押しているあいだ溜め、離したときに放つ
+            // 溜める技能：押しているあいだ溜め、離したときに放つ
             CHARGING.put(player.getUUID(), new Charging(charge, slot, player.serverLevel().getGameTime()));
             PacketDistributor.sendToPlayer(player, new CastPayload(charge.id(), charge.optimalTicks(player)));
             return;
@@ -177,7 +177,7 @@ public final class SkillActions {
                 SoundSource.PLAYERS, 0.6f, 1.4f);
     }
 
-    /** スキルバーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
+    /** 技能バーの slot 番目のキーを離した：準備完了なら発射、詠唱の途中ならやり直し */
     public static void releaseSlot(ServerPlayer player, int slot) {
         if (Channels.release(player, slot)) {
             return;
@@ -315,12 +315,12 @@ public final class SkillActions {
         }
     }
 
-    /** 反動の大きさ：スキルの魔素コストの半分 × 威力の上乗せ（最低1） */
+    /** 反動の大きさ：技能の魔素コストの半分 × 威力の上乗せ（最低1） */
     private static final double BACKLASH_PER_MANA = 0.5;
 
     /**
-     * 肉体の型に合わないスキル（眠った職業のスキル）を使った反動。威力に応じてHPが削れる（HP1は残る）。
-     * さらに「筋の損傷」（ケガ）を負う。スキルの等級が高いほど治療の困難さが上がる（コモン1・エクストラ2・ユニーク4・アルティメット6）。
+     * 肉体の型に合わない技能（眠った職業の技能）を使った反動。威力に応じてHPが削れる（HP1は残る）。
+     * さらに「筋の損傷」（ケガ）を負う。技能の等級が高いほど治療の困難さが上がる（コモン1・エクストラ2・ユニーク4・アルティメット6）。
      * 困難さ4以上は普通の手当てでは届かない（強さの壁）。
      */
     private static void backlash(ServerPlayer player, Skill skill, double multiplier) {

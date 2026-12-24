@@ -23,7 +23,7 @@ import java.util.Optional;
  * { "action": "break", "blocks": "#minecraft:logs", "amount": 2 }          原木を壊す
  * { "action": "use", "items": ["minecraft:goat_horn"], "amount": 1 }       アイテムを使う（右クリック）
  * { "action": "infuse", "items": "#renatus:staves", "amount": 1 }          杖に魔素を1注ぐ（魔法を覚えた後は半分のペース）
- * { "action": "cast", "amount": 5 }                                       魔法系スキルを発動する
+ * { "action": "cast", "amount": 5 }                                       魔法系技能を発動する
  * { "action": "treat", "amount": 5 }                                      治療が成功した（自分でも他人でも同じ）
  * { "action": "craft", "items": ["renatus:medicine"], "amount": 3 }       生産職：品物を作った（items は作ったもの）
  * { "action": "gather", "amount": 1 }                                     生産職：材料を採った（blocks は採ったもの）

@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 今の職業のスキルツリー画面（Kキー）。
+ * 今の職業の技能ツリー画面（Kキー）。
  *
  * ノードはJSONの x, y の位置に並ぶ。色の意味：
  * 緑＝習得済み、黄＝今すぐ習得できる、灰＝前提が足りない／ポイント不足。
@@ -40,7 +40,7 @@ public class SkillTreeScreen extends Screen {
     private static final int GRID_Y = 40;
     private static final int TOP = 60;
 
-    // 色分け：スキルを覚えるマスは青、ステータスが上がるマスは緑（ちびちゃんの希望。2026-12-22）
+    // 色分け：技能を覚えるマスは青、ステータスが上がるマスは緑（ちびちゃんの希望。2026-12-22）
     // 明るい＝習得済み、暗い＝まだ。習得できるマスは金色の枠
     private static final int SKILL_LEARNED = 0xFF3F74D8;
     private static final int SKILL_LOCKED = 0xFF27334D;
@@ -64,11 +64,11 @@ public class SkillTreeScreen extends Screen {
     private double pressY;
     private boolean pressedInView;
 
-    /** スキルバー編集：選んでいる所持スキル（次に押した枠に入る） */
+    /** 技能バー編集：選んでいる所持技能（次に押した枠に入る） */
     private ResourceLocation selectedSkill;
 
     public SkillTreeScreen() {
-        super(Component.literal("スキルツリー"));
+        super(Component.literal("技能ツリー"));
     }
 
     private PlayerProfile profile() {
@@ -288,13 +288,13 @@ public class SkillTreeScreen extends Screen {
         ResourceLocation id = jobId().get();
         SoulData soul = profile().soul();
 
-        // 見出し：職業名・スキルポイント・熟練度
+        // 見出し：職業名・技能ポイント・熟練度
         graphics.drawCenteredString(font, Component.translatable("job." + id.getNamespace() + "." + id.getPath())
                         .append(Component.literal(io.github.seel110.job.JobBonus.active(minecraft.player, id)
                                 ? String.format("　★ボーナス %d%%", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, id) * 100)) : "")
                                 .withColor(0xA0E0A0)),
                 width / 2, 14, 0xFFD080);
-        graphics.drawCenteredString(font, Component.literal("スキルポイント：" + soul.skillPointsIn(id)
+        graphics.drawCenteredString(font, Component.literal("技能ポイント：" + soul.skillPointsIn(id)
                         + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint()),
                 width / 2, 28, 0xFFFFFF);
         // 型を持つ上位職なら、求める型とこの肉体の型を表示
@@ -366,7 +366,7 @@ public class SkillTreeScreen extends Screen {
                 graphics.fill(left - 2, top - 2, left + NODE_W + 2, top + NODE_H + 2, border);
             }
             graphics.fill(left, top, left + NODE_W, top + NODE_H, fill);
-            // 色だけに頼らないよう、スキルのマスには ◆ を付ける
+            // 色だけに頼らないよう、技能のマスには ◆ を付ける
             String name = (skill ? "◆" : "") + nodeName(nodeId).getString();
             String text = font.plainSubstrByWidth(name, NODE_W - 4);
             graphics.drawCenteredString(font, Component.literal(text), left + NODE_W / 2, top + 6, learned ? 0xFFFFFF : 0xB0B0B0);
@@ -379,8 +379,8 @@ public class SkillTreeScreen extends Screen {
         int ly = viewBottom() + 4;
         graphics.fill(lx, ly, lx + 8, ly + 8, SKILL_LEARNED);
         lx += 11;
-        graphics.drawString(font, Component.literal("スキル"), lx, ly, 0xFFFFFF);
-        lx += font.width("スキル") + 8;
+        graphics.drawString(font, Component.literal("技能"), lx, ly, 0xFFFFFF);
+        lx += font.width("技能") + 8;
         graphics.fill(lx, ly, lx + 8, ly + 8, STAT_LEARNED);
         lx += 11;
         graphics.drawString(font, Component.literal("ステータス"), lx, ly, 0xFFFFFF);
@@ -555,7 +555,7 @@ public class SkillTreeScreen extends Screen {
         graphics.fill(-1, (int) tipY + 8, 1, (int) (baseY + GRID_Y * 0.8), 0x5070C070);
     }
 
-    // ===== スキルバー編集（画面下部） =====
+    // ===== 技能バー編集（画面下部） =====
 
     private List<Skill> ownedActiveSkills() {
         List<Skill> list = new ArrayList<>();
@@ -565,7 +565,7 @@ public class SkillTreeScreen extends Screen {
         return list;
     }
 
-    // ===== 所持スキルを職業ごとに絞り込むプルダウン（ちびちゃんの希望。2026-12-24） =====
+    // ===== 所持技能を職業ごとに絞り込むプルダウン（ちびちゃんの希望。2026-12-24） =====
 
     private static final String FILTER_ALL = "all";
     private static final String FILTER_OTHER = "other";
@@ -579,7 +579,7 @@ public class SkillTreeScreen extends Screen {
     private static int ownedScroll;
     private boolean dropdownOpen;
 
-    /** スキルID → そのスキルを覚えさせるマスを持つ職業（どの職業のツリーにもなければ種族・その他） */
+    /** 技能ID → その技能を覚えさせるマスを持つ職業（どの職業のツリーにもなければ種族・その他） */
     private Map<ResourceLocation, ResourceLocation> skillJobs() {
         Map<ResourceLocation, ResourceLocation> map = new java.util.HashMap<>();
         if (minecraft.level == null) {
@@ -601,7 +601,7 @@ public class SkillTreeScreen extends Screen {
         return job == null ? FILTER_OTHER : job.toString();
     }
 
-    /** プルダウンの選択肢：すべて → 見ている職業 → ほかの職業 → 種族・その他（所持スキルがあるものだけ） */
+    /** プルダウンの選択肢：すべて → 見ている職業 → ほかの職業 → 種族・その他（所持技能があるものだけ） */
     private List<String> filterOptions() {
         Map<ResourceLocation, ResourceLocation> jobs = skillJobs();
         java.util.LinkedHashSet<String> keys = new java.util.LinkedHashSet<>();
@@ -624,7 +624,7 @@ public class SkillTreeScreen extends Screen {
         return filterOptions().contains(skillFilter) ? skillFilter : FILTER_ALL;
     }
 
-    /** 見ている職業が変わったら、その職業の所持スキルを出す（なければすべて） */
+    /** 見ている職業が変わったら、その職業の所持技能を出す（なければすべて） */
     private void defaultFilterIfViewChanged() {
         String viewing = jobId().map(ResourceLocation::toString).orElse("");
         if (!viewing.equals(filterSetFor)) {
@@ -645,7 +645,7 @@ public class SkillTreeScreen extends Screen {
         return id == null ? Component.literal(key) : Component.translatable("job." + id.getNamespace() + "." + id.getPath());
     }
 
-    /** 絞り込んだ所持スキル */
+    /** 絞り込んだ所持技能 */
     private List<Skill> shownSkills() {
         String filter = currentFilter();
         List<Skill> all = ownedActiveSkills();
@@ -664,7 +664,7 @@ public class SkillTreeScreen extends Screen {
         return ownedTop() + (SkillHud.SLOT - DD_H) / 2;
     }
 
-    /** 所持スキルを並べる帯（プルダウンの右から画面の右端まで） */
+    /** 所持技能を並べる帯（プルダウンの右から画面の右端まで） */
     private int rowAreaLeft() {
         return ddX() + DD_W + 8;
     }
@@ -760,7 +760,7 @@ public class SkillTreeScreen extends Screen {
     }
 
     private void renderSkillBarEditor(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawCenteredString(font, Component.literal("スキルバー（所持スキルを選んでから枠をクリック／右クリックで外す）"),
+        graphics.drawCenteredString(font, Component.literal("技能バー（所持技能を選んでから枠をクリック／右クリックで外す）"),
                 width / 2, barTop() - 12, 0xFFD080);
         for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
             int x = barLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
@@ -768,7 +768,7 @@ public class SkillTreeScreen extends Screen {
                     0, false, RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage());
         }
         if (ownedActiveSkills().isEmpty()) {
-            graphics.drawCenteredString(font, Component.literal("使えるスキルはまだありません"), width / 2, ownedTop() + 6, 0xA0A0A0);
+            graphics.drawCenteredString(font, Component.literal("使える技能はまだありません"), width / 2, ownedTop() + 6, 0xA0A0A0);
             return;
         }
         defaultFilterIfViewChanged();
@@ -825,7 +825,7 @@ public class SkillTreeScreen extends Screen {
         return value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 
-    /** スキルバー編集のクリック処理。処理したら true */
+    /** 技能バー編集のクリック処理。処理したら true */
     private boolean clickSkillBarEditor(double mouseX, double mouseY, int button) {
         if (!ownedActiveSkills().isEmpty() && clickDropdown(mouseX, mouseY)) {
             return true;
@@ -872,7 +872,7 @@ public class SkillTreeScreen extends Screen {
         node.resistances().forEach((type, tier) -> lines.add(Component.literal("  ")
                 .append(Component.translatable("attribute.renatus." + type.attributeName()))
                 .append(Component.literal(" " + signed(tier)))));
-        node.skill().ifPresent(skill -> lines.add(Component.literal("  スキル習得：")
+        node.skill().ifPresent(skill -> lines.add(Component.literal("  技能習得：")
                 .append(Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath()))));
         if (!node.requires().isEmpty()) {
             lines.add(Component.literal("前提：" + String.join("、", node.requires().stream()

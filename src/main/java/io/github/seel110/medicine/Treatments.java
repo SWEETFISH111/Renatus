@@ -41,7 +41,7 @@ import java.util.function.Consumer;
  */
 public final class Treatments {
 
-    /** 医師のスキルツリー */
+    /** 医師の技能ツリー */
     public static final ResourceLocation DOCTOR = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "doctor");
 
     /** 治療の申し出（患者 → 申し出） */

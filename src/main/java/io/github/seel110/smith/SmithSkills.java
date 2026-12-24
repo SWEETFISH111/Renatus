@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** 鍛冶師のスキル（鉱石の目・鉱脈読み・一掘り・研ぎ）と、採掘の技（良い掘り方・珍鉱の目・一掘り） */
+/** 鍛冶師の技能（鉱石の目・鉱脈読み・一掘り・研ぎ）と、採掘の技（良い掘り方・珍鉱の目・一掘り） */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SmithSkills {
 

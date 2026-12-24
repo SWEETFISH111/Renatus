@@ -44,7 +44,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * 魔道具師のスキルと、チャットのボタンから呼ぶコマンド（/renatus_artifice …、/renatus_crystal …）。
+ * 魔道具師の技能と、チャットのボタンから呼ぶコマンド（/renatus_artifice …、/renatus_crystal …）。
  * 中身は design/renatus-artificer.md。数値はたたき台
  */
 @EventBusSubscriber(modid = Renatus.MODID)
