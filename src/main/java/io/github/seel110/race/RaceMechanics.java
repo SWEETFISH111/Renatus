@@ -952,7 +952,9 @@ public final class RaceMechanics {
             }
             // 獣人：強い音や匂いで感覚が乱れる
             if (!Evo.body(player).meta("blood").isEmpty() && source.is(DamageTypeTags.IS_EXPLOSION)) {
-                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+                // 画面を揺らす・歪める効果は使わない（ちびちゃんの決まり）。足が鈍り、技能のクールタイムが少し伸びる
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                io.github.seel110.skill.SkillActions.extendCooldowns(player, 40);
             }
             // 闘人：傷を負うたびに体が熱くなる
             if (race.has("wound_power")) {

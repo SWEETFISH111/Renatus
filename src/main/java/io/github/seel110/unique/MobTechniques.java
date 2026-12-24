@@ -351,7 +351,11 @@ public final class MobTechniques {
         add("dancer", "bewilder_dance", "惑わしの舞", 0, 8, 300, 10, 6, false, (c, t, s) -> {
             BEWILDER.put(c.getUUID(), c.level().getGameTime() + 100);
             for (LivingEntity e : around(c, 6)) {
-                e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
+                // 画面を揺らす効果は使わない。足が鈍り、プレイヤーは技能のクールタイムが少し伸びる
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 0));
+                if (e instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    io.github.seel110.skill.SkillActions.extendCooldowns(sp, 40);
+                }
             }
             ring(c, 3, ParticleTypes.WITCH);
             return true;

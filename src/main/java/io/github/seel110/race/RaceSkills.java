@@ -436,7 +436,7 @@ public final class RaceSkills {
         return true;
     }).cast(10);
 
-    /** 眠りの呪い（古き血の魔女）：まわりの小さなモンスターを5秒眠らせる（プレイヤーは視界がぼやけて足が鈍る） */
+    /** 眠りの呪い（古き血の魔女）：まわりの小さなモンスターを5秒眠らせる（プレイヤーは足が鈍り、技能のクールタイムが少し伸びる。画面を揺らす・歪める効果は使わない決まり） */
     public static final Skill SLEEP_CURSE = skill("race_sleep_curse", 12, 500, p -> {
         for (LivingEntity e : foes(p, 6)) {
             if (SMALL.test(e) && e instanceof Mob m) {
@@ -447,8 +447,10 @@ public final class RaceSkills {
                     }
                 });
             } else {
-                e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                if (e instanceof ServerPlayer sp) {
+                    io.github.seel110.skill.SkillActions.extendCooldowns(sp, 40);
+                }
             }
         }
         ring(p, ParticleTypes.NOTE, 5, 20);

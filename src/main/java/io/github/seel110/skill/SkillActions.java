@@ -368,6 +368,21 @@ public final class SkillActions {
     }
 
     /** 再使用までの時間をまとめて縮める（踊り子の巡りの舞・大団円） */
+    /** 再使用中の技能のクールタイムを伸ばす（酔い・眠りの呪いなど。画面を揺らさない弱め方） */
+    public static void extendCooldowns(ServerPlayer player, int ticks) {
+        Map<ResourceLocation, Long> map = COOLDOWNS.get(player.getUUID());
+        if (map == null || ticks <= 0) {
+            return;
+        }
+        long now = player.serverLevel().getGameTime();
+        for (var entry : map.entrySet()) {
+            if (entry.getValue() > now) {
+                entry.setValue(entry.getValue() + ticks);
+                PacketDistributor.sendToPlayer(player, new SkillCooldownPayload(entry.getKey(), (int) (entry.getValue() - now)));
+            }
+        }
+    }
+
     public static void reduceCooldowns(ServerPlayer player, int ticks) {
         Map<ResourceLocation, Long> map = COOLDOWNS.get(player.getUUID());
         if (map == null || ticks <= 0) {

@@ -1943,7 +1943,7 @@
   "skill.renatus.race_frog_curse": "蛙の呪い",
   "skill.renatus.race_frog_curse.desc": "小さなモンスターを、しばらく蛙のように無力にする（プレイヤーは足が遅くなる程度）",
   "skill.renatus.race_sleep_curse": "眠りの呪い",
-  "skill.renatus.race_sleep_curse.desc": "まわりの小さなモンスターを5秒眠らせる（プレイヤーは視界がぼやけて足が鈍る）",
+  "skill.renatus.race_sleep_curse.desc": "まわりの小さなモンスターを5秒眠らせる（プレイヤーは足が鈍り、技能のクールタイムが少し伸びる）",
   "skill.renatus.race_bind_curse": "縛りの呪い",
   "skill.renatus.race_bind_curse.desc": "相手の影を縫い止めて、3秒動けなくする",
   "skill.renatus.race_transform": "変化",
