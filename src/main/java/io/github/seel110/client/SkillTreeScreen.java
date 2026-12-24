@@ -377,7 +377,7 @@ public class SkillTreeScreen extends Screen {
 
         renderSkillBarEditor(graphics, mouseX, mouseY);
 
-        if (hovered != null) {
+        if (hovered != null && !dropdownOpen) {
             graphics.renderComponentTooltip(font, tooltip(hovered, job.get().node(hovered).orElseThrow()), mouseX, mouseY);
         }
     }
@@ -468,16 +468,194 @@ public class SkillTreeScreen extends Screen {
         return list;
     }
 
+    // ===== 所持スキルを職業ごとに絞り込むプルダウン（ちびちゃんの希望。2026-12-24） =====
+
+    private static final String FILTER_ALL = "all";
+    private static final String FILTER_OTHER = "other";
+    private static final int DD_W = 104;
+    private static final int DD_H = 18;
+    private static final int DD_ITEM_H = 14;
+
+    /** 選んでいる絞り込み（"all"・"other"・職業ID）。見ている職業が変わったら、その職業に戻す */
+    private static String skillFilter = FILTER_ALL;
+    private static String filterSetFor;
+    private static int ownedScroll;
+    private boolean dropdownOpen;
+
+    /** スキルID → そのスキルを覚えさせるマスを持つ職業（どの職業のツリーにもなければ種族・その他） */
+    private Map<ResourceLocation, ResourceLocation> skillJobs() {
+        Map<ResourceLocation, ResourceLocation> map = new java.util.HashMap<>();
+        if (minecraft.level == null) {
+            return map;
+        }
+        minecraft.level.registryAccess().registry(RenatusRegistries.JOB).ifPresent(reg -> {
+            for (var entry : reg.entrySet()) {
+                ResourceLocation jobId = entry.getKey().location();
+                for (JobNode node : entry.getValue().nodes().values()) {
+                    node.skill().ifPresent(skill -> map.putIfAbsent(skill, jobId));
+                }
+            }
+        });
+        return map;
+    }
+
+    private String filterKeyOf(Skill skill, Map<ResourceLocation, ResourceLocation> jobs) {
+        ResourceLocation job = jobs.get(skill.id());
+        return job == null ? FILTER_OTHER : job.toString();
+    }
+
+    /** プルダウンの選択肢：すべて → 見ている職業 → ほかの職業 → 種族・その他（所持スキルがあるものだけ） */
+    private List<String> filterOptions() {
+        Map<ResourceLocation, ResourceLocation> jobs = skillJobs();
+        java.util.LinkedHashSet<String> keys = new java.util.LinkedHashSet<>();
+        List<String> owned = ownedActiveSkills().stream().map(s -> filterKeyOf(s, jobs)).toList();
+        jobId().map(ResourceLocation::toString).filter(owned::contains).ifPresent(keys::add);
+        PlayerProfile p = profile();
+        p.soul().job().map(ResourceLocation::toString).filter(owned::contains).ifPresent(keys::add);
+        p.soul().craft().map(ResourceLocation::toString).filter(owned::contains).ifPresent(keys::add);
+        owned.stream().filter(k -> !k.equals(FILTER_OTHER)).sorted().forEach(keys::add);
+        List<String> options = new ArrayList<>();
+        options.add(FILTER_ALL);
+        options.addAll(keys);
+        if (owned.contains(FILTER_OTHER)) {
+            options.add(FILTER_OTHER);
+        }
+        return options;
+    }
+
+    private String currentFilter() {
+        return filterOptions().contains(skillFilter) ? skillFilter : FILTER_ALL;
+    }
+
+    /** 見ている職業が変わったら、その職業の所持スキルを出す（なければすべて） */
+    private void defaultFilterIfViewChanged() {
+        String viewing = jobId().map(ResourceLocation::toString).orElse("");
+        if (!viewing.equals(filterSetFor)) {
+            filterSetFor = viewing;
+            skillFilter = filterOptions().contains(viewing) ? viewing : FILTER_ALL;
+            ownedScroll = 0;
+        }
+    }
+
+    private Component filterName(String key) {
+        if (key.equals(FILTER_ALL)) {
+            return Component.literal("すべての職業");
+        }
+        if (key.equals(FILTER_OTHER)) {
+            return Component.literal("種族・その他");
+        }
+        ResourceLocation id = ResourceLocation.tryParse(key);
+        return id == null ? Component.literal(key) : Component.translatable("job." + id.getNamespace() + "." + id.getPath());
+    }
+
+    /** 絞り込んだ所持スキル */
+    private List<Skill> shownSkills() {
+        String filter = currentFilter();
+        List<Skill> all = ownedActiveSkills();
+        if (filter.equals(FILTER_ALL)) {
+            return all;
+        }
+        Map<ResourceLocation, ResourceLocation> jobs = skillJobs();
+        return all.stream().filter(s -> filterKeyOf(s, jobs).equals(filter)).toList();
+    }
+
+    private int ddX() {
+        return 8;
+    }
+
+    private int ddY() {
+        return ownedTop() + (SkillHud.SLOT - DD_H) / 2;
+    }
+
+    /** 所持スキルを並べる帯（プルダウンの右から画面の右端まで） */
+    private int rowAreaLeft() {
+        return ddX() + DD_W + 8;
+    }
+
+    private int rowAreaRight() {
+        return width - 8;
+    }
+
+    private int rowWidth(int count) {
+        return count * (SkillHud.SLOT + SkillHud.GAP) - SkillHud.GAP;
+    }
+
+    private int maxOwnedScroll(int count) {
+        int step = SkillHud.SLOT + SkillHud.GAP;
+        int overflow = rowWidth(count) - (rowAreaRight() - rowAreaLeft());
+        return overflow <= 0 ? 0 : (overflow + step - 1) / step;
+    }
+
+    private int ownedLeft() {
+        int count = shownSkills().size();
+        int area = rowAreaRight() - rowAreaLeft();
+        if (rowWidth(count) <= area) {
+            return rowAreaLeft() + (area - rowWidth(count)) / 2;
+        }
+        ownedScroll = Math.max(0, Math.min(ownedScroll, maxOwnedScroll(count)));
+        return rowAreaLeft() - ownedScroll * (SkillHud.SLOT + SkillHud.GAP);
+    }
+
+    private boolean inOwnedRow(double mouseX, double mouseY) {
+        return mouseX >= rowAreaLeft() && mouseX < rowAreaRight() && mouseY >= ownedTop() && mouseY < ownedTop() + SkillHud.SLOT;
+    }
+
+    private void renderDropdown(GuiGraphics graphics, int mouseX, int mouseY) {
+        int x = ddX();
+        int y = ddY();
+        boolean hover = mouseX >= x && mouseX < x + DD_W && mouseY >= y && mouseY < y + DD_H;
+        graphics.fill(x, y, x + DD_W, y + DD_H, hover || dropdownOpen ? 0xFFFFD080 : 0xFFA0A0A0);
+        graphics.fill(x + 1, y + 1, x + DD_W - 1, y + DD_H - 1, 0xFF202020);
+        String label = font.plainSubstrByWidth(filterName(currentFilter()).getString(), DD_W - 18);
+        graphics.drawString(font, label, x + 5, y + (DD_H - 8) / 2, 0xFFFFFF);
+        graphics.drawString(font, dropdownOpen ? "▲" : "▼", x + DD_W - 11, y + (DD_H - 8) / 2, 0xFFD080);
+        if (!dropdownOpen) {
+            return;
+        }
+        // 画面の下にあるので、選択肢は上へ開く。ツリーより手前に描く
+        List<String> options = filterOptions();
+        int top = y - options.size() * DD_ITEM_H - 2;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 400);
+        graphics.fill(x, top - 1, x + DD_W, y - 1, 0xFFA0A0A0);
+        String current = currentFilter();
+        for (int i = 0; i < options.size(); i++) {
+            int iy = top + i * DD_ITEM_H;
+            boolean itemHover = mouseX >= x && mouseX < x + DD_W && mouseY >= iy && mouseY < iy + DD_ITEM_H;
+            graphics.fill(x + 1, iy, x + DD_W - 1, iy + DD_ITEM_H, itemHover ? 0xFF4A4030 : 0xFF202020);
+            String name = font.plainSubstrByWidth(filterName(options.get(i)).getString(), DD_W - 10);
+            graphics.drawString(font, name, x + 5, iy + 3, options.get(i).equals(current) ? 0xFFD080 : 0xFFFFFF);
+        }
+        graphics.pose().popPose();
+    }
+
+    /** プルダウンのクリック処理。処理したら true（開いているあいだは、ほかの場所を押すと閉じるだけ） */
+    private boolean clickDropdown(double mouseX, double mouseY) {
+        int x = ddX();
+        int y = ddY();
+        if (mouseX >= x && mouseX < x + DD_W && mouseY >= y && mouseY < y + DD_H) {
+            dropdownOpen = !dropdownOpen;
+            return true;
+        }
+        if (!dropdownOpen) {
+            return false;
+        }
+        List<String> options = filterOptions();
+        int top = y - options.size() * DD_ITEM_H - 2;
+        if (mouseX >= x && mouseX < x + DD_W && mouseY >= top && mouseY < top + options.size() * DD_ITEM_H) {
+            skillFilter = options.get((int) ((mouseY - top) / DD_ITEM_H));
+            ownedScroll = 0;
+        }
+        dropdownOpen = false;
+        return true;
+    }
+
     private int barLeft() {
         return width / 2 - (PlayerProfile.SKILL_BAR_SIZE * (SkillHud.SLOT + SkillHud.GAP)) / 2;
     }
 
     private int barTop() {
         return height - 58;
-    }
-
-    private int ownedLeft() {
-        return width / 2 - (ownedActiveSkills().size() * (SkillHud.SLOT + SkillHud.GAP)) / 2;
     }
 
     private int ownedTop() {
@@ -492,27 +670,43 @@ public class SkillTreeScreen extends Screen {
             SkillHud.drawSlot(graphics, font, x, barTop(), profile().skillInSlot(i).flatMap(Skills::get),
                     0, false, RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage());
         }
-        List<Skill> owned = ownedActiveSkills();
-        if (owned.isEmpty()) {
+        if (ownedActiveSkills().isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("使えるスキルはまだありません"), width / 2, ownedTop() + 6, 0xA0A0A0);
             return;
         }
+        defaultFilterIfViewChanged();
+        List<Skill> owned = shownSkills();
+        int left = ownedLeft();
         Skill hoveredSkill = null;
+        graphics.enableScissor(rowAreaLeft() - 2, ownedTop() - 2, rowAreaRight() + 2, ownedTop() + SkillHud.SLOT + 2);
         for (int i = 0; i < owned.size(); i++) {
-            int x = ownedLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            int x = left + i * (SkillHud.SLOT + SkillHud.GAP);
             Skill skill = owned.get(i);
             if (skill.id().equals(selectedSkill)) {
                 graphics.fill(x - 2, ownedTop() - 2, x + SkillHud.SLOT + 2, ownedTop() + SkillHud.SLOT + 2, 0xFFFFD080);
             }
             SkillHud.drawSlot(graphics, font, x, ownedTop(), Optional.of(skill), 0, false, null);
-            if (inside(mouseX, mouseY, x, ownedTop())) {
+            if (inside(mouseX, mouseY, x, ownedTop()) && inOwnedRow(mouseX, mouseY)) {
                 hoveredSkill = skill;
             }
         }
-        if (hoveredSkill != null) {
+        graphics.disableScissor();
+        // 帯からはみ出しているときは、左右に続きがあることを示す（ホイールで送れる）
+        int max = maxOwnedScroll(owned.size());
+        if (max > 0) {
+            if (ownedScroll > 0) {
+                graphics.drawString(font, "◀", rowAreaLeft() - 8, ownedTop() + 6, 0xFFD080);
+            }
+            if (ownedScroll < max) {
+                graphics.drawString(font, "▶", rowAreaRight() + 1, ownedTop() + 6, 0xFFD080);
+            }
+        }
+        renderDropdown(graphics, mouseX, mouseY);
+        if (hoveredSkill != null && !dropdownOpen) {
             ResourceLocation id = hoveredSkill.id();
             List<Component> lines = new ArrayList<>();
             lines.add(Component.translatable("skill." + id.getNamespace() + "." + id.getPath()));
+            lines.add(filterName(filterKeyOf(hoveredSkill, skillJobs())).copy().withStyle(net.minecraft.ChatFormatting.GRAY));
             lines.add(Component.literal("魔素：" + signedless(hoveredSkill.manaCost())
                     + "　再使用：" + (hoveredSkill.cooldownTicks() / 20.0) + "秒"));
             if (hoveredSkill.baseCastTicks() > 0) {
@@ -536,10 +730,14 @@ public class SkillTreeScreen extends Screen {
 
     /** スキルバー編集のクリック処理。処理したら true */
     private boolean clickSkillBarEditor(double mouseX, double mouseY, int button) {
-        List<Skill> owned = ownedActiveSkills();
+        if (!ownedActiveSkills().isEmpty() && clickDropdown(mouseX, mouseY)) {
+            return true;
+        }
+        List<Skill> owned = shownSkills();
+        int left = ownedLeft();
         for (int i = 0; i < owned.size(); i++) {
-            int x = ownedLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
-            if (inside(mouseX, mouseY, x, ownedTop())) {
+            int x = left + i * (SkillHud.SLOT + SkillHud.GAP);
+            if (inside(mouseX, mouseY, x, ownedTop()) && inOwnedRow(mouseX, mouseY)) {
                 ResourceLocation id = owned.get(i).id();
                 selectedSkill = id.equals(selectedSkill) ? null : id;
                 return true;
@@ -646,6 +844,11 @@ public class SkillTreeScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (inOwnedRow(mouseX, mouseY) && scrollY != 0) {
+            int max = maxOwnedScroll(shownSkills().size());
+            ownedScroll = Math.max(0, Math.min(max, ownedScroll + (scrollY > 0 ? -1 : 1)));
+            return true;
+        }
         if (inView(mouseX, mouseY) && scrollY != 0) {
             zoomAt(mouseX, mouseY, (float) (zoom * (scrollY > 0 ? 1.15 : 1 / 1.15)));
             return true;
