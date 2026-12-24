@@ -116,6 +116,11 @@ public final class DeathPenalty {
         DeathRules.Penalty penalty = DeathRules.penalty(level);
         DeathState state = DeathRules.state(player);
         int cracks = Profiles.get(player).body().cracks();
+        // 種族の体：魂の器（リッチ）が無事なら、器にひびが入らない。落伍者はひびが入りにくい
+        if (penalty != DeathRules.Penalty.NONE && io.github.seel110.race.RaceMechanics.skipCrack(player)) {
+            penalty = DeathRules.Penalty.NONE;
+            player.sendSystemMessage(Component.literal("《器は無事だった》").withStyle(ChatFormatting.GRAY));
+        }
         switch (penalty) {
             case NONE -> {
             }

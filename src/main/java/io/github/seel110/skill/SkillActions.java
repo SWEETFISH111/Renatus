@@ -142,6 +142,10 @@ public final class SkillActions {
         if (skill.isEmpty() || skill.get().isPassive() || !has(player, skill.get())) {
             return;
         }
+        // 種族の体のせいで技能が使えないとき（変化中など）
+        if (io.github.seel110.race.RaceMechanics.blocksSkills(player)) {
+            return;
+        }
         // 沈黙・封印・金縛り（呪詛師の呪印）
         if (io.github.seel110.curse.CurserEvents.blocks(player, skill.get())) {
             return;
@@ -165,7 +169,7 @@ public final class SkillActions {
             return;
         }
 
-        int castTicks = skill.get().castTicks(player);
+        int castTicks = (int) Math.round(skill.get().castTicks(player) * io.github.seel110.race.RaceMechanics.castMultiplier(player));
         if (castTicks <= 0) {
             fire(player, skill.get(), 1.0, true, true);
             return;
@@ -315,6 +319,7 @@ public final class SkillActions {
             io.github.seel110.ailment.Ailments.onMagicCast(player, skill.id());
             ProficiencyEvents.onCast(player);
             addCounter(player, Counters.CASTS, 1);
+            io.github.seel110.race.RaceMechanics.life(player, "casts", 1);
             addCounter(player, "casts." + io.github.seel110.magic.Elements.current(player).id, 1);
         }
     }
@@ -380,7 +385,7 @@ public final class SkillActions {
     }
 
     private static void startCooldown(ServerPlayer player, Skill skill) {
-        int cooldown = skill.cooldown(player);
+        int cooldown = (int) Math.round(skill.cooldown(player) * io.github.seel110.race.RaceMechanics.cooldownMultiplier(player));
         if (cooldown > 0) {
             COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
                     .put(skill.id(), player.serverLevel().getGameTime() + cooldown);

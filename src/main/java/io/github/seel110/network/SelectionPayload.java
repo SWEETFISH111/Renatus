@@ -67,6 +67,8 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             }
         }
 
+        // 新しい人生：進化まわりの肉体のデータを空にする
+        player.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, io.github.seel110.race.EvoBody.EMPTY);
         Profiles.update(player, p -> {
             PlayerProfile updated = p.withBody(p.body().withRace(payload.race()));
             if (needsJob) {
@@ -74,6 +76,8 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             }
             return updated;
         });
+        // 生まれたときの姿の技能と、選ぶもの（獣の血・使い魔など）
+        io.github.seel110.race.RaceMechanics.onBorn(player, payload.race());
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);
     }

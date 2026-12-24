@@ -290,6 +290,7 @@ public final class Skills {
         io.github.seel110.knight.KnightSkills.init();
         io.github.seel110.spirit.SpiritSkills.init();
         io.github.seel110.dance.DancerSkills.init();
+        io.github.seel110.race.RaceSkills.init();
         io.github.seel110.smith.SmithSkills.init();
         io.github.seel110.artifice.ArtificeSkills.init();
         io.github.seel110.cook.CookSkills.init();

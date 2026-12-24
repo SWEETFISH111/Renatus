@@ -155,6 +155,8 @@ public final class ProficiencyEvents {
                 amount += Math.max(1, amount / 10);
             }
 
+            // 種族の体：熟練度が貯まりやすい（人間・求道者など）
+            amount = (int) Math.max(1, Math.round(amount * io.github.seel110.race.RaceMechanics.proficiencyMultiplier(player)));
             long whole = amount;
             if (!current) {
                 // 10分の1。端数は経験の記録に貯めて、1を超えたら熟練度に足す

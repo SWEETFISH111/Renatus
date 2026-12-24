@@ -58,8 +58,11 @@ public final class Growth {
         return data == null ? 0 : (int) Math.round(data.ep() * io.github.seel110.monster.MobVariants.epMultiplier(entity));
     }
 
+    /** 今の姿のレベル（姿ごとに上限がある。進化するとLv1から） */
     public static int level(LivingEntity entity) {
-        return EpLevels.levelOf(Profiles.get(entity).body().ep());
+        int level = EpLevels.levelOf(Profiles.get(entity).body().ep());
+        Optional<Race> race = RaceStats.getRace(entity);
+        return race.map(r -> Math.min(level, r.cap())).orElse(level);
     }
 
     /** 今の種族とレベルで、振り分けに使える残りポイント */
@@ -69,7 +72,9 @@ public final class Growth {
             return 0;
         }
         BodyData body = Profiles.get(entity).body();
-        return Math.max(0, level(entity) * race.get().freePointsPerLevel() - body.spentPoints());
+        // 到達の印：最初から振り分けポイントを少し持っている（印1つにつき1）
+        int fromMarks = race.get().freePointsPerLevel() > 0 ? (int) Math.floor(io.github.seel110.race.Evo.marks(entity)) : 0;
+        return Math.max(0, level(entity) * race.get().freePointsPerLevel() + fromMarks - body.spentPoints());
     }
 
     /**
@@ -83,6 +88,15 @@ public final class Growth {
             return result;
         }
         int level = level(entity);
+        // 前の姿までに伸びた分（進化しても持ち越す）
+        io.github.seel110.race.Evo.body(entity).carried().forEach((id, amount) ->
+                BuiltInRegistries.ATTRIBUTE.getHolder(id).ifPresent(attribute -> result.merge(attribute, amount, Double::sum)));
+        // 到達の印：生まれたときのステータスが少し高い（印1つにつき 最大HP+1・最大魔素+2）
+        double marks = io.github.seel110.race.Evo.marks(entity);
+        if (marks > 0) {
+            result.merge(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, marks, Double::sum);
+            result.merge(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(io.github.seel110.RenatusAttributes.MAX_MANA.get()), marks * 2, Double::sum);
+        }
         race.get().growth().forEach((attribute, perLevel) -> result.merge(attribute, perLevel * level, Double::sum));
         Profiles.get(entity).body().allocated().forEach((attributeId, points) ->
                 BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).ifPresent(attribute -> {
@@ -104,8 +118,14 @@ public final class Growth {
         if (before < 20 && io.github.seel110.gift.Gifts.has(entity, "echo")) {
             amount = Math.round(amount * 1.3);
         }
+        // 到達の印：EPが少し貯まりやすい（印1つにつき3%）
+        amount = Math.round(amount * (1 + 0.03 * io.github.seel110.race.Evo.marks(entity)));
+        amount = Math.round(amount * io.github.seel110.race.RaceMechanics.epMultiplier(entity));
+        // 姿ごとのレベルの上限で止まる
+        Optional<Race> race = RaceStats.getRace(entity);
+        long capEp = race.map(r -> EpLevels.required(r.cap())).orElse(Long.MAX_VALUE);
         final long gained = amount;
-        Profiles.update(entity, p -> p.withBody(p.body().withEp(p.body().ep() + gained)));
+        Profiles.update(entity, p -> p.withBody(p.body().withEp(Math.min(capEp, p.body().ep() + gained))));
         int after = level(entity);
         if (entity instanceof ServerPlayer player) {
             if (after > before) {

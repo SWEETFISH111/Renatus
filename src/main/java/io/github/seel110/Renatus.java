@@ -71,6 +71,7 @@ public class Renatus {
                 io.github.seel110.cook.CookItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.alchemy.AlchemyItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
+                output.accept(io.github.seel110.race.RaceItems.BROOM.get());
                 output.accept(io.github.seel110.guide.GuideItems.GUIDE.get());
             })
             .build());
@@ -85,6 +86,7 @@ public class Renatus {
         BLOCKS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so items get registered
         io.github.seel110.item.RenatusItems.init();
+        io.github.seel110.race.RaceItems.init();
         io.github.seel110.medicine.MedicineItems.init();
         io.github.seel110.death.DeathItems.init();
         io.github.seel110.curse.CurseItems.init();

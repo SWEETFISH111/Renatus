@@ -26,6 +26,14 @@ public class RenatusAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** 進化まわりの肉体側のデータ（持ち越したステータス・選んだもの。転生で消える。race/EvoBody） */
+    public static final Supplier<AttachmentType<io.github.seel110.race.EvoBody>> EVO_BODY =
+            ATTACHMENT_TYPES.register("evo_body", () -> AttachmentType
+                    .builder(() -> io.github.seel110.race.EvoBody.EMPTY)
+                    .serialize(io.github.seel110.race.EvoBody.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     /** 手帳（知識）。普通の死亡ではそのまま残る（魂を失ったときの扱いは段階3で作る） */
     public static final Supplier<AttachmentType<io.github.seel110.medicine.Knowledge>> KNOWLEDGE =
             ATTACHMENT_TYPES.register("knowledge", () -> AttachmentType

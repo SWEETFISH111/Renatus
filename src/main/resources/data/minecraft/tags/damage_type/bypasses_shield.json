@@ -8,6 +8,10 @@
     "renatus:lightning_magic",
     "renatus:holy_magic",
     "renatus:dark_magic",
-    "renatus:space_magic"
+    "renatus:space_magic",
+    "renatus:raw_light",
+    "renatus:raw_dark",
+    "renatus:spirit_blow",
+    "renatus:soul_blow"
   ]
 }

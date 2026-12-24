@@ -18,6 +18,8 @@ public enum ResistanceType implements StringRepresentable {
     HOLY("holy", 0),           // 聖
     DEMONIC("demonic", 0),     // 魔（邪）
     SPIRIT("spirit", 0),       // 精神（混乱・魅了・恐怖・睡眠もここを参照）
+    LIGHT("light", 4),         // 光：もとの属性。生き物になじまない（道の果てにだけ手が届く。2026-12-25）
+    DARK("dark", 4),           // 闇：もとの属性。生き物になじまない
     SPACE("space", 4),         // 空間：ユニークの領域から
     SOUL("soul", 8),           // 魂：アルティメットの領域から
 

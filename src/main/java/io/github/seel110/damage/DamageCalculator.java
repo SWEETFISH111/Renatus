@@ -145,6 +145,10 @@ public final class DamageCalculator {
         if (isDepleted(target)) {
             resist -= DEPLETION_PENALTY;
         }
+        // 耐性を溶かされている（喰らうスライムから先）：壁の内側の耐性だけ一段下がる
+        if (resist > 0 && resist <= WALL_COMMON && io.github.seel110.race.Melt.active(target)) {
+            resist -= 1;
+        }
         return Math.max(-3, resist);
     }
 

@@ -37,6 +37,14 @@ import java.util.Map;
  * @param allocatable        ポイントを振れるステータスと、1ポイントあたりの上がり幅
  * @param evolutions         進化先（条件を満たすと、ステータス画面から進化できる）
  * @param selectable         選択画面（初回・転生時）で選べるか。進化でしかなれない上位の種族は false
+ * @param tendency           この姿の傾向：early（早熟・水色）／balanced（均衡・白）／special（特化・金）／late（晩成・紫）。
+ *                           進化先として並ぶとき、枠の色だけで示す（言葉では言わない。ちびちゃんの決定）
+ * @param depth              生まれたときの姿を1とした段（深いほどレベルの上限が伸びる）
+ * @param levelCap           この姿のレベルの上限（0なら段から決める：30/40/50/60/70/85/100）
+ * @param path               道の名前（到達の印は道ごとに一度だけ）
+ * @param pathEnd            道の終点か（たどり着くと魂に到達の印）
+ * @param params             体の仕組みの数値（traits と組み合わせて使う。RaceMechanics）
+ * @param skills             この姿でいるあいだ使える技能（肉体に付く。進化で入れ替わる）
  */
 public record Race(Map<Holder<Attribute>, Double> attributes,
                    Map<ResistanceType, Integer> resistances,
@@ -45,7 +53,14 @@ public record Race(Map<Holder<Attribute>, Double> attributes,
                    int freePointsPerLevel,
                    Map<Holder<Attribute>, Double> allocatable,
                    List<Evolution> evolutions,
-                   boolean selectable) {
+                   boolean selectable,
+                   String tendency,
+                   int depth,
+                   int levelCap,
+                   String path,
+                   boolean pathEnd,
+                   Map<String, Double> params,
+                   List<ResourceLocation> skills) {
 
     private static final Codec<Map<Holder<Attribute>, Double>> ATTRIBUTE_MAP =
             Codec.unboundedMap(Attribute.CODEC, Codec.DOUBLE);
@@ -60,8 +75,39 @@ public record Race(Map<Holder<Attribute>, Double> attributes,
             Codec.intRange(0, 100).optionalFieldOf("free_points_per_level", 0).forGetter(Race::freePointsPerLevel),
             ATTRIBUTE_MAP.optionalFieldOf("allocatable", Map.of()).forGetter(Race::allocatable),
             Evolution.CODEC.listOf().optionalFieldOf("evolutions", List.of()).forGetter(Race::evolutions),
-            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Race::selectable)
+            Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Race::selectable),
+            Codec.STRING.optionalFieldOf("tendency", "balanced").forGetter(Race::tendency),
+            Codec.intRange(1, 10).optionalFieldOf("depth", 1).forGetter(Race::depth),
+            Codec.intRange(0, 1000).optionalFieldOf("level_cap", 0).forGetter(Race::levelCap),
+            Codec.STRING.optionalFieldOf("path", "").forGetter(Race::path),
+            Codec.BOOL.optionalFieldOf("path_end", false).forGetter(Race::pathEnd),
+            Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("params", Map.of()).forGetter(Race::params),
+            ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Race::skills)
     ).apply(instance, Race::new));
+
+    /** この姿のレベルの上限 */
+    public int cap() {
+        if (levelCap > 0) {
+            return levelCap;
+        }
+        return switch (depth) {
+            case 1 -> 30;
+            case 2 -> 40;
+            case 3 -> 50;
+            case 4 -> 60;
+            case 5 -> 70;
+            case 6 -> 85;
+            default -> 100;
+        };
+    }
+
+    public double param(String key, double fallback) {
+        return params.getOrDefault(key, fallback);
+    }
+
+    public boolean has(String trait) {
+        return traits.stream().anyMatch(t -> t.getPath().equals(trait));
+    }
 
     public boolean hasTrait(ResourceLocation trait) {
         return traits.contains(trait);
