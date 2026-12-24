@@ -320,7 +320,7 @@ public final class SkillActions {
 
     /**
      * 肉体の型に合わない技能（眠った職業の技能）を使った反動。威力に応じてHPが削れる（HP1は残る）。
-     * さらに「筋の損傷」（ケガ）を負う。技能の等級が高いほど治療の困難さが上がる（コモン1・エクストラ2・ユニーク4・アルティメット6）。
+     * さらに「筋の損傷」（ケガ）を負う。技能の等級が高いほど治療の困難さが上がる（技能1・異能2・冠4・王冠6）。
      * 困難さ4以上は普通の手当てでは届かない（強さの壁）。
      */
     private static void backlash(ServerPlayer player, Skill skill, double multiplier) {
@@ -330,10 +330,10 @@ public final class SkillActions {
                 (int) Math.min(10, amount), 0.3, 0.3, 0.3, 0.1);
         player.displayClientMessage(Component.literal(String.format("肉体がついてこない……反動 −%.1f", amount)), true);
         int severity = switch (skill.rarity()) {
-            case COMMON -> 1;
-            case EXTRA -> 2;
-            case UNIQUE -> 4;
-            case ULTIMATE -> 6;
+            case TECHNIQUE -> 1;
+            case GIFT -> 2;
+            case CROWN -> 4;
+            case HIGH_CROWN -> 6;
         };
         io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN, severity);
     }

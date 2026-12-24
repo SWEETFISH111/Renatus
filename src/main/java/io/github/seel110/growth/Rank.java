@@ -112,9 +112,9 @@ public final class Rank {
         }
         Profiles.update(player, p -> p.withSoul(p.soul().withDefeatedBoss(bossId).withRank(p.soul().rank() + amount)));
         int rank = Profiles.get(player).soul().rank();
-        player.sendSystemMessage(Component.literal("《確認しました。").withStyle(ChatFormatting.GOLD)
+        player.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.GOLD)
                 .append(bossName)
-                .append("を討ち、魂の格が上がりました（格 " + rank + "）》"));
+                .append("を討ち、魂が一段深まった（格 " + rank + "）"));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                 SoundSource.PLAYERS, 0.8f, 1.0f);
         return true;

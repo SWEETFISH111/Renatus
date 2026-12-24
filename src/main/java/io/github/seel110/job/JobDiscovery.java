@@ -75,9 +75,9 @@ public final class JobDiscovery {
             return;
         }
         Profiles.update(player, p -> p.withSoul(p.soul().withDiscovered(id)));
-        player.sendSystemMessage(Component.literal("《確認しました。新たな道『").withStyle(ChatFormatting.GOLD)
+        player.sendSystemMessage(Component.literal("歩んできた先に、新たな道が見えた――『").withStyle(ChatFormatting.GOLD)
                 .append(Component.translatable("job." + id.getNamespace() + "." + id.getPath()))
-                .append("』を見つけました》"));
+                .append("』"));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
     }
 }

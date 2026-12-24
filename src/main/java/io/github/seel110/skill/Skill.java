@@ -33,10 +33,14 @@ public abstract class Skill {
 
     /** 技能の等級 */
     public enum Rarity {
-        COMMON("コモン", 0xFFFFFF, 3),
-        EXTRA("エクストラ", 0x7FD3FF, 3),
-        UNIQUE("ユニーク", 0xFFB040, 7),
-        ULTIMATE("アルティメット", 0xFF5050, 10);
+        /** 職業で手に入る技能 */
+        TECHNIQUE("技能", 0xFFFFFF, 3),
+        /** 異能：世界に適応して、内側から目覚める力。いくつでも持てる。関連する属性の壁を一つ越える */
+        GIFT("異能", 0x7FD3FF, 4),
+        /** 冠：一つの世界に一つだけの異能。一人一つまで（Crowns）。壁を一つ越えるくらいまで */
+        CROWN("冠", 0xFFB040, 4),
+        /** 王冠：冠が一段上に変わった姿（条件は未決） */
+        HIGH_CROWN("王冠", 0xFF5050, 5);
 
         public final String label;
         public final int color;
@@ -54,7 +58,7 @@ public abstract class Skill {
     public enum Binding {
         /** 肉体に付く：転生すると消える（種族が持つ生まれつきの能力など） */
         BODY,
-        /** 魂に付く：転生しても残る（職業で覚えたもの、ユニーク、アルティメット） */
+        /** 魂に付く：転生しても残る（職業で覚えた技能、異能、冠） */
         SOUL
     }
 
@@ -63,7 +67,7 @@ public abstract class Skill {
     private final int cooldownTicks;
     private final boolean passive;
 
-    private Rarity rarity = Rarity.COMMON;
+    private Rarity rarity = Rarity.TECHNIQUE;
     private Binding binding = Binding.SOUL;
     private final Set<ResistanceType> related = EnumSet.noneOf(ResistanceType.class);
     private final Map<ResistanceType, Integer> floors = new EnumMap<>(ResistanceType.class);

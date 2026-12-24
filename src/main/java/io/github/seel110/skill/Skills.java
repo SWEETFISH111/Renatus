@@ -137,34 +137,34 @@ public final class Skills {
 
     /** 堅牢者：物理の壁を7へ。物理耐性を最低4に保証する。攻撃を受け続けた者の魂に刻まれる */
     public static final Skill BULWARK = register(new Skill(id("bulwark"), 0, 0, true) {
-    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.PHYSICAL, ResistanceType.PAIN)
+    }.rarity(Skill.Rarity.CROWN).related(ResistanceType.PHYSICAL, ResistanceType.PAIN)
             .floor(ResistanceType.PHYSICAL, 4).floor(ResistanceType.PAIN, 4));
 
     /** 灼熱の主：火の壁を7へ。火耐性を最低5に保証する。炎に焼かれ続けた者の魂に刻まれる */
     public static final Skill FLAME_LORD = register(new Skill(id("flame_lord"), 0, 0, true) {
-    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.FIRE).floor(ResistanceType.FIRE, 5));
+    }.rarity(Skill.Rarity.CROWN).related(ResistanceType.FIRE).floor(ResistanceType.FIRE, 4));
 
-    /** 魔素喰らい：精神の壁を7へ。倒した相手の魔素（最大HPの半分）を吸収する（SkillEvents） */
+    /** 喰魔の異能（前の「魔素喰らい」）：倒した相手の魔素（最大HPの半分）を吸収する（SkillEvents） */
     public static final Skill MANA_EATER = register(new Skill(id("mana_eater"), 0, 0, true) {
-    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
+    }.rarity(Skill.Rarity.GIFT));
 
     // ===== 詠唱を変える技能（エクストラ・パッシブ。仮） =====
 
     /** 不動詠唱：ダメージを受けても詠唱が途切れない */
     public static final Skill UNBROKEN_CHANT = register(new Skill(id("unbroken_chant"), 0, 0, true) {
-    }.rarity(Skill.Rarity.EXTRA));
+    }.rarity(Skill.Rarity.GIFT));
 
     /** 過剰充填：準備完了のまま押し続けると、魔素を注ぎ込んで威力が上がり続ける（SkillActions） */
     public static final Skill OVERCHARGE = register(new Skill(id("overcharge"), 0, 0, true) {
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     /** 魔法保存：準備完了の魔法をストックし、ストックキーで即座に発動する（SkillActions） */
     public static final Skill SPELL_STOCK = register(new Skill(id("spell_stock"), 0, 0, true) {
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     /** 魔素の掌握（ユニーク）：過剰充填で暴発しなくなる。精神の壁を7へ。魔素を完全に制御する者の魂に刻まれる */
     public static final Skill MANA_MASTERY = register(new Skill(id("mana_mastery"), 0, 0, true) {
-    }.rarity(Skill.Rarity.UNIQUE).related(ResistanceType.SPIRIT));
+    }.rarity(Skill.Rarity.CROWN).related(ResistanceType.SPIRIT));
 
     /**
      * ボディチェンジ（ユニーク）：一時的に肉体を反対側の型に作り替える（30秒。例：剛健 → 流麗）。
@@ -182,7 +182,7 @@ public final class Skills {
             }
             return changed;
         }
-    }.rarity(Skill.Rarity.UNIQUE).magical().cast(20));
+    }.rarity(Skill.Rarity.GIFT).magical().cast(20));
 
     // ===== 治癒師：ヒール =====
     /**
@@ -264,7 +264,7 @@ public final class Skills {
         public boolean activate(ServerPlayer player) {
             return io.github.seel110.death.Resurrection.cast(player);
         }
-    }.rarity(Skill.Rarity.ULTIMATE).magical().cast(60));
+    }.rarity(Skill.Rarity.CROWN).magical().cast(60));
 
     // 職業の技能（JobSkills）もここで登録させる
     static {

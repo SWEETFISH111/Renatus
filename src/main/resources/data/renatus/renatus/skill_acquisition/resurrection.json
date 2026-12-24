@@ -3,13 +3,13 @@
   "requirements": [
     {
       "type": "job_nodes",
-      "job": "renatus:doctor",
-      "min": 9
+      "job": "renatus:cleric",
+      "min": 21
     },
     {
       "type": "counter",
-      "key": "treatments",
-      "min": 300
+      "key": "recalls",
+      "min": 20
     },
     {
       "type": "level",

@@ -457,7 +457,7 @@ public final class SpiritSkills {
             level.playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.5f, 0.5f);
             return true;
         }
-    }.magical().rarity(Skill.Rarity.EXTRA));
+    }.magical());
 
     static void cataclysmPulse(ServerPlayer player, ServerLevel level, FieldKind kind, Vec3 center, double power, int pulse) {
         SpiritFx.cataclysm(level, kind, center, 8, pulse);
@@ -602,7 +602,7 @@ public final class SpiritSkills {
             player.sendSystemMessage(Component.literal(pact.name() + "が上位の精霊へ昇った").withStyle(ChatFormatting.GOLD));
             return true;
         }
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     // =====================================================================
     // 憑依
@@ -720,7 +720,7 @@ public final class SpiritSkills {
             player.sendSystemMessage(Component.literal(list.get(slot).name() + "と一つになった。転生すると、また分かれて相棒に戻る").withStyle(ChatFormatting.GOLD));
             return true;
         }
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     static void forget(UUID id) {
         POSSESSED.remove(id);

@@ -279,6 +279,7 @@ public final class PriestSkills {
             player.serverLevel().playSound(null, target.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6f, 1.4f);
             target.sendSystemMessage(Component.literal("《祈りの声に呼び戻された》").withStyle(ChatFormatting.YELLOW));
             player.displayClientMessage(Component.literal("呼び戻した → ").append(target.getDisplayName()), true);
+            io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded("recalls", 1)));
             return true;
         }
     }.magical().cast(100));

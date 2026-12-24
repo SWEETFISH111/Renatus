@@ -10,10 +10,6 @@
       "type": "attribute",
       "attribute": "renatus:magic_power",
       "min": 1.5
-    },
-    {
-      "type": "skill",
-      "skill": "renatus:overcharge"
     }
   ]
 }

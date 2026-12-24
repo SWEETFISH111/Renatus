@@ -114,7 +114,7 @@ public final class DancerSkills {
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.2f, 1f);
             return true;
         }
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     // ===== 幻惑 =====
 
@@ -263,7 +263,7 @@ public final class DancerSkills {
             level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.PLAYERS, 1f, 1.4f);
             return true;
         }
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 
     // ===== 舞台 =====
 
@@ -350,5 +350,5 @@ public final class DancerSkills {
             Dances.say(player, "大舞台（20秒）：舞いを二つ重ねられる");
             return true;
         }
-    }.rarity(Skill.Rarity.EXTRA));
+    });
 }

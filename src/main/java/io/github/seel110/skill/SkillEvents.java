@@ -98,16 +98,19 @@ public final class SkillEvents {
         });
     }
 
-    /** 技能を与え、「世界の声」で知らせる */
+    /** 異能・冠を目覚めさせる。異能は内側から湧く力なので、内なる声で知らせる（転スラの「世界の声」の言い方はやめた） */
     public static void grant(ServerPlayer player, Skill skill) {
         Profiles.update(player, p -> p.withSkill(skill.id()));
         Component name = Component.translatable("skill." + skill.id().getNamespace() + "." + skill.id().getPath())
                 .withColor(skill.rarity().color);
-        player.sendSystemMessage(Component.literal("《確認しました。" + skill.rarity().label + "技能『")
-                .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)
-                .append(name)
-                .append(Component.literal("』を獲得しました》").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY)));
+        String lead = switch (skill.rarity()) {
+            case CROWN -> "身の内で、世界にただ一つの力が目覚めた――";
+            case HIGH_CROWN -> "冠が、さらに高みへと変わった――";
+            case GIFT -> "身の内で何かが目覚めた――";
+            case TECHNIQUE -> "新たな技能を身につけた――";
+        };
+        player.sendSystemMessage(Component.literal(lead).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY).append(name));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f,
-                skill.rarity() == Skill.Rarity.ULTIMATE ? 0.6f : 1.2f);
+                skill.rarity() == Skill.Rarity.TECHNIQUE || skill.rarity() == Skill.Rarity.GIFT ? 1.2f : 0.6f);
     }
 }
