@@ -227,7 +227,7 @@ public final class DancerSkills {
         }
     });
 
-    /** 千の舞：熱気をすべて使い、2〜6秒、攻撃をかわし続けながら周り（4ブロック）の敵を斬り続ける（0.25秒ごと、3体まで、攻撃力×0.6）。熱気50以上 */
+    /** 千の舞：熱気をすべて使い、10〜15秒（熱気50で10秒、100で15秒。ちびちゃん：15秒くらいあっていい）、攻撃をかわし続けながら周り（4ブロック）の敵を斬り続ける（0.25秒ごと、3体まで、攻撃力×0.6）。熱気50以上 */
     public static final Skill THOUSAND = Skills.registerSkill(new Skill(Skills.id("thousand_dance"), 8, 6000, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -236,7 +236,7 @@ public final class DancerSkills {
                 Dances.say(player, "熱気が足りない（50以上）");
                 return false;
             }
-            int ticks = (int) (40 + 80 * heat / 100);
+            int ticks = (int) (200 + 100 * Math.min(1.0, (heat - 50) / 50));
             Dances.state(player).heat = 0;
             SkillStates.start(player, Dances.THOUSAND, ticks);
             ServerLevel level = player.serverLevel();
