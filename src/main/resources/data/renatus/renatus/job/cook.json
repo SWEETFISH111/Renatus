@@ -1,0 +1,305 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "craft",
+      "items": "#renatus:cook_goods",
+      "amount": 4
+    },
+    {
+      "action": "gather",
+      "blocks": "#minecraft:crops",
+      "amount": 1
+    }
+  ],
+  "nodes": {
+    "taste_test": {
+      "cost": 1,
+      "x": 0,
+      "y": 0,
+      "skill": "renatus:taste_test"
+    },
+    "tend_field": {
+      "cost": 1,
+      "x": -3.0,
+      "y": -1.6,
+      "requires": [
+        "taste_test"
+      ],
+      "group": "farm",
+      "skill": "renatus:tend_field"
+    },
+    "rich_harvest": {
+      "cost": 1,
+      "x": -3.276,
+      "y": -2.65,
+      "requires": [
+        "tend_field"
+      ],
+      "group": "farm",
+      "kind": "stat"
+    },
+    "amend_soil": {
+      "cost": 2,
+      "x": -3.338,
+      "y": -3.7,
+      "requires": [
+        "rich_harvest"
+      ],
+      "group": "farm",
+      "skill": "renatus:amend_soil"
+    },
+    "fine_produce": {
+      "cost": 2,
+      "x": -3.205,
+      "y": -4.75,
+      "requires": [
+        "amend_soil"
+      ],
+      "group": "farm",
+      "kind": "stat"
+    },
+    "select_seeds": {
+      "cost": 2,
+      "x": -3.111,
+      "y": -5.8,
+      "requires": [
+        "fine_produce"
+      ],
+      "group": "farm",
+      "skill": "renatus:select_seeds"
+    },
+    "deep_roots": {
+      "cost": 3,
+      "x": -3.245,
+      "y": -6.85,
+      "requires": [
+        "select_seeds"
+      ],
+      "group": "farm",
+      "kind": "stat"
+    },
+    "miracle_crop": {
+      "cost": 4,
+      "x": -3.549,
+      "y": -7.9,
+      "requires": [
+        "deep_roots"
+      ],
+      "group": "farm",
+      "skill": "renatus:miracle_crop"
+    },
+    "cooking": {
+      "cost": 1,
+      "x": -1.0,
+      "y": -1.6,
+      "requires": [
+        "taste_test"
+      ],
+      "group": "cooking",
+      "skill": "renatus:cooking"
+    },
+    "tongue_memory": {
+      "cost": 1,
+      "x": -1.196,
+      "y": -2.65,
+      "requires": [
+        "cooking"
+      ],
+      "group": "cooking",
+      "kind": "stat"
+    },
+    "prep": {
+      "cost": 2,
+      "x": -1.178,
+      "y": -3.7,
+      "requires": [
+        "tongue_memory"
+      ],
+      "group": "cooking",
+      "skill": "renatus:prep"
+    },
+    "dish_naming": {
+      "cost": 2,
+      "x": -0.965,
+      "y": -4.75,
+      "requires": [
+        "prep"
+      ],
+      "group": "cooking",
+      "kind": "stat"
+    },
+    "hidden_flavor": {
+      "cost": 2,
+      "x": -0.791,
+      "y": -5.8,
+      "requires": [
+        "dish_naming"
+      ],
+      "group": "cooking",
+      "skill": "renatus:hidden_flavor"
+    },
+    "sure_taste": {
+      "cost": 3,
+      "x": -0.845,
+      "y": -6.85,
+      "requires": [
+        "hidden_flavor"
+      ],
+      "group": "cooking",
+      "kind": "stat"
+    },
+    "supreme_dish": {
+      "cost": 4,
+      "x": -1.069,
+      "y": -7.9,
+      "requires": [
+        "sure_taste"
+      ],
+      "group": "cooking",
+      "skill": "renatus:supreme_dish"
+    },
+    "platter": {
+      "cost": 1,
+      "x": 1.0,
+      "y": -1.6,
+      "requires": [
+        "taste_test"
+      ],
+      "group": "feast",
+      "skill": "renatus:platter"
+    },
+    "hospitality": {
+      "cost": 1,
+      "x": 1.196,
+      "y": -2.65,
+      "requires": [
+        "platter"
+      ],
+      "group": "feast",
+      "kind": "stat"
+    },
+    "serve": {
+      "cost": 2,
+      "x": 1.178,
+      "y": -3.7,
+      "requires": [
+        "hospitality"
+      ],
+      "group": "feast",
+      "skill": "renatus:serve"
+    },
+    "shared_table": {
+      "cost": 2,
+      "x": 0.965,
+      "y": -4.75,
+      "requires": [
+        "serve"
+      ],
+      "group": "feast",
+      "kind": "stat"
+    },
+    "feast": {
+      "cost": 2,
+      "x": 0.791,
+      "y": -5.8,
+      "requires": [
+        "shared_table"
+      ],
+      "group": "feast",
+      "skill": "renatus:feast"
+    },
+    "lasting_fullness": {
+      "cost": 3,
+      "x": 0.845,
+      "y": -6.85,
+      "requires": [
+        "feast"
+      ],
+      "group": "feast",
+      "kind": "stat"
+    },
+    "grand_feast": {
+      "cost": 4,
+      "x": 1.069,
+      "y": -7.9,
+      "requires": [
+        "lasting_fullness"
+      ],
+      "group": "feast",
+      "skill": "renatus:grand_feast"
+    },
+    "fish_sense": {
+      "cost": 1,
+      "x": 3.0,
+      "y": -1.6,
+      "requires": [
+        "taste_test"
+      ],
+      "group": "fishing",
+      "skill": "renatus:fish_sense"
+    },
+    "quick_bite": {
+      "cost": 1,
+      "x": 3.276,
+      "y": -2.65,
+      "requires": [
+        "fish_sense"
+      ],
+      "group": "fishing",
+      "kind": "stat"
+    },
+    "cast_net": {
+      "cost": 2,
+      "x": 3.338,
+      "y": -3.7,
+      "requires": [
+        "quick_bite"
+      ],
+      "group": "fishing",
+      "skill": "renatus:cast_net"
+    },
+    "fine_fish": {
+      "cost": 2,
+      "x": 3.205,
+      "y": -4.75,
+      "requires": [
+        "cast_net"
+      ],
+      "group": "fishing",
+      "kind": "stat"
+    },
+    "read_waters": {
+      "cost": 2,
+      "x": 3.111,
+      "y": -5.8,
+      "requires": [
+        "fine_fish"
+      ],
+      "group": "fishing",
+      "skill": "renatus:read_waters"
+    },
+    "ikejime": {
+      "cost": 3,
+      "x": 3.245,
+      "y": -6.85,
+      "requires": [
+        "read_waters"
+      ],
+      "group": "fishing",
+      "kind": "stat"
+    },
+    "lord_fishing": {
+      "cost": 4,
+      "x": 3.549,
+      "y": -7.9,
+      "requires": [
+        "ikejime"
+      ],
+      "group": "fishing",
+      "skill": "renatus:lord_fishing"
+    }
+  },
+  "layout": "pot",
+  "category": "production"
+}

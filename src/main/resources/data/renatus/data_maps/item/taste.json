@@ -1,0 +1,211 @@
+{
+  "values": {
+    "minecraft:apple": {
+      "sweet": 3,
+      "sour": 2
+    },
+    "minecraft:golden_apple": {
+      "sweet": 5,
+      "sour": 1
+    },
+    "minecraft:sweet_berries": {
+      "sweet": 2,
+      "sour": 2
+    },
+    "minecraft:glow_berries": {
+      "sweet": 2,
+      "bitter": 1
+    },
+    "minecraft:melon_slice": {
+      "sweet": 3
+    },
+    "minecraft:carrot": {
+      "sweet": 2,
+      "umami": 1
+    },
+    "minecraft:golden_carrot": {
+      "sweet": 3,
+      "umami": 2
+    },
+    "minecraft:potato": {
+      "sweet": 1,
+      "umami": 2
+    },
+    "minecraft:baked_potato": {
+      "sweet": 1,
+      "umami": 3
+    },
+    "minecraft:poisonous_potato": {
+      "bitter": 3
+    },
+    "minecraft:beetroot": {
+      "sweet": 2,
+      "bitter": 1
+    },
+    "minecraft:wheat": {
+      "sweet": 1,
+      "umami": 1
+    },
+    "minecraft:bread": {
+      "sweet": 1,
+      "umami": 2
+    },
+    "minecraft:pumpkin": {
+      "sweet": 2,
+      "umami": 1
+    },
+    "minecraft:pumpkin_pie": {
+      "sweet": 4,
+      "spicy": 1
+    },
+    "minecraft:cookie": {
+      "sweet": 3,
+      "bitter": 1
+    },
+    "minecraft:cake": {
+      "sweet": 5
+    },
+    "minecraft:sugar": {
+      "sweet": 3
+    },
+    "minecraft:honey_bottle": {
+      "sweet": 4
+    },
+    "minecraft:cocoa_beans": {
+      "sweet": 1,
+      "bitter": 3
+    },
+    "minecraft:brown_mushroom": {
+      "bitter": 1,
+      "umami": 3
+    },
+    "minecraft:red_mushroom": {
+      "bitter": 2,
+      "umami": 2
+    },
+    "minecraft:kelp": {
+      "sour": 1,
+      "umami": 2
+    },
+    "minecraft:dried_kelp": {
+      "umami": 3
+    },
+    "minecraft:nether_wart": {
+      "spicy": 1,
+      "bitter": 3
+    },
+    "minecraft:fermented_spider_eye": {
+      "sour": 3,
+      "bitter": 2
+    },
+    "minecraft:spider_eye": {
+      "sour": 1,
+      "bitter": 3
+    },
+    "minecraft:blaze_powder": {
+      "spicy": 4
+    },
+    "minecraft:chorus_fruit": {
+      "sweet": 1,
+      "sour": 3
+    },
+    "minecraft:milk_bucket": {
+      "sweet": 2,
+      "umami": 1
+    },
+    "minecraft:egg": {
+      "umami": 2
+    },
+    "minecraft:beef": {
+      "umami": 3
+    },
+    "minecraft:cooked_beef": {
+      "spicy": 1,
+      "umami": 4
+    },
+    "minecraft:porkchop": {
+      "sweet": 1,
+      "umami": 3
+    },
+    "minecraft:cooked_porkchop": {
+      "sweet": 1,
+      "umami": 4
+    },
+    "minecraft:chicken": {
+      "umami": 2
+    },
+    "minecraft:cooked_chicken": {
+      "umami": 3
+    },
+    "minecraft:mutton": {
+      "bitter": 1,
+      "umami": 3
+    },
+    "minecraft:cooked_mutton": {
+      "bitter": 1,
+      "umami": 4
+    },
+    "minecraft:rabbit": {
+      "bitter": 1,
+      "umami": 2
+    },
+    "minecraft:cooked_rabbit": {
+      "bitter": 1,
+      "umami": 3
+    },
+    "minecraft:rotten_flesh": {
+      "sour": 2,
+      "bitter": 3
+    },
+    "minecraft:cod": {
+      "sour": 1,
+      "umami": 2
+    },
+    "minecraft:cooked_cod": {
+      "umami": 3
+    },
+    "minecraft:salmon": {
+      "sweet": 1,
+      "umami": 3
+    },
+    "minecraft:cooked_salmon": {
+      "sweet": 1,
+      "umami": 4
+    },
+    "minecraft:tropical_fish": {
+      "sweet": 2,
+      "sour": 1
+    },
+    "minecraft:pufferfish": {
+      "spicy": 2,
+      "bitter": 3
+    },
+    "renatus:silver_scale": {
+      "sweet": 1,
+      "umami": 3
+    },
+    "renatus:swamp_catfish": {
+      "bitter": 1,
+      "umami": 3
+    },
+    "renatus:ice_fish": {
+      "sweet": 2,
+      "umami": 2
+    },
+    "renatus:cave_blindfish": {
+      "sour": 1,
+      "bitter": 1,
+      "umami": 2
+    },
+    "renatus:lord_fish": {
+      "sweet": 2,
+      "spicy": 1,
+      "umami": 6
+    },
+    "renatus:spirit_fruit": {
+      "sweet": 4,
+      "sour": 1,
+      "umami": 3
+    }
+  }
+}

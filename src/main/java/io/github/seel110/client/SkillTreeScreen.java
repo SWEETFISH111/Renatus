@@ -324,6 +324,9 @@ public class SkillTreeScreen extends Screen {
         if (layout.equals("circle")) {
             drawMagicCircle(graphics, job.get());
         }
+        if (layout.equals("pot")) {
+            drawPot(graphics);
+        }
         // 線：前提ノード → ノード。形ごとに引き方を変える（tree＝L字、x＝まっすぐ、leaf＝葉脈の曲線）
         for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
             JobNode node = entry.getValue();
@@ -398,7 +401,7 @@ public class SkillTreeScreen extends Screen {
 
     private void drawLink(GuiGraphics graphics, String layout, JobNode parent, JobNode node, int color) {
         switch (layout) {
-            case "x", "trunk", "circle" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
+            case "x", "trunk", "circle", "pot" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
             case "leaf" -> {
                 // 葉脈：親から子へ、主脈に沿って上がってから外へ開く曲線
                 double x0 = centerX(parent);
@@ -461,6 +464,24 @@ public class SkillTreeScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             double a = Math.PI / 4 + Math.PI / 2 * i;
             drawRing(graphics, Math.cos(a) * (outer - 4), cy + Math.sin(a) * (outer - 4), 14, 0x6088A8FF, 1);
+        }
+    }
+
+    /** 鍋の形（料理人）：根本が鍋の底。鍋の胴と縁、両側に取っ手。4列は鍋の口から湯気のように立ちのぼる */
+    private void drawPot(GuiGraphics graphics) {
+        int rimY = -(int) (GRID_Y * 0.9);
+        int bottom = NODE_H + 12;
+        int halfW = (int) (GRID_X * 1.5);
+        int color = 0x80C8A070;
+        graphics.fill(-halfW - 8, rimY - 3, halfW + 8, rimY, 0xA0C8A070);
+        for (int x = -halfW; x <= halfW; x += 2) {
+            double t = x / (double) halfW;
+            int y = rimY + (int) ((bottom - rimY) * Math.sqrt(Math.max(0, 1 - t * t)));
+            graphics.fill(x, y, x + 2, y + 2, color);
+        }
+        for (int k = 0; k < 14; k += 2) {
+            graphics.fill(-halfW - 12 - k / 2, rimY + 2 + k, -halfW - 10 - k / 2, rimY + 4 + k, color);
+            graphics.fill(halfW + 10 + k / 2, rimY + 2 + k, halfW + 12 + k / 2, rimY + 4 + k, color);
         }
     }
 

@@ -83,8 +83,8 @@ public final class JobBonus {
         SELF_TREAT("doctor", 1.00, "自分への薬・手当てが1強く効く確率", Style.CHANCE, true),
         GEAR_WEAR("blacksmith", 0.50, "道具と防具の傷み", Style.DOWN, true),
         ARTIFICE_DRAIN("artificer", 0.40, "魔道具の回数・刻印と術式の魔素の減り", Style.DOWN, true),
-        HUNGER("cook", 0.40, "満腹度の減り", Style.DOWN, false),
-        MEAL_DURATION("cook", 0.50, "自分の食事の効果の長さ", Style.UP, false),
+        HUNGER("cook", 0.40, "満腹度の減り", Style.DOWN, true),
+        MEAL_DURATION("cook", 0.50, "自分の食事の効果の長さ", Style.UP, true),
         MATERIAL_RETURN("alchemist", 0.25, "作業で材料が戻る確率", Style.CHANCE, false);
 
         public final ResourceLocation job;

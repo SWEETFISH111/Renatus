@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "renatus:block/cooking_table_top",
+    "side": "renatus:block/cooking_table_side",
+    "bottom": "minecraft:block/oak_planks"
+  }
+}
