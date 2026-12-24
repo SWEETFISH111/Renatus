@@ -22,6 +22,7 @@ public final class Perks {
     public static final ResourceLocation KNIGHT = id("knight");
     public static final ResourceLocation SPIRITIST = id("spiritist");
     public static final ResourceLocation DANCER = id("dancer");
+    public static final ResourceLocation BLACKSMITH = id("blacksmith");
 
     private Perks() {
     }
@@ -71,5 +72,9 @@ public final class Perks {
 
     public static boolean dancer(Entity entity, String node) {
         return has(entity, DANCER, node);
+    }
+
+    public static boolean smith(Entity entity, String node) {
+        return has(entity, BLACKSMITH, node);
     }
 }

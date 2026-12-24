@@ -1,0 +1,11 @@
+{
+  "items": [
+    "minecraft:flint"
+  ],
+  "prefixes": [
+    "stone_"
+  ],
+  "properties": {
+    "keen": 1
+  }
+}

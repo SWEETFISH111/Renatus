@@ -1,0 +1,12 @@
+{
+  "items": [
+    "minecraft:leather",
+    "minecraft:rabbit_hide"
+  ],
+  "prefixes": [
+    "leather_"
+  ],
+  "properties": {
+    "light": 1
+  }
+}

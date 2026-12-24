@@ -138,7 +138,7 @@ public final class DamageCalculator {
             raw = 0;
         }
         // 壁：関連スキルがなければ3まで（職業・種族の分も含めて頭打ち）
-        int resist = Math.min(raw, wall(target, type));
+        int resist = Math.min(raw, wall(target, type) + io.github.seel110.smith.SmithEffects.armorWallBonus(target, type));
         // スキルによる保証（例：物理耐性を最低4に）
         resist = Math.max(resist, floor(target, type));
         // 魔素枯渇
@@ -198,7 +198,7 @@ public final class DamageCalculator {
         if (raw < type.minTier()) {
             return 0;
         }
-        return Math.min(raw, wall(attacker, type));
+        return Math.min(raw, wall(attacker, type) + io.github.seel110.smith.SmithEffects.weaponWallBonus(attacker, type));
     }
 
     public static Result compute(LivingEntity target, DamageSource source, float amount) {

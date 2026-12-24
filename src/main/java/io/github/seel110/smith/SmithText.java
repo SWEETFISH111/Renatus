@@ -1,0 +1,105 @@
+package io.github.seel110.smith;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.tree.Perks;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** 鍛冶の品の説明（ツールチップ）と、性質の名前 */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class SmithText {
+
+    private static final Map<String, String> PROPERTY_NAMES = Map.of(
+            "keen", "鋭さ", "hard", "硬さ", "conductive", "魔素の通り", "pure", "清らかさ",
+            "flame_ward", "火よけ", "blast_ward", "爆ぜよけ", "light", "軽さ");
+
+    private static final Map<String, String> AWAKENED_NAMES = Map.of(
+            "sharp", "鋭さ", "banish", "退魔", "sturdy", "堅牢", "familiar", "馴染み");
+
+    private SmithText() {
+    }
+
+    public static String propertyName(String id) {
+        return PROPERTY_NAMES.getOrDefault(id, id);
+    }
+
+    public static String awakenedName(String id) {
+        return AWAKENED_NAMES.getOrDefault(id, id);
+    }
+
+    public static String properties(Map<String, Integer> props) {
+        if (props.isEmpty()) {
+            return "なし";
+        }
+        return props.entrySet().stream().map(e -> propertyName(e.getKey()) + e.getValue()).collect(Collectors.joining("・"));
+    }
+
+    @SubscribeEvent
+    public static void onTooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        Player viewer = event.getEntity();
+        List<Component> lines = event.getToolTip();
+        Integer ore = stack.get(SmithItems.ORE_QUALITY.get());
+        if (ore != null && ore >= 1) {
+            lines.add(Component.literal("良質").withStyle(ChatFormatting.GOLD));
+        }
+        Integer sharp = stack.get(SmithItems.SHARPENED.get());
+        if (sharp != null && sharp > 0) {
+            lines.add(Component.literal("研いである（あと" + sharp + "回）").withStyle(ChatFormatting.AQUA));
+        }
+        if (viewer != null && Perks.smith(viewer, "stone_voice")) {
+            ForgeMaterial.ofMaterial(viewer.level().registryAccess(), stack).ifPresent(m ->
+                    lines.add(Component.literal("素材の性質：" + properties(m.properties())).withStyle(ChatFormatting.GRAY)));
+        }
+        if (viewer != null && Perks.smith(viewer, "curse_sight")) {
+            int curse = Forging.curseStrength(stack);
+            if (curse > 0) {
+                lines.add(Component.literal("呪いがかかっている（強さ " + curse + (curse > Forging.DISPEL_STRENGTH ? "・打ち払えない" : "") + "）")
+                        .withStyle(ChatFormatting.DARK_PURPLE));
+            }
+        }
+        ForgeData data = stack.get(SmithItems.FORGED.get());
+        if (data == null) {
+            return;
+        }
+        ChatFormatting color = switch (data.quality()) {
+            case 0 -> ChatFormatting.DARK_GRAY;
+            case 1 -> ChatFormatting.GRAY;
+            case 2 -> ChatFormatting.GREEN;
+            case 3 -> ChatFormatting.AQUA;
+            default -> ChatFormatting.GOLD;
+        };
+        String head = "質：" + data.qualityName() + (data.oneOff() ? "　一点物" : "");
+        if (data.has("beyond")) {
+            head += Forging.kind(stack) == Forging.Kind.ARMOR ? "　《不壊》" : "　《極》";
+        }
+        lines.add(Component.literal(head).withStyle(color));
+        data.maker().ifPresent(name -> lines.add(Component.literal("銘：" + name + (data.has("masterwork") ? "（名工）" : ""))
+                .withStyle(ChatFormatting.YELLOW)));
+        if (!data.properties().isEmpty()) {
+            lines.add(Component.literal("性質：" + properties(data.properties())).withStyle(ChatFormatting.GRAY));
+        }
+        data.awakened().ifPresent(a -> lines.add(Component.literal("目覚め：" + awakenedName(a)).withStyle(ChatFormatting.LIGHT_PURPLE)));
+        data.fittedName().ifPresent(name -> lines.add(Component.literal("寸法：" + name + "の体に合わせてある").withStyle(ChatFormatting.GRAY)));
+        if (data.has("set")) {
+            lines.add(Component.literal("揃いの作り").withStyle(ChatFormatting.GRAY));
+        }
+        if (data.engraving() > 0) {
+            lines.add(Component.literal("刻印の枠：強さ" + data.engraving() + "まで").withStyle(ChatFormatting.DARK_AQUA));
+        }
+        if (viewer != null && Perks.smith(viewer, "exp_reading")) {
+            int cap = data.oneOff() ? ForgeData.MAX_QUALITY : 3;
+            String next = data.quality() >= cap ? "" : "（次の質まで " + Forging.EXP_PER_STEP * (data.quality() + 1) + "）";
+            lines.add(Component.literal("経験：" + data.experience() + next).withStyle(ChatFormatting.DARK_GREEN));
+        }
+    }
+}

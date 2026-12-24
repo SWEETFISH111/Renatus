@@ -386,7 +386,7 @@ public class SkillTreeScreen extends Screen {
 
     private void drawLink(GuiGraphics graphics, String layout, JobNode parent, JobNode node, int color) {
         switch (layout) {
-            case "x" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
+            case "x", "trunk" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
             case "leaf" -> {
                 // 葉脈：親から子へ、主脈に沿って上がってから外へ開く曲線
                 double x0 = centerX(parent);

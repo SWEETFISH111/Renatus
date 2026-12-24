@@ -1,0 +1,11 @@
+{
+  "items": [
+    "minecraft:amethyst_shard"
+  ],
+  "prefixes": [
+    "amethyst_"
+  ],
+  "properties": {
+    "conductive": 2
+  }
+}

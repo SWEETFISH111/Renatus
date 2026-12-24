@@ -1,0 +1,48 @@
+package io.github.seel110.smith;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.seel110.race.RenatusRegistries;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * 鍛冶の素材（JSON：data/&lt;ns&gt;/renatus/forge_material/）。素材ごとの性質の表（仮）。
+ *
+ * @param items      素材として使えるアイテム（インゴット・原石・宝石など）
+ * @param prefixes   この素材で作られた道具のIDの頭（"iron_" なら iron_sword などをこの素材の品とみなす）
+ * @param properties 打った品に残る性質（性質ID → 強さ）
+ */
+public record ForgeMaterial(HolderSet<Item> items, List<String> prefixes, Map<String, Integer> properties) {
+
+    public static final Codec<ForgeMaterial> CODEC = RecordCodecBuilder.create(i -> i.group(
+            RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("items").forGetter(ForgeMaterial::items),
+            Codec.STRING.listOf().optionalFieldOf("prefixes", List.of()).forGetter(ForgeMaterial::prefixes),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("properties", Map.of()).forGetter(ForgeMaterial::properties)
+    ).apply(i, ForgeMaterial::new));
+
+    /** このアイテムは素材か */
+    public static Optional<ForgeMaterial> ofMaterial(RegistryAccess access, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return Optional.empty();
+        }
+        return access.registry(RenatusRegistries.FORGE_MATERIAL).flatMap(reg -> reg.stream()
+                .filter(m -> m.items().contains(stack.getItemHolder())).findFirst());
+    }
+
+    /** この道具は、どの素材から作られたものか（IDの頭で見る） */
+    public static Optional<ForgeMaterial> ofGear(RegistryAccess access, ItemStack stack) {
+        String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        return access.registry(RenatusRegistries.FORGE_MATERIAL).flatMap(reg -> reg.stream()
+                .filter(m -> m.prefixes().stream().anyMatch(path::startsWith)).findFirst());
+    }
+}

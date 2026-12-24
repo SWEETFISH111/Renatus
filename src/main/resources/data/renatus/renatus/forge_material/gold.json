@@ -1,0 +1,12 @@
+{
+  "items": [
+    "minecraft:gold_ingot",
+    "minecraft:raw_gold"
+  ],
+  "prefixes": [
+    "golden_"
+  ],
+  "properties": {
+    "pure": 1
+  }
+}

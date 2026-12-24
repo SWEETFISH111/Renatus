@@ -77,4 +77,12 @@ public final class ClientPayloadHandler {
     public static void highlight(io.github.seel110.network.HunterPayloads.Highlight payload) {
         HunterHud.highlight(payload);
     }
+
+    public static void openForge(io.github.seel110.network.SmithPayloads.Open payload) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new ForgeScreen(payload));
+    }
+
+    public static void ores(io.github.seel110.network.SmithPayloads.Ores payload) {
+        OreHighlightRenderer.show(payload);
+    }
 }

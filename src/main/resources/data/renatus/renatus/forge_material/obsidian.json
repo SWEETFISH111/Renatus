@@ -1,0 +1,11 @@
+{
+  "items": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian"
+  ],
+  "prefixes": [],
+  "properties": {
+    "blast_ward": 2,
+    "hard": 1
+  }
+}

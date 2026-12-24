@@ -1,0 +1,14 @@
+{
+  "items": [
+    "minecraft:iron_ingot",
+    "minecraft:raw_iron",
+    "minecraft:iron_nugget"
+  ],
+  "prefixes": [
+    "iron_",
+    "chainmail_"
+  ],
+  "properties": {
+    "hard": 1
+  }
+}

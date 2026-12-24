@@ -1,0 +1,13 @@
+{
+  "items": [
+    "minecraft:netherite_ingot",
+    "minecraft:netherite_scrap"
+  ],
+  "prefixes": [
+    "netherite_"
+  ],
+  "properties": {
+    "hard": 2,
+    "flame_ward": 2
+  }
+}

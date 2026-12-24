@@ -1,0 +1,288 @@
+package io.github.seel110.smith;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.RenatusAttributes;
+import io.github.seel110.resistance.ResistanceType;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * 鍛冶の品の効き目：質と性質によるステータス、退魔・爆ぜよけ・寸法合わせ・揃いの作り、研いだ刃、
+ * 壁を一つ越える（極の一振り・不壊の鎧）、使うほど溜まる経験。
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class SmithEffects {
+
+    private SmithEffects() {
+    }
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "forged_" + path);
+    }
+
+    private static void add(ItemAttributeModifierEvent event, Holder<Attribute> attribute, String name, double value,
+                            EquipmentSlotGroup slot) {
+        if (Math.abs(value) < 1e-6) {
+            return;
+        }
+        event.addModifier(attribute, new AttributeModifier(id(name + "_" + slot.getSerializedName()), value,
+                AttributeModifier.Operation.ADD_VALUE), slot);
+    }
+
+    @SubscribeEvent
+    public static void onModifiers(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        ForgeData data = stack.get(SmithItems.FORGED.get());
+        if (data == null) {
+            return;
+        }
+        boolean awakenedSharp = data.awakened().filter("sharp"::equals).isPresent();
+        boolean awakenedSturdy = data.awakened().filter("sturdy"::equals).isPresent();
+        boolean familiar = data.awakened().filter("familiar"::equals).isPresent();
+        switch (Forging.kind(stack)) {
+            case WEAPON -> {
+                EquipmentSlotGroup slot = EquipmentSlotGroup.MAINHAND;
+                double damage = (data.quality() - 1) * 0.5 + data.property("keen") * 0.5
+                        + (data.has("masterwork") ? 0.5 : 0) + (awakenedSharp ? 1.0 : 0) + (familiar ? 0.5 : 0);
+                add(event, Attributes.ATTACK_DAMAGE, "damage", damage, slot);
+                add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1, slot);
+                add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.04, slot);
+                if (data.has("beyond")) {
+                    add(event, RenatusAttributes.ATTACK_POINTS.get(ResistanceType.PHYSICAL), "point", 4, slot);
+                }
+            }
+            case ARMOR -> {
+                EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(((ArmorItem) stack.getItem()).getEquipmentSlot());
+                double armor = (data.quality() - 1) * 0.5 + (data.has("masterwork") ? 0.5 : 0)
+                        + (awakenedSturdy ? 1.0 : 0) + (familiar ? 0.5 : 0);
+                add(event, Attributes.ARMOR, "armor", armor, slot);
+                add(event, Attributes.ARMOR_TOUGHNESS, "toughness",
+                        data.property("hard") * 0.5 + (data.has("layered") ? 0.5 : 0) + (awakenedSturdy ? 0.5 : 0), slot);
+                add(event, RenatusAttributes.MANA_REGEN, "mana", data.property("conductive") * 0.03, slot);
+                add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.FIRE), "fire", data.property("flame_ward") * 0.25, slot);
+                if (data.has("beyond")) {
+                    add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.PHYSICAL), "physical", 0.5, slot);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    // =====================================================================
+    // 壁を一つ越える
+    // =====================================================================
+
+    /** 攻撃の壁の上乗せ：極の一振りを利き手に持っていれば物理の壁が1つ上がる */
+    public static int weaponWallBonus(LivingEntity entity, ResistanceType type) {
+        if (type != ResistanceType.PHYSICAL || entity == null) {
+            return 0;
+        }
+        return Forging.data(entity.getMainHandItem()).filter(d -> d.has("beyond")).isPresent()
+                && Forging.kind(entity.getMainHandItem()) == Forging.Kind.WEAPON ? 1 : 0;
+    }
+
+    /** 守りの壁の上乗せ：不壊の鎧を2つ以上着ていれば物理の壁が1つ上がる */
+    public static int armorWallBonus(LivingEntity entity, ResistanceType type) {
+        if (type != ResistanceType.PHYSICAL || entity == null) {
+            return 0;
+        }
+        int count = 0;
+        for (ItemStack armor : entity.getArmorSlots()) {
+            if (Forging.data(armor).filter(d -> d.has("beyond")).isPresent()) {
+                count++;
+            }
+        }
+        return count >= 2 ? 1 : 0;
+    }
+
+    // =====================================================================
+    // 戦いでの効き目
+    // =====================================================================
+
+    @SubscribeEvent
+    public static void onIncoming(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        float amount = event.getAmount();
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && event.getSource().getDirectEntity() == attacker) {
+            ItemStack weapon = attacker.getMainHandItem();
+            Optional<ForgeData> data = Forging.data(weapon);
+            if (data.isPresent() && target.getType().is(EntityTypeTags.UNDEAD)) {
+                int pure = data.get().property("pure") + (data.get().awakened().filter("banish"::equals).isPresent() ? 2 : 0);
+                amount *= 1 + 0.15f * pure;
+            }
+            Integer sharp = weapon.get(SmithItems.SHARPENED.get());
+            if (sharp != null && sharp > 0 && !attacker.level().isClientSide()) {
+                amount += 1.5f;
+                if (sharp <= 1) {
+                    weapon.remove(SmithItems.SHARPENED.get());
+                } else {
+                    weapon.set(SmithItems.SHARPENED.get(), sharp - 1);
+                }
+            }
+        }
+        if (target instanceof Player player) {
+            float reduce = 0;
+            int blast = 0;
+            UUID setMaker = null;
+            int setPieces = 0;
+            boolean mixed = false;
+            for (ItemStack armor : player.getArmorSlots()) {
+                ForgeData d = armor.get(SmithItems.FORGED.get());
+                if (d == null) {
+                    mixed = true;
+                    continue;
+                }
+                blast += d.property("blast_ward");
+                if (d.fitted().filter(player.getUUID()::equals).isPresent()) {
+                    reduce += 0.04f;
+                }
+                if (d.has("set") && d.makerId().isPresent()) {
+                    if (setMaker == null) {
+                        setMaker = d.makerId().get();
+                    }
+                    if (setMaker.equals(d.makerId().get())) {
+                        setPieces++;
+                    } else {
+                        mixed = true;
+                    }
+                } else {
+                    mixed = true;
+                }
+            }
+            if (!mixed && setPieces == 4) {
+                reduce += 0.08f;
+            }
+            if (blast > 0 && event.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
+                reduce += Math.min(0.5f, 0.05f * blast);
+            }
+            amount *= Math.max(0.3f, 1 - reduce);
+        }
+        if (amount != event.getAmount()) {
+            event.setAmount(amount);
+        }
+    }
+
+    // =====================================================================
+    // 経験：使うほど品に溜まる（品の書き換えを減らすため、10ずつまとめて書く）
+    // =====================================================================
+
+    private static final class Pending {
+        int exp;
+        final Map<String, Integer> usage = new HashMap<>();
+    }
+
+    private static final Map<UUID, IdentityHashMap<ItemStack, Pending>> PENDING = new HashMap<>();
+
+    public static void record(Player player, ItemStack stack, int exp, String usage) {
+        if (player.level().isClientSide() || !stack.has(SmithItems.FORGED.get())) {
+            return;
+        }
+        var map = PENDING.computeIfAbsent(player.getUUID(), k -> new IdentityHashMap<>());
+        Pending pending = map.computeIfAbsent(stack, k -> new Pending());
+        pending.exp += exp;
+        if (usage != null) {
+            pending.usage.merge(usage, 1, Integer::sum);
+        }
+        if (pending.exp >= 10) {
+            flush(stack, pending);
+            map.remove(stack);
+        }
+    }
+
+    private static void flush(ItemStack stack, Pending pending) {
+        ForgeData data = stack.get(SmithItems.FORGED.get());
+        if (data != null && (pending.exp > 0 || !pending.usage.isEmpty())) {
+            stack.set(SmithItems.FORGED.get(), data.addUsage(pending.exp, pending.usage));
+        }
+    }
+
+    public static void flushAll(Player player) {
+        var map = PENDING.remove(player.getUUID());
+        if (map != null) {
+            map.forEach(SmithEffects::flush);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 200 == 0) {
+            flushAll(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        flushAll(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onCrit(CriticalHitEvent event) {
+        if (event.isCriticalHit()) {
+            record(event.getEntity(), event.getEntity().getMainHandItem(), 0, "crit");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent.Post event) {
+        if (event.getNewDamage() <= 0) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof Player attacker && event.getSource().getDirectEntity() == attacker) {
+            record(attacker, attacker.getMainHandItem(), 1, "use");
+        }
+        if (event.getEntity() instanceof Player player) {
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                record(player, player.getItemBySlot(slot), 1, "guard");
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getSource().getEntity() instanceof Player killer && event.getEntity().getType().is(EntityTypeTags.UNDEAD)) {
+            record(killer, killer.getMainHandItem(), 3, "undead");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlock(LivingShieldBlockEvent event) {
+        if (event.getBlocked() && event.getEntity() instanceof Player player) {
+            record(player, player.getUseItem(), 1, "guard");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBreak(BlockEvent.BreakEvent event) {
+        record(event.getPlayer(), event.getPlayer().getMainHandItem(), 1, "use");
+    }
+}

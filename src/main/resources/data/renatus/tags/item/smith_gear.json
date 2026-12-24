@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#minecraft:pickaxes",
+    "#minecraft:shovels",
+    "#minecraft:hoes",
+    "#minecraft:enchantable/armor",
+    "#renatus:knives",
+    "minecraft:shield",
+    "minecraft:trident",
+    "minecraft:mace"
+  ]
+}

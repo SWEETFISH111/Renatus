@@ -1,0 +1,10 @@
+{
+  "items": [
+    "minecraft:blaze_rod",
+    "minecraft:blaze_powder"
+  ],
+  "prefixes": [],
+  "properties": {
+    "flame_ward": 1
+  }
+}

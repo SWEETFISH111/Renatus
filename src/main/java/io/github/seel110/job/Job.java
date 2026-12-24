@@ -45,7 +45,7 @@ import java.util.Optional;
  * @param requirements        この職業になるための条件（上位職のとき）。設計メモ：上位職は上位の能力を前提に作られている
  * @param selectable          最初の選択画面で選べるか。上位職は false
  * @param category            "combat"（戦闘職）か "production"（生産職）。生産職は戦闘職とは別の枠に入る
- * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）
+ * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）、"trunk"（根本から幹を上がり、上で枝に分かれる。鍛冶師）
  * @param bodyType            この職業が求める肉体の型（軸と側）。上位職のときだけ効く：
  *                            反対側の型に定まった肉体では眠る。基本の職業は誰でも気軽に試せるように、型と無関係
  */

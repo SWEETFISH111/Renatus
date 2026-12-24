@@ -1,0 +1,12 @@
+{
+  "items": [
+    "minecraft:copper_ingot",
+    "minecraft:raw_copper"
+  ],
+  "prefixes": [
+    "copper_"
+  ],
+  "properties": {
+    "conductive": 1
+  }
+}

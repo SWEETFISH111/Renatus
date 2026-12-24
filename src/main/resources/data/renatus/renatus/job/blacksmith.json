@@ -1,0 +1,299 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "break",
+      "blocks": "#c:ores",
+      "amount": 2
+    },
+    {
+      "action": "craft",
+      "items": "#renatus:smith_gear",
+      "amount": 4
+    }
+  ],
+  "nodes": {
+    "ore_sight": {
+      "cost": 1,
+      "x": 0,
+      "y": 0,
+      "skill": "renatus:ore_sight",
+      "group": "mining"
+    },
+    "practiced_digging": {
+      "cost": 1,
+      "x": 0,
+      "y": -1,
+      "requires": [
+        "ore_sight"
+      ],
+      "kind": "stat",
+      "attributes": {
+        "minecraft:player.block_break_speed": 0.15
+      },
+      "group": "mining"
+    },
+    "vein_reading": {
+      "cost": 1,
+      "x": 0,
+      "y": -2,
+      "requires": [
+        "practiced_digging"
+      ],
+      "skill": "renatus:vein_reading",
+      "group": "mining"
+    },
+    "good_digging": {
+      "cost": 2,
+      "x": 0,
+      "y": -3,
+      "requires": [
+        "vein_reading"
+      ],
+      "kind": "stat",
+      "group": "mining"
+    },
+    "stone_voice": {
+      "cost": 2,
+      "x": 0,
+      "y": -4,
+      "requires": [
+        "good_digging"
+      ],
+      "kind": "stat",
+      "group": "mining"
+    },
+    "vein_mine": {
+      "cost": 2,
+      "x": 0,
+      "y": -5,
+      "requires": [
+        "stone_voice"
+      ],
+      "skill": "renatus:vein_mine",
+      "group": "mining"
+    },
+    "rare_ore_eye": {
+      "cost": 2,
+      "x": 0,
+      "y": -6,
+      "requires": [
+        "vein_mine"
+      ],
+      "kind": "stat",
+      "group": "mining"
+    },
+    "forging": {
+      "cost": 2,
+      "x": -1,
+      "y": -7,
+      "requires": [
+        "rare_ore_eye"
+      ],
+      "kind": "skill",
+      "group": "forging"
+    },
+    "steady_hand": {
+      "cost": 2,
+      "x": -2,
+      "y": -8,
+      "requires": [
+        "forging"
+      ],
+      "kind": "stat",
+      "group": "forging"
+    },
+    "one_off": {
+      "cost": 2,
+      "x": -3,
+      "y": -9,
+      "requires": [
+        "steady_hand"
+      ],
+      "kind": "skill",
+      "group": "forging"
+    },
+    "fire_eye": {
+      "cost": 2,
+      "x": -4,
+      "y": -10,
+      "requires": [
+        "one_off"
+      ],
+      "kind": "stat",
+      "group": "forging"
+    },
+    "property_join": {
+      "cost": 3,
+      "x": -5,
+      "y": -11,
+      "requires": [
+        "fire_eye"
+      ],
+      "kind": "stat",
+      "group": "forging"
+    },
+    "master_mark": {
+      "cost": 3,
+      "x": -6,
+      "y": -12,
+      "requires": [
+        "property_join"
+      ],
+      "kind": "stat",
+      "group": "forging"
+    },
+    "ultimate_blade": {
+      "cost": 3,
+      "x": -7,
+      "y": -13,
+      "requires": [
+        "master_mark"
+      ],
+      "kind": "skill",
+      "group": "forging"
+    },
+    "armor_forging": {
+      "cost": 2,
+      "x": 0,
+      "y": -7,
+      "requires": [
+        "rare_ore_eye"
+      ],
+      "kind": "skill",
+      "group": "armor"
+    },
+    "layered_forging": {
+      "cost": 2,
+      "x": 0,
+      "y": -8,
+      "requires": [
+        "armor_forging"
+      ],
+      "kind": "stat",
+      "group": "armor"
+    },
+    "shield_forging": {
+      "cost": 2,
+      "x": 0,
+      "y": -9,
+      "requires": [
+        "layered_forging"
+      ],
+      "kind": "skill",
+      "group": "armor"
+    },
+    "matched_set": {
+      "cost": 2,
+      "x": 0,
+      "y": -10,
+      "requires": [
+        "shield_forging"
+      ],
+      "kind": "stat",
+      "group": "armor"
+    },
+    "fitting": {
+      "cost": 3,
+      "x": 0,
+      "y": -11,
+      "requires": [
+        "matched_set"
+      ],
+      "kind": "skill",
+      "group": "armor"
+    },
+    "engraving_vessel": {
+      "cost": 3,
+      "x": 0,
+      "y": -12,
+      "requires": [
+        "fitting"
+      ],
+      "kind": "stat",
+      "group": "armor"
+    },
+    "unbreakable_armor": {
+      "cost": 3,
+      "x": 0,
+      "y": -13,
+      "requires": [
+        "engraving_vessel"
+      ],
+      "kind": "skill",
+      "group": "armor"
+    },
+    "sharpen": {
+      "cost": 2,
+      "x": 1,
+      "y": -7,
+      "requires": [
+        "rare_ore_eye"
+      ],
+      "skill": "renatus:sharpen",
+      "group": "care"
+    },
+    "quick_repair": {
+      "cost": 2,
+      "x": 2,
+      "y": -8,
+      "requires": [
+        "sharpen"
+      ],
+      "kind": "stat",
+      "group": "care"
+    },
+    "reforge": {
+      "cost": 2,
+      "x": 3,
+      "y": -9,
+      "requires": [
+        "quick_repair"
+      ],
+      "kind": "skill",
+      "group": "care"
+    },
+    "exp_reading": {
+      "cost": 2,
+      "x": 4,
+      "y": -10,
+      "requires": [
+        "reforge"
+      ],
+      "kind": "stat",
+      "group": "care"
+    },
+    "retemper": {
+      "cost": 3,
+      "x": 5,
+      "y": -11,
+      "requires": [
+        "exp_reading"
+      ],
+      "kind": "skill",
+      "group": "care"
+    },
+    "curse_sight": {
+      "cost": 3,
+      "x": 6,
+      "y": -12,
+      "requires": [
+        "retemper"
+      ],
+      "kind": "stat",
+      "group": "care"
+    },
+    "awakening": {
+      "cost": 3,
+      "x": 7,
+      "y": -13,
+      "requires": [
+        "curse_sight"
+      ],
+      "kind": "skill",
+      "group": "care"
+    }
+  },
+  "layout": "trunk",
+  "category": "production"
+}

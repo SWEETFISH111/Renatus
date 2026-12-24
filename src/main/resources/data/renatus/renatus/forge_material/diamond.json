@@ -1,0 +1,11 @@
+{
+  "items": [
+    "minecraft:diamond"
+  ],
+  "prefixes": [
+    "diamond_"
+  ],
+  "properties": {
+    "keen": 2
+  }
+}
