@@ -40,7 +40,7 @@ public final class ManaHud {
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.options.hideGui || minecraft.gameMode == null
+        if (player == null || minecraft.options.hideGui || !HudSettings.shows(HudSettings.Element.MANA) || minecraft.gameMode == null
                 || !minecraft.gameMode.canHurtPlayer()) {
             return;
         }

@@ -43,6 +43,10 @@ public final class RenatusKeys {
     public static final KeyMapping ELEMENT_RING = new KeyMapping(
             "key.renatus.element_ring", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    /** 情報を見る（押しているあいだ、「キーを押しているとき」の表示が出る）（初期設定：左Alt） */
+    public static final KeyMapping INFO = new KeyMapping(
+            "key.renatus.info", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
@@ -68,8 +72,18 @@ public final class RenatusKeys {
         event.register(GIVE_UP);
         event.register(STOCK);
         event.register(ELEMENT_RING);
+        event.register(INFO);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
+        }
+    }
+
+    /** 精霊術師のスキルを使ったら、場の力の表示を2秒だけ見せる */
+    private static void peekForSkill(Minecraft minecraft, int slot) {
+        var skill = minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.PROFILE)
+                .skillInSlot(slot).flatMap(io.github.seel110.skill.Skills::get);
+        if (skill.isPresent() && skill.get().getClass().getEnclosingClass() == io.github.seel110.spirit.SpiritSkills.class) {
+            HudSettings.peek(HudSettings.Element.FIELD, 40);
         }
     }
 
@@ -109,6 +123,7 @@ public final class RenatusKeys {
             boolean down = minecraft.player != null && minecraft.screen == null && SKILL_SLOTS[i].isDown();
             if (down && !SKILL_HELD[i]) {
                 PacketDistributor.sendToServer(new SkillPayloads.UseSkill(i));
+                peekForSkill(minecraft, i);
             } else if (!down && SKILL_HELD[i] && minecraft.player != null) {
                 PacketDistributor.sendToServer(new SkillPayloads.ReleaseSkill(i));
             }

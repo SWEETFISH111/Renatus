@@ -36,7 +36,7 @@ public final class AilmentHud {
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.options.hideGui || minecraft.getDebugOverlay().showDebugScreen()) {
+        if (player == null || minecraft.options.hideGui || minecraft.getDebugOverlay().showDebugScreen() || !HudSettings.shows(HudSettings.Element.AILMENT)) {
             return;
         }
         var ailments = player.getData(RenatusAttachments.PROFILE).ailments();

@@ -43,7 +43,7 @@ public final class SkillHud {
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.options.hideGui || player.isSpectator()) {
+        if (player == null || minecraft.options.hideGui || player.isSpectator() || !HudSettings.shows(HudSettings.Element.SKILL_BAR)) {
             return;
         }
         PlayerProfile profile = player.getData(RenatusAttachments.PROFILE);

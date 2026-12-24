@@ -143,6 +143,10 @@ public final class CoreHud {
         Font font = minecraft.font;
         int y = cy + 6;
         for (Map.Entry<String, State> entry : STATES.entrySet()) {
+            boolean field = entry.getKey().startsWith("field");
+            if (!HudSettings.shows(field ? HudSettings.Element.FIELD : HudSettings.Element.CORE)) {
+                continue;
+            }
             State state = entry.getValue();
             int color = COLORS.getOrDefault(entry.getKey(), 0xFFE0E0E0);
             String label = LABELS.getOrDefault(entry.getKey(), entry.getKey());
@@ -171,7 +175,7 @@ public final class CoreHud {
     public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
         Entity entity = event.getEntity();
         Gauge gauge = GAUGES.get(entity.getId());
-        if (gauge == null) {
+        if (gauge == null || !HudSettings.shows(HudSettings.Element.BREAK)) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();

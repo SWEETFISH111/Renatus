@@ -69,7 +69,7 @@ public final class HunterHud {
 
     private static void render(GuiGraphics graphics, net.minecraft.client.DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (preview == null || minecraft.options.hideGui || now() - previewAt > 20) {
+        if (preview == null || minecraft.options.hideGui || now() - previewAt > 20 || !HudSettings.shows(HudSettings.Element.HUNTER_SENSE)) {
             return;
         }
         int cx = graphics.guiWidth() / 2;

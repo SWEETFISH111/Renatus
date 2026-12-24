@@ -63,4 +63,12 @@ public class RenatusAttachments {
                     .serialize(io.github.seel110.spirit.SpiritPacts.LIST_CODEC)
                     .copyOnDeath()
                     .build());
+
+    /** 能力の上限の割合（自分で選ぶ。0＝素の値、1＝いちばんの値。魂に残る。stats/StatLimits） */
+    public static final Supplier<AttachmentType<java.util.Map<String, Double>>> LIMITS =
+            ATTACHMENT_TYPES.register("limits", () -> AttachmentType
+                    .<java.util.Map<String, Double>>builder(() -> java.util.Map.of())
+                    .serialize(io.github.seel110.stats.StatLimits.CODEC)
+                    .copyOnDeath()
+                    .build());
 }

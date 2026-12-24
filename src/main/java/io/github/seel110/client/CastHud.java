@@ -58,7 +58,7 @@ public final class CastHud {
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         renderStock(graphics, minecraft);
-        if (skill == null || minecraft.level == null || minecraft.options.hideGui) {
+        if (skill == null || minecraft.level == null || minecraft.options.hideGui || !HudSettings.shows(HudSettings.Element.CAST)) {
             return;
         }
         float now = minecraft.level.getGameTime() + deltaTracker.getGameTimeDeltaPartialTick(false);
@@ -87,7 +87,7 @@ public final class CastHud {
     /** ストックしている魔法を、スキルバーの上に表示する */
     private static void renderStock(GuiGraphics graphics, Minecraft minecraft) {
         ResourceLocation stocked = ClientSkillState.stock();
-        if (stocked == null || minecraft.options.hideGui) {
+        if (stocked == null || minecraft.options.hideGui || !HudSettings.shows(HudSettings.Element.CAST)) {
             return;
         }
         Component text = Component.literal("ストック：")

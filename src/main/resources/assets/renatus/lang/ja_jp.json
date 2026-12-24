@@ -61,6 +61,7 @@
   "skill.renatus.overcharge": "過剰充填",
   "skill.renatus.spell_stock": "魔法保存",
   "key.renatus.stock": "魔法のストック／解放",
+  "key.renatus.info": "情報を見る（押しているあいだ）",
   "counter.renatus.casts": "魔法を発動した回数",
   "counter.renatus.cast_interrupted": "詠唱を中断された回数",
   "skill.renatus.mana_mastery": "魔素の掌握",

@@ -61,6 +61,10 @@ public class StatusScreen extends Screen {
     @Override
     protected void init() {
         lastProfile = profile();
+        // 表示と動きの設定（どの表示を出すか、移動速度の上限）
+        addRenderableWidget(Button.builder(Component.literal("表示と動きの設定"),
+                        b -> minecraft.setScreen(new DisplaySettingsScreen(this)))
+                .bounds(width - 116, 6, 110, 18).build());
         // 魂だけで漂っているとき：輪廻に身を任せるボタン（2回押すと決定）
         if (minecraft.player.isSpectator()) {
             Button rebirth = Button.builder(Component.literal("輪廻に身を任せる"), b -> {

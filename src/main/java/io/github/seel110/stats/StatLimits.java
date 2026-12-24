@@ -1,0 +1,253 @@
+package io.github.seel110.stats;
+
+import com.mojang.serialization.Codec;
+import io.github.seel110.Renatus;
+import io.github.seel110.profile.RenatusAttachments;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.Holder;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/**
+ * 能力の上限を自分で選ぶ（ちびちゃんの決定：移動速度がいつも速いと邪魔なので、
+ * ステータス画面で「素の速さ」から「今出せるいちばんの速さ」までのあいだで自由に決められるように）。
+ *
+ * しくみ：
+ * - 上げる力（Renatusの種族・職業・成長・マス・スキルの加算と、スピードの効果）だけを、選んだ割合まで縮める
+ * - 遅くする力（鈍化・息切れ・不調など、マイナスの修正）には手を出さない
+ * - ほかのModの修正にも手を出さない
+ * - 割合は 0〜1（0＝素の速さ、1＝いちばんの速さ）。プレイヤーごとにサーバーに保存（死んでも転生しても残る）
+ *
+ * いまは移動速度だけ。ほかの能力（跳躍など）は {@link Stat} に足せば同じしくみで使える。
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class StatLimits {
+
+    /** 上限を選べる能力 */
+    public enum Stat {
+        SPEED("speed", "移動速度", Attributes.MOVEMENT_SPEED);
+
+        public final String key;
+        public final String label;
+        public final Holder<Attribute> attribute;
+
+        Stat(String key, String label, Holder<Attribute> attribute) {
+            this.key = key;
+            this.label = label;
+            this.attribute = attribute;
+        }
+
+        public static Stat byKey(String key) {
+            for (Stat s : values()) {
+                if (s.key.equals(key)) {
+                    return s;
+                }
+            }
+            return null;
+        }
+
+        /** 縮める修正のID */
+        public ResourceLocation modifierId() {
+            return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "limit_" + key);
+        }
+    }
+
+    public static final Codec<Map<String, Double>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.DOUBLE);
+
+    /** バニラの「スピード」の効果の修正（スキルや舞いの速さも、ほとんどがこれ） */
+    private static final ResourceLocation SPEED_EFFECT = ResourceLocation.withDefaultNamespace("effect.speed");
+
+    private StatLimits() {
+    }
+
+    /** 選んだ割合（0〜1。初期は1＝縮めない） */
+    public static double fraction(Player player, Stat stat) {
+        Double value = player.getData(RenatusAttachments.LIMITS).get(stat.key);
+        return value == null ? 1.0 : Math.max(0, Math.min(1, value));
+    }
+
+    static void setFraction(Player player, Stat stat, double value) {
+        Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+        map.put(stat.key, Math.max(0, Math.min(1, value)));
+        player.setData(RenatusAttachments.LIMITS, map);
+    }
+
+    /** 縮める対象の「上げる力」か */
+    private static boolean isBonus(AttributeModifier modifier, Stat stat) {
+        if (modifier.amount() <= 0 || modifier.id().equals(stat.modifierId())) {
+            return false;
+        }
+        return modifier.id().getNamespace().equals(Renatus.MODID) || modifier.id().equals(SPEED_EFFECT);
+    }
+
+    /** 修正を選んで、属性の値を計算し直す（バニラと同じ順番：加算 → 基礎への倍率 → 全体への倍率） */
+    private static double compute(AttributeInstance instance, Predicate<AttributeModifier> include) {
+        double base = instance.getBaseValue();
+        double add = 0;
+        double multBase = 0;
+        double multTotal = 1;
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (!include.test(modifier)) {
+                continue;
+            }
+            switch (modifier.operation()) {
+                case ADD_VALUE -> add += modifier.amount();
+                case ADD_MULTIPLIED_BASE -> multBase += modifier.amount();
+                case ADD_MULTIPLIED_TOTAL -> multTotal *= 1 + modifier.amount();
+            }
+        }
+        double value = (base + add);
+        value += (base + add) * multBase;
+        value *= multTotal;
+        return instance.getAttribute().value().sanitizeValue(value);
+    }
+
+    /** 素の値（上げる力をすべて外した値）。縮める修正は数えない */
+    public static double plainValue(AttributeInstance instance, Stat stat) {
+        return compute(instance, m -> !m.id().equals(stat.modifierId()) && !isBonus(m, stat));
+    }
+
+    /** 今出せるいちばんの値（縮める修正だけを外した値） */
+    public static double maxValue(AttributeInstance instance, Stat stat) {
+        return compute(instance, m -> !m.id().equals(stat.modifierId()));
+    }
+
+    /** 選んだ割合のときの値 */
+    public static double limitedValue(AttributeInstance instance, Stat stat, double fraction) {
+        double plain = plainValue(instance, stat);
+        double max = maxValue(instance, stat);
+        return max <= plain ? max : plain + (max - plain) * fraction;
+    }
+
+    /** 縮める修正をつけ直す（値が変わったときだけ） */
+    public static void apply(Player player, Stat stat) {
+        AttributeInstance instance = player.getAttribute(stat.attribute);
+        if (instance == null) {
+            return;
+        }
+        double max = maxValue(instance, stat);
+        double target = limitedValue(instance, stat, fraction(player, stat));
+        // 全体への倍率で縮める：ダッシュなどの倍率がかかっても、比率は同じまま
+        double amount = max > 1e-9 && target < max - 1e-9 ? target / max - 1 : 0;
+        AttributeModifier current = instance.getModifier(stat.modifierId());
+        if (amount == 0) {
+            if (current != null) {
+                instance.removeModifier(stat.modifierId());
+            }
+            return;
+        }
+        if (current != null && Math.abs(current.amount() - amount) < 1e-4) {
+            return;
+        }
+        instance.addOrUpdateTransientModifier(new AttributeModifier(stat.modifierId(), amount,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
+            for (Stat stat : Stat.values()) {
+                apply(player, stat);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            sync(player);
+        }
+    }
+
+    static void sync(ServerPlayer player) {
+        for (Stat stat : Stat.values()) {
+            PacketDistributor.sendToPlayer(player, new Sync(stat.key, fraction(player, stat)));
+        }
+    }
+
+    // ===== パケット =====
+
+    /** クライアント → サーバー：上限の割合を選んだ */
+    public record SetLimit(String key, double fraction) implements CustomPacketPayload {
+        public static final Type<SetLimit> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "set_limit"));
+        public static final StreamCodec<ByteBuf, SetLimit> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, SetLimit::key, ByteBufCodecs.DOUBLE, SetLimit::fraction, SetLimit::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void handle(SetLimit payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                Stat stat = Stat.byKey(payload.key());
+                if (stat != null && context.player() instanceof ServerPlayer player && Double.isFinite(payload.fraction())) {
+                    setFraction(player, stat, payload.fraction());
+                    apply(player, stat);
+                    PacketDistributor.sendToPlayer(player, new Sync(stat.key, StatLimits.fraction(player, stat)));
+                }
+            });
+        }
+    }
+
+    /** サーバー → クライアント：保存されている割合（ステータス画面のつまみの位置に使う） */
+    public record Sync(String key, double fraction) implements CustomPacketPayload {
+        public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "sync_limit"));
+        public static final StreamCodec<ByteBuf, Sync> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Sync::key, ByteBufCodecs.DOUBLE, Sync::fraction, Sync::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        static void handle(Sync payload, IPayloadContext context) {
+            context.enqueueWork(() -> {
+                Stat stat = Stat.byKey(payload.key());
+                if (stat != null && context.player() != null) {
+                    setFraction(context.player(), stat, payload.fraction());
+                }
+            });
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToServer(SetLimit.TYPE, SetLimit.STREAM_CODEC, SetLimit::handle);
+        registrar.playToClient(Sync.TYPE, Sync.STREAM_CODEC, Sync::handle);
+    }
+}
