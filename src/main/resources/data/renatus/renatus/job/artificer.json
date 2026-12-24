@@ -1,0 +1,300 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "craft",
+      "items": "#renatus:artificer_goods",
+      "amount": 4
+    }
+  ],
+  "nodes": {
+    "mana_brush": {
+      "cost": 1,
+      "x": 0,
+      "y": 0,
+      "skill": "renatus:mana_brush"
+    },
+    "engrave": {
+      "cost": 1,
+      "x": 0,
+      "y": -1.75,
+      "requires": [
+        "mana_brush"
+      ],
+      "group": "engraving",
+      "skill": "renatus:engrave"
+    },
+    "fine_lines": {
+      "cost": 1,
+      "x": 0,
+      "y": -3.5,
+      "requires": [
+        "engrave"
+      ],
+      "group": "engraving",
+      "kind": "stat"
+    },
+    "dispel_engraving": {
+      "cost": 2,
+      "x": 0,
+      "y": -5.25,
+      "requires": [
+        "fine_lines"
+      ],
+      "group": "engraving",
+      "skill": "renatus:dispel_engraving"
+    },
+    "double_engraving": {
+      "cost": 2,
+      "x": 0,
+      "y": -7.0,
+      "requires": [
+        "dispel_engraving"
+      ],
+      "group": "engraving",
+      "kind": "stat"
+    },
+    "decipher": {
+      "cost": 2,
+      "x": 0,
+      "y": -8.75,
+      "requires": [
+        "double_engraving"
+      ],
+      "group": "engraving",
+      "skill": "renatus:decipher"
+    },
+    "deep_carving": {
+      "cost": 3,
+      "x": 0,
+      "y": -10.5,
+      "requires": [
+        "decipher"
+      ],
+      "group": "engraving",
+      "kind": "stat"
+    },
+    "sealing_engraving": {
+      "cost": 4,
+      "x": 0,
+      "y": -12.25,
+      "requires": [
+        "deep_carving"
+      ],
+      "group": "engraving",
+      "kind": "stat"
+    },
+    "draw_circle": {
+      "cost": 1,
+      "x": 0,
+      "y": 1.75,
+      "requires": [
+        "mana_brush"
+      ],
+      "group": "formula",
+      "skill": "renatus:draw_circle"
+    },
+    "steady_brush": {
+      "cost": 1,
+      "x": 0,
+      "y": 3.5,
+      "requires": [
+        "draw_circle"
+      ],
+      "group": "formula",
+      "kind": "stat"
+    },
+    "gathering_circle": {
+      "cost": 2,
+      "x": 0,
+      "y": 5.25,
+      "requires": [
+        "steady_brush"
+      ],
+      "group": "formula",
+      "skill": "renatus:gathering_circle"
+    },
+    "wide_circle": {
+      "cost": 2,
+      "x": 0,
+      "y": 7.0,
+      "requires": [
+        "gathering_circle"
+      ],
+      "group": "formula",
+      "kind": "stat"
+    },
+    "teleport_circle": {
+      "cost": 2,
+      "x": 0,
+      "y": 8.75,
+      "requires": [
+        "wide_circle"
+      ],
+      "group": "formula",
+      "skill": "renatus:teleport_circle"
+    },
+    "circle_guard": {
+      "cost": 3,
+      "x": 0,
+      "y": 10.5,
+      "requires": [
+        "teleport_circle"
+      ],
+      "group": "formula",
+      "kind": "stat"
+    },
+    "great_barrier": {
+      "cost": 4,
+      "x": 0,
+      "y": 12.25,
+      "requires": [
+        "circle_guard"
+      ],
+      "group": "formula",
+      "skill": "renatus:great_barrier"
+    },
+    "polish_stone": {
+      "cost": 1,
+      "x": -0.875,
+      "y": 0,
+      "requires": [
+        "mana_brush"
+      ],
+      "group": "stone",
+      "skill": "renatus:polish_stone"
+    },
+    "mana_eye": {
+      "cost": 1,
+      "x": -1.75,
+      "y": 0,
+      "requires": [
+        "polish_stone"
+      ],
+      "group": "stone",
+      "kind": "stat"
+    },
+    "infuse_stone": {
+      "cost": 2,
+      "x": -2.625,
+      "y": 0,
+      "requires": [
+        "mana_eye"
+      ],
+      "group": "stone",
+      "skill": "renatus:infuse_stone"
+    },
+    "clear_stone": {
+      "cost": 2,
+      "x": -3.5,
+      "y": 0,
+      "requires": [
+        "infuse_stone"
+      ],
+      "group": "stone",
+      "kind": "stat"
+    },
+    "merge_stones": {
+      "cost": 2,
+      "x": -4.375,
+      "y": 0,
+      "requires": [
+        "clear_stone"
+      ],
+      "group": "stone",
+      "skill": "renatus:merge_stones"
+    },
+    "dye_stone": {
+      "cost": 3,
+      "x": -5.25,
+      "y": 0,
+      "requires": [
+        "merge_stones"
+      ],
+      "group": "stone",
+      "kind": "stat"
+    },
+    "core_stone": {
+      "cost": 4,
+      "x": -6.125,
+      "y": 0,
+      "requires": [
+        "dye_stone"
+      ],
+      "group": "stone",
+      "kind": "stat"
+    },
+    "device_making": {
+      "cost": 1,
+      "x": 0.875,
+      "y": 0,
+      "requires": [
+        "mana_brush"
+      ],
+      "group": "device",
+      "skill": "renatus:device_making"
+    },
+    "deft_hands": {
+      "cost": 1,
+      "x": 1.75,
+      "y": 0,
+      "requires": [
+        "device_making"
+      ],
+      "group": "device",
+      "kind": "stat"
+    },
+    "mana_flask": {
+      "cost": 2,
+      "x": 2.625,
+      "y": 0,
+      "requires": [
+        "deft_hands"
+      ],
+      "group": "device",
+      "skill": "renatus:mana_flask"
+    },
+    "lean_circuit": {
+      "cost": 2,
+      "x": 3.5,
+      "y": 0,
+      "requires": [
+        "mana_flask"
+      ],
+      "group": "device",
+      "kind": "stat"
+    },
+    "scroll": {
+      "cost": 2,
+      "x": 4.375,
+      "y": 0,
+      "requires": [
+        "lean_circuit"
+      ],
+      "group": "device",
+      "skill": "renatus:scroll"
+    },
+    "named_goods": {
+      "cost": 3,
+      "x": 5.25,
+      "y": 0,
+      "requires": [
+        "scroll"
+      ],
+      "group": "device",
+      "kind": "stat"
+    },
+    "great_device": {
+      "cost": 4,
+      "x": 6.125,
+      "y": 0,
+      "requires": [
+        "named_goods"
+      ],
+      "group": "device",
+      "skill": "renatus:great_device"
+    }
+  },
+  "layout": "circle",
+  "category": "production"
+}

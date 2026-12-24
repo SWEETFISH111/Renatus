@@ -67,6 +67,7 @@ public class Renatus {
                 io.github.seel110.curse.CurseItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.hunter.HunterItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.smith.SmithItems.all().forEach(item -> output.accept(item.get()));
+                io.github.seel110.artifice.ArtificeItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
             })
             .build());
@@ -86,12 +87,14 @@ public class Renatus {
         io.github.seel110.curse.CurseItems.init();
         io.github.seel110.hunter.HunterItems.init();
         io.github.seel110.smith.SmithItems.init();
+        io.github.seel110.artifice.ArtificeItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);
         io.github.seel110.item.RenatusItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.COMPONENTS.register(modEventBus);
         io.github.seel110.smith.SmithItems.COMPONENTS.register(modEventBus);
+        io.github.seel110.artifice.ArtificeItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.MENUS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));

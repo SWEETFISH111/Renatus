@@ -318,6 +318,9 @@ public class SkillTreeScreen extends Screen {
         if (layout.equals("leaf")) {
             drawLeaf(graphics, job.get());
         }
+        if (layout.equals("circle")) {
+            drawMagicCircle(graphics, job.get());
+        }
         // 線：前提ノード → ノード。形ごとに引き方を変える（tree＝L字、x＝まっすぐ、leaf＝葉脈の曲線）
         for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
             JobNode node = entry.getValue();
@@ -386,7 +389,7 @@ public class SkillTreeScreen extends Screen {
 
     private void drawLink(GuiGraphics graphics, String layout, JobNode parent, JobNode node, int color) {
         switch (layout) {
-            case "x", "trunk" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
+            case "x", "trunk", "circle" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
             case "leaf" -> {
                 // 葉脈：親から子へ、主脈に沿って上がってから外へ開く曲線
                 double x0 = centerX(parent);
@@ -434,6 +437,34 @@ public class SkillTreeScreen extends Screen {
     }
 
     /** 葉の輪郭：根本（葉柄）から先端まで、ふくらんだ形をうっすらと */
+    /** 魔法陣の形（魔道具師）：根本を真ん中に、外の円と内の円、四隅の小さな印 */
+    private void drawMagicCircle(GuiGraphics graphics, Job job) {
+        double maxR = 1;
+        for (JobNode node : job.nodes().values()) {
+            maxR = Math.max(maxR, Math.hypot(node.x() * GRID_X, node.y() * GRID_Y));
+        }
+        double cy = NODE_H / 2.0;
+        double outer = maxR + NODE_H + 18;
+        drawRing(graphics, 0, cy, outer, 0x7088A8FF, 2);
+        drawRing(graphics, 0, cy, outer - 8, 0x4088A8FF, 1);
+        drawRing(graphics, 0, cy, outer * 0.5, 0x3088A8FF, 1);
+        // 外の円に沿って、斜めの4か所に小さな輪
+        for (int i = 0; i < 4; i++) {
+            double a = Math.PI / 4 + Math.PI / 2 * i;
+            drawRing(graphics, Math.cos(a) * (outer - 4), cy + Math.sin(a) * (outer - 4), 14, 0x6088A8FF, 1);
+        }
+    }
+
+    private static void drawRing(GuiGraphics graphics, double cx, double cy, double r, int color, int thick) {
+        int steps = (int) Math.max(48, r * 2.5);
+        for (int i = 0; i < steps; i++) {
+            double a = Math.PI * 2 * i / steps;
+            int x = (int) Math.round(cx + Math.cos(a) * r);
+            int y = (int) Math.round(cy + Math.sin(a) * r);
+            graphics.fill(x, y, x + thick, y + thick, color);
+        }
+    }
+
     private void drawLeaf(GuiGraphics graphics, Job job) {
         double minY = 0;
         double maxAbsX = 1;

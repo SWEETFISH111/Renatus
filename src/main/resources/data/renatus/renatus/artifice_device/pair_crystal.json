@@ -1,0 +1,12 @@
+{
+  "result": "renatus:pair_crystal",
+  "ingredients": {
+    "minecraft:amethyst_shard": 4,
+    "minecraft:ender_pearl": 2
+  },
+  "min_tier": 5,
+  "mana": 200,
+  "charges": 6,
+  "node": "great_device",
+  "order": 6
+}

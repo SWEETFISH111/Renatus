@@ -1,0 +1,12 @@
+{
+  "result": "renatus:spring_vial",
+  "ingredients": {
+    "minecraft:glass_bottle": 1,
+    "minecraft:kelp": 1
+  },
+  "min_tier": 1,
+  "mana": 15,
+  "charges": 4,
+  "node": "device_making",
+  "order": 3
+}

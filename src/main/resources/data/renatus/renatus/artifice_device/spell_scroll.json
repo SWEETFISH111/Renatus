@@ -1,0 +1,12 @@
+{
+  "result": "renatus:spell_scroll",
+  "ingredients": {
+    "minecraft:paper": 3,
+    "minecraft:ink_sac": 1
+  },
+  "min_tier": 1,
+  "mana": 15,
+  "charges": 0,
+  "node": "scroll",
+  "order": 5
+}

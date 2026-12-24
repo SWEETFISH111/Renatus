@@ -259,10 +259,30 @@ public final class SkillActions {
         }
     }
 
+    /** 巻物から放つ（魔道具師の巻物。魔素も再使用もかからない。込めたときの属性のまま） */
+    public static boolean fireScroll(ServerPlayer player, Skill skill, double multiplier, java.util.Optional<io.github.seel110.magic.MagicElement> element) {
+        element.ifPresent(e -> io.github.seel110.magic.Elements.override(player, e));
+        CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
+        try {
+            return skill.activate(player);
+        } finally {
+            CURRENT_MULTIPLIER.remove(player.getUUID());
+            io.github.seel110.magic.Elements.clearOverride(player);
+        }
+    }
+
     /** 実際に発動する */
     private static void fire(ServerPlayer player, Skill skill, double multiplier, boolean payCost, boolean cooldown) {
         if (payCost && Mana.current(player) < skill.cost(player)) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
+            return;
+        }
+        // 反対の手に白紙の巻物：放たずに巻物へ込める（魔素と再使用は払う）
+        if (cooldown && skill.isMagical() && io.github.seel110.artifice.DeviceItem.captureIntoScroll(player, skill, multiplier)) {
+            if (payCost) {
+                Mana.consume(player, skill.cost(player));
+            }
+            startCooldown(player, skill);
             return;
         }
         CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);

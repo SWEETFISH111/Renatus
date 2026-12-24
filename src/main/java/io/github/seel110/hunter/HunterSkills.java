@@ -347,7 +347,7 @@ public final class HunterSkills {
         return switch (random.nextInt(n)) {
             case 0 -> new ItemStack(HunterItems.BEAST_FANG.get());
             case 1 -> new ItemStack(HunterItems.BEAST_HEART.get());
-            default -> new ItemStack(HunterItems.MANA_STONE.get());
+            default -> io.github.seel110.artifice.Stones.forCreature(creature);
         };
     }
 

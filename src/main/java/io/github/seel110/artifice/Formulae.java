@@ -1,0 +1,533 @@
+package io.github.seel110.artifice;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.magic.Circles;
+import io.github.seel110.party.Party;
+import io.github.seel110.stats.Mana;
+import io.github.seel110.tree.Perks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * 術式（design/renatus-artificer.md の「術式」）。地面に描いて置いたままにする仕掛け。世界ごとに保存（再起動しても残る）。
+ *
+ * - 灯りの陣：陣の真ん中が明るい（光のブロック）。魔素を20秒に1使う
+ * - 育ちの陣：周り（半径4）の作物が早く育つ。魔素を10秒に1使う
+ * - 集魔の陣：真ん中に魔石を置く。陣の中の人は、真ん中を素手で右クリックすると自分の魔素を20注げる（勝手には吸わない）。
+ *   描いた人がしゃがんで右クリックすると、魔石を取り出して陣が消える
+ * - 転移陣：同じ人が描いた2つの転移陣が結ばれる。真ん中に立ってしゃがむと、もう一方へ移る（同じ世界の中だけ）。
+ *   1回ごとに魔素を5＋16ブロックにつき1使う
+ * - 大結界：半径24（広い陣で36）の結界。通す相手は描いたときの「通過の許可」（魔術師の結界と同じプリセット）。
+ *   魔素を1秒に0.5使い、尽きたら、描いた人の集魔の陣（結界の中）の魔石から足す
+ * - 陣の強さ＝魔石の強さと、描いた人の届く強さ（刻印と同じ）の小さい方。陣の守りで、読み解きに対して+1
+ * - 確かな筆：魔素の減りが半分。広い陣：範囲が1.5倍
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class Formulae {
+
+    public enum Type {
+        LIGHT("灯りの陣", 0xFFF2B8), GROWTH("育ちの陣", 0x7AD06A), GATHER("集魔の陣", 0x6AB0FF),
+        TELEPORT("転移陣", 0xC48AF5), BARRIER("大結界", 0xE0E0FF);
+
+        public final String label;
+        public final int color;
+
+        Type(String label, int color) {
+            this.label = label;
+            this.color = color;
+        }
+    }
+
+    public static final class Circle {
+        public UUID id;
+        public Type type;
+        public UUID owner;
+        public String ownerName;
+        public BlockPos center;
+        public double radius;
+        public int strength;
+        public boolean guard;
+        public boolean steady;
+        public double mana;
+        public double maxMana;
+        public Optional<UUID> link = Optional.empty();
+        public ItemStack stone = ItemStack.EMPTY;
+        public int passage;
+
+        CompoundTag save(HolderLookup.Provider provider) {
+            CompoundTag tag = new CompoundTag();
+            tag.putUUID("id", id);
+            tag.putString("type", type.name());
+            tag.putUUID("owner", owner);
+            tag.putString("owner_name", ownerName);
+            tag.putLong("center", center.asLong());
+            tag.putDouble("radius", radius);
+            tag.putInt("strength", strength);
+            tag.putBoolean("guard", guard);
+            tag.putBoolean("steady", steady);
+            tag.putDouble("mana", mana);
+            tag.putDouble("max", maxMana);
+            link.ifPresent(l -> tag.putUUID("link", l));
+            if (!stone.isEmpty()) {
+                tag.put("stone", stone.save(provider));
+            }
+            tag.putInt("passage", passage);
+            return tag;
+        }
+
+        static Circle load(CompoundTag tag, HolderLookup.Provider provider) {
+            Circle c = new Circle();
+            c.id = tag.getUUID("id");
+            c.type = Type.valueOf(tag.getString("type"));
+            c.owner = tag.getUUID("owner");
+            c.ownerName = tag.getString("owner_name");
+            c.center = BlockPos.of(tag.getLong("center"));
+            c.radius = tag.getDouble("radius");
+            c.strength = tag.getInt("strength");
+            c.guard = tag.getBoolean("guard");
+            c.steady = tag.getBoolean("steady");
+            c.mana = tag.getDouble("mana");
+            c.maxMana = tag.getDouble("max");
+            if (tag.hasUUID("link")) {
+                c.link = Optional.of(tag.getUUID("link"));
+            }
+            if (tag.contains("stone")) {
+                c.stone = ItemStack.parse(provider, tag.getCompound("stone")).orElse(ItemStack.EMPTY);
+            }
+            c.passage = tag.getInt("passage");
+            return c;
+        }
+
+        public Vec3 centerVec() {
+            return Vec3.atBottomCenterOf(center);
+        }
+    }
+
+    /** 世界ごとの記録 */
+    public static class Store extends SavedData {
+        private static final String NAME = "renatus_formulae";
+        public final List<Circle> circles = new ArrayList<>();
+
+        public static Store get(ServerLevel level) {
+            return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Store::new, Store::load, null), NAME);
+        }
+
+        static Store load(CompoundTag tag, HolderLookup.Provider provider) {
+            Store store = new Store();
+            for (Tag t : tag.getList("circles", Tag.TAG_COMPOUND)) {
+                try {
+                    store.circles.add(Circle.load((CompoundTag) t, provider));
+                } catch (RuntimeException ignored) {
+                    // 壊れた記録は読み飛ばす
+                }
+            }
+            return store;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
+            ListTag list = new ListTag();
+            for (Circle c : circles) {
+                list.add(c.save(provider));
+            }
+            tag.put("circles", list);
+            return tag;
+        }
+    }
+
+    /** 1人が置ける陣の数 */
+    public static final int MAX_PER_PLAYER = 8;
+
+    private static final Map<UUID, Long> TELEPORT_COOLDOWN = new HashMap<>();
+
+    private Formulae() {
+    }
+
+    private static void say(Player player, String text) {
+        player.displayClientMessage(Component.literal(text), true);
+    }
+
+    public static List<Circle> all(ServerLevel level) {
+        return Store.get(level).circles;
+    }
+
+    /** 陣を描く。魔石は別に用意しておく（stoneMana が陣の魔素になる） */
+    public static Circle create(ServerPlayer owner, Type type, BlockPos center, StoneData stone, ItemStack placedStone) {
+        ServerLevel level = owner.serverLevel();
+        Store store = Store.get(level);
+        List<Circle> mine = store.circles.stream().filter(c -> c.owner.equals(owner.getUUID())).toList();
+        if (mine.size() >= MAX_PER_PLAYER) {
+            remove(level, mine.get(0));
+        }
+        Circle c = new Circle();
+        c.id = UUID.randomUUID();
+        c.type = type;
+        c.owner = owner.getUUID();
+        c.ownerName = owner.getName().getString();
+        c.center = center.immutable();
+        double wide = Perks.artificer(owner, "wide_circle") ? 1.5 : 1.0;
+        c.radius = switch (type) {
+            case LIGHT -> 0.5;
+            case GROWTH -> 4 * wide;
+            case GATHER -> 2.5 * wide;
+            case TELEPORT -> 1.0;
+            case BARRIER -> 24 * wide;
+        };
+        c.strength = Math.max(1, Math.min(stone.tier(), Math.min(Engravings.reach(owner), Engravings.wall(owner))));
+        c.guard = Perks.artificer(owner, "circle_guard");
+        c.steady = Perks.artificer(owner, "steady_brush");
+        c.mana = type == Type.GATHER ? 0 : stone.mana();
+        c.maxMana = type == Type.GATHER ? 0 : stone.capacity();
+        c.stone = placedStone;
+        c.passage = Circles.passage(owner).ordinal();
+        if (type == Type.TELEPORT) {
+            // 自分の、まだ結ばれていない転移陣と結ぶ（同じ世界の中だけ）
+            for (Circle other : store.circles) {
+                if (other.type == Type.TELEPORT && other.owner.equals(owner.getUUID()) && other.link.isEmpty()) {
+                    other.link = Optional.of(c.id);
+                    c.link = Optional.of(other.id);
+                    say(owner, "転移陣を結んだ（" + (int) Math.sqrt(other.center.distSqr(center)) + "ブロック先）");
+                    break;
+                }
+            }
+            if (c.link.isEmpty()) {
+                say(owner, "転移陣を描いた。もう1つ描くと結ばれる");
+            }
+        }
+        store.circles.add(c);
+        store.setDirty();
+        if (type == Type.LIGHT) {
+            placeLight(level, c);
+        }
+        level.playSound(null, center, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.8f);
+        ring(level, c, 64);
+        return c;
+    }
+
+    public static void remove(ServerLevel level, Circle c) {
+        Store store = Store.get(level);
+        if (!store.circles.remove(c)) {
+            return;
+        }
+        if (c.type == Type.LIGHT && level.getBlockState(c.center).is(Blocks.LIGHT)) {
+            level.setBlock(c.center, Blocks.AIR.defaultBlockState(), 3);
+        }
+        for (Circle other : store.circles) {
+            if (other.link.map(c.id::equals).orElse(false)) {
+                other.link = Optional.empty();
+            }
+        }
+        if (!c.stone.isEmpty()) {
+            Vec3 v = c.centerVec();
+            level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, v.x, v.y + 0.5, v.z, c.stone.copy()));
+        }
+        store.setDirty();
+        level.sendParticles(ParticleTypes.SMOKE, c.center.getX() + 0.5, c.center.getY() + 0.2, c.center.getZ() + 0.5, 20, 0.6, 0.1, 0.6, 0.02);
+    }
+
+    /** 見ている陣（8ブロック以内、真ん中に一番近いもの） */
+    public static Optional<Circle> looked(ServerPlayer player) {
+        var hit = player.pick(8, 0, false);
+        Vec3 at = hit.getLocation();
+        Circle best = null;
+        double bestD = 3.0;
+        for (Circle c : all(player.serverLevel())) {
+            double d = c.centerVec().distanceTo(at);
+            if (d < Math.max(bestD, c.type == Type.BARRIER ? 3 : bestD)) {
+                bestD = d;
+                best = c;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private static void placeLight(ServerLevel level, Circle c) {
+        if (level.getBlockState(c.center).isAir()) {
+            level.setBlock(c.center, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 3);
+        }
+    }
+
+    private static DustParticleOptions dust(int color, float size) {
+        return new DustParticleOptions(new Vector3f(((color >> 16) & 255) / 255f, ((color >> 8) & 255) / 255f, (color & 255) / 255f), size);
+    }
+
+    /** 地面の輪 */
+    private static void ring(ServerLevel level, Circle c, int points) {
+        Vec3 v = c.centerVec();
+        double r = Math.max(0.8, c.radius);
+        DustParticleOptions d = dust(c.type.color, c.type == Type.BARRIER ? 1.6f : 0.9f);
+        double phase = (level.getGameTime() % 360) * 0.02;
+        for (int i = 0; i < points; i++) {
+            double a = Math.PI * 2 * i / points + phase;
+            level.sendParticles(d, v.x + Math.cos(a) * r, v.y + 0.08, v.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+        }
+        if (c.type != Type.BARRIER) {
+            // 内側の小さな輪と、真ん中の印
+            for (int i = 0; i < points / 2; i++) {
+                double a = Math.PI * 2 * i / (points / 2) - phase * 2;
+                level.sendParticles(d, v.x + Math.cos(a) * r * 0.55, v.y + 0.08, v.z + Math.sin(a) * r * 0.55, 1, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    // ===== 動かす =====
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (now % 10 == 0) {
+            Marks.tick(level);
+        }
+        Store store = Store.get(level);
+        if (store.circles.isEmpty()) {
+            return;
+        }
+        List<Circle> gone = new ArrayList<>();
+        for (Circle c : List.copyOf(store.circles)) {
+            if (!level.isLoaded(c.center)) {
+                continue;
+            }
+            if (c.type == Type.BARRIER && now % 2 == 0) {
+                barrier(level, c, now);
+            }
+            if (now % 20 != 0) {
+                continue;
+            }
+            double drain = switch (c.type) {
+                case LIGHT -> 0.05;
+                case GROWTH -> 0.1;
+                case BARRIER -> 0.5;
+                default -> 0;
+            } * (c.steady ? 0.5 : 1.0);
+            if (drain > 0) {
+                c.mana -= drain;
+                if (c.mana <= 0 && c.type == Type.BARRIER) {
+                    refillFromGather(level, c);
+                }
+                if (c.mana <= 0) {
+                    gone.add(c);
+                    continue;
+                }
+                store.setDirty();
+            }
+            switch (c.type) {
+                case LIGHT -> placeLight(level, c);
+                case GROWTH -> grow(level, c);
+                case TELEPORT -> teleportCheck(level, c, store);
+                default -> {
+                }
+            }
+            if (now % 40 == 0) {
+                ring(level, c, c.type == Type.BARRIER ? 96 : 32);
+            }
+        }
+        for (Circle c : gone) {
+            remove(level, c);
+        }
+    }
+
+    private static void grow(ServerLevel level, Circle c) {
+        int r = (int) Math.ceil(c.radius);
+        for (BlockPos pos : BlockPos.betweenClosed(c.center.offset(-r, -1, -r), c.center.offset(r, 1, r))) {
+            if (pos.distSqr(c.center) > c.radius * c.radius + 1) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof BonemealableBlock && state.isRandomlyTicking() && level.random.nextFloat() < 0.15f) {
+                state.randomTick(level, pos.immutable(), level.random);
+                if (level.random.nextFloat() < 0.3f) {
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0);
+                }
+            }
+        }
+    }
+
+    private static void teleportCheck(ServerLevel level, Circle c, Store store) {
+        if (c.link.isEmpty()) {
+            return;
+        }
+        Circle to = store.circles.stream().filter(o -> o.id.equals(c.link.get())).findFirst().orElse(null);
+        if (to == null) {
+            return;
+        }
+        Vec3 v = c.centerVec();
+        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(v, v).inflate(1.0, 1.5, 1.0),
+                p -> p.isShiftKeyDown() && p.position().distanceTo(v) < 1.2)) {
+            long now = level.getGameTime();
+            if (TELEPORT_COOLDOWN.getOrDefault(player.getUUID(), 0L) > now) {
+                continue;
+            }
+            double cost = 5 + Math.sqrt(c.center.distSqr(to.center)) / 16.0;
+            if (c.mana < cost) {
+                say(player, "転移陣の魔素が足りない（" + (int) Math.ceil(cost) + "いる。残り" + (int) c.mana + "）");
+                TELEPORT_COOLDOWN.put(player.getUUID(), now + 40);
+                continue;
+            }
+            c.mana -= cost;
+            store.setDirty();
+            TELEPORT_COOLDOWN.put(player.getUUID(), now + 60);
+            level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.5);
+            Vec3 dest = to.centerVec();
+            player.teleportTo(dest.x, dest.y, dest.z);
+            level.playSound(null, to.center, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.2f);
+            level.sendParticles(ParticleTypes.PORTAL, dest.x, dest.y + 1, dest.z, 40, 0.4, 0.8, 0.4, 0.5);
+        }
+    }
+
+    /** 結界を通れるか（描いた人がいなくても、描いたときのプリセットとパーティで決める） */
+    static boolean allowed(Circle c, Entity entity) {
+        if (entity.getUUID().equals(c.owner)) {
+            return true;
+        }
+        boolean ally = entity instanceof Player && Party.sameParty(c.owner, entity.getUUID());
+        Circles.Passage passage = Circles.Passage.values()[Math.max(0, Math.min(Circles.Passage.values().length - 1, c.passage))];
+        return switch (passage) {
+            case ALLIES_ONLY -> ally;
+            case BLOCK_MONSTERS -> !(entity instanceof Enemy);
+            case BLOCK_PLAYERS -> !(entity instanceof Player) || ally;
+            case NOBODY -> false;
+        };
+    }
+
+    private static void barrier(ServerLevel level, Circle c, long now) {
+        Vec3 v = c.centerVec();
+        AABB box = new AABB(v, v).inflate(c.radius + 2, 16, c.radius + 2);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !allowed(c, e))) {
+            Vec3 flat = new Vec3(e.getX() - v.x, 0, e.getZ() - v.z);
+            double d = flat.length();
+            if (d < c.radius + 0.5) {
+                Vec3 dir = d < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
+                e.setDeltaMovement(dir.x * 0.6, 0.2, dir.z * 0.6);
+                e.hurtMarked = true;
+                if (d < c.radius - 0.5) {
+                    e.teleportTo(v.x + dir.x * (c.radius + 0.8), e.getY(), v.z + dir.z * (c.radius + 0.8));
+                }
+                if (now % 20 == 0) {
+                    level.sendParticles(dust(c.type.color, 1.4f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.6, 0.3, 0);
+                }
+            }
+        }
+        for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !allowed(c, p.getOwner()))) {
+            double d = new Vec3(p.getX() - v.x, 0, p.getZ() - v.z).length();
+            if (d < c.radius + 0.5) {
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY(), p.getZ(), 6, 0.1, 0.1, 0.1, 0.1);
+                p.discard();
+            }
+        }
+    }
+
+    /** 大結界の魔素が尽きたら、描いた人の集魔の陣（結界の中）の魔石から足す */
+    private static void refillFromGather(ServerLevel level, Circle barrier) {
+        for (Circle g : all(level)) {
+            if (g.type != Type.GATHER || !g.owner.equals(barrier.owner) || g.stone.isEmpty()
+                    || g.center.distSqr(barrier.center) > barrier.radius * barrier.radius) {
+                continue;
+            }
+            StoneData s = Stones.get(g.stone);
+            int take = (int) Math.min(s.mana(), barrier.maxMana - barrier.mana);
+            if (take > 0) {
+                Stones.set(g.stone, s.withMana(s.mana() - take));
+                barrier.mana += take;
+                Store.get(level).setDirty();
+                if (barrier.mana > 0) {
+                    return;
+                }
+            }
+        }
+    }
+
+    // ===== 集魔の陣：注ぐ・取り出す =====
+
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !player.getMainHandItem().isEmpty()) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        BlockPos clicked = event.getPos();
+        for (Circle c : all(level)) {
+            if (c.type != Type.GATHER) {
+                continue;
+            }
+            if (!(clicked.equals(c.center) || clicked.equals(c.center.below()))) {
+                continue;
+            }
+            event.setCanceled(true);
+            if (player.isShiftKeyDown() && player.getUUID().equals(c.owner)) {
+                remove(level, c);
+                say(player, "集魔の陣を解いて、魔石を取り出した");
+                return;
+            }
+            if (player.position().distanceTo(c.centerVec()) > c.radius + 0.5) {
+                say(player, "陣の中に立つと、魔素を注げる");
+                return;
+            }
+            pour(player, c);
+            return;
+        }
+    }
+
+    /** 陣の中の人が、自分の意思で魔素を20注ぐ */
+    public static void pour(ServerPlayer player, Circle c) {
+        if (c.stone.isEmpty()) {
+            return;
+        }
+        StoneData s = Stones.get(c.stone);
+        int room = s.capacity() - s.mana();
+        int put = (int) Math.min(Math.min(20, room), Math.floor(Mana.current(player)));
+        if (room <= 0) {
+            say(player, "魔石はいっぱい（" + s.mana() + "/" + s.capacity() + "）");
+            return;
+        }
+        if (put <= 0) {
+            say(player, "魔素が足りません");
+            return;
+        }
+        Mana.consume(player, put);
+        Stones.set(c.stone, s.withMana(s.mana() + put));
+        Store.get(player.serverLevel()).setDirty();
+        say(player, "集魔の陣に魔素を注いだ（" + (s.mana() + put) + "/" + s.capacity() + "）");
+        Vec3 v = c.centerVec();
+        player.serverLevel().sendParticles(dust(Type.GATHER.color, 1.0f), v.x, v.y + 0.8, v.z, 16, 0.3, 0.4, 0.3, 0);
+        player.serverLevel().playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.2f);
+    }
+}

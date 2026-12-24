@@ -1,0 +1,12 @@
+{
+  "result": "renatus:magic_lamp",
+  "ingredients": {
+    "minecraft:glass": 1,
+    "minecraft:copper_ingot": 1
+  },
+  "min_tier": 1,
+  "mana": 10,
+  "charges": 8,
+  "node": "device_making",
+  "order": 1
+}

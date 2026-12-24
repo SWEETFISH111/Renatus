@@ -60,7 +60,9 @@ public final class StaffLight {
         ServerLevel level = player.serverLevel();
         int brightness = !player.isAlive() || player.isSpectator() ? 0 : Math.max(
                 StaffItem.brightness(player.getMainHandItem(), level),
-                StaffItem.brightness(player.getOffhandItem(), level));
+                Math.max(StaffItem.brightness(player.getOffhandItem(), level),
+                        Math.max(io.github.seel110.artifice.DeviceItem.brightness(player.getMainHandItem()),
+                                io.github.seel110.artifice.DeviceItem.brightness(player.getOffhandItem()))));
         BlockPos pos = brightness > 0 ? findSpot(player, level) : null;
         if (pos == null) {
             remove(player.getUUID());

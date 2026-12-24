@@ -1,0 +1,12 @@
+{
+  "result": "renatus:mana_flask",
+  "ingredients": {
+    "minecraft:glass_bottle": 1,
+    "minecraft:amethyst_shard": 2
+  },
+  "min_tier": 1,
+  "mana": 20,
+  "charges": 0,
+  "node": "mana_flask",
+  "order": 4
+}
