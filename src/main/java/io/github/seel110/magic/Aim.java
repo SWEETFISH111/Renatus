@@ -6,11 +6,16 @@ import io.github.seel110.network.CorePayloads;
 import io.github.seel110.tree.Perks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -19,9 +24,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 照準（狙撃の芯）。相手を視線の真ん中に捉えていると、照準が少しずつ溜まる（上限5。見据えで10）。
- * 照準が溜まるほど、その相手への魔法の威力が上がり、会心が出やすくなる。視線を大きく外すか、別の相手を見続けると抜ける。
- * 抜け対策（ちびちゃん：抜けすぎるとストレス）：判定を甘め（約10度）にし、少し目を離しても0.5秒は残る（一点の集中で1.5秒）。
+ * 照準（狙撃の芯）。2026-12-24 ちびちゃんの作り直し：
+ * まず「対象指定」（しゃがみながら魔弾）で相手を決める。その相手を視線の真ん中に捉えているあいだ、1秒ごとに照準が1つ溜まる（上限5。見据えで10）。
+ * 見ていないと、少し待ってからゆっくり1つずつ減る。照準は弾のように使う：魔弾が1つ使って強くなり、天穿ちは全部使い切る。
+ * 指定は、別の相手を指定し直す・何もない所を指定する・相手が倒れる・遠く離れる（届く距離の2倍）・ワールドが変わる、で外れる。
  * 「魔弾」のマスで使えるようになる。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
@@ -30,11 +36,11 @@ public final class Aim {
     private static final class State {
         UUID target;
         double stacks;
+        double progress;
         long lastSeen;
-        UUID candidate;
-        int candidateTicks;
         long focusUntil;
         int shown = -1;
+        int shownCap = -1;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -59,30 +65,89 @@ public final class Aim {
         state(player).focusUntil = player.serverLevel().getGameTime() + ticks;
     }
 
-    public static double stacks(ServerPlayer player, LivingEntity target) {
-        State s = STATES.get(player.getUUID());
-        return s != null && target.getUUID().equals(s.target) ? s.stacks : 0;
+    public static double range(ServerPlayer player) {
+        return Perks.mage(player, "far_sight") ? 64 : 40;
     }
 
-    /** 照準を使い切る（天穿ち） */
-    public static double consume(ServerPlayer player, LivingEntity target) {
+    /** 指定している相手（いなければ null） */
+    public static LivingEntity target(ServerPlayer player) {
+        State s = STATES.get(player.getUUID());
+        if (s == null || s.target == null) {
+            return null;
+        }
+        Entity e = player.serverLevel().getEntity(s.target);
+        return e instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    /** 対象指定：見ている敵を指定する。何もいなければ指定を外す。指定し直すと照準は0から */
+    public static void designate(ServerPlayer player) {
         State s = state(player);
-        double stacks = target != null && target.getUUID().equals(s.target) ? s.stacks : 0;
+        LivingEntity seen = looked(player, range(player));
+        if (seen == null) {
+            if (s.target != null) {
+                clear(s);
+                player.displayClientMessage(Component.literal("照準の指定を外しました"), true);
+            } else {
+                player.displayClientMessage(Component.literal("指定する相手が見えません"), true);
+            }
+        } else if (!seen.getUUID().equals(s.target)) {
+            clear(s);
+            s.target = seen.getUUID();
+            s.lastSeen = player.serverLevel().getGameTime();
+            player.displayClientMessage(Component.literal("照準：").append(seen.getDisplayName()), true);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
+            seen.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20, 0, false, false, false));
+        }
+        show(player, s);
+    }
+
+    private static void clear(State s) {
+        s.target = null;
         s.stacks = 0;
+        s.progress = 0;
+    }
+
+    public static double stacks(ServerPlayer player, LivingEntity target) {
+        State s = STATES.get(player.getUUID());
+        return s != null && target != null && target.getUUID().equals(s.target) ? s.stacks : 0;
+    }
+
+    /** 照準を1つ使う（魔弾）。指定した相手に当たったときだけ。使えたら true */
+    public static boolean useOne(ServerPlayer player, LivingEntity target) {
+        State s = STATES.get(player.getUUID());
+        if (s == null || target == null || !target.getUUID().equals(s.target) || s.stacks < 1) {
+            return false;
+        }
+        s.stacks -= 1;
+        show(player, s);
+        return true;
+    }
+
+    /** 照準を使い切る（天穿ち）。指定した相手でなければ使わない */
+    public static double consume(ServerPlayer player, LivingEntity target) {
+        State s = STATES.get(player.getUUID());
+        if (s == null || target == null || !target.getUUID().equals(s.target)) {
+            return 0;
+        }
+        double stacks = s.stacks;
+        s.stacks = 0;
+        s.progress = 0;
         show(player, s);
         return stacks;
     }
 
     private static void show(ServerPlayer player, State s) {
         int value = (int) Math.floor(s.stacks);
-        if (value != s.shown) {
+        int cap = cap(player);
+        if (value != s.shown || cap != s.shownCap) {
             s.shown = value;
-            CorePayloads.send(player, "aim", value, cap(player));
+            s.shownCap = cap;
+            CorePayloads.send(player, "aim", value, cap);
         }
     }
 
     /** 視線の真ん中の相手（約10度以内で、一番真ん中に近いもの） */
-    private static LivingEntity looked(ServerPlayer player, double range) {
+    static LivingEntity looked(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();
         LivingEntity best = null;
@@ -102,16 +167,31 @@ public final class Aim {
         return best;
     }
 
+    /** 見ているか：指定した相手が、視線の真ん中（約10度）にいて、見通せるか */
+    private static boolean watching(ServerPlayer player, LivingEntity target, double range) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 to = target.position().add(0, target.getBbHeight() / 2, 0).subtract(eye);
+        return to.length() <= range && to.normalize().dot(player.getLookAngle().normalize()) > 0.985 && player.hasLineOfSight(target);
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !Perks.mage(player, "magic_shot")) {
             return;
         }
-        State s = state(player);
+        State s = STATES.get(player.getUUID());
+        if (s == null || s.target == null) {
+            return;
+        }
         long now = player.serverLevel().getGameTime();
-        double range = Perks.mage(player, "far_sight") ? 64 : 40;
-        LivingEntity seen = looked(player, range);
-        if (seen != null && seen.getUUID().equals(s.target)) {
+        double range = range(player);
+        LivingEntity target = target(player);
+        if (target == null || target.distanceTo(player) > range * 2) {
+            clear(s);
+            show(player, s);
+            return;
+        }
+        if (watching(player, target, range)) {
             double rate = 1.0 / 20;
             if (Perks.mage(player, "steady_eye")) {
                 rate *= 1.4;
@@ -120,56 +200,47 @@ public final class Aim {
                 rate *= 3;
             }
             if (Perks.mage(player, "far_sight")) {
-                rate *= 1 + Math.min(1.0, seen.distanceTo(player) / 32.0) * 0.5;
+                rate *= 1 + Math.min(1.0, target.distanceTo(player) / 32.0) * 0.5;
             }
-            s.stacks = Math.min(cap(player), s.stacks + rate);
             s.lastSeen = now;
-            s.candidate = null;
-            s.candidateTicks = 0;
-            if (player.tickCount % 10 == 0 && s.stacks >= 1) {
-                player.serverLevel().sendParticles(player, ParticleTypes.ENCHANTED_HIT, true, seen.getX(), seen.getY() + seen.getBbHeight() + 0.3, seen.getZ(),
-                        (int) s.stacks, 0.2, 0.1, 0.2, 0);
-            }
-        } else if (seen != null) {
-            // 別の相手を見続けたら、そちらに移る
-            if (seen.getUUID().equals(s.candidate)) {
-                s.candidateTicks++;
+            if (s.stacks < cap(player)) {
+                s.progress += rate;
+                while (s.progress >= 1 && s.stacks < cap(player)) {
+                    s.progress -= 1;
+                    s.stacks += 1;
+                    player.serverLevel().playSound(player, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.4f, 1.2f + 0.08f * (float) s.stacks);
+                }
             } else {
-                s.candidate = seen.getUUID();
-                s.candidateTicks = 1;
+                s.progress = 0;
             }
-            if (s.target == null || s.candidateTicks >= 8) {
-                s.target = seen.getUUID();
-                s.stacks = 0;
-                s.lastSeen = now;
+            if (player.tickCount % 10 == 0) {
+                player.serverLevel().sendParticles(player, ParticleTypes.ENCHANTED_HIT, true, target.getX(), target.getY() + target.getBbHeight() + 0.3, target.getZ(),
+                        Math.max(1, (int) s.stacks), 0.2, 0.1, 0.2, 0);
             }
         } else {
-            int grace = Perks.mage(player, "single_focus") ? 30 : 10;
-            if (now - s.lastSeen > grace && s.stacks > 0) {
-                s.stacks = Math.max(0, s.stacks - 0.25);
+            // 見ていないと、少し待ってからゆっくり1つずつ減る（一点の集中で待ちも減りも半分の速さ）
+            s.progress = 0;
+            boolean single = Perks.mage(player, "single_focus");
+            int grace = single ? 40 : 20;
+            int step = single ? 80 : 40;
+            long away = now - s.lastSeen;
+            if (s.stacks > 0 && away > grace && (away - grace) % step == 0) {
+                s.stacks = Math.max(0, s.stacks - 1);
             }
+        }
+        if (s.stacks > cap(player)) {
+            s.stacks = cap(player);
         }
         show(player, s);
     }
 
-    /** 照準の付いた相手への魔法は強くなる（照準1つで+8%、一点の集中で+12%）。会心も出やすい */
     @SubscribeEvent
-    public static void onIncoming(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !isMagic(event.getSource())) {
-            return;
+    public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        State s = STATES.get(event.getEntity().getUUID());
+        if (s != null && event.getEntity() instanceof ServerPlayer player) {
+            clear(s);
+            show(player, s);
         }
-        double stacks = stacks(player, event.getEntity());
-        if (stacks <= 0) {
-            return;
-        }
-        double per = Perks.mage(player, "single_focus") ? 0.12 : 0.08;
-        float amount = (float) (event.getAmount() * (1 + per * stacks));
-        if (player.getRandom().nextDouble() < stacks * 0.03) {
-            amount *= 1.5f;
-            player.serverLevel().sendParticles(ParticleTypes.CRIT, event.getEntity().getX(), event.getEntity().getEyeY(), event.getEntity().getZ(),
-                    10, 0.3, 0.3, 0.3, 0.2);
-        }
-        event.setAmount(amount);
     }
 
     public static boolean isMagic(net.minecraft.world.damagesource.DamageSource source) {

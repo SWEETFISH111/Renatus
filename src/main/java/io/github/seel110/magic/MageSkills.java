@@ -118,18 +118,52 @@ public final class MageSkills {
     // 狙撃（放×深）
     // =====================================================================
 
-    /** 魔弾：根本の魔力弾が、視線の先に一瞬で届くヒットスキャンになったもの。短い詠唱で撃てる */
+    /** 魔弾：根本の魔力弾が、視線の先に一瞬で届くヒットスキャンになったもの。短い詠唱で撃てる。
+     *  しゃがみながら使うと「対象指定」（詠唱・魔素・再使用なし）。指定した相手に当たると照準を1つ使い、威力1.5倍（一点の集中で1.75倍）、会心が出やすい */
     public static final Skill MAGIC_SHOT = Skills.registerSkill(new Spell("magic_shot", 8, 20, "sniper") {
+        private boolean designating(LivingEntity caster) {
+            return caster instanceof ServerPlayer player && player.isShiftKeyDown();
+        }
+
+        @Override
+        public int castTicks(LivingEntity caster) {
+            return designating(caster) ? 0 : super.castTicks(caster);
+        }
+
+        @Override
+        public double cost(LivingEntity caster) {
+            return designating(caster) ? 0 : super.cost(caster);
+        }
+
+        @Override
+        public int cooldown(LivingEntity caster) {
+            return designating(caster) ? 0 : super.cooldown(caster);
+        }
+
         @Override
         public boolean activate(ServerPlayer player) {
+            if (player.isShiftKeyDown()) {
+                Aim.designate(player);
+                // 撃っていないので「不発」扱い（魔素・再使用・熟練度なし）
+                return false;
+            }
             MagicElement element = element(player);
             double range = Perks.mage(player, "far_sight") ? 56 : 36;
             LivingEntity target = Missiles.hitscan(player, range);
             Vec3 from = player.getEyePosition().add(0, -0.15, 0);
             Vec3 to = target != null ? target.position().add(0, target.getBbHeight() / 2, 0) : from.add(player.getLookAngle().scale(range));
-            Missiles.beam(player.serverLevel(), from, to, element, 0.8f);
+            boolean aimed = target != null && Aim.useOne(player, target);
+            Missiles.beam(player.serverLevel(), from, to, element, aimed ? 1.3f : 0.8f);
             if (target != null) {
-                MagicEffects.strike(player, target, element, (float) (7 * power(player)), MagicEffects.Form.BOLT);
+                float damage = (float) (7 * power(player));
+                if (aimed) {
+                    damage *= Perks.mage(player, "single_focus") ? 1.75f : 1.5f;
+                    if (player.getRandom().nextDouble() < 0.2) {
+                        damage *= 1.5f;
+                        player.serverLevel().sendParticles(ParticleTypes.CRIT, target.getX(), target.getEyeY(), target.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
+                    }
+                }
+                MagicEffects.strike(player, target, element, damage, MagicEffects.Form.BOLT);
             }
             MagicEffects.playCast(player, element);
             return true;
@@ -154,11 +188,15 @@ public final class MageSkills {
         public boolean activate(ServerPlayer player) {
             MagicElement element = element(player);
             LivingEntity target = Missiles.hitscan(player, 128);
-            double stacks = Aim.consume(player, target);
-            if (target == null || stacks < 1) {
-                player.displayClientMessage(Component.literal(target == null ? "狙う相手がいません" : "照準が溜まっていません"), true);
+            if (target == null || Aim.target(player) == null || !target.getUUID().equals(Aim.target(player).getUUID())) {
+                player.displayClientMessage(Component.literal(target == null ? "狙う相手がいません" : "照準で指定した相手ではありません"), true);
                 return false;
             }
+            if (Aim.stacks(player, target) < 1) {
+                player.displayClientMessage(Component.literal("照準が溜まっていません"), true);
+                return false;
+            }
+            double stacks = Aim.consume(player, target);
             float damage = (float) (6 * power(player) * (1 + 0.5 * Math.pow(stacks, 1.2)));
             Vec3 from = player.getEyePosition().add(0, -0.15, 0);
             Missiles.beam(player.serverLevel(), from, target.position().add(0, target.getBbHeight() / 2, 0), element, 2.0f);
