@@ -210,7 +210,8 @@ public final class MageSkills {
     // 殲滅（放×広）
     // =====================================================================
 
-    /** 降り注ぐ：広い範囲に、数秒のあいだ属性の雨を降らせる（持続型）。雨そのものは軽い。中にいる敵に澱が少しずつ溜まる */
+    /** 降り注ぐ：広い範囲に、数秒のあいだ属性の雨を降らせる（持続型）。雨そのものは軽い。
+     *  雨が降った地面（2×2の区画）に澱が溜まる（ちびちゃんの案：魔法が降り注いだ空間そのものに溜まる） */
     public static final Skill RAIN = Skills.registerSkill(new Spell("rain", 15, 160, "annihilation") {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -222,27 +223,47 @@ public final class MageSkills {
             MagicElement element = element(player);
             boolean dense = Perks.mage(player, "dense_rain");
             double radius = dense ? 6.5 : 5;
-            double residue = dense ? 1.5 : 1.0;
+            double residue = dense ? 1.0 : 0.7;
             double power = power(player);
             ServerLevel level = player.serverLevel();
             Vec3 center = spot.get();
+            // 雨の下の区画と、ふちの輪の高さを先に調べておく
+            java.util.List<Vec3> ground = new java.util.ArrayList<>();
+            int reach = (int) Math.ceil(radius / 2) + 1;
+            int ccx = Math.floorDiv((int) Math.floor(center.x), 2);
+            int ccz = Math.floorDiv((int) Math.floor(center.z), 2);
+            for (int dx = -reach; dx <= reach; dx++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    double x = (ccx + dx) * 2 + 1;
+                    double z = (ccz + dz) * 2 + 1;
+                    if ((x - center.x) * (x - center.x) + (z - center.z) * (z - center.z) > radius * radius) {
+                        continue;
+                    }
+                    int y = Residue.groundY(level, x, z, center.y + 5, (int) Math.floor(center.y));
+                    ground.add(new Vec3(x, y, z));
+                }
+            }
+            double[] ringYs = AreaFx.ringHeights(level, center, radius);
             long until = level.getGameTime() + 100;
             Scheduler.every(() -> {
                 long now = level.getGameTime();
                 if (now >= until || !player.isAlive()) {
                     return false;
                 }
-                for (int i = 0; i < 6; i++) {
-                    double a = player.getRandom().nextDouble() * Math.PI * 2;
-                    double r = Math.sqrt(player.getRandom().nextDouble()) * radius;
-                    level.sendParticles(element.dust(1.0f), center.x + Math.cos(a) * r, center.y + 5, center.z + Math.sin(a) * r, 1, 0, -1, 0, 0.5);
-                    level.sendParticles(element.particle(), center.x + Math.cos(a) * r, center.y + 0.2, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                AreaFx.rain(level, element, center, radius, ground, now);
+                if (now % 4 == 0) {
+                    AreaFx.ring(level, element, center, radius, ringYs, now, 1.1f);
                 }
                 if (now % 10 == 0) {
+                    for (Vec3 g : ground) {
+                        Residue.add(player, g, element, residue, power);
+                    }
                     for (LivingEntity e : Targets.enemiesAround(player, center.add(0, 1, 0), radius)) {
-                        Residue.add(player, e, element, residue, power);
                         MagicEffects.strike(player, e, element, (float) (0.8 * power), MagicEffects.Form.AREA);
                     }
+                }
+                if (now % 20 == 0) {
+                    level.playSound(null, net.minecraft.core.BlockPos.containing(center), SoundEvents.WEATHER_RAIN, SoundSource.PLAYERS, 0.5f, 1.2f);
                 }
                 return true;
             });
@@ -251,7 +272,8 @@ public final class MageSkills {
         }
     }.cast(20));
 
-    /** 渦：積み技。見ている場所に属性の渦を起こし、周りの敵を真ん中へ引き寄せる。渦の中にいるあいだ澱が抜けず、さらに濃くなる */
+    /** 渦：積み技。見ている場所に属性の渦を起こし、周りの敵を真ん中へ引き寄せる。
+     *  周りの地面の澱も真ん中へ集めて濃くし、渦の中では澱が抜けない */
     public static final Skill VORTEX = Skills.registerSkill(new Spell("vortex", 20, 240, "annihilation") {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -264,9 +286,11 @@ public final class MageSkills {
             boolean deep = Perks.mage(player, "deep_vortex");
             double pull = deep ? 0.22 : 0.14;
             int ticks = deep ? 120 : 80;
+            double radius = 6;
             double power = power(player);
             ServerLevel level = player.serverLevel();
             Vec3 center = spot.get();
+            double[] ringYs = AreaFx.ringHeights(level, center, radius);
             long until = level.getGameTime() + ticks;
             level.playSound(null, net.minecraft.core.BlockPos.containing(center), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.8f, 0.6f);
             Scheduler.every(() -> {
@@ -274,12 +298,11 @@ public final class MageSkills {
                 if (now >= until || !player.isAlive()) {
                     return false;
                 }
-                for (int i = 0; i < 4; i++) {
-                    double a = now * 0.4 + i * Math.PI / 2;
-                    double r = 1 + (now % 20) / 5.0;
-                    level.sendParticles(element.dust(1.2f), center.x + Math.cos(a) * r, center.y + 0.5 + i * 0.4, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                AreaFx.vortex(level, element, center, radius, now);
+                if (now % 4 == 0) {
+                    AreaFx.ring(level, element, center, radius, ringYs, -now * 3, 1.2f);
                 }
-                for (LivingEntity e : Targets.enemiesAround(player, center.add(0, 1, 0), 6)) {
+                for (LivingEntity e : Targets.enemiesAround(player, center.add(0, 1, 0), radius)) {
                     Vec3 to = center.subtract(e.position());
                     Vec3 dir = new Vec3(to.x, 0, to.z);
                     if (dir.length() > 0.6) {
@@ -287,10 +310,14 @@ public final class MageSkills {
                         e.setDeltaMovement(e.getDeltaMovement().add(dir.x, 0, dir.z));
                         e.hurtMarked = true;
                     }
-                    Residue.pause(e, 25);
-                    if (now % 20 == 0) {
-                        Residue.add(player, e, element, 0.5, power);
-                    }
+                }
+                Residue.pause(level, center, radius, 25);
+                if (now % 10 == 0) {
+                    Residue.gather(player, center, radius, 0.2);
+                }
+                if (now % 20 == 0) {
+                    Residue.add(player, center, element, 1.0, power);
+                    level.playSound(null, net.minecraft.core.BlockPos.containing(center), SoundEvents.BREEZE_IDLE_GROUND, SoundSource.PLAYERS, 0.5f, 0.7f);
                 }
                 return true;
             });
@@ -298,36 +325,58 @@ public final class MageSkills {
         }
     }.cast(24));
 
-    /** 天崩：周りの敵の澱をいっせいに起爆する。威力は澱の量で決まり、狙いはいらない */
+    /** 天崩：周り18ブロックの自分の澱（地面の区画）をいっせいに起爆する。威力は澱の量で決まり、狙いはいらない。
+     *  爆ぜは自分の近くから外へ、波のように広がる。1体の敵が受けるのは、届く区画のうち一番濃いもの＋ほかの3割（上限15ぶん） */
     public static final Skill HEAVEN_FALL = Skills.registerSkill(new Spell("heaven_fall", 35, 400, "annihilation") {
         @Override
         public boolean activate(ServerPlayer player) {
             double power = power(player);
             ServerLevel level = player.serverLevel();
-            int count = 0;
-            for (LivingEntity e : Targets.enemiesNear(player, 18)) {
-                MagicElement element = Residue.element(e);
-                double amount = Residue.detonate(e);
-                if (element == null || amount <= 0) {
-                    continue;
-                }
-                count++;
-                float damage = (float) (2.5 * power * amount);
-                MagicEffects.strike(player, e, element, damage, MagicEffects.Form.AREA);
-                double radius = 1 + amount * 0.25;
-                for (LivingEntity other : Targets.enemiesAround(player, e.position(), radius)) {
-                    if (other != e) {
-                        MagicEffects.strike(player, other, element, damage * 0.4f, MagicEffects.Form.AREA);
-                    }
-                }
-                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, e.getX(), e.getY() + 0.5, e.getZ(), 1, 0, 0, 0, 0);
-                level.sendParticles(element.dust(2.5f), e.getX(), e.getY() + 1, e.getZ(), 30, radius / 2, 0.8, radius / 2, 0);
-            }
-            if (count == 0) {
-                player.displayClientMessage(Component.literal("澱をまとった敵がいません"), true);
+            java.util.List<Residue.Pocket> pockets = Residue.takeOwned(player, 18);
+            if (pockets.isEmpty()) {
+                player.displayClientMessage(Component.literal("周りに澱が溜まっていません"), true);
                 return false;
             }
+            Vec3 origin = player.position();
+            // 区画ごとの爆ぜ（見た目）。近いものから順に
+            for (Residue.Pocket p : pockets) {
+                Vec3 c = p.center();
+                int delay = (int) (c.distanceTo(origin) / 18 * 12);
+                double radius = 1 + p.amount * 0.25;
+                boolean big = p.amount >= 6;
+                Scheduler.later(delay, () -> AreaFx.burst(level, p.element, c, radius, big));
+            }
+            // 敵ごとのダメージ
+            java.util.Map<LivingEntity, double[]> hits = new java.util.HashMap<>();
+            java.util.Map<LivingEntity, Residue.Pocket> strongest = new java.util.HashMap<>();
+            for (Residue.Pocket p : pockets) {
+                Vec3 c = p.center();
+                double reach = 1 + p.amount * 0.25;
+                for (LivingEntity e : Targets.enemiesAround(player, c.add(0, 1, 0), reach + 1)) {
+                    double[] h = hits.computeIfAbsent(e, k -> new double[2]);
+                    h[1] += p.amount;
+                    if (p.amount > h[0]) {
+                        h[0] = p.amount;
+                        strongest.put(e, p);
+                    }
+                }
+            }
+            for (var entry : hits.entrySet()) {
+                LivingEntity e = entry.getKey();
+                double max = entry.getValue()[0];
+                double sum = entry.getValue()[1];
+                double amount = Math.min(15, max + 0.3 * (sum - max));
+                Residue.Pocket p = strongest.get(e);
+                float damage = (float) (2.5 * power * amount);
+                int delay = (int) (p.center().distanceTo(origin) / 18 * 12);
+                Scheduler.later(delay, () -> {
+                    if (e.isAlive() && player.isAlive()) {
+                        MagicEffects.strike(player, e, p.element, damage, MagicEffects.Form.AREA);
+                    }
+                });
+            }
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1f, 0.7f);
+            Scheduler.later(8, () -> level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 0.5f));
             return true;
         }
     }.cast(30));

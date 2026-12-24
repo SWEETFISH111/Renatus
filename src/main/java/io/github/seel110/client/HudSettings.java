@@ -52,7 +52,8 @@ public final class HudSettings {
         CORE("職業の芯（拍・流れ・根・熱気など）", Mode.ALWAYS),
         BREAK("崩しのゲージ（相手の頭の上）", Mode.ALWAYS),
         FIELD("場の力（精霊術師）", Mode.KEY),
-        HUNTER_SENSE("狩人の勘（ダメージの見込み）", Mode.KEY);
+        HUNTER_SENSE("狩人の勘（ダメージの見込み）", Mode.KEY),
+        RESIDUE("澱の量（見ている地面）", Mode.KEY);
 
         public final String label;
         public final Mode defaultMode;
