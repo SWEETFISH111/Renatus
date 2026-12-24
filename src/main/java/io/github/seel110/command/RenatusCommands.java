@@ -99,8 +99,15 @@ public class RenatusCommands {
                                     if (!ctx.getSource().registryAccess().registryOrThrow(RenatusRegistries.RACE).containsKey(id)) {
                                         throw UNKNOWN_RACE.create();
                                     }
-                                    return edit(ctx.getSource(), p -> p.withBody(p.body().withRace(id)),
+                                    int r = edit(ctx.getSource(), p -> p.withBody(p.body().withRace(id)),
                                             "種族を " + id + " にしました");
+                                    // その姿として生まれ直す（体の技能・血や使い魔を選ぶボタン。このいのちの記録はゼロに戻る）
+                                    if (ctx.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer self) {
+                                        self.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, io.github.seel110.race.EvoBody.EMPTY);
+                                        io.github.seel110.race.RaceMechanics.onBorn(self, id);
+                                        io.github.seel110.stats.RenatusStats.apply(self);
+                                    }
+                                    return r;
                                 })))
 
                 .then(Commands.literal("job")
