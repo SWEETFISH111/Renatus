@@ -6,11 +6,12 @@ import io.github.seel110.network.CorePayloads;
 import io.github.seel110.tree.Perks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import io.github.seel110.network.HunterPayloads;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -85,20 +86,35 @@ public final class Aim {
         LivingEntity seen = looked(player, range(player));
         if (seen == null) {
             if (s.target != null) {
-                clear(s);
+                clear(player, s);
                 player.displayClientMessage(Component.literal("照準の指定を外しました"), true);
             } else {
                 player.displayClientMessage(Component.literal("指定する相手が見えません"), true);
             }
         } else if (!seen.getUUID().equals(s.target)) {
-            clear(s);
+            clear(player, s);
             s.target = seen.getUUID();
             s.lastSeen = player.serverLevel().getGameTime();
             player.displayClientMessage(Component.literal("照準：").append(seen.getDisplayName()), true);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
-            seen.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20, 0, false, false, false));
+            glow(player, seen.getId(), 40);
         }
         show(player, s);
+    }
+
+    /** 指定した相手を、自分の画面にだけ金色に光らせる（ticks 0で消す） */
+    private static void glow(ServerPlayer player, int entityId, int ticks) {
+        PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(entityId, ChatFormatting.GOLD.getId(), ticks));
+    }
+
+    private static void clear(ServerPlayer player, State s) {
+        if (s.target != null) {
+            Entity e = player.serverLevel().getEntity(s.target);
+            if (e != null) {
+                glow(player, e.getId(), 0);
+            }
+        }
+        clear(s);
     }
 
     private static void clear(State s) {
@@ -187,9 +203,12 @@ public final class Aim {
         double range = range(player);
         LivingEntity target = target(player);
         if (target == null || target.distanceTo(player) > range * 2) {
-            clear(s);
+            clear(player, s);
             show(player, s);
             return;
+        }
+        if (player.tickCount % 20 == 0) {
+            glow(player, target.getId(), 40);
         }
         if (watching(player, target, range)) {
             double rate = 1.0 / 20;
