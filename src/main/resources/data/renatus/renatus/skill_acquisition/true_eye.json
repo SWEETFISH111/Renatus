@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:true_eye",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "kills",
+      "min": 1500
+    },
+    {
+      "type": "level",
+      "min": 30
+    }
+  ]
+}

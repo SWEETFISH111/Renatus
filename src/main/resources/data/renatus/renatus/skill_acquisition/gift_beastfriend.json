@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_beastfriend",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:animals_bred",
+      "min": 200
+    }
+  ]
+}

@@ -245,6 +245,15 @@ public final class Treatments {
                 notify(treater, patient, Component.literal("《手当てしきれない。もっと腕が要りそうだ》").withStyle(ChatFormatting.GRAY));
             }
         }
+        // 大手術：骨の針と糸で、器のひびを一つ繕える（ほかに縫うケガがないとき。村の診療所と並ぶ道）
+        if (!matched && tool.equals("suture") && io.github.seel110.tree.Perks.doctor(treater, "major_surgery")
+                && io.github.seel110.profile.Profiles.get(patient).body().cracks() > 0) {
+            io.github.seel110.profile.Profiles.update(patient, p -> p.withBody(p.body().withCracks(p.body().cracks() - 1)));
+            io.github.seel110.death.DeathPenalty.applyStats(patient);
+            notify(treater, patient, Component.literal("《大手術：器のひびを一つ繕った》").withStyle(ChatFormatting.LIGHT_PURPLE));
+            matched = true;
+            cured = true;
+        }
         if (!matched) {
             notify(treater, patient, Component.literal("《この手当てが合うケガはない》").withStyle(ChatFormatting.DARK_GRAY));
         }

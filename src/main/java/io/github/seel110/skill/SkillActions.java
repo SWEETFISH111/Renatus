@@ -263,6 +263,9 @@ public final class SkillActions {
     public static boolean fireScroll(ServerPlayer player, Skill skill, double multiplier, java.util.Optional<io.github.seel110.magic.MagicElement> element) {
         element.ifPresent(e -> io.github.seel110.magic.Elements.override(player, e));
         CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
+        if (multiplier > 1.0 && has(player, Skills.MANA_MASTERY)) {
+            io.github.seel110.gift.GiftCounters.add(player, "crown_use.mana_mastery", 1);
+        }
         try {
             return skill.activate(player);
         } finally {
@@ -312,6 +315,7 @@ public final class SkillActions {
             io.github.seel110.ailment.Ailments.onMagicCast(player, skill.id());
             ProficiencyEvents.onCast(player);
             addCounter(player, Counters.CASTS, 1);
+            addCounter(player, "casts." + io.github.seel110.magic.Elements.current(player).id, 1);
         }
     }
 
@@ -324,7 +328,8 @@ public final class SkillActions {
      * 困難さ4以上は普通の手当てでは届かない（強さの壁）。
      */
     private static void backlash(ServerPlayer player, Skill skill, double multiplier) {
-        float amount = (float) Math.max(1.0, skill.manaCost() * BACKLASH_PER_MANA * multiplier * skill.power(player));
+        float amount = (float) Math.max(1.0, skill.manaCost() * BACKLASH_PER_MANA * multiplier * skill.power(player)
+                * (io.github.seel110.gift.Gifts.has(player, "thicksoul") ? 0.5 : 1.0));
         player.setHealth(Math.max(1.0f, player.getHealth() - amount));
         player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1.2, player.getZ(),
                 (int) Math.min(10, amount), 0.3, 0.3, 0.3, 0.1);
@@ -441,7 +446,9 @@ public final class SkillActions {
 
     /** 過剰充填で安全に溜められる上乗せ（魔力 × 100%） */
     public static double safeOvercharge(LivingEntity caster) {
-        return Skill.magicPower(caster) * OVERCHARGE_SAFE_PER_MAGIC_POWER;
+        // 支配の王冠（仮）：安全に溜められる量が1.5倍
+        return Skill.magicPower(caster) * OVERCHARGE_SAFE_PER_MAGIC_POWER
+                * (io.github.seel110.gift.Crowns.isHigh(caster, "mana_mastery") ? 1.5 : 1.0);
     }
 
     /**

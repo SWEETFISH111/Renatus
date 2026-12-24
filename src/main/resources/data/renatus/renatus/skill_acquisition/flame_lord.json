@@ -2,13 +2,13 @@
   "skill": "renatus:flame_lord",
   "requirements": [
     {
-      "type": "level",
-      "min": 15
-    },
-    {
       "type": "counter",
       "key": "damage_taken.fire",
-      "min": 300
+      "min": 3000
+    },
+    {
+      "type": "level",
+      "min": 30
     }
   ]
 }

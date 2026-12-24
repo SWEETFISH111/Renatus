@@ -1,0 +1,9 @@
+{
+  "skill": "renatus:gift_thicksoul",
+  "requirements": [
+    {
+      "type": "reincarnations",
+      "min": 3
+    }
+  ]
+}

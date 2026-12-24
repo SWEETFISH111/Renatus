@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_swimmer",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:swim_one_cm",
+      "min": 500000
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "skill": "renatus:skywalk",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:walk_one_cm",
+      "min": 10000000
+    },
+    {
+      "type": "counter",
+      "key": "time_nether",
+      "min": 600
+    },
+    {
+      "type": "counter",
+      "key": "time_end",
+      "min": 600
+    }
+  ]
+}

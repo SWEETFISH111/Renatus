@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_sleepless",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "sleepless_nights",
+      "min": 5
+    }
+  ]
+}

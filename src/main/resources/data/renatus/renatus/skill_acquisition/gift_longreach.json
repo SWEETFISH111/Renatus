@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_longreach",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "trident_kills",
+      "min": 30
+    }
+  ]
+}

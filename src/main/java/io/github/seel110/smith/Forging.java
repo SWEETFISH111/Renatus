@@ -309,6 +309,7 @@ public final class Forging {
                 Optional.of(player.getName().getString()), Optional.of(player.getUUID()), true, List.of(), old.fitted(),
                 old.fittedName(), old.experience(), old.usage(), old.awakened(), 0);
         data = data.withFlag("masterwork", Perks.smith(player, "master_mark"));
+        io.github.seel110.gift.GiftCounters.add(player, "masterworks", 1);
         data = withArmorFlags(player, kind, data);
         boolean beyond = hits == STRIKES && good && ((kind == Kind.WEAPON && Perks.smith(player, "ultimate_blade"))
                 || (kind == Kind.ARMOR && Perks.smith(player, "unbreakable_armor")));

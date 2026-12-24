@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_duelist",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "duel_kills",
+      "min": 100
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_poisonproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.poison",
+      "min": 100
+    }
+  ]
+}

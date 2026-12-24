@@ -261,8 +261,20 @@ public final class Skills {
      */
     public static final Skill RESURRECTION = register(new Skill(id("resurrection"), 300, 0, false) {
         @Override
+        public double cost(LivingEntity caster) {
+            // 輪廻の王冠（仮）：魔素が半分
+            return io.github.seel110.gift.Crowns.isHigh(caster, "resurrection") ? 150 : 300;
+        }
+
+        @Override
         public boolean activate(ServerPlayer player) {
-            return io.github.seel110.death.Resurrection.cast(player);
+            boolean done = io.github.seel110.death.Resurrection.cast(player);
+            if (done) {
+                // 代償：一回ごとに自分の器にひび
+                io.github.seel110.death.DeathPenalty.addCrackCapped(player);
+                io.github.seel110.gift.GiftCounters.add(player, "crown_use.resurrection", 1);
+            }
+            return done;
         }
     }.rarity(Skill.Rarity.CROWN).magical().cast(60));
 
@@ -282,6 +294,8 @@ public final class Skills {
         io.github.seel110.artifice.ArtificeSkills.init();
         io.github.seel110.cook.CookSkills.init();
         io.github.seel110.alchemy.AlchemySkills.init();
+        io.github.seel110.gift.Gifts.init();
+        io.github.seel110.gift.CrownSkills.init();
     }
 
     public static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {

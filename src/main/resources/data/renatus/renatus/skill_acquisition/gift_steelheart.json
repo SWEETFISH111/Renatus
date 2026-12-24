@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_steelheart",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.spirit",
+      "min": 150
+    }
+  ]
+}

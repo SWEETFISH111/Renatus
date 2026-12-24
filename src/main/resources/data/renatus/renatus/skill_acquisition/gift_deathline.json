@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_deathline",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "near_death",
+      "min": 20
+    }
+  ]
+}

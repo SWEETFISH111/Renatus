@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_sharemana",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "mana_shared",
+      "min": 500
+    }
+  ]
+}

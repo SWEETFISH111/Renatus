@@ -56,6 +56,8 @@ public final class ManaTransfer {
         }
         double received = amount * efficiency(giver);
         Mana.set(receiver, Mana.current(receiver) + received);
+        io.github.seel110.gift.GiftCounters.add(giver, "mana_shared", amount);
+        io.github.seel110.gift.GiftCounters.add(receiver, "mana_shared", received);
         // 流しているあいだは二人とも動けない
         for (ServerPlayer p : new ServerPlayer[]{giver, receiver}) {
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 9, false, false));

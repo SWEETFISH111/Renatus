@@ -141,6 +141,7 @@ public final class DeathPenalty {
             }
             case SOUL_LOSS -> {
                 DeathRules.setState(player, state.withSoulLost(true));
+                io.github.seel110.gift.Crowns.onSoulLost(player);
                 // 書き残した知識だけは死を越えられる
                 ItemEntity notebook = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(),
                         NotebookRecordItem.create(Knowledges.get(player), player.getDisplayName()));
@@ -150,7 +151,19 @@ public final class DeathPenalty {
         }
     }
 
+    /** 器にひびを一つ入れる（砕けるところまではいかない。蘇生の冠の代償） */
+    public static void addCrackCapped(ServerPlayer player) {
+        int next = Math.min(DeathRules.SHATTER - 1, Profiles.get(player).body().cracks() + 1);
+        setCracks(player, next);
+        applyStats(player);
+        player.sendSystemMessage(Component.literal("《呼び戻した代わりに、器にひびが入った（" + next + " / " + (DeathRules.SHATTER - 1) + "）》")
+                .withStyle(ChatFormatting.RED));
+    }
+
     private static void setCracks(ServerPlayer player, int cracks) {
+        if (cracks > Profiles.get(player).body().cracks()) {
+            io.github.seel110.gift.GiftCounters.add(player, "cracks_taken", cracks - Profiles.get(player).body().cracks());
+        }
         Profiles.update(player, p -> p.withBody(p.body().withCracks(cracks)));
     }
 
@@ -163,7 +176,8 @@ public final class DeathPenalty {
         instance.removeModifier(CRACKS);
         int cracks = Profiles.get(entity).body().cracks();
         if (cracks > 0) {
-            instance.addPermanentModifier(new AttributeModifier(CRACKS, -DeathRules.HEALTH_PER_CRACK * cracks,
+            double perCrack = DeathRules.HEALTH_PER_CRACK * (io.github.seel110.gift.Gifts.has(entity, "mendvessel") ? 0.5 : 1.0);
+            instance.addPermanentModifier(new AttributeModifier(CRACKS, -perCrack * cracks,
                     AttributeModifier.Operation.ADD_VALUE));
         }
     }

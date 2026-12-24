@@ -23,6 +23,8 @@ public final class RenatusNetwork {
         var registrar = event.registrar("1");
         registrar.playToClient(ProfileSyncPayload.TYPE, ProfileSyncPayload.STREAM_CODEC,
                 ProfileSyncPayload::handleOnClient);
+        registrar.playToClient(io.github.seel110.gift.Titles.Shown.TYPE, io.github.seel110.gift.Titles.Shown.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.titleShown(payload)));
         registrar.playToClient(HunterPayloads.Preview.TYPE, HunterPayloads.Preview.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.preview(payload));
         registrar.playToClient(HunterPayloads.Highlight.TYPE, HunterPayloads.Highlight.STREAM_CODEC,

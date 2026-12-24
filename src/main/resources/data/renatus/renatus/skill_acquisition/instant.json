@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:instant",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "near_death",
+      "min": 50
+    },
+    {
+      "type": "level",
+      "min": 25
+    }
+  ]
+}

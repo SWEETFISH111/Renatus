@@ -1,0 +1,9 @@
+{
+  "skill": "renatus:gift_polymath",
+  "requirements": [
+    {
+      "type": "jobs_learned",
+      "min": 5
+    }
+  ]
+}

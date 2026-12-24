@@ -90,10 +90,12 @@ public final class SkillEvents {
             for (SkillAcquisition acquisition : registry) {
                 if (Profiles.get(player).skills().contains(acquisition.skill())
                         || Skills.get(acquisition.skill()).isEmpty()
+                        || !io.github.seel110.gift.Crowns.canAwaken(player, acquisition.skill())
                         || !Requirement.testAll(acquisition.requirements(), player)) {
                     continue;
                 }
                 grant(player, Skills.get(acquisition.skill()).get());
+                io.github.seel110.gift.Crowns.claim(player, acquisition.skill());
             }
         });
     }

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_blastproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "explosion_damage",
+      "min": 80
+    }
+  ]
+}

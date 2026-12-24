@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_nerve",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "strong_kills",
+      "min": 10
+    }
+  ]
+}

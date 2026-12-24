@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_fellowship",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_party",
+      "min": 18000
+    }
+  ]
+}

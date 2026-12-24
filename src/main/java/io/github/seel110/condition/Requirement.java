@@ -51,7 +51,11 @@ public record Requirement(Type type,
         SKILL("skill"),
         ATTRIBUTE("attribute"),
         JOB_NODES("job_nodes"),
-        COUNTER("counter");
+        COUNTER("counter"),
+        /** バニラの統計（Stats.CUSTOM）。key に "minecraft:walk_one_cm" など。サーバーでだけ判定できる */
+        STAT("stat"),
+        /** 技能を1つ以上習得した職業の数 */
+        JOBS_LEARNED("jobs_learned");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -85,6 +89,14 @@ public record Requirement(Type type,
             }).orElse(false);
             case JOB_NODES -> job.map(id -> profile.soul().learnedIn(id).size() >= minValue()).orElse(false);
             case COUNTER -> key.map(k -> profile.soul().counter(k) >= minValue()).orElse(false);
+            case STAT -> entity instanceof net.minecraft.server.level.ServerPlayer player && key.map(k -> {
+                ResourceLocation statId = ResourceLocation.tryParse(k);
+                if (statId == null || !BuiltInRegistries.CUSTOM_STAT.containsKey(statId)) {
+                    return false;
+                }
+                return player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(BuiltInRegistries.CUSTOM_STAT.get(statId))) >= minValue();
+            }).orElse(false);
+            case JOBS_LEARNED -> profile.soul().learned().values().stream().filter(set -> !set.isEmpty()).count() >= minValue();
         };
     }
 
@@ -107,6 +119,8 @@ public record Requirement(Type type,
                     .orElse(Component.literal("?"))).append("」の技能を " + number + " 個以上習得");
             case COUNTER -> Component.translatable("counter.renatus." + key.orElse("?"))
                     .append(" " + number + " 以上");
+            case STAT -> Component.literal(key.orElse("?") + " " + number + " 以上");
+            case JOBS_LEARNED -> Component.literal("職業を " + number + " つ以上学んでいる");
         };
     }
 

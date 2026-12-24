@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_worldly",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "biomes_visited",
+      "min": 40
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_starreader",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_night_sky",
+      "min": 7200
+    }
+  ]
+}

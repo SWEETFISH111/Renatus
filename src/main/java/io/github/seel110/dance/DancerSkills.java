@@ -328,6 +328,7 @@ public final class DancerSkills {
         @Override
         public boolean activate(ServerPlayer player) {
             var s = Dances.state(player);
+            io.github.seel110.gift.GiftCounters.add(player, "grand_stages", 1);
             s.stage = player.position();
             s.stageUntil = player.serverLevel().getGameTime() + 400;
             ServerLevel level = player.serverLevel();

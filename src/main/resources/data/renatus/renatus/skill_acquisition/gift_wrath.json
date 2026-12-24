@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_wrath",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "allies_fallen",
+      "min": 5
+    }
+  ]
+}

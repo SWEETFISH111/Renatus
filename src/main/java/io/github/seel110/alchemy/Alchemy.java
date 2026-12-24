@@ -602,6 +602,7 @@ public final class Alchemy {
                 + (catalyst ? "（触媒）" : "") + (returned > 0 ? "（材料が" + returned + "回戻った）" : ""));
         effect(player, recipe.isMaterial() ? 0xC0A0FF : 0xE0D0A0);
         ProficiencyEvents.onCraft(player, shown);
+        io.github.seel110.gift.GiftCounters.add(player, "transmuted", times);
         return true;
     }
 

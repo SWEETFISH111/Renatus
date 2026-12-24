@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_farsight",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "spyglass",
+      "min": 500
+    }
+  ]
+}

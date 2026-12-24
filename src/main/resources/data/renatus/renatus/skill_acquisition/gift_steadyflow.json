@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_steadyflow",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "mana_disorders",
+      "min": 10
+    }
+  ]
+}

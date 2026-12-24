@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_nosick",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "illnesses_recovered",
+      "min": 10
+    }
+  ]
+}

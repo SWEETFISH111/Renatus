@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_patience",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "crafted",
+      "min": 10000
+    }
+  ]
+}

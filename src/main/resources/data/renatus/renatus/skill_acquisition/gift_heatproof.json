@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_heatproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_nether",
+      "min": 3600
+    }
+  ]
+}

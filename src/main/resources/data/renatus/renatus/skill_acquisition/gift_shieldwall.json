@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_shieldwall",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:damage_blocked_by_shield",
+      "min": 20000
+    }
+  ]
+}

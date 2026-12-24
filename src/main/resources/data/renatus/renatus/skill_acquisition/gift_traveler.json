@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_traveler",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:walk_one_cm",
+      "min": 5000000
+    }
+  ]
+}

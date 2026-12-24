@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_breakfall",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "fall_damage",
+      "min": 100
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_fastchant",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts",
+      "min": 2000
+    }
+  ]
+}

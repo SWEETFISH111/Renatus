@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_rainfriend",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_rain",
+      "min": 3600
+    }
+  ]
+}

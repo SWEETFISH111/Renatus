@@ -100,7 +100,12 @@ public final class Growth {
             return;
         }
         int before = level(entity);
-        Profiles.update(entity, p -> p.withBody(p.body().withEp(p.body().ep() + amount)));
+        // 残響の異能：レベル20までは、EPが3割多く入る
+        if (before < 20 && io.github.seel110.gift.Gifts.has(entity, "echo")) {
+            amount = Math.round(amount * 1.3);
+        }
+        final long gained = amount;
+        Profiles.update(entity, p -> p.withBody(p.body().withEp(p.body().ep() + gained)));
         int after = level(entity);
         if (entity instanceof ServerPlayer player) {
             if (after > before) {

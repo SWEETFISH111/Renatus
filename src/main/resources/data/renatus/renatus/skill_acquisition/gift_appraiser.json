@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_appraiser",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "crafted",
+      "min": 2000
+    }
+  ]
+}

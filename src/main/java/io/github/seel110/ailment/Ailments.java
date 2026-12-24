@@ -227,6 +227,11 @@ public final class Ailments {
                 && entity.getRandom().nextDouble() < io.github.seel110.job.JobBonus.value(entity, io.github.seel110.job.JobBonus.Bonus.ILLNESS_RESIST)) {
             return false;
         }
+        // 無病の異能：病気に4割かかりにくい
+        if (ailment.get().category() == AilmentCategory.DISEASE && io.github.seel110.gift.Gifts.has(entity, "nosick")
+                && entity.getRandom().nextDouble() < 0.4) {
+            return false;
+        }
         if (ailment.get().resistance().isPresent()) {
             int tier = DamageCalculator.effectiveResistance(entity, ailment.get().resistance().get());
             if (tier > 0 && entity.getRandom().nextFloat() < Math.min(0.9f, 0.15f * tier)) {
@@ -283,6 +288,9 @@ public final class Ailments {
         if (instance == null) {
             return;
         }
+        // 異能のきっかけ：治った病気・ケガを数える
+        definition(entity, id).ifPresent(def -> io.github.seel110.gift.GiftCounters.add(entity,
+                def.category() == AilmentCategory.DISEASE ? "illnesses_recovered" : def.category() == AilmentCategory.INJURY ? "injuries_recovered" : "soul_recovered", 1));
         Profiles.update(entity, p -> {
             Map<ResourceLocation, AilmentInstance> map = new HashMap<>(p.ailments());
             map.remove(id);

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_fireproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.fire",
+      "min": 150
+    }
+  ]
+}

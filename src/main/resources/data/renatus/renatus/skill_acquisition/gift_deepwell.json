@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_deepwell",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "mana_emptied",
+      "min": 30
+    }
+  ]
+}

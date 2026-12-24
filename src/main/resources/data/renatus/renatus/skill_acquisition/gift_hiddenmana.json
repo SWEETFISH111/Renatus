@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_hiddenmana",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "hidden_casts",
+      "min": 300
+    }
+  ]
+}

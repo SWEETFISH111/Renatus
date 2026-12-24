@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_arrowdodge",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "projectile_hits",
+      "min": 100
+    }
+  ]
+}

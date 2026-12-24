@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_lastbreath",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "resurrected",
+      "min": 1
+    }
+  ]
+}

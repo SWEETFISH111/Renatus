@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_deft",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "crafted",
+      "min": 5000
+    }
+  ]
+}

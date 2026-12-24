@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_glareproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_desert",
+      "min": 1800
+    }
+  ]
+}

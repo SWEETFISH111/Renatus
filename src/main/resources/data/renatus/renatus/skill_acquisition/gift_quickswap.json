@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_quickswap",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "quick_swaps",
+      "min": 500
+    }
+  ]
+}

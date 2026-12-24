@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stain_water",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts.water",
+      "min": 500
+    }
+  ]
+}

@@ -150,6 +150,10 @@ public final class ProficiencyEvents {
             if (amount <= 0) {
                 continue;
             }
+            // 博学の異能：熟練度が1割ほど貯まりやすい
+            if (io.github.seel110.gift.Gifts.has(player, "polymath") && player.getRandom().nextDouble() < 0.1) {
+                amount += Math.max(1, amount / 10);
+            }
 
             long whole = amount;
             if (!current) {

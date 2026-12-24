@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_holyproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.holy",
+      "min": 100
+    }
+  ]
+}

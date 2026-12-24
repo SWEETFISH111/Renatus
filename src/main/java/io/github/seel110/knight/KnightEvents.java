@@ -163,6 +163,7 @@ public final class KnightEvents {
             return false;
         }
         float taken = amount * (Perks.knight(knight, "proxy_mastery") ? 0.8f : 1f);
+        io.github.seel110.gift.GiftCounters.add(knight, "covers", 1);
         redirecting = true;
         try {
             knight.invulnerableTime = 0;

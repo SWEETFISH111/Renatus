@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_earthsense",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_underground",
+      "min": 7200
+    }
+  ]
+}

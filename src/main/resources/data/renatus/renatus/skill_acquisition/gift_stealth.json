@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stealth",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:crouch_one_cm",
+      "min": 200000
+    }
+  ]
+}

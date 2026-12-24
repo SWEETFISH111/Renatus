@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_hardskin",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.physical",
+      "min": 800
+    }
+  ]
+}

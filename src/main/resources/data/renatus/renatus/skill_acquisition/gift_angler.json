@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_angler",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:fish_caught",
+      "min": 200
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_facegood",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:traded_with_villager",
+      "min": 200
+    }
+  ]
+}

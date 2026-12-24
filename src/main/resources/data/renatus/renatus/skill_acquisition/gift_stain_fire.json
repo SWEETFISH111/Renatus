@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stain_fire",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts.fire",
+      "min": 500
+    }
+  ]
+}

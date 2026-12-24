@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_heavyblade",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "axe_kills",
+      "min": 100
+    }
+  ]
+}

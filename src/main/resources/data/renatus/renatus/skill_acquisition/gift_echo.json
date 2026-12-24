@@ -1,0 +1,9 @@
+{
+  "skill": "renatus:gift_echo",
+  "requirements": [
+    {
+      "type": "reincarnations",
+      "min": 2
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stain_space",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts.space",
+      "min": 500
+    }
+  ]
+}

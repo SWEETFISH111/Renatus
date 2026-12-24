@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_curseproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "curses_taken",
+      "min": 30
+    }
+  ]
+}

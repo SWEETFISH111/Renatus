@@ -85,4 +85,20 @@ public final class ClientPayloadHandler {
     public static void ores(io.github.seel110.network.SmithPayloads.Ores payload) {
         OreHighlightRenderer.show(payload);
     }
+
+    /** 称号：ほかの人が掲げた称号を受け取ったら、その人の名前を作り直す */
+    public static void titleShown(io.github.seel110.gift.Titles.Shown payload) {
+        if (payload.label().isEmpty()) {
+            io.github.seel110.gift.Titles.CLIENT.remove(payload.player());
+        } else {
+            io.github.seel110.gift.Titles.CLIENT.put(payload.player(), payload.label());
+        }
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null) {
+            var p = level.getPlayerByUUID(payload.player());
+            if (p != null) {
+                p.refreshDisplayName();
+            }
+        }
+    }
 }

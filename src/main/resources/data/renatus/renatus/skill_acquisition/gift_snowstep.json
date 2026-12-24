@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_snowstep",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_snow",
+      "min": 3600
+    }
+  ]
+}

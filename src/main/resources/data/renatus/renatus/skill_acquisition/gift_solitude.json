@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_solitude",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_solo",
+      "min": 36000
+    }
+  ]
+}

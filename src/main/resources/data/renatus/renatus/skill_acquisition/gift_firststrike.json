@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_firststrike",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "first_strikes",
+      "min": 100
+    }
+  ]
+}

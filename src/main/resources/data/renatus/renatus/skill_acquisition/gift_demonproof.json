@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_demonproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "damage_taken.demonic",
+      "min": 100
+    }
+  ]
+}

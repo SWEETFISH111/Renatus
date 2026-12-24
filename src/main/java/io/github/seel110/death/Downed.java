@@ -87,6 +87,7 @@ public final class Downed {
             return;
         }
         clear(player);
+        io.github.seel110.gift.GiftCounters.add(player, "rose_from_downed", 1);
         player.setHealth(Math.min(player.getMaxHealth(), health));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
     }
@@ -108,8 +109,14 @@ public final class Downed {
             return;
         }
         event.setCanceled(true);
+        // 残命の異能：一日に一度、瀕死になる瞬間に踏みとどまる
+        if (io.github.seel110.gift.GiftEffects.lastBreath(player)) {
+            return;
+        }
         player.setHealth(1.0f);
-        DOWNED.put(id, new State(DOWNED_TICKS, source));
+        DOWNED.put(id, new State(io.github.seel110.gift.Gifts.has(player, "indomitable") ? DOWNED_TICKS * 3 / 2 : DOWNED_TICKS, source));
+        io.github.seel110.gift.GiftEffects.onAllyDowned(player);
+        io.github.seel110.gift.Crowns.onDowned(player, source);
         player.setForcedPose(Pose.SWIMMING);
         player.stopUsingItem();
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -199,6 +206,12 @@ public final class Downed {
                 player.sendSystemMessage(Component.literal("《医師の体が覚えていた。自分で起き上がった》").withStyle(ChatFormatting.GREEN));
                 return;
             }
+        }
+        // 不屈の異能：10秒ごとに1割の確率で、自分で起き上がる（体力4）
+        if (ticks % 200 == 0 && io.github.seel110.gift.Gifts.has(player, "indomitable") && player.getRandom().nextFloat() < 0.1f) {
+            rise(player, 4.0f);
+            player.sendSystemMessage(Component.literal("《まだ倒れない》").withStyle(ChatFormatting.GREEN));
+            return;
         }
         DOWNED.put(player.getUUID(), new State(ticks, state.source()));
         player.setForcedPose(Pose.SWIMMING);
@@ -305,6 +318,7 @@ public final class Downed {
         if (progress >= needed) {
             REVIVING.remove(helper.getUUID());
             clear(target);
+            io.github.seel110.gift.GiftCounters.add(target, "rose_from_downed", 1);
             target.setHealth(Math.min(target.getMaxHealth(), lifesaver ? 12.0f : 6.0f));
             target.serverLevel().playSound(null, target.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
             Component text = Component.empty().append(helper.getDisplayName()).append(" が ").append(target.getDisplayName())

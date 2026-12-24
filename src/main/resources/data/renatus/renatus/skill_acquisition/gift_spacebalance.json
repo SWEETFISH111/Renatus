@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_spacebalance",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "time_end",
+      "min": 1800
+    }
+  ]
+}

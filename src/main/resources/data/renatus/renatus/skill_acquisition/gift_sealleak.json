@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_sealleak",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "mana_leaks_cured",
+      "min": 1
+    }
+  ]
+}

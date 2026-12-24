@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stain_earth",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts.earth",
+      "min": 500
+    }
+  ]
+}

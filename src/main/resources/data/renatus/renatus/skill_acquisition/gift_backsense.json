@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_backsense",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "backstabbed",
+      "min": 30
+    }
+  ]
+}

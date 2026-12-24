@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_coldproof",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "freeze_damage",
+      "min": 60
+    }
+  ]
+}

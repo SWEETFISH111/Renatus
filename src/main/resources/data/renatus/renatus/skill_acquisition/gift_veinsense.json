@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_veinsense",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "ores_mined",
+      "min": 500
+    }
+  ]
+}

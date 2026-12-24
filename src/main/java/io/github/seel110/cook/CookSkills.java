@@ -512,6 +512,7 @@ public final class CookSkills {
             }
             stack.shrink(1);
             say(player, "《" + meal.name() + "》を" + n + "人に振る舞った");
+            io.github.seel110.gift.GiftCounters.add(player, "meals_served", n);
             return true;
         }
     });

@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_indomitable",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "rose_from_downed",
+      "min": 5
+    }
+  ]
+}

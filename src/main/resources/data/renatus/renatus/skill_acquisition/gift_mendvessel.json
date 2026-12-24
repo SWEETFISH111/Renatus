@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_mendvessel",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "cracks_taken",
+      "min": 3
+    }
+  ]
+}

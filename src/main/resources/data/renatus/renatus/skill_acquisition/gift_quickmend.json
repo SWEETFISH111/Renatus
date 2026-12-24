@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_quickmend",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "injuries_recovered",
+      "min": 20
+    }
+  ]
+}

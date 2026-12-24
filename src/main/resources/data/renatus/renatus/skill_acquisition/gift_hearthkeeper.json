@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_hearthkeeper",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "smelted",
+      "min": 3000
+    }
+  ]
+}

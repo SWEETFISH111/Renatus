@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_rooted",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "times_hit",
+      "min": 2000
+    }
+  ]
+}

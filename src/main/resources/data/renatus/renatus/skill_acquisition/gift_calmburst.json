@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_calmburst",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "overcharge_misfires",
+      "min": 5
+    }
+  ]
+}

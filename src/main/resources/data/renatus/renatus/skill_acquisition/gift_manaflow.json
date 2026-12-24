@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_manaflow",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "mana_emptied",
+      "min": 80
+    }
+  ]
+}

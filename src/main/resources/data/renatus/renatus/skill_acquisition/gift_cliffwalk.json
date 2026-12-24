@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_cliffwalk",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:climb_one_cm",
+      "min": 50000
+    }
+  ]
+}

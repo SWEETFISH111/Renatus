@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_noposs",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "possessed",
+      "min": 3
+    }
+  ]
+}

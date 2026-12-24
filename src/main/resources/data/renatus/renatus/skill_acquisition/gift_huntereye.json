@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_huntereye",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "kills",
+      "min": 500
+    }
+  ]
+}

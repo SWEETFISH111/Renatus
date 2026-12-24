@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_longbreath",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "drown_damage",
+      "min": 40
+    }
+  ]
+}

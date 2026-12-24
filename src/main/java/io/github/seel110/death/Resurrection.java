@@ -155,6 +155,7 @@ public final class Resurrection {
             return false;
         }
         DeathPenalty.restore(player, remains.snapshot());
+        io.github.seel110.gift.GiftCounters.add(player, "resurrected", 1);
         player.teleportTo(level, remains.getX(), remains.getY(), remains.getZ(), remains.getYRot(), 0);
         player.setHealth(player.getMaxHealth() / 2);
         effects(level, remains.position());

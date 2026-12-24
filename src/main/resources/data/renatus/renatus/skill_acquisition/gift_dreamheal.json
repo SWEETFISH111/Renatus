@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_dreamheal",
+  "requirements": [
+    {
+      "type": "stat",
+      "key": "minecraft:sleep_in_bed",
+      "min": 50
+    }
+  ]
+}

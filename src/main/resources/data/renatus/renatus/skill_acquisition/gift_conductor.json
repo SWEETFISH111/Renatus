@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_conductor",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "lightning_struck",
+      "min": 1
+    }
+  ]
+}

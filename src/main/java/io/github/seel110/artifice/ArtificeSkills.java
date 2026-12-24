@@ -550,6 +550,7 @@ public final class ArtificeSkills {
         give(player, made);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.2f);
         say(player, result.getDescription().getString() + "を作った");
+        io.github.seel110.gift.GiftCounters.add(player, "devices_made", 1);
         ProficiencyEvents.onCraft(player, marker());
         return true;
     }

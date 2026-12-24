@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_greenthumb",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "crops_harvested",
+      "min": 1000
+    }
+  ]
+}

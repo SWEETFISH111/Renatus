@@ -172,7 +172,8 @@ public abstract class Skill {
         if (!magical) {
             return castTicks;
         }
-        return (int) Math.round(castTicks / Math.max(0.1, magicPower(caster)));
+        double gift = io.github.seel110.gift.Gifts.has(caster, "fastchant") ? 0.9 : 1.0;
+        return (int) Math.round(castTicks * gift / Math.max(0.1, magicPower(caster)));
     }
 
     /** 威力の倍率（魔法系なら魔力、そうでなければ1。過剰充填の上乗せも含む） */

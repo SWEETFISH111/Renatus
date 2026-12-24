@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_rearguard",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "rearguard",
+      "min": 20
+    }
+  ]
+}

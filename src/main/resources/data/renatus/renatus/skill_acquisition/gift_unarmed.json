@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_unarmed",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "unarmed_kills",
+      "min": 50
+    }
+  ]
+}

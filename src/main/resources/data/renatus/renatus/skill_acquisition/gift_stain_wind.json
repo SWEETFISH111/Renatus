@@ -1,0 +1,10 @@
+{
+  "skill": "renatus:gift_stain_wind",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts.wind",
+      "min": 500
+    }
+  ]
+}
