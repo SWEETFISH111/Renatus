@@ -236,6 +236,7 @@ public final class Dances {
         }
         if (s.dance != null) {
             s.danceTicks++;
+            DanceFx.trail(player, s.dance, s.heat, s.danceTicks);
             double moved = player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance();
             if (moved > 0.08) {
                 addHeat(player, 0.3 * (Perks.dancer(player, "bouncy_step") ? 1.5 : 1));
@@ -385,6 +386,11 @@ public final class Dances {
             INVITED.remove(player.getUUID());
             return;
         }
+        ServerPlayer host = player.getServer().getPlayerList().getPlayer(inv.dancer());
+        Dance hostDance = host == null ? null : current(host);
+        if (hostDance != null && host.level() == player.level() && host.distanceTo(player) <= 16) {
+            DanceFx.partner(player, hostDance, (int) now);
+        }
         if (jumped || crouched) {
             long[] last = BEATS.computeIfAbsent(player.getUUID(), k -> new long[]{-100});
             if (now - last[0] >= 10) {
@@ -393,6 +399,7 @@ public final class Dances {
                 if (dancer != null) {
                     addHeat(dancer, 2);
                     player.serverLevel().sendParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 2.1, player.getZ(), 1, 0, 0, 0, 0);
+                    DanceFx.beat(player, current(dancer));
                 }
             }
         }
@@ -482,7 +489,7 @@ public final class Dances {
                 if (Perks.dancer(dancer, "afterglow")) {
                     SkillStates.start(dancer, AFTERGLOW, 60);
                 }
-                dancer.serverLevel().sendParticles(ParticleTypes.CLOUD, dancer.getX(), dancer.getY() + 0.5, dancer.getZ(), 5, 0.3, 0.2, 0.3, 0.02);
+                DanceFx.dodge(dancer);
                 return;
             }
         }
@@ -515,5 +522,6 @@ public final class Dances {
         WAS_GROUND.remove(id);
         WAS_SNEAK.remove(id);
         FINALE.remove(id);
+        DanceFx.forget(id);
     }
 }

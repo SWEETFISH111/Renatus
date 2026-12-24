@@ -110,6 +110,7 @@ public final class DancerSkills {
             }
             Dances.state(player).heat = 0;
             player.serverLevel().sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 1.5, player.getZ(), 60, 2, 1, 2, 0.1);
+            DanceFx.finale(player, allies);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.2f, 1f);
             return true;
         }
@@ -178,11 +179,13 @@ public final class DancerSkills {
     public static final Skill STEP = Skills.registerSkill(new Skill(Skills.id("dance_step"), 3, 30, false) {
         @Override
         public boolean activate(ServerPlayer player) {
+            Vec3 start = player.position();
             Vec3 move = player.position().subtract(player.xo, player.yo, player.zo).multiply(1, 0, 1);
             Vec3 dir = move.lengthSqr() > 1.0E-4 ? move.normalize() : new Vec3(-player.getLookAngle().x, 0, -player.getLookAngle().z).normalize();
             player.setDeltaMovement(dir.x * 1.3, 0.2, dir.z * 1.3);
             player.hurtMarked = true;
             SkillStates.start(player, Dances.STEP, 8);
+            Scheduler.later(4, () -> DanceFx.step(player, start));
             player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 6, 0.2, 0.05, 0.2, 0.02);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.6f, 1.6f);
             return true;
@@ -199,6 +202,7 @@ public final class DancerSkills {
                 n++;
             }
             Dances.addHeat(player, 3 * n);
+            DanceFx.spinSlash(player, 3.5);
             player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1, player.getZ(), 6, 1.5, 0.2, 1.5, 0);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.3f);
             player.swing(InteractionHand.MAIN_HAND, true);
@@ -218,10 +222,11 @@ public final class DancerSkills {
             Vec3 back = target.getViewVector(1f).multiply(1, 0, 1);
             back = back.lengthSqr() < 1.0E-4 ? player.getLookAngle().multiply(1, 0, 1) : back;
             Vec3 at = target.position().subtract(back.normalize().scale(1.2 + target.getBbWidth() / 2));
+            Vec3 from = player.position();
             player.teleportTo(at.x, target.getY(), at.z);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             hit(player, target, attack(player) * 1.3f);
-            player.serverLevel().sendParticles(ParticleTypes.SMOKE, at.x, at.y + 1, at.z, 12, 0.3, 0.5, 0.3, 0.02);
+            DanceFx.shadowStep(player, from);
             player.swing(InteractionHand.MAIN_HAND, true);
             return true;
         }
@@ -245,6 +250,7 @@ public final class DancerSkills {
                 if (!player.isAlive() || level.getGameTime() > until) {
                     return false;
                 }
+                DanceFx.thousand(player, (int) level.getGameTime());
                 if (level.getGameTime() % 5 == 0) {
                     List<LivingEntity> list = Targets.enemiesNear(player, 4);
                     for (int i = 0; i < Math.min(3, list.size()); i++) {
@@ -285,6 +291,7 @@ public final class DancerSkills {
                 a.heal(4 * (amp + 1));
             }
             player.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.5, player.getZ(), 30, 1, 1, 1, 0.2);
+            DanceFx.applause(player);
             Dances.say(player, "喝采！（観客" + aud + "人）");
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.5f);
             return true;
@@ -301,6 +308,7 @@ public final class DancerSkills {
                 if (a instanceof Player p && p != player) {
                     Dances.INVITED.put(p.getUUID(), new Dances.Invite(player.getUUID(), until));
                     if (p instanceof ServerPlayer sp) {
+                        DanceFx.beat(sp, Dances.current(player));
                         Dances.say(sp, player.getName().getString() + "が舞いに誘っている。ジャンプかしゃがみで拍子を合わせよう");
                     }
                     n++;
@@ -329,6 +337,7 @@ public final class DancerSkills {
                 if (level.getGameTime() > until || !player.isAlive()) {
                     return false;
                 }
+                DanceFx.stage(level, c, level.getGameTime());
                 if (level.getGameTime() % 10 == 0) {
                     for (int i = 0; i < 24; i++) {
                         double a = i * Math.PI / 12;

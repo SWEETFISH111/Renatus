@@ -167,7 +167,7 @@ public final class SpiritSkills {
         s.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
         s.setupSummon(player, kind, ticks, dmg, hp, size, great);
         player.serverLevel().addFreshEntity(s);
-        burst(player.serverLevel(), kind, at, 15, 0.3);
+        SpiritFx.flourish(player.serverLevel(), kind, at, 0.4 * size, 14);
         return s;
     }
 
@@ -248,6 +248,7 @@ public final class SpiritSkills {
             for (int i = 0; i < n; i++) {
                 summon(player, r.main(), 300, 2.5f * density(player, r.strength()), 6, 0.8f, false);
             }
+            SpiritFx.summonPillar(player.serverLevel(), r.main(), player.position(), 3, 3);
             say(player, r.main().label + "の小精霊が" + n + "体集まってきた");
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ALLAY_AMBIENT_WITH_ITEM, SoundSource.PLAYERS, 1.2f, 0.9f);
             return true;
@@ -265,7 +266,8 @@ public final class SpiritSkills {
             Spirit s = summon(player, r.main(), 800, 10 * density(player, r.strength()), 40, 2.5f, true);
             s.setCustomName(Component.literal(r.main().label + "の大精霊"));
             s.setCustomNameVisible(true);
-            burst(player.serverLevel(), r.main(), s.position(), 80, 1.5);
+            SpiritFx.summonPillar(player.serverLevel(), r.main(), s.position().add(0, -1.5, 0), 3, 9);
+            SpiritFx.flourish(player.serverLevel(), r.main(), s.position(), 1.5, 60);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, 0.6f);
             return true;
         }
@@ -304,7 +306,9 @@ public final class SpiritSkills {
         }
         target.invulnerableTime = 0;
         target.hurt(kind.element.damage(player, null), dmg);
-        burst(level, kind, at.add(0, target.getBbHeight() / 2, 0), 20, 0.4);
+        SpiritFx.stream(level, kind, player.getEyePosition().add(0, -0.3, 0), at.add(0, target.getBbHeight() / 2, 0));
+        SpiritFx.flourish(level, kind, at.add(0, target.getBbHeight() / 2, 0), Math.max(0.5, target.getBbWidth()), 24);
+        SpiritFx.ring(level, kind, at, Math.max(0.8, target.getBbWidth()), 0);
     }
 
     /** 呼応：その場の力で術を放つ（見ている相手・16ブロック、4×(0.5＋濃さ)） */
@@ -352,8 +356,16 @@ public final class SpiritSkills {
                     ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, ticks, 0));
                 }
             }
-            burst(player.serverLevel(), kind, ally.position().add(0, 1, 0), 10, 0.4);
+            SpiritFx.flourish(player.serverLevel(), kind, ally.position().add(0, 1, 0), 0.5, 10);
+            SpiritFx.stream(player.serverLevel(), kind, player.position().add(0, 1, 0), ally.position().add(0, 1, 0));
         }
+        // 恵みの届く範囲（8ブロック）を地面に
+        ServerLevel level = player.serverLevel();
+        Vec3 c = player.position();
+        SpiritFx.ring(level, kind, c, 8, 0);
+        SpiritFx.flourish(level, kind, c.add(0, 0.5, 0), 2.5, 30);
+        Scheduler.later(6, () -> SpiritFx.ring(level, kind, c, 8, 0.3));
+        Scheduler.later(12, () -> SpiritFx.ring(level, kind, c, 8, 0.6));
     }
 
     /** 恵み：その場の力で仲間（8ブロック）を癒し、守る */
@@ -385,7 +397,24 @@ public final class SpiritSkills {
                 return false;
             }
             Fields.call(player, choice, 1200);
-            burst(player.serverLevel(), choice, player.position().add(0, 1, 0), 60, 2.5);
+            ServerLevel level = player.serverLevel();
+            FieldKind kind = choice;
+            SpiritFx.summonPillar(level, kind, player.position(), 4, 5);
+            long until = level.getGameTime() + 1200;
+            Scheduler.every(() -> {
+                if (!player.isAlive() || player.isRemoved() || player.serverLevel() != level || level.getGameTime() > until
+                        || Fields.called(player) != kind) {
+                    return false;
+                }
+                long t = level.getGameTime();
+                if (t % 10 == 0) {
+                    // 呼んだ場は自分の周り（4ブロック）。ふちを地面に見せ、中に場の粒を漂わせる
+                    SpiritFx.ring(level, kind, player.position(), 4, t * 0.02);
+                    level.sendParticles(kind.particle(), player.getX(), player.getY() + 0.8, player.getZ(), 4, 2.5, 0.8, 2.5, 0.01);
+                    level.sendParticles(SpiritFx.accent(kind), player.getX(), player.getY() + 1.5, player.getZ(), 2, 2.5, 0.8, 2.5, 0);
+                }
+                return true;
+            });
             say(player, "周りが" + choice.label + "の場になった（60秒）");
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.4f);
             return true;
@@ -404,6 +433,18 @@ public final class SpiritSkills {
             double power = communion(player, r.strength());
             Vec3 center = player.position();
             ServerLevel level = player.serverLevel();
+            // 続くあいだ、範囲（半径8）のふちをずっと見せる
+            long until = level.getGameTime() + 80;
+            Scheduler.every(() -> {
+                long t = level.getGameTime();
+                if (t > until) {
+                    return false;
+                }
+                if (t % 5 == 0) {
+                    SpiritFx.ring(level, kind, center, 8, t * 0.05);
+                }
+                return true;
+            });
             for (int i = 0; i < 4; i++) {
                 int pulse = i;
                 Scheduler.later(i * 20, () -> {
@@ -419,16 +460,7 @@ public final class SpiritSkills {
     }.magical().rarity(Skill.Rarity.EXTRA));
 
     static void cataclysmPulse(ServerPlayer player, ServerLevel level, FieldKind kind, Vec3 center, double power, int pulse) {
-        for (int ring = 1; ring <= 8; ring += 2) {
-            for (int a = 0; a < 24; a++) {
-                double ang = a * Math.PI / 12 + pulse * 0.3;
-                double y = kind == FieldKind.WIND ? (ring + pulse) * 0.6 : 0.2;
-                level.sendParticles(kind.particle(), center.x + Math.cos(ang) * ring, center.y + y, center.z + Math.sin(ang) * ring, 1, 0.1, 0.3, 0.1, 0.02);
-            }
-        }
-        if (kind == FieldKind.FIRE) {
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, center.x, center.y + 1, center.z, 20, 3, 1, 3, 0.1);
-        }
+        SpiritFx.cataclysm(level, kind, center, 8, pulse);
         for (LivingEntity e : Targets.enemiesAround(player, center, 8)) {
             if (e instanceof Spirit) {
                 continue;
@@ -608,7 +640,7 @@ public final class SpiritSkills {
             }
             int ticks = Perks.spirit(player, "attuned_body") ? 1200 : 600;
             POSSESSED.put(player.getUUID(), new Possession(kind, player.serverLevel().getGameTime() + ticks));
-            burst(player.serverLevel(), kind, player.position().add(0, 1, 0), 40, 0.6);
+            SpiritFx.summonPillar(player.serverLevel(), kind, player.position(), 1.2, 3);
             say(player, kind.label + "の精霊を宿した（" + ticks / 20 + "秒）");
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ALLAY_ITEM_TAKEN, SoundSource.PLAYERS, 1f, 0.8f);
             return true;

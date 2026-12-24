@@ -184,6 +184,12 @@ public final class Fields {
     }
 
     /** 場を呼ぶ */
+    /** 場を呼ぶで呼んでいる場（なければ null） */
+    public static FieldKind called(ServerPlayer player) {
+        Override o = CALLED.get(player.getUUID());
+        return o == null || player.serverLevel().getGameTime() > o.until() ? null : o.kind();
+    }
+
     public static void call(ServerPlayer player, FieldKind kind, int ticks) {
         CALLED.put(player.getUUID(), new Override(kind, player.serverLevel().getGameTime() + ticks));
     }

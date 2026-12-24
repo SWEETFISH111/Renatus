@@ -72,7 +72,15 @@ public final class SpiritEvents {
         WAS_POSSESSED.add(player.getUUID());
         trait(player, kind, 50);
         if (player.serverLevel() instanceof ServerLevel level) {
-            level.sendParticles(kind.particle(), player.getX(), player.getY() + 1, player.getZ(), 3, 0.3, 0.5, 0.3, 0.01);
+            level.sendParticles(kind.particle(), player.getX(), player.getY() + 1, player.getZ(), 2, 0.3, 0.5, 0.3, 0.01);
+            // 宿した精霊が体のまわりを巡る（2つの光が逆向きに回る）
+            double a = player.tickCount * 0.25;
+            var d = SpiritFx.dust(kind, 1.0f);
+            level.sendParticles(d, player.getX() + Math.cos(a) * 0.7, player.getY() + 0.3 + (player.tickCount % 40) / 40.0 * 1.6, player.getZ() + Math.sin(a) * 0.7, 1, 0, 0, 0, 0);
+            level.sendParticles(d, player.getX() - Math.cos(-a) * 0.7, player.getY() + 1.9 - (player.tickCount % 40) / 40.0 * 1.6, player.getZ() - Math.sin(-a) * 0.7, 1, 0, 0, 0, 0);
+            if (player.tickCount % 8 == 0) {
+                level.sendParticles(SpiritFx.accent(kind), player.getX(), player.getY() + 1, player.getZ(), 1, 0.3, 0.5, 0.3, 0);
+            }
         }
     }
 

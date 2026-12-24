@@ -321,6 +321,12 @@ public class Spirit extends PathfinderMob implements OwnableEntity {
         }
         if (now % 10 == 0 && level() instanceof ServerLevel server) {
             server.sendParticles(kind().particle(), getX(), getY() + 0.3 * size(), getZ(), 1, 0.15, 0.15, 0.15, 0.0);
+            server.sendParticles(SpiritFx.dust(kind(), 0.9f), getX(), getY() + 0.3 * size(), getZ(), 2, 0.25 * size(), 0.25 * size(), 0.25 * size(), 0.0);
+            if (great && now % 20 == 0) {
+                // 大精霊のまわり（3ブロック）は、その場の主の領分
+                SpiritFx.ring(server, kind(), position().add(0, -1.5, 0), 3, now * 0.05);
+                server.sendParticles(SpiritFx.accent(kind()), getX(), getY() + 1, getZ(), 3, 1.2, 1, 1.2, 0);
+            }
         }
     }
 
@@ -368,6 +374,10 @@ public class Spirit extends PathfinderMob implements OwnableEntity {
         }
         float amount = damage;
         if (great) {
+            if (level() instanceof ServerLevel server) {
+                SpiritFx.ring(server, kind(), target.position(), 3, tickCount * 0.1);
+                SpiritFx.flourish(server, kind(), target.position().add(0, 0.5, 0), 1.2, 16);
+            }
             for (LivingEntity e : Targets.enemiesAround(o, target.position(), 3)) {
                 if (!(e instanceof Spirit)) {
                     strike(o, e, amount);
