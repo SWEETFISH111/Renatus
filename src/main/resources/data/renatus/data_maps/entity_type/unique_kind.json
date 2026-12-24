@@ -1,0 +1,21 @@
+{
+  "values": {
+    "minecraft:zombie": { "jobs": ["renatus:swordsman", "renatus:knight"], "path": "both", "weight": 14 },
+    "minecraft:husk": { "jobs": ["renatus:swordsman", "renatus:dancer"], "path": "both", "weight": 5 },
+    "minecraft:drowned": { "jobs": ["renatus:swordsman", "renatus:hunter"], "path": "both", "weight": 4 },
+    "minecraft:skeleton": { "jobs": ["renatus:hunter"], "path": "both", "weight": 12 },
+    "minecraft:stray": { "jobs": ["renatus:hunter", "renatus:mage"], "path": "both", "weight": 4 },
+    "minecraft:spider": { "jobs": ["renatus:hunter"], "path": "aberrant", "weight": 10 },
+    "minecraft:cave_spider": { "jobs": ["renatus:curser"], "path": "aberrant", "weight": 3 },
+    "minecraft:creeper": { "jobs": ["renatus:spiritist"], "path": "aberrant", "weight": 8 },
+    "minecraft:witch": { "jobs": ["renatus:mage", "renatus:curser"], "path": "mimic", "weight": 6 },
+    "minecraft:enderman": { "jobs": ["renatus:dancer", "renatus:mage"], "path": "aberrant", "weight": 4 },
+    "minecraft:vindicator": { "jobs": ["renatus:knight", "renatus:swordsman"], "path": "mimic", "weight": 3 },
+    "minecraft:pillager": { "jobs": ["renatus:hunter", "renatus:knight"], "path": "mimic", "weight": 3 },
+    "minecraft:evoker": { "jobs": ["renatus:mage", "renatus:curser", "renatus:cleric"], "path": "mimic", "weight": 2 },
+    "minecraft:wither_skeleton": { "jobs": ["renatus:swordsman", "renatus:knight"], "path": "both", "weight": 8, "nether": true },
+    "minecraft:blaze": { "jobs": ["renatus:mage"], "path": "aberrant", "weight": 6, "nether": true },
+    "minecraft:piglin_brute": { "jobs": ["renatus:knight", "renatus:swordsman"], "path": "mimic", "weight": 4, "nether": true },
+    "minecraft:zombified_piglin": { "jobs": ["renatus:swordsman", "renatus:cleric"], "path": "both", "weight": 6, "nether": true }
+  }
+}

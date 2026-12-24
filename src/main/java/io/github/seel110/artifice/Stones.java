@@ -50,7 +50,8 @@ public final class Stones {
 
     /** 倒した相手の強さに合った魔石の強さ */
     public static int tierFor(LivingEntity creature) {
-        if (MobVariants.of(creature).isPresent() || creature.getType().is(Tags.EntityTypes.BOSSES)) {
+        if (MobVariants.of(creature).isPresent() || creature.getType().is(Tags.EntityTypes.BOSSES)
+                || io.github.seel110.unique.Uniques.isUnique(creature)) {
             return 5;
         }
         float hp = creature.getMaxHealth();

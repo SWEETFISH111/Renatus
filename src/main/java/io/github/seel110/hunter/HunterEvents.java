@@ -389,7 +389,8 @@ public final class HunterEvents {
         if (dead instanceof Player || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        boolean big = MobVariants.of(dead).isPresent() || dead.getType().is(Tags.EntityTypes.BOSSES);
+        boolean big = MobVariants.of(dead).isPresent() || dead.getType().is(Tags.EntityTypes.BOSSES)
+                || io.github.seel110.unique.Uniques.isUnique(dead);
         float partChance = Perks.hunter(player, "part_eye") ? 0.15f : 0.01f;
         if (!big && dead.getMaxHealth() < 4) {
             partChance = 0; // 小さすぎる生き物（コウモリ・魚など）からは採れない
