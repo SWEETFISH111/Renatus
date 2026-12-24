@@ -221,9 +221,9 @@ public final class Titles {
         return true;
     }
 
-    /** 掲げている称号の文字（名前の前に付く） */
+    /** 掲げている称号の id（なければ空文字）。文字にするのは見る側の言語で */
     public static String label(LivingEntity entity) {
-        return shown(entity).map(id -> Component.translatable("title.renatus." + id).getString()).orElse("");
+        return shown(entity).orElse("");
     }
 
     private static void broadcast(ServerPlayer player) {
@@ -250,11 +250,12 @@ public final class Titles {
     /** クライアントが知っている、ほかの人の掲げた称号 */
     public static final Map<UUID, String> CLIENT = new HashMap<>();
 
-    private static Component decorate(Component name, String label) {
-        if (label == null || label.isEmpty()) {
+    private static Component decorate(Component name, String id) {
+        if (id == null || id.isEmpty()) {
             return name;
         }
-        return Component.literal("「" + label + "」").withStyle(ChatFormatting.GOLD).append(" ").append(name);
+        return Component.literal("「").append(Component.translatable("title.renatus." + id)).append("」")
+                .withStyle(ChatFormatting.GOLD).append(" ").append(name);
     }
 
     @SubscribeEvent

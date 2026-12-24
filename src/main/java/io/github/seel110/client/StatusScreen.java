@@ -65,6 +65,10 @@ public class StatusScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("表示と動きの設定"),
                         b -> minecraft.setScreen(new DisplaySettingsScreen(this)))
                 .bounds(width - 116, 6, 110, 18).build());
+        // 異能・冠・称号の画面
+        addRenderableWidget(Button.builder(Component.literal("異能・冠・称号"),
+                        b -> minecraft.setScreen(new GiftScreen(this)))
+                .bounds(width - 116, 26, 110, 18).build());
         // 魂だけで漂っているとき：輪廻に身を任せるボタン（2回押すと決定）
         if (minecraft.player.isSpectator()) {
             Button rebirth = Button.builder(Component.literal("輪廻に身を任せる"), b -> {
@@ -185,8 +189,14 @@ public class StatusScreen extends Screen {
         if (profile().skills().isEmpty()) {
             graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
         }
+        int gifts = 0;
         for (ResourceLocation skillId : profile().skills()) {
             Optional<Skill> skill = Skills.get(skillId);
+            // 異能・冠は「異能・冠・称号」の画面にまとめる
+            if (skill.isPresent() && skill.get().rarity() != Skill.Rarity.TECHNIQUE) {
+                gifts++;
+                continue;
+            }
             Component name = Component.translatable("skill." + skillId.getNamespace() + "." + skillId.getPath());
             if (skill.isPresent()) {
                 graphics.drawString(font, Component.literal("[" + skill.get().rarity().label + "] ")
@@ -194,6 +204,10 @@ public class StatusScreen extends Screen {
             } else {
                 graphics.drawString(font, name, x, y, 0xA0A0A0);
             }
+            y += 11;
+        }
+        if (gifts > 0) {
+            graphics.drawString(font, Component.literal("異能・冠 " + gifts + " つ（右上のボタンから）"), x, y, 0x7FD3FF);
             y += 11;
         }
 

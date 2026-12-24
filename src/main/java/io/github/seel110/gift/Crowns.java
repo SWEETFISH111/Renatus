@@ -96,10 +96,10 @@ public final class Crowns {
     public static final class Ledger extends SavedData {
         private static final String NAME = "renatus_crowns";
 
-        record Entry(UUID holder, String name, long since, long lastSeen, boolean high) {
+        public record Entry(UUID holder, String name, long since, long lastSeen, boolean high) {
         }
 
-        final Map<String, Entry> holders = new HashMap<>();
+        public final Map<String, Entry> holders = new HashMap<>();
         /** 世界で一人だけの称号：称号 → 持ち主 */
         final Map<String, UUID> firsts = new HashMap<>();
         /** 冠が離れた持ち主（ログインしたときに技能を外す）：UUID → 冠 */

@@ -1,0 +1,222 @@
+package io.github.seel110.client;
+
+import io.github.seel110.gift.Crowns;
+import io.github.seel110.gift.Gifts;
+import io.github.seel110.gift.Titles;
+import io.github.seel110.profile.PlayerProfile;
+import io.github.seel110.profile.RenatusAttachments;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.Skills;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * 異能・冠・称号の画面（ステータス画面から開く）。
+ * 左：冠と異能（ホイールで送る。カーソルを合わせると説明）。右：称号（押すと掲げる。もう一度押すと下ろす）。
+ */
+public class GiftScreen extends Screen {
+
+    private static final int ROW = 11;
+    private static final int TOP = 36;
+
+    private final Screen parent;
+    private int scrollLeft;
+    private int scrollRight;
+    private boolean releaseArmed;
+    private PlayerProfile last;
+
+    private record Line(Component text, int color, List<Component> tooltip, String titleId) {
+    }
+
+    public GiftScreen(Screen parent) {
+        super(Component.literal("異能・冠・称号"));
+        this.parent = parent;
+    }
+
+    private PlayerProfile profile() {
+        return minecraft.player.getData(RenatusAttachments.PROFILE);
+    }
+
+    @Override
+    protected void init() {
+        last = profile();
+        addRenderableWidget(Button.builder(Component.literal("戻る"), b -> minecraft.setScreen(parent))
+                .bounds(6, 6, 50, 18).build());
+        Optional<String> crown = Crowns.crownOf(minecraft.player);
+        if (crown.isPresent()) {
+            addRenderableWidget(Button.builder(Component.literal(releaseArmed ? "本当に手放す？" : "冠を手放す"), b -> {
+                if (releaseArmed) {
+                    minecraft.player.connection.sendCommand("renatus_crown release");
+                    releaseArmed = false;
+                } else {
+                    releaseArmed = true;
+                }
+                rebuildWidgets();
+            }).bounds(width - 96, 6, 90, 18).build());
+        }
+    }
+
+    private List<Line> leftLines() {
+        List<Line> out = new ArrayList<>();
+        out.add(new Line(Component.literal("冠"), 0xFFD080, List.of(), null));
+        Optional<String> crown = Crowns.crownOf(minecraft.player);
+        if (crown.isEmpty()) {
+            out.add(new Line(Component.literal("（なし）"), 0xA0A0A0, List.of(), null));
+        } else {
+            String key = crown.get();
+            boolean high = Crowns.isHigh(minecraft.player, key);
+            Component name = high ? Component.translatable("crown.renatus.high." + key) : Component.translatable("skill.renatus." + key);
+            int color = high ? Skill.Rarity.HIGH_CROWN.color : Skill.Rarity.CROWN.color;
+            double use = profile().soul().counter("crown_use." + key);
+            List<Component> tip = new ArrayList<>();
+            tip.add(name.copy().withColor(color));
+            tip.add(Component.translatable("skill.renatus." + key + ".desc"));
+            if (!high) {
+                tip.add(Component.literal(String.format("王冠へ：冠の力を使った量 %.0f / %.0f（ほかに、持ち続けた日数）",
+                        use, Crowns.HIGH_USE.getOrDefault(key, 0.0))).withStyle(s -> s.withColor(0xA0A0A0)));
+            }
+            out.add(new Line(name, color, tip, null));
+        }
+        out.add(new Line(Component.empty(), 0, List.of(), null));
+        out.add(new Line(Component.literal("異能"), 0xFFD080, List.of(), null));
+        int count = 0;
+        for (ResourceLocation id : profile().skills()) {
+            Optional<Skill> skill = Skills.get(id);
+            if (skill.isEmpty() || skill.get().rarity() != Skill.Rarity.GIFT) {
+                continue;
+            }
+            Component name = Component.translatable("skill." + id.getNamespace() + "." + id.getPath());
+            List<Component> tip = List.of(name.copy().withColor(Skill.Rarity.GIFT.color),
+                    Component.translatable("skill." + id.getNamespace() + "." + id.getPath() + ".desc"));
+            out.add(new Line(name, Skill.Rarity.GIFT.color, tip, null));
+            count++;
+        }
+        if (count == 0) {
+            out.add(new Line(Component.literal("（まだ目覚めていない）"), 0xA0A0A0, List.of(), null));
+        }
+        out.add(new Line(Component.literal("目覚めた異能 " + count + " / " + Gifts.IDS.length), 0x808080, List.of(), null));
+        return out;
+    }
+
+    private List<Line> rightLines() {
+        List<Line> out = new ArrayList<>();
+        out.add(new Line(Component.literal("称号（押すと掲げる）"), 0xFFD080, List.of(), null));
+        Optional<String> shown = Titles.shown(minecraft.player);
+        int count = 0;
+        for (Titles.Def def : Titles.ALL) {
+            if (!Titles.has(minecraft.player, def.id())) {
+                continue;
+            }
+            boolean on = shown.map(def.id()::equals).orElse(false);
+            Component name = Component.literal(on ? "▶「" : "「").append(Component.translatable("title.renatus." + def.id())).append("」")
+                    .append(def.first() ? "★" : "");
+            List<Component> tip = List.of(Component.translatable("title.renatus." + def.id()).withStyle(s -> s.withColor(0xFFD080)),
+                    Component.translatable("title.renatus." + def.id() + ".desc"));
+            out.add(new Line(name, on ? 0xFFE060 : (def.first() ? 0xE0A0FF : 0xFFFFFF), tip, def.id()));
+            count++;
+        }
+        if (count == 0) {
+            out.add(new Line(Component.literal("（まだない）"), 0xA0A0A0, List.of(), null));
+        }
+        out.add(new Line(Component.literal("持っている称号 " + count + " / " + Titles.ALL.size()), 0x808080, List.of(), null));
+        return out;
+    }
+
+    private int visibleRows() {
+        return Math.max(1, (height - TOP - 20) / ROW);
+    }
+
+    private int leftX() {
+        return width / 2 - 180;
+    }
+
+    private int rightX() {
+        return width / 2 + 10;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (profile() != last) {
+            last = profile();
+            rebuildWidgets();
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+        List<Component> tooltip = null;
+        int rows = visibleRows();
+        tooltip = drawColumn(graphics, leftLines(), leftX(), scrollLeft, rows, mouseX, mouseY, tooltip);
+        tooltip = drawColumn(graphics, rightLines(), rightX(), scrollRight, rows, mouseX, mouseY, tooltip);
+        graphics.drawString(font, Component.literal("ホイールで送る。称号を押すと名前の前に掲げる（効果も掲げた称号だけ）"),
+                leftX(), height - 14, 0x808080);
+        if (tooltip != null) {
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            for (Component c : tooltip) {
+                lines.addAll(font.split(c, 220));
+            }
+            graphics.renderTooltip(font, lines, mouseX, mouseY);
+        }
+    }
+
+    private List<Component> drawColumn(GuiGraphics graphics, List<Line> lines, int x, int scroll, int rows,
+                                       int mouseX, int mouseY, List<Component> tooltip) {
+        int y = TOP;
+        for (int i = scroll; i < lines.size() && i < scroll + rows; i++) {
+            Line line = lines.get(i);
+            graphics.drawString(font, line.text(), x, y, line.color());
+            if (!line.tooltip().isEmpty() && mouseX >= x && mouseX < x + 170 && mouseY >= y && mouseY < y + ROW) {
+                tooltip = line.tooltip();
+            }
+            y += ROW;
+        }
+        if (scroll > 0) {
+            graphics.drawString(font, "▲", x + 160, TOP - 10, 0xA0A0A0);
+        }
+        if (scroll + rows < lines.size()) {
+            graphics.drawString(font, "▼", x + 160, TOP + rows * ROW, 0xA0A0A0);
+        }
+        return tooltip;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        int rows = visibleRows();
+        if (mouseX < width / 2.0) {
+            scrollLeft = clamp(scrollLeft - (int) Math.signum(dy) * 3, leftLines().size() - rows);
+        } else {
+            scrollRight = clamp(scrollRight - (int) Math.signum(dy) * 3, rightLines().size() - rows);
+        }
+        return true;
+    }
+
+    private static int clamp(int v, int max) {
+        return Math.max(0, Math.min(v, Math.max(0, max)));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (mouseX >= rightX() && mouseX < rightX() + 170 && mouseY >= TOP) {
+            int index = scrollRight + (int) ((mouseY - TOP) / ROW);
+            List<Line> lines = rightLines();
+            if (index >= 0 && index < lines.size() && lines.get(index).titleId() != null) {
+                String id = lines.get(index).titleId();
+                boolean on = Titles.shown(minecraft.player).map(id::equals).orElse(false);
+                minecraft.player.connection.sendCommand("renatus_title show " + (on ? "none" : id));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
