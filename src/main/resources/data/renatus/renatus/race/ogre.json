@@ -4,7 +4,8 @@
     "minecraft:generic.attack_damage": 1.5,
     "minecraft:generic.movement_speed": -0.005,
     "minecraft:generic.scale": 0.15,
-    "minecraft:generic.knockback_resistance": 0.1
+    "minecraft:generic.knockback_resistance": 0.1,
+    "minecraft:player.entity_interaction_range": 0.5
   },
   "resistances": {
     "physical": 1,
@@ -12,22 +13,48 @@
     "spirit": -1
   },
   "traits": [
-    "renatus:dark_vision"
+    "renatus:dark_vision",
+    "renatus:rage"
   ],
   "growth": {
     "minecraft:generic.max_health": 0.7,
-    "minecraft:generic.attack_damage": 0.15,
-    "renatus:max_mana": 1
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
   },
   "evolutions": [
     {
-      "target": "renatus:oni",
+      "target": "renatus:giant",
+      "requirements": []
+    },
+    {
+      "target": "renatus:ogre_warrior",
       "requirements": [
         {
-          "type": "level",
-          "min": 15
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
         }
       ]
+    },
+    {
+      "target": "renatus:kuruichi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 60
+        }
+      ]
+    },
+    {
+      "target": "renatus:oni",
+      "requirements": []
     }
-  ]
+  ],
+  "selectable": true,
+  "tendency": "balanced",
+  "depth": 1,
+  "params": {
+    "rage": 6
+  }
 }

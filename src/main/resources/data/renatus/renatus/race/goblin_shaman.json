@@ -1,0 +1,53 @@
+{
+  "attributes": {
+    "renatus:max_mana": 20,
+    "renatus:magic_power": 0.1
+  },
+  "resistances": {
+    "poison": 1,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:goblin_priest",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 2,
+  "path": "shaman",
+  "params": {
+    "pack.attack": 0.4,
+    "pack.armor": 0.4,
+    "alone.attack": -1,
+    "fast_growth": 1.4,
+    "pack_max": 5,
+    "pack.magic": 0.12,
+    "alone.magic": -0.3
+  }
+}

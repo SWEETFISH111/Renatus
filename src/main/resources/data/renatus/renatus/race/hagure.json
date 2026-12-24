@@ -1,0 +1,48 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -2,
+    "minecraft:generic.scale": -0.18
+  },
+  "resistances": {
+    "poison": 1,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.11,
+    "renatus:max_mana": 1.4
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:nagare",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.minutes",
+          "min": 120
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 2,
+  "path": "hagure",
+  "params": {
+    "fast_growth": 1.4,
+    "alone.attack": 1.5,
+    "alone.armor": 1,
+    "not_alone.attack": -0.5
+  }
+}

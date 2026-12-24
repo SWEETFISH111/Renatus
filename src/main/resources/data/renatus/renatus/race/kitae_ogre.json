@@ -1,0 +1,55 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 12,
+    "minecraft:generic.attack_damage": 2.5,
+    "minecraft:generic.scale": 0.15,
+    "minecraft:generic.knockback_resistance": 0.2,
+    "minecraft:generic.attack_speed": 0.35,
+    "minecraft:player.entity_interaction_range": 0.5
+  },
+  "resistances": {
+    "physical": 2,
+    "pain": 2,
+    "spirit": -1
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rage",
+    "renatus:rage_store",
+    "renatus:rage_guard"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:ogre_hero",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 3,
+  "path": "warrior",
+  "params": {
+    "rage": 6,
+    "rage_store": 70
+  },
+  "skills": [
+    "renatus:race_rage_release"
+  ]
+}

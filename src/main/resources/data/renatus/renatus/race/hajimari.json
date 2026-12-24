@@ -1,0 +1,48 @@
+{
+  "attributes": {
+    "renatus:max_mana": 180,
+    "renatus:mana_regen": 1.4,
+    "renatus:magic_power": 0.5,
+    "minecraft:generic.scale": -0.15
+  },
+  "resistances": {
+    "physical": 6,
+    "holy": 1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:mana_body",
+    "renatus:soul_absorb",
+    "renatus:core_reform",
+    "renatus:rainbow"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.05,
+    "renatus:max_mana": 4.5,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.04
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "sumi",
+  "path_end": true,
+  "params": {
+    "fall_mult": 0.1,
+    "dissolve_power": 1.0,
+    "residue": 0.2
+  },
+  "skills": [
+    "renatus:race_life_memory",
+    "renatus:race_share_life"
+  ]
+}

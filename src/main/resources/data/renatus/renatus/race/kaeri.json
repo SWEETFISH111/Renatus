@@ -1,0 +1,52 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 12,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.scale": -0.08
+  },
+  "resistances": {
+    "poison": 2,
+    "holy": -1,
+    "pain": 1
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision",
+    "renatus:veteran"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:goblin_hero",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "kaeru",
+  "params": {
+    "fast_growth": 1.4,
+    "alone.attack": 1.5,
+    "alone.armor": 1,
+    "pack.attack": 0.4,
+    "pack.armor": 0.4,
+    "seen_cap": 0.2
+  }
+}

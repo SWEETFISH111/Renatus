@@ -1,0 +1,45 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.attack_damage": 1
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:wound_power"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:strong_human",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 120
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "tojin",
+  "params": {
+    "adapt_cap": 2,
+    "wound_power": 0.35,
+    "wound_max": 10,
+    "wound_keep": 160,
+    "prof_mult": 1.1
+  }
+}

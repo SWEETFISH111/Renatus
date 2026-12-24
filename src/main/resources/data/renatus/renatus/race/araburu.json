@@ -1,0 +1,49 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 9,
+    "minecraft:generic.attack_damage": 3.5,
+    "minecraft:generic.scale": 0.18,
+    "minecraft:player.entity_interaction_range": 0.5
+  },
+  "resistances": {
+    "physical": 1,
+    "pain": 3,
+    "spirit": -1
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rage",
+    "renatus:berserk",
+    "renatus:painless"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.22,
+    "renatus:max_mana": 0.3
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kyousenki",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "kuruichi",
+  "params": {
+    "rage": 12
+  }
+}

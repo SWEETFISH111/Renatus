@@ -1,0 +1,47 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 1.5,
+    "renatus:max_mana": 35,
+    "renatus:magic_power": 0.1
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:aspiration",
+    "renatus:journey",
+    "renatus:overcome"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kiwami",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "bonjin",
+  "params": {
+    "adapt_cap": 6,
+    "adapt_step": 40,
+    "prof_mult": 1.35,
+    "journey": 1.5
+  }
+}

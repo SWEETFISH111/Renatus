@@ -1,39 +1,40 @@
 {
   "attributes": {
-    "renatus:max_mana": 20,
-    "renatus:magic_power": 0.2,
-    "renatus:mana_regen": 0.2
+    "minecraft:generic.max_health": 2,
+    "renatus:max_mana": 10
   },
-  "resistances": {
-    "spirit": 1
-  },
-  "traits": [],
+  "traits": [
+    "renatus:adaptation"
+  ],
   "growth": {
     "minecraft:generic.max_health": 0.5,
     "minecraft:generic.attack_damage": 0.1,
-    "renatus:max_mana": 3
+    "renatus:max_mana": 2
   },
   "free_points_per_level": 1,
   "allocatable": {
     "minecraft:generic.max_health": 1,
     "minecraft:generic.attack_damage": 0.25,
     "renatus:max_mana": 3,
-    "renatus:magic_power": 0.05
+    "renatus:magic_power": 0.03
   },
-  "selectable": false,
   "evolutions": [
     {
       "target": "renatus:attained",
       "requirements": [
         {
-          "type": "level",
-          "min": 50
-        },
-        {
-          "type": "rank",
-          "min": 2
+          "type": "jobs_learned",
+          "min": 1
         }
       ]
     }
-  ]
+  ],
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 2,
+  "path": "light",
+  "params": {
+    "adapt_cap": 2,
+    "prof_mult": 1.5
+  }
 }

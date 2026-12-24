@@ -1,0 +1,62 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "renatus:max_mana": 65,
+    "renatus:magic_power": 0.35
+  },
+  "resistances": {
+    "poison": 3,
+    "spirit": 2,
+    "debility": 2,
+    "holy": -2,
+    "physical": 0,
+    "demonic": 2
+  },
+  "traits": [
+    "renatus:undead_body",
+    "renatus:bones",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:phylactery"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.25,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4.5,
+    "renatus:magic_power": 0.014,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:elder_lich",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 450
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "lich",
+  "params": {
+    "sun_burn": 1,
+    "heal_on_kill": 1,
+    "pierce_mult": 0.6,
+    "blunt_mult": 1.4,
+    "day.attack": -1
+  },
+  "skills": [
+    "renatus:race_phylactery"
+  ]
+}

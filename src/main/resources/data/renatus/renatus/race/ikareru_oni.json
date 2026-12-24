@@ -1,0 +1,55 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 12,
+    "minecraft:generic.attack_damage": 3,
+    "minecraft:generic.scale": 0.15,
+    "minecraft:player.entity_interaction_range": 0.5
+  },
+  "resistances": {
+    "physical": 1,
+    "pain": 2,
+    "spirit": 3
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rage",
+    "renatus:spirit_sight",
+    "renatus:onibi_throw",
+    "renatus:reiki_touch",
+    "renatus:onibi_armor"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.17,
+    "renatus:max_mana": 1
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:rasetsu",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "rasetsu",
+  "params": {
+    "rage": 9,
+    "onibi": 6
+  },
+  "skills": [
+    "renatus:race_onibi"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0
+  },
+  "resistances": {
+    "poison": 3,
+    "spirit": 2,
+    "debility": 2,
+    "holy": -2,
+    "physical": 0
+  },
+  "traits": [
+    "renatus:undead_body",
+    "renatus:bones",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:drain_aura"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:inochi_kurai",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 200
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 2,
+  "path": "seiki",
+  "params": {
+    "sun_burn": 1,
+    "heal_on_kill": 2,
+    "pierce_mult": 0.6,
+    "blunt_mult": 1.4,
+    "day.attack": -1,
+    "drain": 0.4,
+    "drain_radius": 3
+  }
+}

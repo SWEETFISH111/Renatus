@@ -1,0 +1,40 @@
+{
+  "attributes": {
+    "renatus:max_mana": 60,
+    "renatus:magic_power": 0.35,
+    "renatus:mana_regen": 0.6
+  },
+  "resistances": {
+    "demonic": 1,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:adaptation"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.05,
+    "renatus:max_mana": 4.5,
+    "renatus:magic_power": 0.014,
+    "renatus:mana_regen": 0.04
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "madoujin",
+  "path_end": true,
+  "params": {
+    "adapt_cap": 2,
+    "cast_mult": 0.75
+  },
+  "skills": [
+    "renatus:race_mana_armor"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "renatus:max_mana": 65,
+    "renatus:magic_power": 0.3
+  },
+  "resistances": {
+    "physical": -1
+  },
+  "traits": [
+    "renatus:familiar",
+    "renatus:familiar_link"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:hyakume",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 3,
+  "path": "familiar",
+  "params": {
+    "night.magic": 0.15,
+    "day.magic": -0.1,
+    "full_moon.magic": 0.25,
+    "new_moon.magic": -0.15,
+    "familiars": 2,
+    "familiar_hp": 20,
+    "familiar_pain": 15
+  },
+  "skills": [
+    "renatus:race_familiar_sight",
+    "renatus:race_familiar_swap"
+  ]
+}

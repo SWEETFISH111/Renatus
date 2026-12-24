@@ -1,0 +1,53 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -2,
+    "renatus:max_mana": 55,
+    "renatus:magic_power": 0.25
+  },
+  "resistances": {
+    "physical": -1
+  },
+  "traits": [
+    "renatus:familiar"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tsukikage",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 250
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 2,
+  "path": "moon",
+  "params": {
+    "night.magic": 0.3,
+    "day.magic": -0.25,
+    "full_moon.magic": 0.35,
+    "new_moon.magic": -0.15,
+    "familiars": 1
+  },
+  "skills": [
+    "renatus:race_familiar_sight"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "attributes": {
+    "renatus:max_mana": 45,
+    "renatus:magic_power": 0.3
+  },
+  "resistances": {
+    "demonic": 2,
+    "holy": -1,
+    "light": -1
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:yamikurai",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 300
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "abyss",
+  "params": {
+    "adapt_cap": 2,
+    "dark.speed": 0.015,
+    "dark.magic": 0.15
+  },
+  "skills": [
+    "renatus:race_shadow_step"
+  ]
+}

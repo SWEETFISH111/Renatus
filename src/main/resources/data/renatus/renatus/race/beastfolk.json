@@ -1,0 +1,21 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "minecraft:generic.movement_speed": 0.005
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.2,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "selectable": true,
+  "tendency": "balanced",
+  "depth": 1
+}

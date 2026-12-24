@@ -1,0 +1,67 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -8,
+    "renatus:max_mana": 45
+  },
+  "resistances": {
+    "spirit": -2,
+    "holy": -3,
+    "soul": -1,
+    "poison": 4,
+    "debility": 3
+  },
+  "traits": [
+    "renatus:ghost",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:undead_body",
+    "renatus:no_armor"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.25,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 3.5,
+    "renatus:magic_power": 0.01,
+    "renatus:mana_regen": 0.03
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tadayou",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.minutes",
+          "min": 90
+        }
+      ]
+    },
+    {
+      "target": "renatus:watari",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.possessed",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 3,
+  "path": "ghost",
+  "params": {
+    "possess_reach": 1,
+    "possess_delay": 200
+  },
+  "skills": [
+    "renatus:race_possess"
+  ]
+}

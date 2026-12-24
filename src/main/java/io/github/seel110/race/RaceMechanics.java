@@ -308,9 +308,12 @@ public final class RaceMechanics {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            tickPlayer(player);
         }
+    }
+
+    public static void tickPlayer(ServerPlayer player) {
         Optional<Race> raceOpt = race(player);
         if (raceOpt.isEmpty()) {
             return;
@@ -454,6 +457,28 @@ public final class RaceMechanics {
             add(mods, "max_mana", sum * 1.0);
         }
         Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded("life.minutes", 1.0 / 60.0)));
+        // 環境の子の行き先：どこで暮らしてきたか
+        if (race.has("adaptation")) {
+            if (RaceConditions.test(player, "underground")) {
+                life(player, "env.earth", 1.0 / 6);
+            }
+            if (player.isInWater()) {
+                life(player, "env.water", 1.0 / 6);
+            }
+            if (RaceConditions.test(player, "high")) {
+                life(player, "env.wind", 1.0 / 6);
+            }
+            if (RaceConditions.test(player, "hot")) {
+                life(player, "env.fire", 1.0 / 6);
+            }
+            if (RaceConditions.test(player, "cold")) {
+                life(player, "env.cold", 1.0 / 6);
+            }
+        }
+        // 嵐人：しゃがんだまま落ちると、風に乗って滑空する
+        if (race.has("glide") && !player.onGround() && player.isCrouching() && player.getDeltaMovement().y < 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, true, false));
+        }
         // 泥を知る者・蓮人：倒れた数が多いほど強い
         if (race.has("mud")) {
             double deaths = Math.min(20, lifeCount(player, "deaths") + lifeCount(player, "downed"));
@@ -511,18 +536,32 @@ public final class RaceMechanics {
             }
         }
         // 鬼：霊気は魂の格で強くなる。見えないものが見える
-        if (race.has("spirit_sight") && now % 100 == 0) {
+        if (race.has("spirit_sight") && player.tickCount % 100 == 0) {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(20),
                     e -> e != player && (e.isInvisible() || has(e, "ghost") || e instanceof io.github.seel110.spirit.Spirit))) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                         new io.github.seel110.network.HunterPayloads.Highlight(e.getId(), ChatFormatting.AQUA.getId(), 110));
             }
         }
+        // 牙の獣：傷ついた相手の居場所がなんとなく分かる
+        if (race.has("blood_sense") && player.tickCount % 100 == 0) {
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(24),
+                    e -> e != player && e.getHealth() < e.getMaxHealth() * 0.5f)) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        new io.github.seel110.network.HunterPayloads.Highlight(e.getId(), ChatFormatting.RED.getId(), 100));
+            }
+        }
+        // 山の巨人：歩くだけで地面が揺れ、近くの敵がよろめく
+        if (race.has("quake") && player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-3) {
+            for (LivingEntity e : io.github.seel110.combat.Targets.enemiesNear(player, 3)) {
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
+            }
+        }
         // 獣人の血
         switch (body.meta("blood")) {
             case "wolf" -> {
                 add(mods, "attack", Math.min(4, RaceConditions.allies(player)) * 0.6);
-                if (now % 100 == 0) {
+                if (player.tickCount % 100 == 0) {
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16),
                             e -> e != player && e.getHealth() < e.getMaxHealth() * 0.5f)) {
                         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
@@ -678,7 +717,7 @@ public final class RaceMechanics {
                 }
             }
             // 澱みの場：まわりの敵が病にかかりやすい
-            if (race.has("miasma") && now % 100 == 0) {
+            if (race.has("miasma") && player.tickCount % 100 == 0) {
                 List<String> held = List.of(Evo.body(player).meta("diseases").split(","));
                 if (!held.isEmpty() && !held.get(0).isEmpty()) {
                     for (LivingEntity e : io.github.seel110.combat.Targets.enemiesNear(player, 5)) {
@@ -690,7 +729,7 @@ public final class RaceMechanics {
             }
         }
         // ゴブリンロード：群れの力を、周りの仲間全員に分ける
-        if (race.has("share_pack") && now % 100 == 0) {
+        if (race.has("share_pack") && player.tickCount % 100 == 0) {
             int allies = RaceConditions.allies(player);
             if (allies > 0) {
                 for (ServerPlayer ally : io.github.seel110.party.Party.onlineMembers(player)) {
@@ -701,7 +740,7 @@ public final class RaceMechanics {
             }
         }
         // ゴブリンヒーロー：英雄の背中（近くの仲間が少し打たれ強い）
-        if (race.has("hero_back") && now % 100 == 0) {
+        if (race.has("hero_back") && player.tickCount % 100 == 0) {
             for (ServerPlayer ally : io.github.seel110.party.Party.onlineMembers(player)) {
                 if (ally != player && ally.distanceToSqr(player) < 144) {
                     ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 120, 0, true, true));
@@ -731,7 +770,7 @@ public final class RaceMechanics {
             add(mods, "max_health", Math.min(20, lifeCount(player, "possessed") * 0.5));
         }
         // 始まりの命：淡い虹色のオーラ
-        if (race.has("rainbow") && now % 10 == 0) {
+        if (race.has("rainbow") && player.tickCount % 10 == 0) {
             float hue = (now % 120) / 120f;
             int rgb = java.awt.Color.HSBtoRGB(hue, 0.4f, 1f);
             Vector3f c = new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
@@ -843,8 +882,14 @@ public final class RaceMechanics {
             }
             // 順応：受けたダメージの種類を数える
             if (race.has("adaptation")) {
+                double speed = race.param("adapt_speed", 1) * (Evo.body(player).meta("aspiration").equals("guard") ? 1.5 : 1);
                 for (ResistanceType type : DamageCalculator.profileOf(player, source).components().keySet()) {
-                    life(player, "adapt." + type.name().toLowerCase(), amount * race.param("adapt_speed", 1));
+                    life(player, "adapt." + type.name().toLowerCase(), amount * speed);
+                }
+                life(player, "adapt.any", amount * speed);
+                String env = envOf(source);
+                if (!env.isEmpty()) {
+                    life(player, "env." + env, amount);
                 }
             }
             // 骨の体：斬撃や矢に強く、打撃に弱い
@@ -936,6 +981,16 @@ public final class RaceMechanics {
             boolean melee = source.getDirectEntity() == attacker;
             long now = attacker.serverLevel().getGameTime();
             EvoBody body = Evo.body(attacker);
+            // 灼人・炎スライム：触れた敵を焼く。凍人・氷スライム：殴った敵の動きを鈍らせる。毒スライム：毒を移す
+            if (melee && race.has("burn_touch")) {
+                target.igniteForSeconds(3);
+            }
+            if (melee && race.has("frost_touch")) {
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            }
+            if (melee && race.has("poison_touch")) {
+                target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+            }
             // 隙を突く（ずる賢いゴブリンから）：背後か、相手が攻撃した直後
             if (race.has("backstab") && melee) {
                 boolean behind = target.getLookAngle().dot(attacker.position().subtract(target.position()).normalize()) < -0.3;
@@ -991,11 +1046,21 @@ public final class RaceMechanics {
                 target.invulnerableTime = 0;
                 target.hurt(rakshasa ? soulSource(attacker) : spiritSource(attacker), rakshasa ? extra * 2 : extra);
             }
-            // 漂う霊・常世の霊：素手の攻撃が心や魂を削る
-            if (race.has("ghost") && melee && attacker.getMainHandItem().isEmpty()) {
-                target.invulnerableTime = 0;
-                target.hurt(race.has("soul_touch") ? soulSource(attacker) : spiritSource(attacker),
-                        race.has("soul_touch") ? 4 + Profiles.get(attacker).soul().rank() : 2);
+            // 亡霊：霊の手では物理の攻撃ができない（騒ぐ霊は物を浮かせて振るえる）
+            // 漂う霊から：触れた相手の心を削る。常世の霊：素手の攻撃がいつも魂のダメージを持つ
+            if (race.has("ghost") && melee && !Possession.possessing(attacker)) {
+                if (!race.has("poltergeist") || attacker.getMainHandItem().isEmpty()) {
+                    amount = 0;
+                }
+                if (attacker.getMainHandItem().isEmpty() && (race.has("spirit_touch") || race.has("soul_touch"))) {
+                    boolean soul = race.has("soul_touch");
+                    LivingEntity t = target;
+                    float power = soul ? 4 + Profiles.get(attacker).soul().rank() : 2 + Profiles.get(attacker).soul().rank() * 0.5f;
+                    io.github.seel110.skill.Scheduler.later(1, () -> {
+                        t.invulnerableTime = 0;
+                        t.hurt(soul ? soulSource(attacker) : spiritSource(attacker), power);
+                    });
+                }
             }
             // 荒ぶるオーガ：殴るほど昂ぶる
             if (race.has("painless") && melee) {
@@ -1075,6 +1140,27 @@ public final class RaceMechanics {
         }
         // 魔晶スライム：核に溜めた魔素を一度だけ取り出す（一日に一度）
         return amount;
+    }
+
+    /** 環境の子の行き先を決める、受けたダメージの種類 */
+    private static String envOf(DamageSource source) {
+        if (source.is(DamageTypeTags.IS_FIRE)) {
+            return "fire";
+        }
+        if (source.is(DamageTypeTags.IS_FREEZING)) {
+            return "cold";
+        }
+        if (source.is(DamageTypeTags.IS_DROWNING)) {
+            return "water";
+        }
+        if (source.is(DamageTypeTags.IS_FALL) || source.is(net.minecraft.world.damagesource.DamageTypes.FLY_INTO_WALL)) {
+            return "wind";
+        }
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_BLOCK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.FALLING_STALACTITE)) {
+            return "earth";
+        }
+        return "";
     }
 
     static DamageSource spiritSource(LivingEntity caster) {
@@ -1161,6 +1247,10 @@ public final class RaceMechanics {
         if (event.getSource().getEntity() instanceof ServerPlayer killer && killer != victim && race(killer).isPresent()) {
             Race race = race(killer).get();
             life(killer, "kills", 1);
+            // 魂魄スライム：倒した相手の魔素を溶かして、自分のものにする
+            if (race.has("soul_absorb")) {
+                Mana.set(killer, Math.min(Mana.max(killer), Mana.current(killer) + 10 + victim.getMaxHealth() * 0.5));
+            }
             // アンデッド：倒した相手から命を吸って体を保つ
             double onKill = race.param("heal_on_kill", 0);
             if (onKill > 0) {
@@ -1235,6 +1325,7 @@ public final class RaceMechanics {
             raceId(player).ifPresent(id -> {
                 ResourceLocation moved = switch (id.getPath()) {
                     case "adept" -> ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "sennin");
+                    case "soul_slime" -> ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "konpaku");
                     default -> null;
                 };
                 if (moved != null && Evo.race(player, moved).isPresent()) {

@@ -1,0 +1,82 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2
+  },
+  "traits": [
+    "renatus:adaptation"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 1.8
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kajin",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.env.fire",
+          "min": 200
+        }
+      ]
+    },
+    {
+      "target": "renatus:tojin_ice",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.env.cold",
+          "min": 200
+        }
+      ]
+    },
+    {
+      "target": "renatus:shiobito",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.env.water",
+          "min": 200
+        }
+      ]
+    },
+    {
+      "target": "renatus:arashibito",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.env.wind",
+          "min": 200
+        }
+      ]
+    },
+    {
+      "target": "renatus:iwabito",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.env.earth",
+          "min": 200
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "env",
+  "params": {
+    "adapt_cap": 3,
+    "adapt_step": 60,
+    "adapt_speed": 1.5,
+    "prof_mult": 1.1
+  }
+}

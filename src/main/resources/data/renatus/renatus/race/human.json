@@ -1,21 +1,58 @@
 {
-  "attributes": {},
-  "resistances": {},
-  "traits": [],
+  "traits": [
+    "renatus:adaptation"
+  ],
   "growth": {
-    "minecraft:generic.max_health": 0.5,
-    "minecraft:generic.attack_damage": 0.1,
-    "renatus:max_mana": 2
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 1.8
   },
   "evolutions": [
     {
-      "target": "renatus:adept",
+      "target": "renatus:tojin",
       "requirements": [
         {
-          "type": "level",
-          "min": 25
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
         }
       ]
+    },
+    {
+      "target": "renatus:env_child",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.adapt.any",
+          "min": 300
+        }
+      ]
+    },
+    {
+      "target": "renatus:seeker",
+      "requirements": []
+    },
+    {
+      "target": "renatus:majin",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 50
+        }
+      ]
+    },
+    {
+      "target": "renatus:bonjin",
+      "requirements": []
     }
-  ]
+  ],
+  "selectable": true,
+  "tendency": "balanced",
+  "depth": 1,
+  "params": {
+    "adapt_cap": 2,
+    "adapt_step": 80,
+    "prof_mult": 1.15
+  }
 }

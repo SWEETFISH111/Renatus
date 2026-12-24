@@ -12,7 +12,9 @@
     "earth": 1
   },
   "traits": [
-    "renatus:dark_vision"
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink"
   ],
   "growth": {
     "minecraft:generic.max_health": 0.6,
@@ -29,5 +31,16 @@
         }
       ]
     }
-  ]
+  ],
+  "params": {
+    "underground.attack": 1.5,
+    "underground.armor": 3,
+    "underground.regen": 0.1,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05
+  },
+  "depth": 1,
+  "tendency": "balanced",
+  "selectable": true
 }

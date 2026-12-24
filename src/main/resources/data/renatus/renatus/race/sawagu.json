@@ -1,0 +1,59 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -4,
+    "renatus:max_mana": 90,
+    "renatus:magic_power": 0.3
+  },
+  "resistances": {
+    "spirit": -2,
+    "holy": -3,
+    "soul": -1,
+    "poison": 4,
+    "debility": 3
+  },
+  "traits": [
+    "renatus:ghost",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:undead_body",
+    "renatus:no_armor",
+    "renatus:leak_stop",
+    "renatus:poltergeist"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.25,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 3.5,
+    "renatus:magic_power": 0.01,
+    "renatus:mana_regen": 0.03
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tokoyo",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "spirit_way",
+  "params": {
+    "possess_reach": 1,
+    "possess_delay": 200
+  },
+  "skills": [
+    "renatus:race_possess"
+  ]
+}

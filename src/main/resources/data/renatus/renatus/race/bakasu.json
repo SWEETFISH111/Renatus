@@ -1,0 +1,57 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.scale": -0.15
+  },
+  "resistances": {
+    "poison": 1,
+    "holy": -1,
+    "spirit": 1
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision",
+    "renatus:backstab"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.2,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:nusumu",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.backstabs",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "chie",
+  "params": {
+    "fast_growth": 1.4,
+    "alone.attack": 1.5,
+    "alone.armor": 1,
+    "not_alone.attack": -0.5,
+    "backstab": 2.0
+  },
+  "skills": [
+    "renatus:race_feign",
+    "renatus:race_disguise"
+  ]
+}

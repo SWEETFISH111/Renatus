@@ -11,7 +11,9 @@
     "spirit": 1,
     "demonic": -1
   },
-  "traits": [],
+  "traits": [
+    "renatus:iron_dislike"
+  ],
   "growth": {
     "minecraft:generic.max_health": 0.4,
     "minecraft:generic.attack_damage": 0.08,
@@ -28,5 +30,15 @@
         }
       ]
     }
-  ]
+  ],
+  "params": {
+    "forest.mana_regen": 0.4,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2
+  },
+  "depth": 1,
+  "tendency": "balanced",
+  "selectable": true
 }

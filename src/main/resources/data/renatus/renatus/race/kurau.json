@@ -1,0 +1,51 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.scale": -0.2
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": -1,
+    "water": -1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:melt"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:nomu",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.any",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 2,
+  "path": "kurau",
+  "params": {
+    "fall_mult": 0.1,
+    "dissolve_power": 1.6,
+    "dissolve_time": 2,
+    "residue": 0.25
+  }
+}

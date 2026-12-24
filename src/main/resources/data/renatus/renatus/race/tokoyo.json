@@ -1,0 +1,51 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "renatus:max_mana": 130,
+    "renatus:magic_power": 0.45
+  },
+  "resistances": {
+    "spirit": 0,
+    "holy": -2,
+    "soul": 0,
+    "poison": 5,
+    "debility": 4
+  },
+  "traits": [
+    "renatus:ghost",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:undead_body",
+    "renatus:no_armor",
+    "renatus:leak_stop",
+    "renatus:poltergeist",
+    "renatus:soul_touch"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.25,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 3.5,
+    "renatus:magic_power": 0.01,
+    "renatus:mana_regen": 0.03
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "spirit_way",
+  "path_end": true,
+  "params": {
+    "possess_reach": 1,
+    "possess_delay": 200
+  },
+  "skills": [
+    "renatus:race_possess",
+    "renatus:race_underworld"
+  ]
+}

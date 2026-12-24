@@ -1,0 +1,43 @@
+{
+  "attributes": {
+    "minecraft:generic.scale": -0.25
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": -1,
+    "water": -1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:mure_slime",
+      "requirements": []
+    }
+  ],
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 2,
+  "path": "wakare",
+  "params": {
+    "fall_mult": 0.1,
+    "clones": 1
+  },
+  "skills": [
+    "renatus:race_split"
+  ]
+}

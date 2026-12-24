@@ -108,6 +108,7 @@ public final class Dissolve {
         int ticks = (int) (600 * race.param("dissolve_time", 1.0));
         Evo.update(player, b -> b.withNum("melt." + kind, now + ticks));
         RaceMechanics.life(player, "dissolve." + kind, 1);
+        RaceMechanics.life(player, "dissolve.any", 1);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 0.8f, 0.8f);
         player.displayClientMessage(Component.literal("「" + KINDS.get(kind) + "」を溶かしている"), true);
         return true;

@@ -1,0 +1,60 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "minecraft:generic.scale": -0.15,
+    "minecraft:generic.attack_speed": 0.3
+  },
+  "resistances": {
+    "poison": 1,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.4
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:zurugashikoi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.backstabs",
+          "min": 10
+        }
+      ]
+    },
+    {
+      "target": "renatus:kouya",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 3,
+  "path": "hagure",
+  "params": {
+    "fast_growth": 1.4,
+    "alone.attack": 1.5,
+    "alone.armor": 1,
+    "not_alone.attack": -0.5,
+    "alone.attack_speed": 0.2
+  }
+}

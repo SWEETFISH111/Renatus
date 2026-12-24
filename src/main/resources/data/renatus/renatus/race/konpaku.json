@@ -1,0 +1,54 @@
+{
+  "attributes": {
+    "renatus:max_mana": 80,
+    "renatus:mana_regen": 0.8,
+    "renatus:magic_power": 0.25,
+    "minecraft:generic.scale": -0.2
+  },
+  "resistances": {
+    "physical": 5,
+    "spirit": -2,
+    "holy": -2,
+    "soul": -1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:mana_body",
+    "renatus:soul_absorb"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.25,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 3.5,
+    "renatus:magic_power": 0.01,
+    "renatus:mana_regen": 0.03
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:reikaku",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "sumi",
+  "params": {
+    "fall_mult": 0.1,
+    "dissolve_power": 0.5,
+    "residue": 0.08
+  }
+}

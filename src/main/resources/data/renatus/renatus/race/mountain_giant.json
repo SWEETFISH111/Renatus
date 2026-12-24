@@ -1,0 +1,43 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 24,
+    "minecraft:generic.attack_damage": 5,
+    "minecraft:generic.movement_speed": -0.02,
+    "minecraft:generic.scale": 0.9,
+    "minecraft:generic.knockback_resistance": 0.8,
+    "minecraft:generic.armor": 6,
+    "minecraft:player.entity_interaction_range": 2
+  },
+  "resistances": {
+    "physical": 3,
+    "pain": 3,
+    "spirit": -1
+  },
+  "traits": [
+    "renatus:rage",
+    "renatus:quake"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.9,
+    "minecraft:generic.attack_damage": 0.2,
+    "renatus:max_mana": 0.1
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "giant",
+  "path_end": true,
+  "params": {
+    "rage": 6
+  },
+  "skills": [
+    "renatus:race_ground_slam"
+  ]
+}

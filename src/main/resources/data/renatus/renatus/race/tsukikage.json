@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "renatus:max_mana": 80,
+    "renatus:magic_power": 0.35
+  },
+  "resistances": {
+    "physical": -1,
+    "space": 4
+  },
+  "traits": [
+    "renatus:familiar"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tsuki_itadaku",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "moon",
+  "params": {
+    "night.magic": 0.3,
+    "day.magic": -0.25,
+    "full_moon.magic": 0.35,
+    "new_moon.magic": -0.15,
+    "familiars": 1,
+    "space_magic": 0.25
+  },
+  "skills": [
+    "renatus:race_familiar_sight",
+    "renatus:race_call_moon",
+    "renatus:race_moon_step"
+  ]
+}

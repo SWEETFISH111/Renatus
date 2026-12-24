@@ -1,0 +1,63 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "renatus:max_mana": 110,
+    "renatus:magic_power": 0.45
+  },
+  "resistances": {
+    "physical": -1,
+    "spirit": 2,
+    "demonic": 2,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:familiar"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tokoyami",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "oldblood_black",
+  "params": {
+    "night.magic": 0.15,
+    "day.magic": -0.1,
+    "full_moon.magic": 0.25,
+    "new_moon.magic": -0.15,
+    "familiars": 1,
+    "cooldown_mult": 0.65,
+    "cast_mult": 0.55,
+    "ep_mult": 0.75
+  },
+  "skills": [
+    "renatus:race_familiar_sight",
+    "renatus:race_frog_curse",
+    "renatus:race_sleep_curse",
+    "renatus:race_bind_curse",
+    "renatus:race_transform",
+    "renatus:race_corrode"
+  ]
+}

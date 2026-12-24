@@ -10,7 +10,8 @@
     "poison": 1
   },
   "traits": [
-    "renatus:aquatic"
+    "renatus:aquatic",
+    "renatus:molt"
   ],
   "growth": {
     "minecraft:generic.max_health": 0.55,
@@ -27,5 +28,16 @@
         }
       ]
     }
-  ]
+  ],
+  "params": {
+    "warm.speed": 0.005,
+    "warm.attack": 0.5,
+    "cold.speed": -0.02,
+    "cold.attack": -1.5,
+    "hot.attack": 1,
+    "night.speed": -0.005
+  },
+  "depth": 1,
+  "tendency": "balanced",
+  "selectable": true
 }

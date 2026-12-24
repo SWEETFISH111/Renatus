@@ -47,6 +47,7 @@ public final class RaceConditions {
             case "nether" -> level.dimension() == Level.NETHER;
             case "end" -> level.dimension() == Level.END;
             case "always" -> true;
+            case "high" -> level.canSeeSky(pos.above()) && pos.getY() >= 100;
             default -> false;
         };
     }

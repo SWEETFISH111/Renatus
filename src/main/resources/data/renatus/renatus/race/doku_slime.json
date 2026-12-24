@@ -1,0 +1,38 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.scale": -0.15
+  },
+  "resistances": {
+    "physical": 1,
+    "poison": 6,
+    "holy": -2
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:poison_touch"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "somari_poison",
+  "path_end": true,
+  "params": {
+    "fall_mult": 0.1,
+    "residue": 0.4
+  }
+}

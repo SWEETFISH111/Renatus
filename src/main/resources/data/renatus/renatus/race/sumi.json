@@ -1,0 +1,51 @@
+{
+  "attributes": {
+    "renatus:max_mana": 20,
+    "renatus:mana_regen": 0.4,
+    "minecraft:generic.scale": -0.25
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": -1,
+    "water": -1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:mashou",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 100
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 2,
+  "path": "sumi",
+  "params": {
+    "fall_mult": 0.1,
+    "dissolve_power": 0.5,
+    "residue": 0.08
+  }
+}

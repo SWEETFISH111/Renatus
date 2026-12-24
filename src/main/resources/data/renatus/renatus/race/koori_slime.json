@@ -1,0 +1,41 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.movement_speed": 0.02,
+    "minecraft:generic.scale": -0.15
+  },
+  "resistances": {
+    "physical": 1,
+    "water": 4,
+    "fire": -2
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:frost_touch"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.2,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "somari_ice",
+  "path_end": true,
+  "params": {
+    "fall_mult": 0.1,
+    "residue": 0.4,
+    "hot.max_health": -6,
+    "hot.scale": -0.2
+  }
+}

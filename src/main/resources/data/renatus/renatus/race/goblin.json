@@ -1,27 +1,66 @@
 {
   "attributes": {
     "minecraft:generic.max_health": -4,
+    "minecraft:generic.scale": -0.2,
     "minecraft:generic.movement_speed": 0.01
   },
   "resistances": {
     "poison": 1,
     "holy": -1
   },
-  "traits": [],
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision"
+  ],
   "growth": {
-    "minecraft:generic.max_health": 0.4,
-    "minecraft:generic.attack_damage": 0.08,
-    "renatus:max_mana": 1
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 1.6
   },
   "evolutions": [
+    {
+      "target": "renatus:kemomodori",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
+        }
+      ]
+    },
     {
       "target": "renatus:hobgoblin",
       "requirements": [
         {
-          "type": "level",
-          "min": 10
+          "type": "counter",
+          "key": "life.fought_with_allies",
+          "min": 20
         }
       ]
+    },
+    {
+      "target": "renatus:goblin_shaman",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 30
+        }
+      ]
+    },
+    {
+      "target": "renatus:hagure",
+      "requirements": []
     }
-  ]
+  ],
+  "selectable": true,
+  "tendency": "balanced",
+  "depth": 1,
+  "params": {
+    "pack.attack": 0.4,
+    "pack.armor": 0.4,
+    "alone.attack": -1,
+    "fast_growth": 1.4,
+    "pack_max": 5
+  }
 }

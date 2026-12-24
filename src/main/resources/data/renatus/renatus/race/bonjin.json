@@ -1,0 +1,32 @@
+{
+  "traits": [
+    "renatus:adaptation"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 1.8
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kokorozasu",
+      "requirements": []
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 2,
+  "level_cap": 45,
+  "path": "bonjin",
+  "params": {
+    "adapt_cap": 3,
+    "prof_mult": 1.2
+  }
+}

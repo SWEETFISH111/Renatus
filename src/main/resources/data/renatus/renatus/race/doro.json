@@ -1,0 +1,44 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 9,
+    "minecraft:generic.attack_damage": 1.5,
+    "renatus:max_mana": 25
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:dropout",
+    "renatus:mud",
+    "renatus:revenge"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:renjin",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "rakugo",
+  "params": {
+    "adapt_cap": 4,
+    "missing.attack": 3
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 1.5
+  },
+  "resistances": {
+    "fire": 4
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:burn_touch"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "env_fire",
+  "path_end": true,
+  "params": {
+    "adapt_cap": 3,
+    "prof_mult": 1.1,
+    "hot.attack": 2,
+    "hot.speed": 0.01,
+    "rain.attack": -2,
+    "water.attack": -3,
+    "rain.speed": -0.01
+  }
+}

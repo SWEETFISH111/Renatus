@@ -1,0 +1,43 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 16,
+    "minecraft:generic.attack_damage": 3.5,
+    "minecraft:generic.movement_speed": 0.015
+  },
+  "resistances": {
+    "poison": 2,
+    "spirit": 3,
+    "demonic": 3,
+    "holy": -3
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:blood_stack",
+    "renatus:undying_heart"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 5,
+  "path": "flesh",
+  "path_end": true,
+  "params": {
+    "lifesteal": 0.22,
+    "night.attack": 3,
+    "night.speed": 0.015
+  },
+  "skills": [
+    "renatus:race_mist"
+  ]
+}

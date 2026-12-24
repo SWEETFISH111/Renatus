@@ -1,0 +1,41 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 3,
+    "minecraft:generic.jump_strength": 0.15,
+    "minecraft:generic.movement_speed": 0.01
+  },
+  "resistances": {
+    "wind": 3
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:glide"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.2,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "env_wind",
+  "path_end": true,
+  "params": {
+    "adapt_cap": 3,
+    "prof_mult": 1.1,
+    "fall_mult": 0,
+    "open_sky.speed": 0.015,
+    "open_sky.attack": 1,
+    "underground.attack": -2,
+    "underground.speed": -0.01
+  }
+}

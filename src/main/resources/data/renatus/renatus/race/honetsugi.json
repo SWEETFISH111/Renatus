@@ -1,0 +1,60 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 1.5,
+    "minecraft:generic.scale": 0.2,
+    "minecraft:generic.armor": 2
+  },
+  "resistances": {
+    "poison": 3,
+    "spirit": 2,
+    "debility": 2,
+    "holy": -2,
+    "physical": 0
+  },
+  "traits": [
+    "renatus:undead_body",
+    "renatus:bones",
+    "renatus:breathless",
+    "renatus:dark_vision",
+    "renatus:bone_graft"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.17,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:bone_giant",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.bones",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "bone",
+  "params": {
+    "sun_burn": 1,
+    "heal_on_kill": 2,
+    "pierce_mult": 0.6,
+    "blunt_mult": 1.15,
+    "day.attack": -1
+  },
+  "skills": [
+    "renatus:race_bone_mend"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 0,
+    "renatus:max_mana": 80,
+    "renatus:magic_power": 0.35
+  },
+  "resistances": {
+    "physical": -1,
+    "fire": 3
+  },
+  "traits": [
+    "renatus:familiar",
+    "renatus:heat_haze"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:nichirin",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 2
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "sun",
+  "params": {
+    "night.magic": -0.25,
+    "day.magic": 0.25,
+    "full_moon.magic": 0,
+    "new_moon.magic": 0,
+    "familiars": 1,
+    "noon.magic": 0.15,
+    "rain.magic": -0.1,
+    "fire_magic": 0.25
+  },
+  "skills": [
+    "renatus:race_familiar_sight",
+    "renatus:race_call_sun"
+  ]
+}

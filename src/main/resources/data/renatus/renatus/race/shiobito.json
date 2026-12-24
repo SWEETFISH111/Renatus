@@ -1,0 +1,40 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "neoforge:swim_speed": 1.2
+  },
+  "resistances": {
+    "water": 3
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:aquatic"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 1.2,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "env_water",
+  "path_end": true,
+  "params": {
+    "adapt_cap": 3,
+    "prof_mult": 1.1,
+    "rain.regen": 0.5,
+    "water.regen": 0.3,
+    "water.attack": 2,
+    "dry.attack": -2,
+    "dry.speed": -0.01
+  }
+}

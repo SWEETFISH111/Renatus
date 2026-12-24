@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -100,18 +101,56 @@ public class StatusScreen extends Screen {
             y += ROW;
         }
 
-        // 進化：進化先ごとに「進化する」
+        // 進化：見えている進化先ごとに「進化する」（条件を満たした姿だけ押せる）
         int ey = TOP + 14;
-        for (Evolution evolution : race.get().evolutions()) {
-            ey += 12; // 進化先の名前
-            ey += evolution.requirements().size() * 11;
-            Button evolve = Button.builder(Component.literal("進化する"),
-                            b -> PacketDistributor.sendToServer(new GrowthPayloads.Evolve(evolution.target())))
-                    .bounds(rightX(), ey + 2, 80, 16).build();
-            evolve.active = Requirement.testAll(evolution.requirements(), minecraft.player);
-            addRenderableWidget(evolve);
-            ey += 26;
+        for (Evolution evolution : visibleEvolutions(race.get())) {
+            io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
+            ey += evolutionHeight(evolution, view);
+            if (view == io.github.seel110.race.Evo.View.READY) {
+                addRenderableWidget(Button.builder(Component.literal("進化する"),
+                                b -> PacketDistributor.sendToServer(new GrowthPayloads.Evolve(evolution.target())))
+                        .bounds(rightX() + 4, ey - 18, 70, 14).build());
+            }
+            ey += 6;
         }
+        // 自分から転生する（2回押すと決定。道の途中なら到達の印はもらえない）
+        if (!minecraft.player.isSpectator()) {
+            addRenderableWidget(Button.builder(Component.literal(selfRebirthArmed ? "本当に転生する？（もう一度押す）" : "自分から転生する"), b -> {
+                if (selfRebirthArmed) {
+                    minecraft.player.connection.sendCommand("renatus_race rebirth confirm");
+                    onClose();
+                } else {
+                    selfRebirthArmed = true;
+                    b.setMessage(Component.literal("肉体を失う。本当に？（もう一度押す）").withStyle(net.minecraft.ChatFormatting.RED));
+                }
+            }).bounds(width - 136, height - 24, 130, 18).build());
+        }
+    }
+
+    private boolean selfRebirthArmed;
+
+    private List<Evolution> visibleEvolutions(Race current) {
+        List<Evolution> list = new java.util.ArrayList<>();
+        for (Evolution evolution : current.evolutions()) {
+            if (io.github.seel110.race.Evo.view(minecraft.player, current, evolution) != io.github.seel110.race.Evo.View.HIDDEN) {
+                list.add(evolution);
+            }
+        }
+        return list;
+    }
+
+    /** 進化先の枠の高さ（名前＋見せる条件＋ボタン） */
+    private int evolutionHeight(Evolution evolution, io.github.seel110.race.Evo.View view) {
+        int lines = 0;
+        for (Requirement requirement : evolution.requirements()) {
+            if (view == io.github.seel110.race.Evo.View.READY || requirement.test(minecraft.player)) {
+                lines++;
+            }
+        }
+        if (view == io.github.seel110.race.Evo.View.MYSTERY && lines < evolution.requirements().size()) {
+            lines++;
+        }
+        return 14 + lines * 11 + (view == io.github.seel110.race.Evo.View.READY ? 18 : 2);
     }
 
     private int allocTop() {
@@ -214,23 +253,47 @@ public class StatusScreen extends Screen {
         // ===== 右：進化 =====
         int ex = rightX();
         int ey = TOP;
-        graphics.drawString(font, Component.literal("進化先"), ex, ey, 0xFFD080);
+        double marks = io.github.seel110.race.Evo.marks(minecraft.player);
+        graphics.drawString(font, Component.literal("進化先").append(marks > 0
+                ? Component.literal("　到達の印 " + trim(marks)).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE) : Component.empty()), ex, ey, 0xFFD080);
         ey += 14;
-        if (race.get().evolutions().isEmpty()) {
-            graphics.drawString(font, Component.literal("（まだ見つかっていない）"), ex, ey, 0xA0A0A0);
+        List<Evolution> shown = visibleEvolutions(race.get());
+        if (shown.isEmpty()) {
+            graphics.drawString(font, Component.literal(race.get().evolutions().isEmpty() ? "（この先はない）" : "（まだ何も見えない）"), ex, ey, 0xA0A0A0);
+            ey += 14;
         }
-        for (Evolution evolution : race.get().evolutions()) {
+        for (Evolution evolution : shown) {
             ResourceLocation target = evolution.target();
-            graphics.drawString(font, Component.literal("▶ ").append(Component.translatable(
-                    "race." + target.getNamespace() + "." + target.getPath())), ex, ey, 0xFFFFFF);
-            ey += 12;
+            io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
+            int h = evolutionHeight(evolution, view);
+            // 傾向は枠の色だけで示す（言葉では言わない）
+            int color = io.github.seel110.race.Evo.race(minecraft.player, target)
+                    .map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
+            int w = 170;
+            graphics.fill(ex - 3, ey - 3, ex + w, ey - 2, color);
+            graphics.fill(ex - 3, ey + h - 5, ex + w, ey + h - 4, color);
+            graphics.fill(ex - 3, ey - 3, ex - 2, ey + h - 4, color);
+            graphics.fill(ex + w - 1, ey - 3, ex + w, ey + h - 4, color);
+            boolean known = view == io.github.seel110.race.Evo.View.READY;
+            graphics.drawString(font, io.github.seel110.race.Evolutions.displayName(target, known), ex + 2, ey, 0xFFFFFF);
+            int ly = ey + 13;
+            boolean hidden = false;
             for (Requirement requirement : evolution.requirements()) {
                 boolean ok = requirement.test(minecraft.player);
-                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(requirement.describe()),
-                        ex, ey, ok ? 0x7FD34E : 0xD06060);
-                ey += 11;
+                if (ok) {
+                    graphics.drawString(font, Component.literal("  ✔ ").append(requirement.describe()), ex, ly, 0x7FD34E);
+                    ly += 11;
+                } else if (known) {
+                    graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()), ex, ly, 0xD06060);
+                    ly += 11;
+                } else {
+                    hidden = true;
+                }
             }
-            ey += 26;
+            if (hidden) {
+                graphics.drawString(font, Component.literal("  ？ ……"), ex, ly, 0x808080);
+            }
+            ey += h + 6;
         }
 
         // ===== 右：不調 =====

@@ -1,0 +1,87 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "minecraft:generic.scale": -0.25
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": -1,
+    "water": -1
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:hagane_slime",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.mineral",
+          "min": 40
+        }
+      ]
+    },
+    {
+      "target": "renatus:honoo_slime",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.fire",
+          "min": 40
+        }
+      ]
+    },
+    {
+      "target": "renatus:koori_slime",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.ice",
+          "min": 40
+        }
+      ]
+    },
+    {
+      "target": "renatus:doku_slime",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.poison",
+          "min": 40
+        }
+      ]
+    },
+    {
+      "target": "renatus:doro_slime",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.dissolve.earth",
+          "min": 40
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "somari",
+  "params": {
+    "fall_mult": 0.1,
+    "residue": 0.4
+  }
+}

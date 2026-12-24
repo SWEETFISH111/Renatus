@@ -1,0 +1,78 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:dropout",
+    "renatus:mud"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 1.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:strong_human",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 150
+        }
+      ]
+    },
+    {
+      "target": "renatus:madoujin",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 200
+        }
+      ]
+    },
+    {
+      "target": "renatus:env_child",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.adapt.any",
+          "min": 500
+        }
+      ]
+    },
+    {
+      "target": "renatus:haiagaru",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.deaths",
+          "min": 8
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 200
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "rakugo",
+  "params": {
+    "adapt_cap": 3,
+    "missing.armor": 4,
+    "missing.attack": 2
+  }
+}

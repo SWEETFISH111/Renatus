@@ -1,0 +1,45 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 18,
+    "minecraft:generic.attack_damage": 3,
+    "minecraft:generic.scale": -0.05
+  },
+  "resistances": {
+    "poison": 2,
+    "holy": -1,
+    "pain": 2,
+    "spirit": 2
+  },
+  "traits": [
+    "renatus:fast_growth",
+    "renatus:dark_vision",
+    "renatus:veteran",
+    "renatus:surrounded",
+    "renatus:hero_back"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.15,
+    "renatus:max_mana": 1.2
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 7,
+  "path": "kaeru",
+  "path_end": true,
+  "params": {
+    "fast_growth": 1.4,
+    "alone.attack": 2,
+    "alone.armor": 1.5,
+    "pack.attack": 0.4,
+    "pack.armor": 0.4,
+    "seen_cap": 0.35
+  }
+}

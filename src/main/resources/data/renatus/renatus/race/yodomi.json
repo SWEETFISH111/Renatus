@@ -1,0 +1,51 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 1.5,
+    "minecraft:generic.scale": -0.1
+  },
+  "resistances": {
+    "physical": 2,
+    "poison": 5,
+    "corrosion": 4,
+    "holy": -3,
+    "fire": -2
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:disease_host",
+    "renatus:rot_feeder",
+    "renatus:miasma"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:konton",
+      "requirements": [
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "nigori",
+  "params": {
+    "fall_mult": 0.1
+  }
+}

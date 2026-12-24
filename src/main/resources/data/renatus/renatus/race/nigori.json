@@ -1,0 +1,51 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.scale": -0.15
+  },
+  "resistances": {
+    "physical": 2,
+    "poison": 4,
+    "corrosion": 3,
+    "holy": -3,
+    "fire": -2
+  },
+  "traits": [
+    "renatus:dissolve",
+    "renatus:no_armor",
+    "renatus:disease_host",
+    "renatus:rot_feeder"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 0.6
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "evolutions": [
+    {
+      "target": "renatus:yodomi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 200
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "nigori",
+  "params": {
+    "fall_mult": 0.1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "renatus:max_mana": 110,
+    "renatus:magic_power": 0.5
+  },
+  "resistances": {
+    "physical": -1,
+    "fire": 5
+  },
+  "traits": [
+    "renatus:familiar",
+    "renatus:heat_haze",
+    "renatus:sun_burn_zone"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.04,
+    "renatus:max_mana": 4,
+    "renatus:magic_power": 0.012,
+    "renatus:mana_regen": 0.02
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 4,
+  "path": "sun",
+  "path_end": true,
+  "params": {
+    "night.magic": -0.25,
+    "day.magic": 0.25,
+    "full_moon.magic": 0,
+    "new_moon.magic": 0,
+    "familiars": 1,
+    "noon.magic": 0.4,
+    "rain.magic": -0.1,
+    "fire_magic": 0.45
+  },
+  "skills": [
+    "renatus:race_familiar_sight",
+    "renatus:race_call_sun",
+    "renatus:race_sun_robe"
+  ]
+}

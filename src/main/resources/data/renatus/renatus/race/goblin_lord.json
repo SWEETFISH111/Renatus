@@ -1,21 +1,20 @@
 {
   "attributes": {
-    "minecraft:generic.max_health": 8,
-    "minecraft:generic.attack_damage": 2,
-    "minecraft:generic.movement_speed": 0.01,
-    "minecraft:generic.scale": 0.1
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.attack_damage": 0.5
   },
   "resistances": {
-    "poison": 2,
-    "physical": 2,
+    "poison": 1,
     "holy": -1
   },
   "traits": [
-    "renatus:dark_vision"
+    "renatus:fast_growth",
+    "renatus:dark_vision",
+    "renatus:share_pack"
   ],
   "growth": {
-    "minecraft:generic.max_health": 0.8,
-    "minecraft:generic.attack_damage": 0.2,
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.1,
     "renatus:max_mana": 2
   },
   "free_points_per_level": 2,
@@ -23,7 +22,29 @@
     "minecraft:generic.max_health": 1,
     "minecraft:generic.attack_damage": 0.25,
     "renatus:max_mana": 3,
-    "renatus:magic_power": 0.05
+    "renatus:magic_power": 0.03
   },
-  "selectable": false
+  "evolutions": [
+    {
+      "target": "renatus:goblin_general",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.fought_with_allies",
+          "min": 150
+        }
+      ]
+    }
+  ],
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 3,
+  "path": "lord",
+  "params": {
+    "pack.attack": 0.5,
+    "pack.armor": 0.4,
+    "alone.attack": -1,
+    "fast_growth": 1.4,
+    "pack_max": 5
+  }
 }

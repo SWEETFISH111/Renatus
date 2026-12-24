@@ -1,0 +1,45 @@
+{
+  "attributes": {
+    "renatus:max_mana": 110,
+    "renatus:magic_power": 0.7
+  },
+  "resistances": {
+    "demonic": 4,
+    "dark": 4,
+    "holy": -2,
+    "light": -3
+  },
+  "traits": [
+    "renatus:adaptation",
+    "renatus:dark_vision",
+    "renatus:dark_eater"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.3,
+    "minecraft:generic.attack_damage": 0.05,
+    "renatus:max_mana": 5,
+    "renatus:magic_power": 0.016,
+    "renatus:mana_regen": 0.03
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 5,
+  "path": "abyss",
+  "path_end": true,
+  "params": {
+    "adapt_cap": 2,
+    "dark.speed": 0.02,
+    "dark.magic": 0.3
+  },
+  "skills": [
+    "renatus:race_shadow_step",
+    "renatus:race_abyss"
+  ]
+}
