@@ -39,6 +39,17 @@ public record ForgeMaterial(HolderSet<Item> items, List<String> prefixes, Map<St
                 .filter(m -> m.items().contains(stack.getItemHolder())).findFirst());
     }
 
+    /** 錬金術師の「確かな手」で作った新素材は、性質がそれぞれ強くなる */
+    public static Map<String, Integer> boosted(ItemStack stack, Map<String, Integer> properties) {
+        Integer boost = stack.get(io.github.seel110.alchemy.AlchemyItems.BOOST.get());
+        if (boost == null || boost <= 0 || properties.isEmpty()) {
+            return properties;
+        }
+        Map<String, Integer> map = new java.util.LinkedHashMap<>();
+        properties.forEach((k, v) -> map.put(k, v + boost));
+        return Map.copyOf(map);
+    }
+
     /** この道具は、どの素材から作られたものか（IDの頭で見る） */
     public static Optional<ForgeMaterial> ofGear(RegistryAccess access, ItemStack stack) {
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();

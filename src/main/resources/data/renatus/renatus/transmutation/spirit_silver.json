@@ -1,0 +1,10 @@
+{
+  "essences": {
+    "metal": 4,
+    "mana": 4
+  },
+  "result": "renatus:spirit_silver",
+  "count": 1,
+  "tier": 2,
+  "category": "material"
+}

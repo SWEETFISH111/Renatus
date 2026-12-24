@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "stone": 1,
+    "mana": 2
+  },
+  "result": "minecraft:amethyst_shard",
+  "count": 2,
+  "tier": 3
+}

@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "mana": 1,
+    "flame": 1
+  },
+  "result": "minecraft:redstone",
+  "count": 2,
+  "tier": 2
+}

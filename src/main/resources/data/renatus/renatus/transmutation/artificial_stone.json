@@ -1,0 +1,12 @@
+{
+  "essences": {
+    "stone": 4,
+    "mana": 6
+  },
+  "result": "renatus:mana_stone",
+  "count": 1,
+  "tier": 2,
+  "category": "material",
+  "node": "artificial_stone",
+  "special": "artificial_stone"
+}

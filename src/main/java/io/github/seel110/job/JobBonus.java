@@ -85,7 +85,7 @@ public final class JobBonus {
         ARTIFICE_DRAIN("artificer", 0.40, "魔道具の回数・刻印と術式の魔素の減り", Style.DOWN, true),
         HUNGER("cook", 0.40, "満腹度の減り", Style.DOWN, true),
         MEAL_DURATION("cook", 0.50, "自分の食事の効果の長さ", Style.UP, true),
-        MATERIAL_RETURN("alchemist", 0.25, "作業で材料が戻る確率", Style.CHANCE, false);
+        MATERIAL_RETURN("alchemist", 0.25, "作業で材料が戻る確率", Style.CHANCE, true);
 
         public final ResourceLocation job;
         public final double max;

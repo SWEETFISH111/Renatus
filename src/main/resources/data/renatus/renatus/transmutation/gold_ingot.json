@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "metal": 5,
+    "mana": 1
+  },
+  "result": "minecraft:gold_ingot",
+  "count": 1,
+  "tier": 3
+}

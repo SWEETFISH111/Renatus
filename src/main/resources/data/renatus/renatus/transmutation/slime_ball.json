@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "life": 2,
+    "water": 1
+  },
+  "result": "minecraft:slime_ball",
+  "count": 1,
+  "tier": 2
+}

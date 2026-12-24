@@ -1,0 +1,15 @@
+{
+  "essences": {
+    "metal": 16,
+    "mana": 10
+  },
+  "result": "renatus:phantom_metal",
+  "count": 1,
+  "tier": 4,
+  "category": "material",
+  "node": "phantom_metal",
+  "pure": [
+    "metal",
+    "mana"
+  ]
+}

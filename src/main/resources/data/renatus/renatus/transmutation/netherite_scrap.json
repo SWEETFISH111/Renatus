@@ -1,0 +1,12 @@
+{
+  "essences": {
+    "metal": 8,
+    "flame": 3
+  },
+  "result": "minecraft:netherite_scrap",
+  "count": 1,
+  "tier": 4,
+  "pure": [
+    "metal"
+  ]
+}

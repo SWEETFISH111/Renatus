@@ -1,0 +1,300 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "craft",
+      "items": "#renatus:alchemy_goods",
+      "amount": 2
+    }
+  ],
+  "nodes": {
+    "ashen": {
+      "cost": 1,
+      "x": 0,
+      "y": 0,
+      "skill": "renatus:ashen"
+    },
+    "decompose": {
+      "cost": 1,
+      "x": -2.25,
+      "y": -1.3,
+      "requires": [
+        "ashen"
+      ],
+      "group": "decompose",
+      "skill": "renatus:decompose"
+    },
+    "essence_eye": {
+      "cost": 1,
+      "x": -2.0,
+      "y": -2.4,
+      "requires": [
+        "decompose"
+      ],
+      "group": "decompose",
+      "kind": "stat"
+    },
+    "extract": {
+      "cost": 2,
+      "x": -1.75,
+      "y": -3.5,
+      "requires": [
+        "essence_eye"
+      ],
+      "group": "decompose",
+      "skill": "renatus:extract"
+    },
+    "efficient_decompose": {
+      "cost": 2,
+      "x": -1.55,
+      "y": -4.6,
+      "requires": [
+        "extract"
+      ],
+      "group": "decompose",
+      "kind": "stat"
+    },
+    "catalyst": {
+      "cost": 2,
+      "x": -1.55,
+      "y": -5.7,
+      "requires": [
+        "efficient_decompose"
+      ],
+      "group": "decompose",
+      "skill": "renatus:catalyst"
+    },
+    "hidden_essence": {
+      "cost": 3,
+      "x": -1.55,
+      "y": -6.8,
+      "requires": [
+        "catalyst"
+      ],
+      "group": "decompose",
+      "kind": "stat"
+    },
+    "pure_essence": {
+      "cost": 4,
+      "x": -1.55,
+      "y": -7.9,
+      "requires": [
+        "hidden_essence"
+      ],
+      "group": "decompose",
+      "skill": "renatus:pure_essence"
+    },
+    "transmute": {
+      "cost": 1,
+      "x": -0.75,
+      "y": -1.3,
+      "requires": [
+        "ashen"
+      ],
+      "group": "transmute",
+      "skill": "renatus:transmute"
+    },
+    "sure_mix": {
+      "cost": 1,
+      "x": -0.7,
+      "y": -2.4,
+      "requires": [
+        "transmute"
+      ],
+      "group": "transmute",
+      "kind": "stat"
+    },
+    "quality_shift": {
+      "cost": 2,
+      "x": -0.62,
+      "y": -3.5,
+      "requires": [
+        "sure_mix"
+      ],
+      "group": "transmute",
+      "skill": "renatus:quality_shift"
+    },
+    "chain_transmute": {
+      "cost": 2,
+      "x": -0.52,
+      "y": -4.6,
+      "requires": [
+        "quality_shift"
+      ],
+      "group": "transmute",
+      "kind": "stat"
+    },
+    "field_transmute": {
+      "cost": 2,
+      "x": -0.52,
+      "y": -5.7,
+      "requires": [
+        "chain_transmute"
+      ],
+      "group": "transmute",
+      "skill": "renatus:field_transmute"
+    },
+    "transmute_mastery": {
+      "cost": 3,
+      "x": -0.52,
+      "y": -6.8,
+      "requires": [
+        "field_transmute"
+      ],
+      "group": "transmute",
+      "kind": "stat"
+    },
+    "supreme_transmute": {
+      "cost": 4,
+      "x": -0.52,
+      "y": -7.9,
+      "requires": [
+        "transmute_mastery"
+      ],
+      "group": "transmute",
+      "skill": "renatus:supreme_transmute"
+    },
+    "fusion": {
+      "cost": 1,
+      "x": 0.75,
+      "y": -1.3,
+      "requires": [
+        "ashen"
+      ],
+      "group": "material",
+      "skill": "renatus:fusion"
+    },
+    "clear_mix": {
+      "cost": 1,
+      "x": 0.7,
+      "y": -2.4,
+      "requires": [
+        "fusion"
+      ],
+      "group": "material",
+      "kind": "stat"
+    },
+    "alchemic_cloth": {
+      "cost": 2,
+      "x": 0.62,
+      "y": -3.5,
+      "requires": [
+        "clear_mix"
+      ],
+      "group": "material",
+      "skill": "renatus:alchemic_cloth"
+    },
+    "material_record": {
+      "cost": 2,
+      "x": 0.52,
+      "y": -4.6,
+      "requires": [
+        "alchemic_cloth"
+      ],
+      "group": "material",
+      "kind": "stat"
+    },
+    "artificial_stone": {
+      "cost": 2,
+      "x": 0.52,
+      "y": -5.7,
+      "requires": [
+        "material_record"
+      ],
+      "group": "material",
+      "skill": "renatus:artificial_stone"
+    },
+    "sure_hand": {
+      "cost": 3,
+      "x": 0.52,
+      "y": -6.8,
+      "requires": [
+        "artificial_stone"
+      ],
+      "group": "material",
+      "kind": "stat"
+    },
+    "phantom_metal": {
+      "cost": 4,
+      "x": 0.52,
+      "y": -7.9,
+      "requires": [
+        "sure_hand"
+      ],
+      "group": "material",
+      "skill": "renatus:phantom_metal"
+    },
+    "create_golem": {
+      "cost": 1,
+      "x": 2.25,
+      "y": -1.3,
+      "requires": [
+        "ashen"
+      ],
+      "group": "golem",
+      "skill": "renatus:create_golem"
+    },
+    "sturdy_vessel": {
+      "cost": 1,
+      "x": 2.0,
+      "y": -2.4,
+      "requires": [
+        "create_golem"
+      ],
+      "group": "golem",
+      "kind": "stat"
+    },
+    "command_golems": {
+      "cost": 2,
+      "x": 1.75,
+      "y": -3.5,
+      "requires": [
+        "sturdy_vessel"
+      ],
+      "group": "golem",
+      "skill": "renatus:command_golems"
+    },
+    "vessel_material": {
+      "cost": 2,
+      "x": 1.55,
+      "y": -4.6,
+      "requires": [
+        "command_golems"
+      ],
+      "group": "golem",
+      "kind": "stat"
+    },
+    "battle_golem": {
+      "cost": 2,
+      "x": 1.55,
+      "y": -5.7,
+      "requires": [
+        "vessel_material"
+      ],
+      "group": "golem",
+      "skill": "renatus:battle_golem"
+    },
+    "budding_heart": {
+      "cost": 3,
+      "x": 1.55,
+      "y": -6.8,
+      "requires": [
+        "battle_golem"
+      ],
+      "group": "golem",
+      "kind": "stat"
+    },
+    "great_golem": {
+      "cost": 4,
+      "x": 1.55,
+      "y": -7.9,
+      "requires": [
+        "budding_heart"
+      ],
+      "group": "golem",
+      "skill": "renatus:great_golem"
+    }
+  },
+  "layout": "flask",
+  "category": "production"
+}

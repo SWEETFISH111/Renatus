@@ -69,6 +69,7 @@ public class Renatus {
                 io.github.seel110.smith.SmithItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.artifice.ArtificeItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.cook.CookItems.all().forEach(item -> output.accept(item.get()));
+                io.github.seel110.alchemy.AlchemyItems.all().forEach(item -> output.accept(item.get()));
                 output.accept(io.github.seel110.death.DeathItems.NOTEBOOK_RECORD.get());
                 output.accept(io.github.seel110.guide.GuideItems.GUIDE.get());
             })
@@ -92,6 +93,7 @@ public class Renatus {
         io.github.seel110.artifice.ArtificeItems.init();
         io.github.seel110.cook.CookItems.init();
         io.github.seel110.guide.GuideItems.init();
+        io.github.seel110.alchemy.AlchemyItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
         ITEMS.register(modEventBus);
@@ -103,6 +105,10 @@ public class Renatus {
         io.github.seel110.cook.CookItems.BLOCK_ENTITIES.register(modEventBus);
         io.github.seel110.cook.CookItems.EFFECTS.register(modEventBus);
         io.github.seel110.cook.CookItems.ATTACHMENTS.register(modEventBus);
+        io.github.seel110.alchemy.AlchemyItems.COMPONENTS.register(modEventBus);
+        io.github.seel110.alchemy.AlchemyItems.ENTITY_TYPES.register(modEventBus);
+        io.github.seel110.alchemy.AlchemyItems.ATTACHMENTS.register(modEventBus);
+        modEventBus.addListener(io.github.seel110.alchemy.AlchemyItems::onAttributes);
         io.github.seel110.medicine.MedicineItems.MENUS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.RECIPE_SERIALIZERS.register(modEventBus);
         io.github.seel110.villager.RenatusVillagers.registers().forEach(register -> register.register(modEventBus));

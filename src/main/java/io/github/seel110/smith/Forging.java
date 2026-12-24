@@ -296,7 +296,7 @@ public final class Forging {
         var access = player.registryAccess();
         boolean good = good(off);
         Map<String, Integer> gear = ForgeMaterial.ofGear(access, main).map(ForgeMaterial::properties).orElse(Map.of());
-        Map<String, Integer> added = ForgeMaterial.ofMaterial(access, off).map(ForgeMaterial::properties).orElse(Map.of());
+        Map<String, Integer> added = ForgeMaterial.ofMaterial(access, off).map(m -> ForgeMaterial.boosted(off, m.properties())).orElse(Map.of());
         Map<String, Integer> props;
         if (Perks.smith(player, "property_join")) {
             props = merge(gear, added);
@@ -424,8 +424,8 @@ public final class Forging {
             player.displayClientMessage(Component.literal("この素材には、移せる性質がない").withStyle(ChatFormatting.GRAY), true);
             return false;
         }
-        apply(main, data.withProperties(material.get().properties()));
-        player.displayClientMessage(Component.literal("鍛え直し：性質を「" + SmithText.properties(material.get().properties()) + "」に入れ替えた")
+        apply(main, data.withProperties(ForgeMaterial.boosted(off, material.get().properties())));
+        player.displayClientMessage(Component.literal("鍛え直し：性質を「" + SmithText.properties(ForgeMaterial.boosted(off, material.get().properties())) + "」に入れ替えた")
                 .withStyle(ChatFormatting.YELLOW), false);
         return true;
     }

@@ -1,0 +1,11 @@
+{
+  "essences": {
+    "life": 2,
+    "plant": 3
+  },
+  "result": "renatus:alchemic_cloth",
+  "count": 2,
+  "tier": 1,
+  "category": "material",
+  "node": "alchemic_cloth"
+}

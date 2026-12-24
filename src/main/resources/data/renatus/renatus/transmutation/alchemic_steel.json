@@ -1,0 +1,10 @@
+{
+  "essences": {
+    "metal": 6,
+    "stone": 2
+  },
+  "result": "renatus:alchemic_steel",
+  "count": 1,
+  "tier": 2,
+  "category": "material"
+}

@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "life": 1,
+    "plant": 1
+  },
+  "result": "minecraft:string",
+  "count": 2,
+  "tier": 2
+}

@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "stone": 1,
+    "water": 1
+  },
+  "result": "minecraft:clay_ball",
+  "count": 4,
+  "tier": 1
+}

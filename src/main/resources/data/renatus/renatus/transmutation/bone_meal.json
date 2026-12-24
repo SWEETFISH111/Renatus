@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "life": 1,
+    "plant": 1
+  },
+  "result": "minecraft:bone_meal",
+  "count": 3,
+  "tier": 1
+}

@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:alchemic_cloth"
+  ],
+  "prefixes": [],
+  "properties": {
+    "light": 2,
+    "conductive": 1
+  }
+}

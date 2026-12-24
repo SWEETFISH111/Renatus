@@ -1,0 +1,13 @@
+{
+  "items": [
+    "renatus:phantom_metal"
+  ],
+  "prefixes": [],
+  "properties": {
+    "hard": 3,
+    "keen": 2,
+    "conductive": 2,
+    "light": 1,
+    "pure": 2
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "values": {
+    "minecraft:iron_ingot": {
+      "metal": 4
+    },
+    "minecraft:gold_ingot": {
+      "metal": 5,
+      "mana": 1
+    },
+    "minecraft:copper_ingot": {
+      "metal": 3
+    },
+    "minecraft:netherite_scrap": {
+      "metal": 8,
+      "flame": 3
+    },
+    "minecraft:netherite_ingot": {
+      "metal": 20,
+      "flame": 8
+    },
+    "minecraft:diamond": {
+      "stone": 8,
+      "mana": 3
+    },
+    "minecraft:emerald": {
+      "stone": 5,
+      "life": 2
+    },
+    "minecraft:lapis_lazuli": {
+      "stone": 1,
+      "mana": 1
+    },
+    "minecraft:redstone": {
+      "mana": 1,
+      "flame": 1
+    },
+    "minecraft:amethyst_shard": {
+      "stone": 1,
+      "mana": 2
+    },
+    "minecraft:quartz": {
+      "stone": 2,
+      "light": 1
+    },
+    "minecraft:coal": {
+      "flame": 2,
+      "plant": 1
+    },
+    "minecraft:charcoal": {
+      "flame": 2
+    },
+    "minecraft:blaze_rod": {
+      "flame": 5,
+      "mana": 2
+    },
+    "minecraft:blaze_powder": {
+      "flame": 2,
+      "mana": 1
+    },
+    "minecraft:gunpowder": {
+      "flame": 2,
+      "stone": 1
+    },
+    "minecraft:magma_cream": {
+      "flame": 2,
+      "life": 1
+    },
+    "minecraft:fire_charge": {
+      "flame": 3
+    },
+    "minecraft:ice": {
+      "water": 2
+    },
+    "minecraft:packed_ice": {
+      "water": 4
+    },
+    "minecraft:snowball": {
+      "water": 1
+    },
+    "minecraft:snow_block": {
+      "water": 2
+    },
+    "minecraft:prismarine_shard": {
+      "water": 2,
+      "stone": 1
+    },
+    "minecraft:prismarine_crystals": {
+      "water": 2,
+      "light": 1
+    },
+    "minecraft:kelp": {
+      "water": 1,
+      "plant": 1
+    },
+    "minecraft:slime_ball": {
+      "life": 2,
+      "water": 1
+    },
+    "minecraft:clay_ball": {
+      "stone": 1,
+      "water": 1
+    },
+    "minecraft:sponge": {
+      "water": 3,
+      "life": 1
+    },
+    "minecraft:bone": {
+      "life": 2,
+      "stone": 1
+    },
+    "minecraft:bone_meal": {
+      "life": 1
+    },
+    "minecraft:rotten_flesh": {
+      "life": 1,
+      "shadow": 1
+    },
+    "minecraft:spider_eye": {
+      "life": 2,
+      "shadow": 1
+    },
+    "minecraft:leather": {
+      "life": 3
+    },
+    "minecraft:rabbit_hide": {
+      "life": 1
+    },
+    "minecraft:feather": {
+      "life": 1
+    },
+    "minecraft:egg": {
+      "life": 2
+    },
+    "minecraft:string": {
+      "life": 1,
+      "plant": 1
+    },
+    "minecraft:ender_pearl": {
+      "mana": 4,
+      "shadow": 2
+    },
+    "minecraft:glowstone_dust": {
+      "light": 1,
+      "mana": 1
+    },
+    "minecraft:glow_ink_sac": {
+      "light": 2,
+      "water": 1
+    },
+    "minecraft:ink_sac": {
+      "shadow": 1,
+      "water": 1
+    },
+    "minecraft:echo_shard": {
+      "shadow": 4,
+      "mana": 2
+    },
+    "minecraft:nether_star": {
+      "light": 10,
+      "mana": 10
+    },
+    "minecraft:ghast_tear": {
+      "water": 2,
+      "mana": 2,
+      "shadow": 1
+    },
+    "minecraft:phantom_membrane": {
+      "life": 2,
+      "shadow": 2
+    },
+    "minecraft:obsidian": {
+      "stone": 4,
+      "flame": 1
+    },
+    "minecraft:crying_obsidian": {
+      "stone": 4,
+      "mana": 2,
+      "shadow": 1
+    },
+    "minecraft:glass": {
+      "stone": 1
+    },
+    "minecraft:sand": {
+      "stone": 1
+    },
+    "minecraft:dirt": {
+      "stone": 1
+    },
+    "minecraft:gravel": {
+      "stone": 1
+    },
+    "minecraft:flint": {
+      "stone": 2
+    },
+    "minecraft:wheat": {
+      "plant": 2
+    },
+    "minecraft:sugar_cane": {
+      "plant": 2,
+      "water": 1
+    },
+    "minecraft:cactus": {
+      "plant": 2,
+      "water": 1
+    },
+    "minecraft:pumpkin": {
+      "plant": 3,
+      "life": 1
+    },
+    "minecraft:melon_slice": {
+      "plant": 1,
+      "water": 1
+    },
+    "minecraft:apple": {
+      "plant": 2,
+      "life": 1
+    },
+    "minecraft:golden_apple": {
+      "plant": 2,
+      "life": 3,
+      "metal": 8,
+      "light": 1
+    },
+    "minecraft:honeycomb": {
+      "life": 1,
+      "plant": 1
+    },
+    "minecraft:honey_bottle": {
+      "life": 1,
+      "plant": 1
+    },
+    "minecraft:sweet_berries": {
+      "plant": 1,
+      "life": 1
+    },
+    "minecraft:nether_wart": {
+      "plant": 2,
+      "flame": 1,
+      "mana": 1
+    },
+    "minecraft:chorus_fruit": {
+      "plant": 2,
+      "mana": 2
+    },
+    "minecraft:experience_bottle": {
+      "mana": 4,
+      "light": 1
+    },
+    "minecraft:emerald_block": {
+      "stone": 45,
+      "life": 18
+    },
+    "minecraft:iron_block": {
+      "metal": 36
+    },
+    "minecraft:gold_block": {
+      "metal": 45,
+      "mana": 9
+    },
+    "renatus:mana_stone": {
+      "mana": 6,
+      "stone": 2
+    },
+    "renatus:spirit_herb": {
+      "plant": 2,
+      "mana": 2,
+      "life": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "stone": 5,
+    "life": 2
+  },
+  "result": "minecraft:emerald",
+  "count": 1,
+  "tier": 3
+}

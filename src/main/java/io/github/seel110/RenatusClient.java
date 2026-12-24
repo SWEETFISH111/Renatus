@@ -45,6 +45,13 @@ public class RenatusClient {
         });
     }
 
+    /** 本質・純粋な本質は、種類の色で塗る */
+    @SubscribeEvent
+    static void onItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> layer == 0 ? 0xFF000000 | io.github.seel110.alchemy.EssenceItem.kind(stack).color : -1,
+                io.github.seel110.alchemy.AlchemyItems.ESSENCE_ITEM.get(), io.github.seel110.alchemy.AlchemyItems.PURE_ESSENCE.get());
+    }
+
     @SubscribeEvent
     static void onRegisterScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
         event.register(io.github.seel110.medicine.MedicineItems.MEDICINE_TABLE_MENU.get(),
@@ -55,6 +62,7 @@ public class RenatusClient {
     static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(io.github.seel110.death.DeathItems.REMAINS.get(), io.github.seel110.client.RemainsRenderer::new);
         event.registerEntityRenderer(io.github.seel110.spirit.SpiritItems.SPIRIT.get(), io.github.seel110.client.SpiritRenderer::new);
+        event.registerEntityRenderer(io.github.seel110.alchemy.AlchemyItems.GOLEM.get(), io.github.seel110.client.AlchemyGolemRenderer::new);
         event.registerBlockEntityRenderer(io.github.seel110.hunter.HunterItems.FAKE_BE.get(), io.github.seel110.client.FakeBlockRenderer::new);
     }
 }

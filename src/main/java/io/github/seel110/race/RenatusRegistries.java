@@ -48,6 +48,10 @@ public class RenatusRegistries {
     public static final ResourceKey<Registry<io.github.seel110.artifice.DeviceRecipe>> ARTIFICE_DEVICE =
             ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "artifice_device"));
 
+    /** 錬金術師の変成の作り方 */
+    public static final ResourceKey<Registry<io.github.seel110.alchemy.Transmutation>> TRANSMUTATION =
+            ResourceKey.createRegistryKey(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "transmutation"));
+
     @SubscribeEvent
     public static void onNewDataPackRegistries(DataPackRegistryEvent.NewRegistry event) {
         // 2つ目の引数はクライアントへの同期用。種族選択画面で一覧を出すために同期しておく
@@ -59,5 +63,6 @@ public class RenatusRegistries {
         event.dataPackRegistry(MOB_VARIANT, io.github.seel110.monster.MobVariant.CODEC);
         event.dataPackRegistry(FORGE_MATERIAL, io.github.seel110.smith.ForgeMaterial.CODEC, io.github.seel110.smith.ForgeMaterial.CODEC);
         event.dataPackRegistry(ARTIFICE_DEVICE, io.github.seel110.artifice.DeviceRecipe.CODEC, io.github.seel110.artifice.DeviceRecipe.CODEC);
+        event.dataPackRegistry(TRANSMUTATION, io.github.seel110.alchemy.Transmutation.CODEC);
     }
 }

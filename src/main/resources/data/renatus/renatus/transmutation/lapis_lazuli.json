@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "stone": 1,
+    "mana": 1
+  },
+  "result": "minecraft:lapis_lazuli",
+  "count": 2,
+  "tier": 3
+}

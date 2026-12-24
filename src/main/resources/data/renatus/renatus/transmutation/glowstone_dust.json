@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "light": 1,
+    "mana": 1
+  },
+  "result": "minecraft:glowstone_dust",
+  "count": 2,
+  "tier": 3
+}

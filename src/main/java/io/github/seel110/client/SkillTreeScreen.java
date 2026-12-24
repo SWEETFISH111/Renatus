@@ -327,6 +327,9 @@ public class SkillTreeScreen extends Screen {
         if (layout.equals("pot")) {
             drawPot(graphics);
         }
+        if (layout.equals("flask")) {
+            drawFlask(graphics);
+        }
         // 線：前提ノード → ノード。形ごとに引き方を変える（tree＝L字、x＝まっすぐ、leaf＝葉脈の曲線）
         for (Map.Entry<String, JobNode> entry : job.get().nodes().entrySet()) {
             JobNode node = entry.getValue();
@@ -401,7 +404,7 @@ public class SkillTreeScreen extends Screen {
 
     private void drawLink(GuiGraphics graphics, String layout, JobNode parent, JobNode node, int color) {
         switch (layout) {
-            case "x", "trunk", "circle", "pot" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
+            case "x", "trunk", "circle", "pot", "flask" -> drawLine(graphics, centerX(parent), centerY(parent), centerX(node), centerY(node), color);
             case "leaf" -> {
                 // 葉脈：親から子へ、主脈に沿って上がってから外へ開く曲線
                 double x0 = centerX(parent);
@@ -483,6 +486,39 @@ public class SkillTreeScreen extends Screen {
             graphics.fill(-halfW - 12 - k / 2, rimY + 2 + k, -halfW - 10 - k / 2, rimY + 4 + k, color);
             graphics.fill(halfW + 10 + k / 2, rimY + 2 + k, halfW + 12 + k / 2, rimY + 4 + k, color);
         }
+    }
+
+    /** フラスコの形（錬金術師）：丸い底の真ん中に根本。4列はフラスコの中を立ちのぼって首へ向かう */
+    private void drawFlask(GuiGraphics graphics) {
+        int color = 0x8098C8E0;
+        double cx = 0;
+        double cy = -GRID_Y * 1.6;
+        double rx = GRID_X * 2.9;
+        double ry = GRID_Y * 3.0;
+        int neck = (int) (GRID_X * 2.05);
+        // 首がつながる高さ（楕円の幅が首の幅になるところ）
+        double t = Math.sqrt(Math.max(0, 1 - (neck / rx) * (neck / rx)));
+        double joinY = cy - ry * t;
+        double startA = Math.asin(Math.min(1, neck / rx));
+        int steps = 220;
+        for (int i = 0; i <= steps; i++) {
+            double a = startA + (Math.PI * 2 - 2 * startA) * i / steps;
+            // a=0 が真上。首の口を開けて、残りの楕円を描く
+            int x = (int) Math.round(cx + Math.sin(a) * rx);
+            int y = (int) Math.round(cy - Math.cos(a) * ry);
+            graphics.fill(x, y, x + 2, y + 2, color);
+            if (y > cy + ry * 0.25) {
+                // 底に溜まった液（うっすら）
+                graphics.fill(Math.min(x, (int) cx), y, Math.max(x, (int) cx), y + 2, 0x1870A0E0);
+            }
+        }
+        int top = -(int) (GRID_Y * 8.6);
+        for (int y = (int) joinY; y >= top; y -= 2) {
+            graphics.fill(-neck - 1, y, -neck + 1, y + 2, color);
+            graphics.fill(neck - 1, y, neck + 1, y + 2, color);
+        }
+        // 口の縁
+        graphics.fill(-neck - 8, top - 3, neck + 8, top, 0xA098C8E0);
     }
 
     private static void drawRing(GuiGraphics graphics, double cx, double cy, double r, int color, int thick) {

@@ -1,0 +1,9 @@
+{
+  "essences": {
+    "flame": 2,
+    "stone": 1
+  },
+  "result": "minecraft:gunpowder",
+  "count": 1,
+  "tier": 2
+}

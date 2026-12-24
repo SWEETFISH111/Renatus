@@ -1,0 +1,12 @@
+{
+  "essences": {
+    "stone": 8,
+    "mana": 3
+  },
+  "result": "minecraft:diamond",
+  "count": 1,
+  "tier": 4,
+  "pure": [
+    "stone"
+  ]
+}
