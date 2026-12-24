@@ -18,14 +18,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * 狩り場（罠の完成形）。範囲は前もって決めておき（しゃがんで使う：今いる場所が中心、半径12）、ボタン一つで起動・停止。
  * 展開に魔素20、張っているあいだ1秒ごとに1。中の罠が強くなり、入ってきた獲物は狩人の画面で光る（壁越し）。
- * 中心はプレイヤーの保存データ（死んでも残す）。
+ * 中心と、張っているかどうかはプレイヤーの保存データ（死んでも、サーバーを再起動しても残る。魔素はいるあいだだけ減る）。
  */
 public final class HuntingGround {
 
@@ -33,8 +30,6 @@ public final class HuntingGround {
     public static final double DRAIN_PER_SECOND = 1;
     public static final int RADIUS = 12;
     private static final String KEY = "renatus_hunting_ground";
-
-    private static final Set<UUID> ACTIVE = new HashSet<>();
 
     private HuntingGround() {
     }
@@ -54,13 +49,14 @@ public final class HuntingGround {
         tag.putInt("x", p.getX());
         tag.putInt("y", p.getY());
         tag.putInt("z", p.getZ());
+        tag.putBoolean("active", isActive(player));
         player.getPersistentData().put(KEY, tag);
         player.displayClientMessage(Component.literal("ここを狩り場に決めた（半径" + RADIUS + "）").withStyle(ChatFormatting.GREEN), true);
         ring(player.serverLevel(), Vec3.atBottomCenterOf(p), player);
     }
 
     public static boolean isActive(ServerPlayer player) {
-        return ACTIVE.contains(player.getUUID());
+        return data(player).getBoolean("active");
     }
 
     static Vec3 center(ServerPlayer player) {
@@ -77,7 +73,7 @@ public final class HuntingGround {
     }
 
     public static void start(ServerPlayer player) {
-        ACTIVE.add(player.getUUID());
+        data(player).putBoolean("active", true);
         player.displayClientMessage(Component.literal("《狩り場を張った》").withStyle(ChatFormatting.GOLD), true);
         ServerLevel level = player.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
                 ResourceLocation.parse(data(player).getString("dim"))));
@@ -87,7 +83,8 @@ public final class HuntingGround {
     }
 
     public static void stop(ServerPlayer player, String why) {
-        if (ACTIVE.remove(player.getUUID())) {
+        if (isActive(player)) {
+            data(player).putBoolean("active", false);
             player.displayClientMessage(Component.literal(why).withStyle(ChatFormatting.GRAY), true);
         }
     }
@@ -118,9 +115,5 @@ public final class HuntingGround {
             double a = Math.PI * 2 * i / 48;
             level.sendParticles(viewer, ParticleTypes.HAPPY_VILLAGER, false, c.x + Math.cos(a) * RADIUS, c.y + 0.2, c.z + Math.sin(a) * RADIUS, 1, 0, 0, 0, 0);
         }
-    }
-
-    public static void logout(ServerPlayer player) {
-        ACTIVE.remove(player.getUUID());
     }
 }

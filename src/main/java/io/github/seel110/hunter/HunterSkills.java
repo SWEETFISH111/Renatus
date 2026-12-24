@@ -71,8 +71,12 @@ public final class HunterSkills {
     static final Map<UUID, Long> MARK_UNTIL = new HashMap<>();
     /** 偽装で写し取ったブロック */
     static final Map<UUID, BlockState> COPIED = new HashMap<>();
-    /** 置いた偽物のブロック（16個まで。古いものから崩れる） */
-    static final Map<UUID, java.util.ArrayDeque<net.minecraft.core.GlobalPos>> FAKES = new HashMap<>();
+    /** 鳴子の糸の始点（決めてから30秒以内に終点を決める） */
+    record AlarmStart(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, Vec3 point, long time) {
+    }
+
+    static final Map<UUID, AlarmStart> ALARM_START = new HashMap<>();
+    static final int ALARM_START_TICKS = 600;
 
     private HunterSkills() {
     }
@@ -400,17 +404,46 @@ public final class HunterSkills {
         }
     });
 
-    /** 鳴子：糸を張る（魔素なし）。触れると音が鳴り、どこで触れたか分かる。触れた相手は光る */
+    /**
+     * 鳴子：始点と終点を決めて、そのあいだに糸を張る（魔素なし）。1回目で見ているブロックの面を始点に、2回目で終点に。
+     * 16ブロックまで、あいだにブロックがないこと。30秒以内に終点を決めないと始点は消える。
+     * 糸を横切ると音が鳴り、どこで触れたか分かる。触れた相手は光る
+     */
     public static final Skill ALARM = Skills.registerSkill(new Skill(Skills.id("alarm"), 0, 20, false) {
         @Override
         public boolean activate(ServerPlayer player) {
-            Optional<BlockPos> pos = trapSpot(player);
-            if (pos.isEmpty()) {
-                say(player, "そこには置けない");
+            HitResult hit = player.pick(8, 1f, false);
+            if (!(hit instanceof BlockHitResult b) || hit.getType() != HitResult.Type.BLOCK) {
+                say(player, "ブロックを見ていない（糸を結ぶ場所を見て使う）");
                 return false;
             }
-            HunterTraps.place(player, pos.get(), HunterItems.ALARM_TRAP.get());
-            player.serverLevel().playSound(null, pos.get(), SoundEvents.TRIPWIRE_ATTACH, SoundSource.PLAYERS, 1f, 1.4f);
+            ServerLevel level = player.serverLevel();
+            Vec3 point = b.getLocation().add(Vec3.atLowerCornerOf(b.getDirection().getNormal()).scale(0.1));
+            long now = level.getGameTime();
+            AlarmStart start = ALARM_START.remove(player.getUUID());
+            if (start == null || start.dim() != level.dimension() || now - start.time() > ALARM_START_TICKS) {
+                ALARM_START.put(player.getUUID(), new AlarmStart(level.dimension(), point, now));
+                say(player, (start != null ? "時間切れ。" : "") + "糸の始点を決めた（30秒以内に、もう一度使って終点を決める）");
+                level.sendParticles(player, ParticleTypes.CRIT, false, point.x, point.y, point.z, 4, 0.05, 0.05, 0.05, 0);
+                level.playSound(null, BlockPos.containing(point), SoundEvents.TRIPWIRE_ATTACH, SoundSource.PLAYERS, 0.6f, 1.6f);
+                return false;
+            }
+            double len = start.point().distanceTo(point);
+            if (len < 1) {
+                say(player, "始点に近すぎる。張るのをやめた");
+                return false;
+            }
+            if (len > HunterTraps.LINE_MAX) {
+                say(player, "遠すぎる（" + (int) HunterTraps.LINE_MAX + "ブロックまで）。張るのをやめた");
+                return false;
+            }
+            if (!HunterTraps.clear(level, start.point(), point)) {
+                say(player, "あいだに何かある。張るのをやめた");
+                return false;
+            }
+            HunterTraps.placeLine(player, start.point(), point);
+            level.playSound(null, BlockPos.containing(point), SoundEvents.TRIPWIRE_ATTACH, SoundSource.PLAYERS, 1f, 1.4f);
+            say(player, "鳴子の糸を張った（" + String.format("%.1f", len) + "ブロック）");
             return true;
         }
     });
@@ -430,6 +463,10 @@ public final class HunterSkills {
             BlockState looked = player.level().getBlockState(b.getBlockPos());
             if (looked.is(HunterItems.FAKE_BLOCK.get()) && player.level().getBlockEntity(b.getBlockPos()) instanceof FakeBlockEntity f) {
                 looked = f.mimic;
+            }
+            if (looked.getRenderShape() != net.minecraft.world.level.block.RenderShape.MODEL) {
+                say(player, "それには化けられない");
+                return false;
             }
             if (player.isShiftKeyDown()) {
                 COPIED.put(player.getUUID(), looked);
@@ -456,15 +493,7 @@ public final class HunterSkills {
         fake.owner = player.getUUID();
         fake.setChanged();
         level.sendBlockUpdated(pos, fake.getBlockState(), fake.getBlockState(), 3);
-        var list = FAKES.computeIfAbsent(player.getUUID(), k -> new java.util.ArrayDeque<>());
-        list.addLast(net.minecraft.core.GlobalPos.of(level.dimension(), pos.immutable()));
-        while (list.size() > 16) {
-            var old = list.pollFirst();
-            ServerLevel l = player.server.getLevel(old.dimension());
-            if (l != null && l.getBlockEntity(old.pos()) instanceof FakeBlockEntity f) {
-                FakeBlock.crumble(l, old.pos(), f.mimic);
-            }
-        }
+        HunterTraps.addFake(player, pos);
         level.playSound(null, pos, mimic.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.6f, 1f);
         return true;
     }

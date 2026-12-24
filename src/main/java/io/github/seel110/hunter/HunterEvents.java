@@ -140,6 +140,9 @@ public final class HunterEvents {
         if (t % 40 == 0) {
             lure(event.getServer());
         }
+        for (ServerLevel level : event.getServer().getAllLevels()) {
+            HunterTraps.tickLines(level);
+        }
     }
 
     @SubscribeEvent
@@ -222,20 +225,19 @@ public final class HunterEvents {
 
     /** 誘い餌 */
     private static void lure(net.minecraft.server.MinecraftServer server) {
-        for (Map.Entry<UUID, java.util.Deque<GlobalPos>> entry : HunterTraps.all().entrySet()) {
+        for (Map.Entry<UUID, GlobalPos> entry : HunterTraps.lurePoints(server)) {
             ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
             if (owner == null || !Perks.hunter(owner, "lure")) {
                 continue;
             }
-            for (GlobalPos g : entry.getValue()) {
-                ServerLevel level = server.getLevel(g.dimension());
-                if (level == null || !level.isLoaded(g.pos())) {
-                    continue;
-                }
-                for (Mob mob : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(g.pos()).inflate(12),
-                        m -> m.getTarget() == null && m.isAlive() && !m.isNoAi())) {
-                    mob.getNavigation().moveTo(g.pos().getX() + 0.5, g.pos().getY(), g.pos().getZ() + 0.5, 1.0);
-                }
+            GlobalPos g = entry.getValue();
+            ServerLevel level = server.getLevel(g.dimension());
+            if (level == null || !level.isLoaded(g.pos())) {
+                continue;
+            }
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(g.pos()).inflate(12),
+                    m -> m.getTarget() == null && m.isAlive() && !m.isNoAi())) {
+                mob.getNavigation().moveTo(g.pos().getX() + 0.5, g.pos().getY(), g.pos().getZ() + 0.5, 1.0);
             }
         }
     }
@@ -404,7 +406,6 @@ public final class HunterEvents {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            HuntingGround.logout(player);
             HunterSense.forget(player);
             STILL.remove(player.getUUID());
             LAST_POS.remove(player.getUUID());

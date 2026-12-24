@@ -62,6 +62,14 @@ public class FakeBlock extends BaseEntityBlock {
         }
     }
 
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock())) {
+            HunterTraps.forget(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
     public static void crumble(ServerLevel level, BlockPos pos, BlockState mimic) {
         level.levelEvent(2001, pos, Block.getId(mimic));
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);

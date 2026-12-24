@@ -850,7 +850,7 @@
   "job.renatus.hunter.node.trap_craft": "罠の心得",
   "job.renatus.hunter.node.trap_craft.desc": "【罠】罠（くくり罠・鳴子それぞれ）を同時に置ける数が3つから6つになる",
   "job.renatus.hunter.node.alarm": "鳴子",
-  "job.renatus.hunter.node.alarm.desc": "【罠】糸を張る（魔素なし）。誰かが触れると音が鳴り、どこで触れたか分かる。触れた相手は10秒光る。5秒で仕掛け直る",
+  "job.renatus.hunter.node.alarm.desc": "【罠】1回目で見ている面に始点、2回目で終点を決めて、そのあいだに糸を張る（16ブロックまで、魔素なし）。横切ると音が鳴り、どこで触れたか分かる。触れた相手は10秒光る。5秒で仕掛け直る。糸は自分と仲間にだけ見える",
   "job.renatus.hunter.node.lure": "誘い餌",
   "job.renatus.hunter.node.lure.desc": "【罠】自分の罠の近く（12ブロック）に、狙いのないモンスターや動物が寄ってくる",
   "job.renatus.hunter.node.disguise": "偽装",
