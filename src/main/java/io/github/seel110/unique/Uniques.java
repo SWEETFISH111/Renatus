@@ -538,6 +538,42 @@ public final class Uniques {
         }
     }
 
+    /** ユニークが世界から外れたら（読み込み外・消滅・出し直し・ワールド移動）、帯を閉じる */
+    @SubscribeEvent
+    public static void onLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide() && BARS.containsKey(event.getEntity().getUUID())) {
+            closeBar(event.getEntity());
+        }
+    }
+
+    /** 1秒ごと：持ち主のいなくなった帯と、別の世界へ移った・ログアウトした人を帯から外す */
+    @SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (BARS.isEmpty() || event.getServer().getTickCount() % 20 != 0) {
+            return;
+        }
+        for (UUID id : new ArrayList<>(BARS.keySet())) {
+            Entity mob = null;
+            for (ServerLevel level : event.getServer().getAllLevels()) {
+                mob = level.getEntity(id);
+                if (mob != null) {
+                    break;
+                }
+            }
+            ServerBossEvent bar = BARS.get(id);
+            if (mob == null || !mob.isAlive() || mob.isRemoved()) {
+                BARS.remove(id);
+                bar.removeAllPlayers();
+                continue;
+            }
+            for (ServerPlayer p : new ArrayList<>(bar.getPlayers())) {
+                if (p.hasDisconnected() || p.isRemoved() || p.level() != mob.level() || p.distanceTo(mob) >= 40) {
+                    bar.removePlayer(p);
+                }
+            }
+        }
+    }
+
     private static void closeBar(Entity mob) {
         ServerBossEvent bar = BARS.remove(mob.getUUID());
         if (bar != null) {
