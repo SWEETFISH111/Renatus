@@ -57,6 +57,19 @@ public final class Profiles {
         }
     }
 
+    /** 生まれたての一回目の種族選びのあいだは、何も受けない（転生の途中は対象外） */
+    @SubscribeEvent
+    public static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && isNewborn(player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    public static boolean isNewborn(ServerPlayer player) {
+        PlayerProfile p = get(player);
+        return p.body().race().isEmpty() && p.soul().reincarnations() == 0;
+    }
+
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {

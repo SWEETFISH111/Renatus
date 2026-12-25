@@ -86,6 +86,8 @@ public final class Uniques {
     private static final ResourceLocation MOD_RES = id("unique_resist");
     private static final String MOD_NODE = "unique_node_";
 
+    /** ユニークが初めて姿を現す日（0始まり。2＝三日目） */
+    private static final long FIRST_APPEAR_DAY = 2;
     private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
     private static final Map<UUID, Set<UUID>> CONTRIBUTORS = new HashMap<>();
     /** 読み込まれているはずなのに実体が見つからない時間（台帳のID → tick） */
@@ -351,6 +353,10 @@ public final class Uniques {
                     continue;
                 }
                 MISSING.remove(r.id);
+            }
+            // 最初のユニークが姿を現すのは、世界の三日目から（それまでは台帳の上で育つだけ）
+            if (r.entity == null && level.getServer().overworld().getDayTime() / 24000L < FIRST_APPEAR_DAY) {
+                continue;
             }
             spawn(level, r);
         }
