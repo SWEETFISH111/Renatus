@@ -1,0 +1,22 @@
+{
+  "skill": "renatus:gift_unfallen",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_shieldwall"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_throng"
+    },
+    {
+      "type": "counter",
+      "key": "time_surrounded",
+      "min": 900
+    }
+  ],
+  "absorbs": [
+    "shieldwall",
+    "throng"
+  ]
+}

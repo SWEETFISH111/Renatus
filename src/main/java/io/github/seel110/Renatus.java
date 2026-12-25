@@ -100,6 +100,7 @@ public class Renatus {
         io.github.seel110.alchemy.AlchemyItems.init();
         io.github.seel110.medicine.Poisons.init();
         io.github.seel110.death.DeathRules.init();
+        io.github.seel110.gift.HomeRule.init();
         ITEMS.register(modEventBus);
         io.github.seel110.item.RenatusItems.COMPONENTS.register(modEventBus);
         io.github.seel110.medicine.MedicineItems.COMPONENTS.register(modEventBus);

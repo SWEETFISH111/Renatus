@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_allpoison",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_poisonproof"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_nosick"
+    },
+    {
+      "type": "counter",
+      "key": "damage_taken.poison",
+      "min": 500
+    },
+    {
+      "type": "counter",
+      "key": "illnesses_recovered",
+      "min": 30
+    }
+  ],
+  "absorbs": [
+    "poisonproof",
+    "nosick"
+  ]
+}

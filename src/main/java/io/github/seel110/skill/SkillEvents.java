@@ -86,13 +86,27 @@ public final class SkillEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK_INTERVAL != 0) {
             return;
         }
+        checkAcquisitions(player);
+    }
+
+    /** 条件を満たした技能・異能・冠を目覚めさせる（育った異能は、取り込む異能を内に含めて） */
+    public static void checkAcquisitions(ServerPlayer player) {
         player.registryAccess().registry(RenatusRegistries.SKILL_ACQUISITION).ifPresent(registry -> {
             for (SkillAcquisition acquisition : registry) {
                 if (Profiles.get(player).skills().contains(acquisition.skill())
+                        || Profiles.get(player).soul().counter("absorbed." + acquisition.skill().getPath()) > 0
                         || Skills.get(acquisition.skill()).isEmpty()
                         || !io.github.seel110.gift.Crowns.canAwaken(player, acquisition.skill())
                         || !Requirement.testAll(acquisition.requirements(), player)) {
                     continue;
+                }
+                boolean grew = false;
+                for (String parent : acquisition.absorbs()) {
+                    grew |= io.github.seel110.gift.Gifts.absorb(player, parent, acquisition.skill().getPath());
+                }
+                if (grew) {
+                    player.sendSystemMessage(Component.literal("身の内で、重ねてきた力がひとつに溶け合っていく……")
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
                 }
                 grant(player, Skills.get(acquisition.skill()).get());
                 io.github.seel110.gift.Crowns.claim(player, acquisition.skill());
@@ -103,12 +117,16 @@ public final class SkillEvents {
     /** 異能・冠を目覚めさせる。異能は内側から湧く力なので、内なる声で知らせる（転スラの「世界の声」の言い方はやめた） */
     public static void grant(ServerPlayer player, Skill skill) {
         Profiles.update(player, p -> p.withSkill(skill.id()));
-        Component name = Component.translatable("skill." + skill.id().getNamespace() + "." + skill.id().getPath())
+        Component name = (io.github.seel110.gift.SoulGifts.isSoulTier(skill)
+                ? io.github.seel110.gift.SoulGifts.name(skill.id()).copy()
+                : Component.translatable("skill." + skill.id().getNamespace() + "." + skill.id().getPath()))
                 .withColor(skill.rarity().color);
         String lead = switch (skill.rarity()) {
             case CROWN -> "身の内で、世界にただ一つの力が目覚めた――";
             case HIGH_CROWN -> "冠が、さらに高みへと変わった――";
             case GIFT -> "身の内で何かが目覚めた――";
+            case SOUL_GIFT -> "誰にも与えられず、自らの魂で掴んだ――";
+            case ROOT_GIFT -> "魂の異能が、根源へと至った――";
             case TECHNIQUE -> "新たな技能を身につけた――";
         };
         player.sendSystemMessage(Component.literal(lead).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY).append(name));

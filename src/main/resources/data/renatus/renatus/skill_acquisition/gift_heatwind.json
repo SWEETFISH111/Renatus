@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_heatwind",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_stain_fire"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_stain_wind"
+    },
+    {
+      "type": "counter",
+      "key": "casts.fire",
+      "min": 1500
+    },
+    {
+      "type": "counter",
+      "key": "casts.wind",
+      "min": 1500
+    }
+  ],
+  "absorbs": [
+    "stain_fire",
+    "stain_wind"
+  ]
+}

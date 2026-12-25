@@ -1,0 +1,22 @@
+{
+  "skill": "renatus:gift_unbowed",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_indomitable"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_lastbreath"
+    },
+    {
+      "type": "counter",
+      "key": "rose_from_downed",
+      "min": 20
+    }
+  ],
+  "absorbs": [
+    "indomitable",
+    "lastbreath"
+  ]
+}

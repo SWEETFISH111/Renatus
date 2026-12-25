@@ -1,0 +1,17 @@
+{
+  "skill": "renatus:gift_ironfist",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_unarmed"
+    },
+    {
+      "type": "counter",
+      "key": "unarmed_kills",
+      "min": 400
+    }
+  ],
+  "absorbs": [
+    "unarmed"
+  ]
+}

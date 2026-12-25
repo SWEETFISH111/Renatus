@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_bedrock",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_rooted"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_blastproof"
+    },
+    {
+      "type": "counter",
+      "key": "times_hit",
+      "min": 6000
+    },
+    {
+      "type": "counter",
+      "key": "explosion_damage",
+      "min": 300
+    }
+  ],
+  "absorbs": [
+    "rooted",
+    "blastproof"
+  ]
+}

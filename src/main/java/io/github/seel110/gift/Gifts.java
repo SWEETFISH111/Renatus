@@ -1,7 +1,6 @@
 package io.github.seel110.gift;
 
 import io.github.seel110.profile.Profiles;
-import io.github.seel110.resistance.ResistanceType;
 import io.github.seel110.skill.Skill;
 import io.github.seel110.skill.Skills;
 import net.minecraft.resources.ResourceLocation;
@@ -21,6 +20,13 @@ public final class Gifts {
     /** 異能の id（renatus:gift_ を除いた部分） */
     public static final String[] IDS = {"fireproof","coldproof","conductor","poisonproof","strongbone","breakfall","longbreath","hardskin","blastproof","curseproof","holyproof","demonproof","glareproof","nosick","quickmend","indomitable","deathline","hungerproof","sleepless","lastbreath","mendvessel","hare","nerve","duelist","throng","backsense","arrowdodge","huntereye","wrath","rooted","firststrike","rearguard","unarmed","heavyblade","shieldwall","longreach","quickswap","deepwell","manaflow","steadyflow","fastchant","sharemana","sealleak","stain_fire","stain_water","stain_wind","stain_earth","stain_space","calmburst","hiddenmana","steelheart","fearless","solitude","fellowship","thicksoul","echo","noposs","dreamheal","polymath","nighteye","earthsense","traveler","swimmer","snowstep","heatproof","spacebalance","forestwalk","cliffwalk","rainfriend","starreader","beastfriend","facegood","worldly","stealth","silentstep","farsight","deft","appraiser","hearthkeeper","patience","greenthumb","veinsense","angler"};
 
+    /**
+     * 育った異能（2026-12-25。design/renatus-abilities-v2.md「異能が育つ」）。同じ向きの異能が重なると、一つ上の異能に育つ。
+     * 育ち方（条件と、内に取り込む異能）は data/renatus/renatus/skill_acquisition/gift_〇〇.json の "absorbs"。
+     * 取り込まれた異能は一覧から消えるが、効果は育った異能の中で生き続ける（has() が true を返す）
+     */
+    public static final String[] GROWN = {"flamecloak","frostheart","thunderbody","steelbody","bedrock","allpoison","unbowed","deathground","manaspring","heatwind","ironfist","ironcleave","unfallen","resonance","lonewolf","earthvein"};
+
     private static final Map<String, Skill> GIFTS = new LinkedHashMap<>();
 
     private Gifts() {
@@ -30,16 +36,12 @@ public final class Gifts {
         if (!GIFTS.isEmpty()) {
             return;
         }
-        for (String id : IDS) {
+        java.util.List<String> all = new java.util.ArrayList<>(java.util.List.of(IDS));
+        all.addAll(java.util.List.of(GROWN));
+        for (String id : all) {
             Skill skill = new Skill(Skills.id("gift_" + id), 0, 0, true) {
             }.rarity(Skill.Rarity.GIFT);
-            // 壁を一つ越える異能
-            switch (id) {
-                case "fireproof" -> skill.related(ResistanceType.FIRE);
-                case "poisonproof" -> skill.related(ResistanceType.POISON);
-                default -> {
-                }
-            }
+            // 異能は壁を越えない（2026-12-25 の作り直し。壁を開く鍵は魂の異能・冠など）
             GIFTS.put(id, Skills.registerSkill(skill));
         }
     }
@@ -48,9 +50,40 @@ public final class Gifts {
         return Skills.id("gift_" + gift);
     }
 
-    /** その異能を持っているか */
+    /** その異能を持っているか（育った異能の内に取り込まれていても、持っている扱い） */
     public static boolean has(LivingEntity entity, String gift) {
-        return Profiles.get(entity).skills().contains(id(gift));
+        var profile = Profiles.get(entity);
+        return profile.skills().contains(id(gift)) || profile.soul().counter("absorbed.gift_" + gift) > 0;
+    }
+
+    public static int total() {
+        return IDS.length + GROWN.length;
+    }
+
+    /**
+     * 異能を、育った先の力（child：技能の id の path）の内に取り込む。一覧からは消え、効果は残る。
+     * 持っていなければ何もしない（false）
+     */
+    public static boolean absorb(net.minecraft.server.level.ServerPlayer player, String gift, String child) {
+        if (!Profiles.get(player).skills().contains(id(gift))) {
+            return false;
+        }
+        Profiles.update(player, p -> p.withoutSkill(id(gift)).withSoul(p.soul()
+                .withCounter("absorbed.gift_" + gift, 1)
+                .withCounter("gift_parent." + child + "." + gift, 1)));
+        return true;
+    }
+
+    /** 育った力（child：技能の id の path）が内に取り込んだ異能 */
+    public static java.util.List<String> parents(LivingEntity entity, String child) {
+        String prefix = "gift_parent." + child + ".";
+        java.util.List<String> out = new java.util.ArrayList<>();
+        Profiles.get(entity).soul().counters().forEach((k, v) -> {
+            if (k.startsWith(prefix) && v > 0) {
+                out.add(k.substring(prefix.length()));
+            }
+        });
+        return out;
     }
 
     public static boolean isGift(ResourceLocation id) {

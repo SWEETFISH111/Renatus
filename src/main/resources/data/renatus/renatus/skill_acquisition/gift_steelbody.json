@@ -1,0 +1,22 @@
+{
+  "skill": "renatus:gift_steelbody",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_hardskin"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_strongbone"
+    },
+    {
+      "type": "counter",
+      "key": "damage_taken.physical",
+      "min": 5000
+    }
+  ],
+  "absorbs": [
+    "hardskin",
+    "strongbone"
+  ]
+}

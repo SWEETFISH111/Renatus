@@ -31,7 +31,8 @@ import java.util.Optional;
  * 攻撃点：ダメージの種類の攻撃点と、攻撃した本人の攻撃点（Attribute。壁で頭打ち）の高い方
  *
  * 耐性を求めるときに入るもの：
- * - 壁（関連技能による上限）：技能なし→3、関連ユニーク→7、関連アルティメット→10
+ * - 壁（上限）：ふつうは3。鍵（関連する魂の異能・冠・壁越えの装備）で7、根源の異能・王冠で10。
+ *   鍵は重ならない（いちばん高い上限だけが効く）。2026-12-25 の作り直し（design/renatus-abilities-v2.md）
  * - 技能による保証：特定の技能があれば、壁や種族に関係なくその段階以上になる
  * - 下限のある属性（空間4・魂8）：下限未満のプラスの耐性は「持っていない」扱い
  * - 魔素枯渇：魔素の最大量を持つ者が魔素0なら、耐性を2段階下げる
@@ -40,6 +41,10 @@ public final class DamageCalculator {
 
     /** 壁：技能なしで届く耐性の上限 */
     public static final int WALL_COMMON = 3;
+    /** 一つ目の壁を越える鍵（魂の異能・冠・壁越えの装備）で開く上限 */
+    public static final int WALL_KEY = 7;
+    /** 二つ目の壁を越える鍵（根源の異能・王冠）で開く上限 */
+    public static final int WALL_TOP = 10;
     /** 魔素枯渇で下がる耐性の段階 */
     public static final int DEPLETION_PENALTY = 2;
 
@@ -138,7 +143,7 @@ public final class DamageCalculator {
             raw = 0;
         }
         // 壁：関連技能がなければ3まで（職業・種族の分も含めて頭打ち）
-        int resist = Math.min(raw, wall(target, type) + io.github.seel110.smith.SmithEffects.armorWallBonus(target, type));
+        int resist = Math.min(raw, defenseWall(target, type));
         // 技能による保証（例：物理耐性を最低4に）
         resist = Math.max(resist, floor(target, type));
         // 魔素枯渇
@@ -152,11 +157,29 @@ public final class DamageCalculator {
         return Math.max(-3, resist);
     }
 
-    /** 壁の高さ：関連する冠があれば7、王冠があれば10 */
+    /** 壁の高さ（技能の鍵だけ）：関連する魂の異能・冠があれば7、根源の異能・王冠があれば10。重ならない */
     public static int wall(LivingEntity target, ResistanceType type) {
         int wall = WALL_COMMON;
         for (Skill skill : skillsOf(target)) {
             wall = Math.max(wall, skill.wallFor(type));
+        }
+        return wall;
+    }
+
+    /** 守りの壁：技能の鍵と、壁越えの防具（不壊の鎧を2つ以上）のうち高いほう */
+    public static int defenseWall(LivingEntity target, ResistanceType type) {
+        int wall = wall(target, type);
+        if (io.github.seel110.smith.SmithEffects.armorWallBonus(target, type) > 0) {
+            wall = Math.max(wall, WALL_KEY);
+        }
+        return wall;
+    }
+
+    /** 攻めの壁：技能の鍵と、壁越えの武器（極の一振り）のうち高いほう */
+    public static int attackWall(LivingEntity attacker, ResistanceType type) {
+        int wall = wall(attacker, type);
+        if (io.github.seel110.smith.SmithEffects.weaponWallBonus(attacker, type) > 0) {
+            wall = Math.max(wall, WALL_KEY);
         }
         return wall;
     }
@@ -176,7 +199,8 @@ public final class DamageCalculator {
         }
         List<Skill> list = new ArrayList<>();
         for (var id : target.getData(RenatusAttachments.PROFILE).skills()) {
-            Skills.get(id).ifPresent(list::add);
+            // 魂の異能・根源の異能は、灯しているときだけ働く
+            Skills.get(id).filter(skill -> io.github.seel110.gift.SoulGifts.active(target, skill)).ifPresent(list::add);
         }
         return list;
     }
@@ -202,7 +226,7 @@ public final class DamageCalculator {
         if (raw < type.minTier()) {
             return 0;
         }
-        return Math.min(raw, wall(attacker, type) + io.github.seel110.smith.SmithEffects.weaponWallBonus(attacker, type));
+        return Math.min(raw, attackWall(attacker, type));
     }
 
     public static Result compute(LivingEntity target, DamageSource source, float amount) {

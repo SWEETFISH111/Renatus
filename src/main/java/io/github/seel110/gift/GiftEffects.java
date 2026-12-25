@@ -93,6 +93,18 @@ public final class GiftEffects {
         MODS.add(new Mod("sharemana", RenatusAttributes.MANA_TRANSFER, 0.15, AttributeModifier.Operation.ADD_VALUE));
         MODS.add(new Mod("swimmer", NeoForgeMod.SWIM_SPEED, 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         MODS.add(new Mod("cliffwalk", Attributes.SAFE_FALL_DISTANCE, 2, AttributeModifier.Operation.ADD_VALUE));
+        // ===== 育った異能（2026-12-25）。取り込んだ異能の効果はそのまま残り、ここの分が上乗せされる =====
+        res("flamecloak", ResistanceType.FIRE);
+        res("frostheart", ResistanceType.WATER);
+        res("thunderbody", ResistanceType.LIGHTNING);
+        res("steelbody", ResistanceType.PHYSICAL);
+        res("allpoison", ResistanceType.POISON);
+        MODS.add(new Mod("steelbody", Attributes.ARMOR, 2, AttributeModifier.Operation.ADD_VALUE));
+        MODS.add(new Mod("bedrock", Attributes.KNOCKBACK_RESISTANCE, 0.7, AttributeModifier.Operation.ADD_VALUE));
+        MODS.add(new Mod("bedrock", Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 0.5, AttributeModifier.Operation.ADD_VALUE));
+        MODS.add(new Mod("manaspring", RenatusAttributes.MAX_MANA, 30, AttributeModifier.Operation.ADD_VALUE));
+        MODS.add(new Mod("manaspring", RenatusAttributes.MANA_REGEN, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        MODS.add(new Mod("resonance", RenatusAttributes.MANA_TRANSFER, 0.15, AttributeModifier.Operation.ADD_VALUE));
     }
 
     private static void res(String gift, ResistanceType type) {
@@ -166,6 +178,24 @@ public final class GiftEffects {
                 Gifts.has(player, "solitude") && !partyNear);
         ServerLevel level = player.serverLevel();
         BlockPos pos = player.blockPosition();
+        // 孤狼：近くに仲間がいないとき足が速い（与えるダメージは onIncoming）
+        set(player, Attributes.MOVEMENT_SPEED, modId("lonewolf", ""), 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_BASE,
+                Gifts.has(player, "lonewolf") && !partyNear);
+        // 不落：盾を構えているあいだ吹き飛ばされない
+        set(player, Attributes.KNOCKBACK_RESISTANCE, modId("unfallen", ""), 1.0, AttributeModifier.Operation.ADD_VALUE,
+                Gifts.has(player, "unfallen") && player.isBlocking());
+        // 地脈：地下（空が見えず、高さ50より下）では掘るのが速い
+        if (Gifts.has(player, "earthvein") && pos.getY() < 50 && !level.canSeeSky(pos.above())) {
+            player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 60, 0, true, false, false));
+        }
+        // 共鳴：近くの仲間の体力も少しずつ戻る（4秒に0.5）
+        if (Gifts.has(player, "resonance") && player.tickCount % 80 == 0) {
+            for (ServerPlayer ally : Party.onlineMembers(player)) {
+                if (ally != player && ally.level() == player.level() && ally.distanceTo(player) < 16) {
+                    ally.heal(0.5f);
+                }
+            }
+        }
         // 和群：仲間が近いと体力が少しずつ戻る。慈雨：雨のあいだ戻る（4秒に0.5）
         if (player.tickCount % 80 == 0) {
             if (Gifts.has(player, "fellowship") && partyNear) {
@@ -219,7 +249,7 @@ public final class GiftEffects {
         }
         // 脈勘：近くに鉱石があると、なんとなく分かる
         if (Gifts.has(player, "veinsense") && player.tickCount % 200 == 0) {
-            int r = 5;
+            int r = Gifts.has(player, "earthvein") ? 9 : 5;
             outer:
             for (int dx = -r; dx <= r; dx++) {
                 for (int dy = -r; dy <= r; dy++) {
@@ -250,6 +280,11 @@ public final class GiftEffects {
                 amount *= 0.5f;
             }
             if (source.is(DamageTypeTags.IS_FREEZING)) {
+                // 氷心：凍えを受けない
+                if (Gifts.has(target, "frostheart")) {
+                    event.setCanceled(true);
+                    return;
+                }
                 if (Gifts.has(target, "coldproof")) {
                     amount *= 0.4f;
                 }
@@ -262,6 +297,9 @@ public final class GiftEffects {
                 if (Gifts.has(target, "blastproof")) {
                     amount *= 0.6f;
                 }
+                if (Gifts.has(target, "bedrock")) {
+                    amount *= 0.7f;
+                }
                 // 鎮暴：自分の暴発で受けるダメージが半分
                 if (attacker == target && Gifts.has(target, "calmburst")) {
                     amount *= 0.5f;
@@ -272,6 +310,10 @@ public final class GiftEffects {
             }
             if (source.is(DamageTypeTags.IS_LIGHTNING) && Gifts.has(target, "conductor")) {
                 Mana.set(target, Mana.current(target) + 20);
+            }
+            // 雷身：雷を受けると10秒とても速い
+            if (source.is(DamageTypeTags.IS_LIGHTNING) && Gifts.has(target, "thunderbody")) {
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1, false, true, true));
             }
             if (source.is(DamageTypeTags.IS_PROJECTILE) && Gifts.has(target, "arrowdodge") && target.getRandom().nextFloat() < 0.2f) {
                 event.setCanceled(true);
@@ -288,6 +330,14 @@ public final class GiftEffects {
                 if (Gifts.has(target, "throng") && target instanceof ServerPlayer sp) {
                     int n = Targets.enemiesNear(sp, 6).size();
                     amount *= (float) Math.max(0.7, 1.0 - 0.04 * n);
+                    // 不落：3体以上に囲まれると、さらに減る
+                    if (n >= 3 && Gifts.has(target, "unfallen")) {
+                        amount *= 0.85f;
+                    }
+                }
+                // 炎纏：殴ってきた相手を焼く
+                if (Gifts.has(target, "flamecloak") && source.getDirectEntity() == attacker) {
+                    attacker.igniteForSeconds(3);
                 }
             }
         }
@@ -303,6 +353,24 @@ public final class GiftEffects {
             }
             if (direct && player.getMainHandItem().isEmpty() && Gifts.has(player, "unarmed")) {
                 amount = amount * 1.5f + 2f;
+                // 剛拳：さらに強く、押し飛ばす
+                if (Gifts.has(player, "ironfist")) {
+                    amount *= 1.2f;
+                    target.knockback(0.6, player.getX() - target.getX(), player.getZ() - target.getZ());
+                }
+            }
+            // 断鉄：斧がさらに強い
+            if (direct && player.getMainHandItem().getItem() instanceof AxeItem && Gifts.has(player, "ironcleave")) {
+                amount *= 1.2f;
+            }
+            // 死地：体力3割を切ると与えるダメージが上がる
+            if (Gifts.has(player, "deathground") && player.getHealth() < player.getMaxHealth() * 0.3f) {
+                amount *= 1.2f;
+            }
+            // 孤狼：近くに仲間がいないとき与えるダメージが上がる
+            if (Gifts.has(player, "lonewolf") && Party.onlineMembers(player).stream()
+                    .noneMatch(m -> m != player && m.level() == player.level() && m.distanceTo(player) < 16)) {
+                amount *= 1.1f;
             }
             if (Gifts.has(player, "nerve") && (target.getType().is(Tags.EntityTypes.BOSSES) || Uniques.isUnique(target))) {
                 amount *= 1.15f;
@@ -315,6 +383,13 @@ public final class GiftEffects {
             for (String element : new String[]{"fire", "water", "wind", "earth", "space"}) {
                 if (path.equals(element + "_magic") && Gifts.has(player, "stain_" + element)) {
                     amount *= 1.15f;
+                }
+            }
+            // 熱風：火と風の魔法がさらに強く、火の魔法が相手を焼く
+            if (Gifts.has(player, "heatwind") && (path.equals("fire_magic") || path.equals("wind_magic"))) {
+                amount *= 1.1f;
+                if (path.equals("fire_magic")) {
+                    target.igniteForSeconds(2);
                 }
             }
         }
@@ -352,6 +427,10 @@ public final class GiftEffects {
         if ((effect.is(MobEffects.MOVEMENT_SLOWDOWN) || effect.is(MobEffects.WEAKNESS) || effect.is(MobEffects.DIG_SLOWDOWN))
                 && Gifts.has(player, "fearless")) {
             factor *= 0.6;
+        }
+        // 万毒：毒と衰え（ウィザー）が半分の長さ
+        if ((effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER)) && Gifts.has(player, "allpoison")) {
+            factor *= 0.5;
         }
         if (factor == 1.0 || added.isInfiniteDuration()) {
             return;
@@ -401,7 +480,12 @@ public final class GiftEffects {
             return false;
         }
         LAST_BREATH_DAY.put(player.getUUID(), day);
-        player.setHealth(4.0f);
+        // 不倒：体力8で立ち、しばらく体力が戻り続ける
+        boolean unbowed = Gifts.has(player, "unbowed");
+        player.setHealth(unbowed ? 8.0f : 4.0f);
+        if (unbowed) {
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 0, false, true, true));
+        }
         player.sendSystemMessage(Component.literal("《残命》――まだ、終われない").withStyle(ChatFormatting.GREEN));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.5f, 1.4f);
         return true;

@@ -1,0 +1,17 @@
+{
+  "skill": "renatus:gift_ironcleave",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_heavyblade"
+    },
+    {
+      "type": "counter",
+      "key": "axe_kills",
+      "min": 600
+    }
+  ],
+  "absorbs": [
+    "heavyblade"
+  ]
+}

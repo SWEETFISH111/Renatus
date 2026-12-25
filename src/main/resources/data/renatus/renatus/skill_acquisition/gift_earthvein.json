@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_earthvein",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_veinsense"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_earthsense"
+    },
+    {
+      "type": "counter",
+      "key": "ores_mined",
+      "min": 3000
+    },
+    {
+      "type": "counter",
+      "key": "time_underground",
+      "min": 36000
+    }
+  ],
+  "absorbs": [
+    "veinsense",
+    "earthsense"
+  ]
+}

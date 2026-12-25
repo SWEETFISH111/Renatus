@@ -1,0 +1,22 @@
+{
+  "skill": "renatus:gift_manaspring",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_deepwell"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_manaflow"
+    },
+    {
+      "type": "counter",
+      "key": "mana_emptied",
+      "min": 200
+    }
+  ],
+  "absorbs": [
+    "deepwell",
+    "manaflow"
+  ]
+}

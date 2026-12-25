@@ -48,6 +48,11 @@ public final class RaceCommands {
     }
 
     public static void rebirth(ServerPlayer player) {
+        // 自分から転生するのは寝床の近くだけ（ちびちゃんの決定。死んだあとの転生はどこでも）
+        if (!io.github.seel110.gift.HomeRule.nearHome(player)) {
+            player.sendSystemMessage(io.github.seel110.gift.HomeRule.refusal("自分から転生する"));
+            return;
+        }
         if (Possession.possessing(player)) {
             Possession.release(player, "", false);
         }

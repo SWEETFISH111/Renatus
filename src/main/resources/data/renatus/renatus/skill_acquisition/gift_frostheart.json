@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_frostheart",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_coldproof"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_snowstep"
+    },
+    {
+      "type": "counter",
+      "key": "freeze_damage",
+      "min": 200
+    },
+    {
+      "type": "counter",
+      "key": "time_snow",
+      "min": 10800
+    }
+  ],
+  "absorbs": [
+    "coldproof",
+    "snowstep"
+  ]
+}

@@ -30,6 +30,15 @@ public record ChangeJobPayload(ResourceLocation job) implements CustomPacketPayl
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
+        // 職業を変えるのは寝床の近くだけ（ちびちゃんの決定。2026-12-25）。まだ職業がない枠に就くのはどこでも
+        boolean production = player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.JOB)
+                .flatMap(reg -> reg.getOptional(payload.job())).map(io.github.seel110.job.Job::isProduction).orElse(false);
+        var soul = io.github.seel110.profile.Profiles.get(player).soul();
+        boolean hasOne = production ? soul.craft().isPresent() : soul.job().isPresent();
+        if (hasOne && !io.github.seel110.gift.HomeRule.nearHome(player)) {
+            player.displayClientMessage(io.github.seel110.gift.HomeRule.refusal("職業を変える"), true);
+            return;
+        }
         if (JobTree.changeTo(player, payload.job())) {
             player.displayClientMessage(Component.literal("職業を変えた → ").append(Component.translatable(
                     "job." + payload.job().getNamespace() + "." + payload.job().getPath())), true);

@@ -1,0 +1,22 @@
+{
+  "skill": "renatus:gift_deathground",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_deathline"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_hare"
+    },
+    {
+      "type": "counter",
+      "key": "near_death",
+      "min": 100
+    }
+  ],
+  "absorbs": [
+    "deathline",
+    "hare"
+  ]
+}

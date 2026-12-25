@@ -1,0 +1,27 @@
+{
+  "skill": "renatus:gift_flamecloak",
+  "requirements": [
+    {
+      "type": "skill",
+      "skill": "renatus:gift_fireproof"
+    },
+    {
+      "type": "skill",
+      "skill": "renatus:gift_heatproof"
+    },
+    {
+      "type": "counter",
+      "key": "damage_taken.fire",
+      "min": 600
+    },
+    {
+      "type": "counter",
+      "key": "time_nether",
+      "min": 10800
+    }
+  ],
+  "absorbs": [
+    "fireproof",
+    "heatproof"
+  ]
+}

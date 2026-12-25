@@ -33,7 +33,10 @@ public class GiftScreen extends Screen {
     private boolean releaseArmed;
     private PlayerProfile last;
 
-    private record Line(Component text, int color, List<Component> tooltip, String titleId) {
+    private record Line(Component text, int color, List<Component> tooltip, String titleId, String command) {
+        Line(Component text, int color, List<Component> tooltip, String titleId) {
+            this(text, color, tooltip, titleId, null);
+        }
     }
 
     public GiftScreen(Screen parent) {
@@ -79,11 +82,40 @@ public class GiftScreen extends Screen {
             List<Component> tip = new ArrayList<>();
             tip.add(name.copy().withColor(color));
             tip.add(Component.translatable("skill.renatus." + key + ".desc"));
+            tip.add(Component.literal("――世界に選ばれた証").withStyle(s -> s.withColor(0xC0A060).withItalic(true)));
             if (!high) {
                 tip.add(Component.literal(String.format("王冠へ：冠の力を使った量 %.0f / %.0f（ほかに、持ち続けた日数）",
                         use, Crowns.HIGH_USE.getOrDefault(key, 0.0))).withStyle(s -> s.withColor(0xA0A0A0)));
             }
             out.add(new Line(name, color, tip, null));
+        }
+        out.add(new Line(Component.empty(), 0, List.of(), null));
+        // 魂の異能（灯せる数は魂の格で決まる。押すと灯す・消す。寝床の近くだけ）
+        List<ResourceLocation> souls = io.github.seel110.gift.SoulGifts.owned(minecraft.player);
+        out.add(new Line(Component.literal("魂の異能（灯している " + io.github.seel110.gift.SoulGifts.litCount(minecraft.player)
+                + " / " + io.github.seel110.gift.SoulGifts.capacity(minecraft.player) + "）"), 0xFFD080,
+                List.of(Component.literal("同時に灯せる数は魂の格で決まる（格1〜2で1つ、3〜4で2つ、5以上で3つ）。押すと灯す・消す（寝床の近くだけ）")), null));
+        if (souls.isEmpty()) {
+            out.add(new Line(Component.literal("（まだない）"), 0xA0A0A0, List.of(
+                    Component.literal("誰にも与えられず、自ら掴む力。異能を育てた、その先にある")), null));
+        }
+        for (ResourceLocation id : souls) {
+            boolean lit = io.github.seel110.gift.SoulGifts.isLit(minecraft.player, id);
+            boolean root = io.github.seel110.gift.SoulGifts.isRoot(id);
+            int color = (root ? Skill.Rarity.ROOT_GIFT : Skill.Rarity.SOUL_GIFT).color;
+            Component name = io.github.seel110.gift.SoulGifts.name(id);
+            List<Component> tip = new ArrayList<>();
+            tip.add(name.copy().withColor(color).append(Component.literal(root ? "（根源の異能）" : "（魂の異能）").withStyle(s -> s.withColor(0xA0A0A0))));
+            tip.add(io.github.seel110.gift.SoulGifts.description(id));
+            List<String> parents = Gifts.parents(minecraft.player, id.getPath());
+            if (!parents.isEmpty()) {
+                tip.add(parentsLine(parents));
+            }
+            tip.add(Component.literal("――誰にも与えられず、自ら掴んだ力").withStyle(s -> s.withColor(0xB090D0).withItalic(true)));
+            tip.add(Component.literal(lit ? "押すと火を落とす" : "押すと灯す").withStyle(s -> s.withColor(0x808080)));
+            String key = io.github.seel110.gift.SoulGifts.keyOf(id).orElse("");
+            out.add(new Line(Component.literal(lit ? "● " : "○ ").append(name), lit ? color : 0x909090, tip, null,
+                    "renatus_gift " + (lit ? "unlight " : "light ") + key));
         }
         out.add(new Line(Component.empty(), 0, List.of(), null));
         out.add(new Line(Component.literal("異能"), 0xFFD080, List.of(), null));
@@ -94,16 +126,31 @@ public class GiftScreen extends Screen {
                 continue;
             }
             Component name = Component.translatable("skill." + id.getNamespace() + "." + id.getPath());
-            List<Component> tip = List.of(name.copy().withColor(Skill.Rarity.GIFT.color),
-                    Component.translatable("skill." + id.getNamespace() + "." + id.getPath() + ".desc"));
+            List<Component> tip = new ArrayList<>(List.of(name.copy().withColor(Skill.Rarity.GIFT.color),
+                    Component.translatable("skill." + id.getNamespace() + "." + id.getPath() + ".desc")));
+            List<String> parents = Gifts.parents(minecraft.player, id.getPath());
+            if (!parents.isEmpty()) {
+                tip.add(parentsLine(parents));
+            }
             out.add(new Line(name, Skill.Rarity.GIFT.color, tip, null));
             count++;
         }
         if (count == 0) {
             out.add(new Line(Component.literal("（まだ目覚めていない）"), 0xA0A0A0, List.of(), null));
         }
-        out.add(new Line(Component.literal("目覚めた異能 " + count + " / " + Gifts.IDS.length), 0x808080, List.of(), null));
+        out.add(new Line(Component.literal("目覚めた異能 " + count + "（育って一つになった分を除く）"), 0x808080, List.of(), null));
         return out;
+    }
+
+    private static Component parentsLine(List<String> parents) {
+        var line = Component.literal("内に含む：").withStyle(s -> s.withColor(0x80C0E0));
+        for (int i = 0; i < parents.size(); i++) {
+            if (i > 0) {
+                line.append("・");
+            }
+            line.append(Component.translatable("skill.renatus.gift_" + parents.get(i)));
+        }
+        return line;
     }
 
     private List<Line> rightLines() {
@@ -154,7 +201,7 @@ public class GiftScreen extends Screen {
         int rows = visibleRows();
         tooltip = drawColumn(graphics, leftLines(), leftX(), scrollLeft, rows, mouseX, mouseY, tooltip);
         tooltip = drawColumn(graphics, rightLines(), rightX(), scrollRight, rows, mouseX, mouseY, tooltip);
-        graphics.drawString(font, Component.literal("ホイールで送る。称号を押すと名前の前に掲げる（効果も掲げた称号だけ）"),
+        graphics.drawString(font, Component.literal("ホイールで送る。魂の異能を押すと灯す・消す。称号を押すと名前の前に掲げる"),
                 leftX(), height - 14, 0x808080);
         if (tooltip != null) {
             List<FormattedCharSequence> lines = new ArrayList<>();
@@ -202,6 +249,14 @@ public class GiftScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (mouseX >= leftX() && mouseX < leftX() + 170 && mouseY >= TOP) {
+            int index = scrollLeft + (int) ((mouseY - TOP) / ROW);
+            List<Line> lines = leftLines();
+            if (index >= 0 && index < lines.size() && lines.get(index).command() != null) {
+                minecraft.player.connection.sendCommand(lines.get(index).command());
+                return true;
+            }
+        }
         if (mouseX >= rightX() && mouseX < rightX() + 170 && mouseY >= TOP) {
             int index = scrollRight + (int) ((mouseY - TOP) / ROW);
             List<Line> lines = rightLines();
