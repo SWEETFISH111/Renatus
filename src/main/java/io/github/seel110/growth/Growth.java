@@ -55,7 +55,8 @@ public final class Growth {
     public static int epOf(LivingEntity entity) {
         Holder<EntityType<?>> holder = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entity.getType());
         MobEp data = holder.getData(MOB_EP);
-        return data == null ? 0 : (int) Math.round(data.ep() * io.github.seel110.monster.MobVariants.epMultiplier(entity));
+        return data == null ? 0 : (int) Math.round(data.ep() * io.github.seel110.monster.MobVariants.epMultiplier(entity)
+                * io.github.seel110.monster.MobVariants.vigorEpMultiplier(entity));
     }
 
     /** 今の姿のレベル（姿ごとに上限がある。進化するとLv1から） */

@@ -53,7 +53,53 @@ public final class MobVariants {
 
     private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "variant");
 
+    /** 個体差（1＝ふつう。0＝まだ決めていない）。生まれたときに一度だけ決まる */
+    public static final Supplier<AttachmentType<Double>> VIGOR = ATTACHMENTS.register("vigor",
+            () -> AttachmentType.builder(() -> 0.0).serialize(com.mojang.serialization.Codec.DOUBLE).build());
+    private static final ResourceLocation VIGOR_MOD = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "vigor");
+
     private MobVariants() {
+    }
+
+    /** 個体差の倍率（決まっていなければ1） */
+    public static double vigor(LivingEntity entity) {
+        double v = entity.getData(VIGOR);
+        return v <= 0 ? 1.0 : v;
+    }
+
+    /** 個体差による糧の倍率。強い個体ほど多い（強さの1.5乗） */
+    public static double vigorEpMultiplier(LivingEntity entity) {
+        return Math.pow(vigor(entity), 1.5);
+    }
+
+    /**
+     * 個体差を決めて体に当てる（仮の数値）。
+     * ふつうは 0.75〜1.4 のあいだにばらつき（真ん中が多い）、4％で 1.5〜2.0 の「強い個体」。
+     * 体力×v、攻撃×(1+(v−1)×0.8)、速さ×(1+(v−1)×0.15)、大きさ×(1+(v−1)×0.25)（見た目で少し分かる）
+     */
+    public static void rollVigor(Mob mob) {
+        if (mob.getData(VIGOR) > 0) {
+            return;
+        }
+        var random = mob.getRandom();
+        double v = random.nextFloat() < 0.04f
+                ? 1.5 + random.nextDouble() * 0.5
+                : net.minecraft.util.Mth.clamp(1.0 + random.nextGaussian() * 0.15, 0.75, 1.4);
+        mob.setData(VIGOR, v);
+        vigorMod(mob, Attributes.MAX_HEALTH, v - 1.0);
+        vigorMod(mob, Attributes.ATTACK_DAMAGE, (v - 1.0) * 0.8);
+        vigorMod(mob, Attributes.MOVEMENT_SPEED, (v - 1.0) * 0.15);
+        vigorMod(mob, Attributes.SCALE, (v - 1.0) * 0.25);
+        mob.setHealth(mob.getMaxHealth());
+    }
+
+    private static void vigorMod(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance == null || amount == 0) {
+            return;
+        }
+        instance.removeModifier(VIGOR_MOD);
+        instance.addPermanentModifier(new AttributeModifier(VIGOR_MOD, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
     public static Optional<ResourceLocation> idOf(LivingEntity entity) {
@@ -75,10 +121,21 @@ public final class MobVariants {
     @SubscribeEvent
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         MobSpawnType type = event.getSpawnType();
+        Mob mob = event.getEntity();
+        // 個体差：自然に湧く・世界の生成・スポナー・構造物・卵から生まれる個体（ボスとコマンド・ユニークの出し方は除く）
+        if (type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.SPAWNER
+                || type == MobSpawnType.STRUCTURE || type == MobSpawnType.BREEDING || type == MobSpawnType.PATROL
+                || type == MobSpawnType.REINFORCEMENT || type == MobSpawnType.JOCKEY || type == MobSpawnType.TRIAL_SPAWNER) {
+            if (!(mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss)
+                    && !(mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon)
+                    && !(mob instanceof net.minecraft.world.entity.monster.warden.Warden)
+                    && !(mob instanceof net.minecraft.world.entity.monster.ElderGuardian)) {
+                rollVigor(mob);
+            }
+        }
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
             return;
         }
-        Mob mob = event.getEntity();
         var registry = mob.registryAccess().registry(RenatusRegistries.MOB_VARIANT);
         if (registry.isEmpty()) {
             return;

@@ -88,6 +88,8 @@ public final class Uniques {
 
     /** ユニークが初めて姿を現す日（0始まり。2＝三日目） */
     private static final long FIRST_APPEAR_DAY = 2;
+    /** ユニークを討ち取ったときの糧の倍率（仮） */
+    private static final double UNIQUE_EP_BONUS = 2.0;
     private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
     private static final Map<UUID, Set<UUID>> CONTRIBUTORS = new HashMap<>();
     /** 読み込まれているはずなのに実体が見つからない時間（台帳のID → tick） */
@@ -651,7 +653,8 @@ public final class Uniques {
             return;
         }
         // 蓄えたEPは、戦った人で分ける（増やさない）
-        long share = Math.round(r.ep / players.size());
+        // ユニークを討ち取ったときは大きな糧：個体の糧の2倍を、人数の平方根で分ける（大勢でも一人あたりが減りすぎない）
+        long share = Math.round(r.ep * UNIQUE_EP_BONUS / Math.sqrt(players.size()));
         ResourceLocation bossId = id("unique/" + r.id);
         for (ServerPlayer player : players.values()) {
             player.sendSystemMessage(Component.literal("《ユニーク個体「" + r.name + "」を討ち取った》").withStyle(ChatFormatting.GOLD));
