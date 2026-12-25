@@ -18,7 +18,8 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * 画面左上に、かかっている不調を小さく出す。
- * ケガと名前の分かった病気は名前、分からない病気は「？？？（症状）」。数値は見せない。
+ * ケガと名前の分かった病気は名前、分からない病気は「？？？（症状）」。
+ * 名前のあとに体への影響（最大体力−4 など）と、これからどうなるか（あと◯日・放置で〇〇に）を一行で出す。
  */
 @EventBusSubscriber(modid = Renatus.MODID, value = Dist.CLIENT)
 public final class AilmentHud {
@@ -40,20 +41,38 @@ public final class AilmentHud {
             return;
         }
         var ailments = player.getData(RenatusAttachments.PROFILE).ailments();
-        if (ailments.isEmpty()) {
+        if (ailments.isEmpty() && player.getData(RenatusAttachments.PROFILE).body().cracks() == 0) {
             return;
         }
         var registry = player.registryAccess().registry(RenatusRegistries.AILMENT);
         var knowledge = Knowledges.get(player);
         int y = 4;
+        var namer = io.github.seel110.ailment.AilmentEffects.namer(knowledge, id -> registry.flatMap(r -> r.getOptional(id)));
+        var font = minecraft.font;
         for (var entry : ailments.entrySet()) {
             var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
             if (ailment.isEmpty()) {
                 continue;
             }
-            graphics.drawString(minecraft.font, Ailments.display(knowledge, entry.getKey(), ailment.get()), 4, y,
-                    ailment.get().category().color);
-            y += 10;
+            var def = ailment.get();
+            // 名前（分からない病気は「？？？（症状）」）→ 影響（赤）→ これから（緑・橙）を一行で
+            net.minecraft.network.chat.MutableComponent line = Ailments.display(knowledge, entry.getKey(), def).withColor(def.category().color);
+            var effects = io.github.seel110.ailment.AilmentEffects.shortLine(def, entry.getValue());
+            if (!effects.getString().isEmpty()) {
+                line.append(net.minecraft.network.chat.Component.literal(" ").append(effects).withColor(io.github.seel110.ailment.AilmentEffects.BAD));
+            }
+            line.append(net.minecraft.network.chat.Component.literal(" ").append(
+                    io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), true, namer)));
+            int w = font.width(line);
+            graphics.fill(2, y - 1, 6 + w, y + 9, 0x60000000);
+            graphics.drawString(font, line, 4, y, def.category().color);
+            y += 11;
+        }
+        int cracks = player.getData(RenatusAttachments.PROFILE).body().cracks();
+        if (cracks > 0) {
+            var text = net.minecraft.network.chat.Component.literal("器のひび×" + cracks).withColor(0xC0A0FF);
+            graphics.fill(2, y - 1, 6 + font.width(text), y + 9, 0x60000000);
+            graphics.drawString(font, text, 4, y, 0xC0A0FF);
         }
     }
 }

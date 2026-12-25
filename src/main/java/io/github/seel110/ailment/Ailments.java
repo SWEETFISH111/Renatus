@@ -258,7 +258,15 @@ public final class Ailments {
                     : isNamed(knowledge, id, def)
                     ? Component.literal("《").append(name(id)).append("にかかったようだ》")
                     : Component.literal("《体に異変を感じる：").append(symptoms(def)).append("》");
-            player.sendSystemMessage(text.withColor(def.category().color));
+            text.withColor(def.category().color);
+            // 体に出ている影響と、これからどうなるかを一行で添える
+            MutableComponent effects = AilmentEffects.shortLine(def, updated);
+            if (!effects.getString().isEmpty()) {
+                text.append(Component.literal(" ").append(effects).withColor(AilmentEffects.BAD));
+            }
+            text.append(Component.literal(" ").append(AilmentEffects.outlook(def, updated, true,
+                    AilmentEffects.namer(knowledge, rid -> definition(player, rid)))));
+            player.sendSystemMessage(text);
         }
         return true;
     }
@@ -420,8 +428,14 @@ public final class Ailments {
         for (var entry : progressed.entrySet()) {
             Optional<Ailment> next = definition(player, entry.getValue());
             definition(player, entry.getKey()).ifPresent(def -> message(player, entry.getKey(), def, "が悪化した"));
-            next.ifPresent(def -> Knowledges.update(player, k -> k.withSymptoms(entry.getValue(), def.symptoms(),
-                    def.category() == AilmentCategory.INJURY)));
+            next.ifPresent(def -> {
+                Knowledges.update(player, k -> k.withSymptoms(entry.getValue(), def.symptoms(),
+                        def.category() == AilmentCategory.INJURY));
+                MutableComponent effects = AilmentEffects.shortLine(def, of(player).get(entry.getValue()));
+                player.sendSystemMessage(Component.literal("《→ ").withStyle(ChatFormatting.GRAY)
+                        .append(display(Knowledges.get(player), entry.getValue(), def).withColor(def.category().color))
+                        .append("》 ").append(effects.withColor(AilmentEffects.BAD)));
+            });
         }
         if (changed || leaking) {
             RenatusStats.apply(player);

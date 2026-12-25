@@ -53,6 +53,9 @@ public final class Profiles {
             // 種族が未選択（初回ログイン、または転生の途中でログアウトした）なら選択画面を開く
             if (get(player).body().race().isEmpty()) {
                 RenatusNetwork.openSelection(player);
+            } else {
+                // 前からいる人にも、どの職業にも振れるポイントを一度だけ
+                io.github.seel110.job.JobTree.grantFreePoints(player);
             }
         }
     }

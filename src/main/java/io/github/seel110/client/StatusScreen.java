@@ -575,15 +575,42 @@ public class StatusScreen extends Screen {
         }
         var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
         var knowledge = io.github.seel110.medicine.Knowledges.get(minecraft.player);
+        int aw = Math.max(150, Math.min(230, width - ex - 6));
+        var namer = io.github.seel110.ailment.AilmentEffects.namer(knowledge, id -> registry.flatMap(r -> r.getOptional(id)));
         for (var entry : ailments.entrySet()) {
             var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
             if (ailment.isEmpty()) {
                 continue;
             }
-            // 数値は見せない。病気は名前が分かるまで症状だけ
-            Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), ailment.get());
-            graphics.drawString(font, Component.literal("・").append(line), ex, ey, ailment.get().category().color);
+            var def = ailment.get();
+            // 名前（分からない病気は症状だけ）
+            Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), def);
+            graphics.drawString(font, Component.literal("・").append(line), ex, ey, def.category().color);
             ey += 11;
+            // 体への影響（分からない病気でも、体に出ているものは分かる）
+            var effects = io.github.seel110.ailment.AilmentEffects.effects(def, entry.getValue());
+            if (!effects.isEmpty()) {
+                net.minecraft.network.chat.MutableComponent text = Component.empty();
+                for (int i = 0; i < effects.size(); i++) {
+                    text.append(i > 0 ? "、" : "").append(effects.get(i).longText());
+                }
+                for (var part : font.split(text, aw - 10)) {
+                    graphics.drawString(font, part, ex + 8, ey, io.github.seel110.ailment.AilmentEffects.BAD);
+                    ey += 10;
+                }
+            }
+            // これからどうなるか
+            for (var part : font.split(io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), false, namer), aw - 10)) {
+                graphics.drawString(font, part, ex + 8, ey, 0xFFFFFF);
+                ey += 10;
+            }
+            // 治し方
+            boolean named = io.github.seel110.ailment.Ailments.isNamed(knowledge, entry.getKey(), def);
+            for (var part : font.split(Component.literal("治し方：").append(io.github.seel110.ailment.AilmentEffects.cure(def, named)), aw - 10)) {
+                graphics.drawString(font, part, ex + 8, ey, 0x9FD0FF);
+                ey += 10;
+            }
+            ey += 3;
         }
         int cracks = profile().body().cracks();
         if (cracks > 0) {

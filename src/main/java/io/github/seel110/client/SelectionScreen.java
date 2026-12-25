@@ -192,6 +192,8 @@ public class SelectionScreen extends Screen {
             jobs().flatMap(reg -> reg.getOptional(selectedJob)).ifPresent(job -> {
                 lines.add(Component.translatable("job." + selectedJob.getNamespace() + "." + selectedJob.getPath()));
                 lines.add(Component.literal("技能ツリー：" + job.nodes().size() + "個の技能"));
+                lines.add(Component.literal("初めて生まれた魂は、どの職業にも振れる技能ポイントを "
+                        + io.github.seel110.job.JobTree.FREE_POINTS_START + " もらえる"));
                 lines.add(Component.translatable("proficiency.renatus.header"));
                 lines.addAll(ProficiencyText.lines(job));
             });

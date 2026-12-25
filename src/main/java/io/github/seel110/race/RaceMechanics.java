@@ -193,6 +193,8 @@ public final class RaceMechanics {
 
     /** 種族を選んで生まれたとき（転生直後を含む） */
     public static void onBorn(ServerPlayer player, ResourceLocation raceId) {
+        // 初めて生まれた魂：どの職業にも振れる技能ポイント（魂ひとつにつき一度）
+        io.github.seel110.job.JobTree.grantFreePoints(player);
         // このいのちの記録をゼロに戻す
         Profiles.update(player, p -> {
             var soul = p.soul();

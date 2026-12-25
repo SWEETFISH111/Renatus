@@ -81,10 +81,31 @@ public final class JobTree {
         if (!node.get().requirementsMet(job.get(), jobId.get(), soul::learnedIn)) {
             return LearnResult.MISSING_REQUIREMENT;
         }
-        if (soul.skillPointsIn(jobId.get()) < node.get().cost()) {
+        if (soul.skillPointsIn(jobId.get()) + freePoints(soul) < node.get().cost()) {
             return LearnResult.NOT_ENOUGH_POINTS;
         }
         return LearnResult.SUCCESS;
+    }
+
+    // ===== どの職業にも振れるスキルポイント（2026-12-25 ちびちゃん） =====
+
+    /** 初めて生まれた魂がもらう、どの職業にも振れるポイント */
+    public static final int FREE_POINTS_START = 10;
+    private static final String FREE = "free_points";
+    private static final String FREE_GIVEN = "free_points_given";
+
+    public static int freePoints(SoulData soul) {
+        return (int) soul.counter(FREE);
+    }
+
+    /** 魂ひとつにつき一度だけ配る（初めて生まれたとき・前からいる人は次のログインで）。魂まで失うと、また配られる */
+    public static void grantFreePoints(net.minecraft.server.level.ServerPlayer player) {
+        if (Profiles.get(player).soul().counter(FREE_GIVEN) > 0) {
+            return;
+        }
+        Profiles.update(player, p -> p.withSoul(p.soul().withCounter(FREE_GIVEN, 1).withCounterAdded(FREE, FREE_POINTS_START)));
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("《どの職業にも振れる技能ポイントを " + FREE_POINTS_START
+                + " もらった。技能ツリーで、職業のポイントが足りないときに使われる》").withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 
     /** ノードを習得する。ポイントを消費し、ステータスを付け直し、技能があれば覚える */
@@ -104,9 +125,16 @@ public final class JobTree {
         PathLocks.lock(entity, jobId);
 
         Profiles.update(entity, profile -> {
+            // 職業のポイントから先に使い、足りない分をどの職業にも振れるポイントから使う
+            int own = profile.soul().skillPointsIn(jobId);
+            int fromOwn = Math.min(own, node.cost());
+            int fromFree = node.cost() - fromOwn;
             SoulData soul = profile.soul()
-                    .withSkillPoints(jobId, profile.soul().skillPointsIn(jobId) - node.cost())
+                    .withSkillPoints(jobId, own - fromOwn)
                     .withLearned(jobId, nodeId);
+            if (fromFree > 0) {
+                soul = soul.withCounterAdded(FREE, -fromFree);
+            }
             PlayerProfile updated = profile.withSoul(soul);
             // 覚えた技能は職業と切り離して所持技能に入る。別の職業に移っても使える
             if (node.skill().isPresent()) {

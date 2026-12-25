@@ -226,7 +226,7 @@ public class SkillTreeScreen extends Screen {
         }
         SoulData soul = profile().soul();
         return job().map(job -> node.requirementsMet(job, jobId().get(), soul::learnedIn)).orElse(false)
-                && soul.skillPointsIn(jobId().get()) >= node.cost();
+                && soul.skillPointsIn(jobId().get()) + io.github.seel110.job.JobTree.freePoints(soul) >= node.cost();
     }
 
     /** 前提ノードの表示名（「職業ID/ノードID」なら、その職業の名前つき） */
@@ -294,7 +294,9 @@ public class SkillTreeScreen extends Screen {
                                 ? String.format("　★ボーナス %d%%", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, id) * 100)) : "")
                                 .withColor(0xA0E0A0)),
                 width / 2, 14, 0xFFD080);
+        int free = io.github.seel110.job.JobTree.freePoints(soul);
         Component pointsLine = Component.literal("技能ポイント：" + soul.skillPointsIn(id)
+                        + (free > 0 ? "（どの職業にも使える " + free + "）" : "")
                         + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint())
                 .append(Component.literal("　(?)").withColor(0x80C0FF));
         graphics.drawCenteredString(font, pointsLine, width / 2, 28, 0xFFFFFF);
@@ -302,6 +304,11 @@ public class SkillTreeScreen extends Screen {
         int pw = font.width(pointsLine);
         if (mouseX >= width / 2 - pw / 2 && mouseX <= width / 2 + pw / 2 && mouseY >= 26 && mouseY <= 38) {
             List<net.minecraft.util.FormattedCharSequence> tip = new java.util.ArrayList<>();
+            if (free > 0) {
+                tip.add(Component.literal("どの職業にも使えるポイント：初めて生まれたときにもらえる。").withColor(0xFFD080).getVisualOrderText());
+                tip.add(Component.literal("職業のポイントが足りないときに、足りない分だけ使われる。").withColor(0xD0D0D0).getVisualOrderText());
+                tip.add(Component.empty().getVisualOrderText());
+            }
             tip.add(Component.translatable("proficiency.renatus.header").withColor(0xFFD080).getVisualOrderText());
             for (Component line : ProficiencyText.lines(job.get())) {
                 tip.add(line.getVisualOrderText());
