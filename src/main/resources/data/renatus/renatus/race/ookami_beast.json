@@ -1,0 +1,35 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.35,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 0.4,
+    "minecraft:generic.movement_speed": 0.0002
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 4,
+  "path": "beast_thick",
+  "params": {
+    "blood_power": 2.6,
+    "blood_growth": 3.0,
+    "scent_radius": 48,
+    "pack_bite": 2.0
+  },
+  "path_end": true
+}

@@ -1,0 +1,40 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 14,
+    "minecraft:generic.attack_damage": 2
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood",
+    "renatus:second_blood",
+    "renatus:all_bloods",
+    "renatus:blood_switch"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.85,
+    "minecraft:generic.attack_damage": 0.221,
+    "renatus:max_mana": 1.0,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 7,
+  "path": "beast_king",
+  "params": {
+    "blood_power": 2.2,
+    "bloods_mix": 1
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_blood_switch"
+  ]
+}

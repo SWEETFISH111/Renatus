@@ -37,14 +37,16 @@ import java.util.function.Predicate;
  * - ほかのModの修正にも手を出さない
  * - 割合は 0〜1（0＝素の速さ、1＝いちばんの速さ）。プレイヤーごとにサーバーに保存（死んでも転生しても残る）
  *
- * いまは移動速度だけ。ほかの能力（跳躍など）は {@link Stat} に足せば同じしくみで使える。
+ * 移動速度と跳ぶ高さ。ほかの能力は {@link Stat} に足せば同じしくみで使える。
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class StatLimits {
 
     /** 上限を選べる能力 */
     public enum Stat {
-        SPEED("speed", "移動速度", Attributes.MOVEMENT_SPEED);
+        SPEED("speed", "移動速度", Attributes.MOVEMENT_SPEED),
+        /** 跳ぶ高さ（獣人の兎の血など。2026-12-25） */
+        JUMP("jump", "跳ぶ高さ", Attributes.JUMP_STRENGTH);
 
         public final String key;
         public final String label;

@@ -842,4 +842,55 @@ public final class RaceSkills {
         say(p, "黒き森を呼んだ");
         return true;
     }).cast(20);
+
+    // =====================================================================
+    // 獣人の道（2026-12-25）
+    // =====================================================================
+
+    /** 獣化（獣化の獣人・獣身・伝承の獣〜祖獣）：引いた血の獣の姿になる／人の姿に戻る */
+    public static final Skill BEAST_FORM = skill("race_beast_form", 0, 20, Beastfolk::toggleBeast);
+
+    /** 半獣：体の一部だけを獣にする（爪・目・脚）。武器や魔法はそのまま使える */
+    public static final Skill PARTIAL_BEAST = skill("race_partial_beast", 0, 20, p -> toggle(p, "partial", "爪と目と脚を獣にした", "人の体に戻した"));
+
+    /** 咆哮（大熊）：立ち上がって吠えると、周りの敵がひるむ（相手の画面は揺らさない） */
+    public static final Skill ROAR = skill("race_roar", 10, 300, p -> {
+        for (LivingEntity e : foes(p, 7)) {
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
+            if (e instanceof Mob m) {
+                m.setTarget(null);
+            }
+        }
+        sound(p, SoundEvents.POLAR_BEAR_WARNING, 0.7f);
+        ring(p, ParticleTypes.SONIC_BOOM, 2, 6);
+        return true;
+    });
+
+    /** 狐火（妖狐）：尾の数だけ狐火を放つ（近くの敵へ） */
+    public static final Skill FOXFIRE = skill("race_foxfire", 6, 160, p -> {
+        int tails = Math.max(1, Beastfolk.foxTails(p));
+        List<LivingEntity> list = new java.util.ArrayList<>(foes(p, 14));
+        list.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p)));
+        if (list.isEmpty()) {
+            say(p, "狐火を向ける相手がいない");
+            return false;
+        }
+        for (int i = 0; i < tails; i++) {
+            LivingEntity e = list.get(i % list.size());
+            int n = i;
+            after(n * 4L, () -> {
+                if (e.isAlive()) {
+                    io.github.seel110.magic.MagicEffects.strike(p, e, io.github.seel110.magic.MagicElement.FIRE,
+                            (float) (2.5 * Skill.magicPower(p)), io.github.seel110.magic.MagicEffects.Form.BOLT);
+                    p.serverLevel().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + 1, e.getZ(), 8, 0.2, 0.3, 0.2, 0.02);
+                }
+            });
+        }
+        say(p, "狐火を" + tails + "つ放った");
+        return true;
+    });
+
+    /** 血の切り替え（獣王）：主の血を、五つの血のあいだで切り替える */
+    public static final Skill BLOOD_SWITCH = skill("race_blood_switch", 0, 100, Beastfolk::switchBlood);
 }

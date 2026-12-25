@@ -71,6 +71,11 @@ public final class Evo {
             return View.HIDDEN;
         }
         List<Requirement> reqs = evolution.requirements();
+        // 血など、体の選びで分かれる進化先は、合わなければ見せない
+        if (reqs.stream().anyMatch(r -> (r.type() == Requirement.Type.BODY_META
+                || r.type() == Requirement.Type.COUNTER && r.key().orElse("").startsWith("life.blood.")) && !r.test(entity))) {
+            return View.HIDDEN;
+        }
         long met = reqs.stream().filter(r -> r.test(entity)).count();
         if (met == reqs.size()) {
             return View.READY;

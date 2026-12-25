@@ -1,0 +1,109 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.35,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 0.4,
+    "minecraft:generic.movement_speed": 0.0002
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "beast_thick",
+  "params": {
+    "blood_power": 2.0,
+    "blood_growth": 2.5
+  },
+  "evolutions": [
+    {
+      "target": "renatus:ookami_beast",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.blood.wolf",
+          "min": 1
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 400
+        }
+      ]
+    },
+    {
+      "target": "renatus:nekomata",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.blood.cat",
+          "min": 1
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 400
+        }
+      ]
+    },
+    {
+      "target": "renatus:hane_usagi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.blood.rabbit",
+          "min": 1
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 400
+        }
+      ]
+    },
+    {
+      "target": "renatus:ooguma",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.blood.bear",
+          "min": 1
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 400
+        }
+      ]
+    },
+    {
+      "target": "renatus:youko",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.blood.fox",
+          "min": 1
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 400
+        }
+      ]
+    }
+  ]
+}

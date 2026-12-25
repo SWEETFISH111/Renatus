@@ -143,7 +143,7 @@ public final class SkillActions {
             return;
         }
         // 種族の体のせいで技能が使えないとき（変化中など）
-        if (io.github.seel110.race.RaceMechanics.blocksSkills(player)) {
+        if (io.github.seel110.race.RaceMechanics.blocksSkills(player) || io.github.seel110.race.RaceMechanics.blocksSkill(player, skill.get())) {
             return;
         }
         // 沈黙・封印・金縛り（呪詛師の呪印）

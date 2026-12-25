@@ -1,0 +1,53 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.156,
+    "renatus:max_mana": 1.0,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 3,
+  "path": "beast_origin",
+  "params": {
+    "blood_power": 1.5
+  },
+  "evolutions": [
+    {
+      "target": "renatus:majiwaru",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 300
+        }
+      ]
+    },
+    {
+      "target": "renatus:kaeru_chi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.minutes",
+          "min": 600
+        }
+      ]
+    }
+  ]
+}

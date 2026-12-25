@@ -1,0 +1,42 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 16,
+    "minecraft:generic.attack_damage": 2
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood",
+    "renatus:beast_form",
+    "renatus:beast_mana",
+    "renatus:true_form"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.85,
+    "minecraft:generic.attack_damage": 0.221,
+    "renatus:max_mana": 1.0,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 7,
+  "path": "beast_origin",
+  "params": {
+    "blood_power": 2.2,
+    "beast_time": 60,
+    "beast_power": 2.4,
+    "beast_scale": 2.3
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_beast_form"
+  ]
+}

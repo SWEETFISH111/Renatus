@@ -55,7 +55,9 @@ public record Requirement(Type type,
         /** バニラの統計（Stats.CUSTOM）。key に "minecraft:walk_one_cm" など。サーバーでだけ判定できる */
         STAT("stat"),
         /** 技能を1つ以上習得した職業の数 */
-        JOBS_LEARNED("jobs_learned");
+        JOBS_LEARNED("jobs_learned"),
+        /** 体の選び（key に "blood=wolf" など。獣人の血で分かれる進化先。満たさなければ進化先に出ない） */
+        BODY_META("body_meta");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -97,6 +99,10 @@ public record Requirement(Type type,
                 return player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(BuiltInRegistries.CUSTOM_STAT.get(statId))) >= minValue();
             }).orElse(false);
             case JOBS_LEARNED -> profile.soul().learned().values().stream().filter(set -> !set.isEmpty()).count() >= minValue();
+            case BODY_META -> key.map(k -> {
+                int eq = k.indexOf('=');
+                return eq > 0 && io.github.seel110.race.Evo.body(entity).meta(k.substring(0, eq)).equals(k.substring(eq + 1));
+            }).orElse(false);
         };
     }
 
@@ -121,6 +127,7 @@ public record Requirement(Type type,
                     .append(" " + number + " 以上");
             case STAT -> Component.literal(key.orElse("?") + " " + number + " 以上");
             case JOBS_LEARNED -> Component.literal("職業を " + number + " つ以上学んでいる");
+            case BODY_META -> Component.literal("体の選び：" + key.orElse("?"));
         };
     }
 

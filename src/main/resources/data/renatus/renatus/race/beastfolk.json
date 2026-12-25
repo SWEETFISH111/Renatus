@@ -10,12 +10,48 @@
     "renatus:beast_blood"
   ],
   "growth": {
-    "minecraft:generic.max_health": 0.45,
-    "minecraft:generic.attack_damage": 0.12,
-    "renatus:max_mana": 1.2,
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.13,
+    "renatus:max_mana": 0.8,
     "minecraft:generic.movement_speed": 0.0003
   },
   "selectable": true,
   "tendency": "balanced",
-  "depth": 1
+  "depth": 1,
+  "evolutions": [
+    {
+      "target": "renatus:kemono_ka",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
+        }
+      ]
+    },
+    {
+      "target": "renatus:hanjuu",
+      "requirements": []
+    },
+    {
+      "target": "renatus:koki_chi",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 60
+        }
+      ]
+    },
+    {
+      "target": "renatus:chi_mezame",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.minutes",
+          "min": 180
+        }
+      ]
+    }
+  ]
 }

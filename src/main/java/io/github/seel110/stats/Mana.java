@@ -93,7 +93,7 @@ public final class Mana {
         if (current > max) {
             set(player, max);
         } else if (current < max) {
-            set(player, current + regen(player));
+            set(player, current + regen(player) * io.github.seel110.race.Beastfolk.regenFactor(player));
         }
     }
 }

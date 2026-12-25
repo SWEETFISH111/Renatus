@@ -182,6 +182,11 @@ public final class RaceMechanics {
         return Evo.body(player).num("transformed_until") > player.serverLevel().getGameTime();
     }
 
+    /** その技能が、種族の体のせいで使えないか（獣の姿では職業の技能が使えない。祖獣は使える） */
+    public static boolean blocksSkill(ServerPlayer player, io.github.seel110.skill.Skill skill) {
+        return Beastfolk.blocksSkill(player, skill);
+    }
+
     // =====================================================================
     // 生まれたとき・姿が変わったとき
     // =====================================================================
@@ -239,6 +244,7 @@ public final class RaceMechanics {
         if (race.has("element_arrow")) {
             EarthForest.askArrowElement(player);
         }
+        Beastfolk.onBecome(player, race);
         if (race.has("lotus")) {
             player.sendSystemMessage(Component.literal("《泥中の蓮》").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
@@ -261,6 +267,9 @@ public final class RaceMechanics {
         }
         if (key.equals("arrow_element")) {
             return EarthForest.chooseArrowElement(player, value);
+        }
+        if (key.equals("blood2")) {
+            return Beastfolk.chooseSecondBlood(player, value);
         }
         String trait = switch (key) {
             case "blood" -> "beast_blood";
@@ -584,45 +593,8 @@ public final class RaceMechanics {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
             }
         }
-        // 獣人の血
-        switch (body.meta("blood")) {
-            case "wolf" -> {
-                add(mods, "attack", Math.min(4, RaceConditions.allies(player)) * 0.6);
-                if (player.tickCount % 100 == 0) {
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16),
-                            e -> e != player && e.getHealth() < e.getMaxHealth() * 0.5f)) {
-                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
-                                new io.github.seel110.network.HunterPayloads.Highlight(e.getId(), ChatFormatting.RED.getId(), 100));
-                    }
-                }
-            }
-            case "cat" -> {
-                add(mods, "speed", 0.01);
-                add(mods, "fall", 6);
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 30, 0, true, false));
-            }
-            case "rabbit" -> {
-                add(mods, "speed", 0.03);
-                add(mods, "max_health", -4);
-                add(mods, "jump", 0.15);
-                add(mods, "fall", 4);
-            }
-            case "bear" -> {
-                add(mods, "scale", 0.15);
-                add(mods, "attack", 2);
-                add(mods, "max_health", 6);
-                add(mods, "speed", -0.015);
-            }
-            case "fox" -> {
-                add(mods, "max_mana", 25);
-                add(mods, "magic", 0.15);
-                if (player.isCrouching() && player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4) {
-                    player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, true, false));
-                }
-            }
-            default -> {
-            }
-        }
+        // 獣人の血（血ごとの強み・伸び・獣の姿。Beastfolk）
+        Beastfolk.everySecond(player, race, mods, dmg);
         // スライム：防具を着られない（鉱物を溶かして体を硬くする）。亡霊：道具も防具も持てない
         if (race.has("no_armor")) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -967,7 +939,8 @@ public final class RaceMechanics {
                 return;
             }
             // 獣人：強い音や匂いで感覚が乱れる
-            if (!Evo.body(player).meta("blood").isEmpty() && source.is(DamageTypeTags.IS_EXPLOSION)) {
+            if (!Evo.body(player).meta("blood").isEmpty() && source.is(DamageTypeTags.IS_EXPLOSION)
+                    && player.getRandom().nextDouble() >= race.param("sense_guard", 0)) {
                 // 画面を揺らす・歪める効果は使わない（ちびちゃんの決まり）。足が鈍り、技能のクールタイムが少し伸びる
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
                 io.github.seel110.skill.SkillActions.extendCooldowns(player, 40);

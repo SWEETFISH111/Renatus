@@ -1,0 +1,49 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.movement_speed": 0.006
+  },
+  "resistances": {
+    "pain": 1
+  },
+  "traits": [
+    "renatus:beast_blood"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.625,
+    "minecraft:generic.attack_damage": 0.163,
+    "renatus:max_mana": 0.8,
+    "minecraft:generic.movement_speed": 0.0003
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 3,
+  "path": "beast_between",
+  "params": {
+    "blood_power": 1.35,
+    "blood_growth": 1.35,
+    "dodge": 0.12
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kemono_kokoro",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 250
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "renatus:race_partial_beast"
+  ]
+}
