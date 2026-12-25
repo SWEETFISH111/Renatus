@@ -1,0 +1,56 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "minecraft:generic.movement_speed": 0.018,
+    "renatus:max_mana": 45,
+    "renatus:magic_power": 0.45,
+    "minecraft:generic.scale": 0.04
+  },
+  "resistances": {
+    "wind": 2,
+    "spirit": 1,
+    "demonic": 4,
+    "dark": 3,
+    "holy": -2
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:dark_vision",
+    "renatus:dusk_forest"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.48,
+    "minecraft:generic.attack_damage": 0.1,
+    "renatus:max_mana": 4,
+    "renatus:mana_regen": 0.05
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 4,
+  "path": "elf_dark",
+  "params": {
+    "forest.mana_regen": 0.4,
+    "night.magic": 0.35,
+    "night.attack": 0.5,
+    "dark.attack": 1,
+    "dark.speed": 0.01,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "always.atk.demonic": 5,
+    "sunlit.magic": -0.2,
+    "sunlit.attack": -1
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_call_dark_forest"
+  ]
+}

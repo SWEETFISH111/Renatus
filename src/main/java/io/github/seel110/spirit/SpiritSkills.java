@@ -74,6 +74,8 @@ public final class SpiritSkills {
         if (possessed(player) != null && Perks.spirit(player, "deep_sync")) {
             p *= 1.3;
         }
+        // ハイエルフの道：精霊術師の場の力を、さらに多く借りられる
+        p *= io.github.seel110.race.RaceMechanics.param(player, "spirit_mult", 1.0);
         return p * Skill.magicPower(player);
     }
 

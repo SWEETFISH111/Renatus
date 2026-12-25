@@ -1,0 +1,50 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 12,
+    "minecraft:generic.scale": -0.1,
+    "minecraft:player.block_break_speed": 0.6,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.knockback_resistance": 1.0,
+    "minecraft:generic.movement_speed": -0.02
+  },
+  "resistances": {
+    "physical": 4,
+    "fire": 1,
+    "earth": 3,
+    "lightning": -2
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:iron_wall"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.8,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 0.8,
+    "minecraft:generic.armor": 0.08
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 3,
+  "path": "dwarf_rock",
+  "params": {
+    "underground.attack": 1.5,
+    "underground.armor": 3,
+    "underground.regen": 0.1,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sink_mult": 2.0,
+    "still.dmg_taken": -0.3
+  },
+  "path_end": true
+}

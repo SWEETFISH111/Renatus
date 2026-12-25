@@ -1,0 +1,66 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 14,
+    "minecraft:generic.scale": -0.1,
+    "minecraft:player.block_break_speed": 0.8,
+    "minecraft:generic.armor": 6,
+    "minecraft:generic.movement_speed": -0.005,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 2,
+    "earth": 5
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:earth_sense",
+    "renatus:height_guard"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.85,
+    "minecraft:generic.attack_damage": 0.15,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "dwarf_mountain",
+  "params": {
+    "underground.attack": 2.5,
+    "underground.armor": 5,
+    "underground.regen": 0.15,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sense_radius": 8,
+    "height_guard": 1.0,
+    "on_ground.attack": 2,
+    "on_ground.armor": 3
+  },
+  "evolutions": [
+    {
+      "target": "renatus:yama_no_o",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 600
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "renatus:race_ground_shake",
+    "renatus:race_rock_wall"
+  ]
+}

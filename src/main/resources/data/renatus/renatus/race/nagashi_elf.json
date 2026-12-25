@@ -1,0 +1,60 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.movement_speed": 0.014,
+    "renatus:max_mana": 60,
+    "renatus:magic_power": 0.25,
+    "minecraft:generic.scale": 0.03
+  },
+  "resistances": {
+    "wind": 2,
+    "spirit": 2,
+    "physical": 1,
+    "demonic": -1
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:mana_circulation",
+    "renatus:mana_flow",
+    "renatus:mana_residue"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.12,
+    "renatus:max_mana": 5,
+    "renatus:mana_regen": 0.05
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "elf_meguri",
+  "params": {
+    "forest.mana_regen": 0.4,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "circ": 1.6,
+    "flow": 1.3,
+    "always.mana_regen": -0.1
+  },
+  "evolutions": [
+    {
+      "target": "renatus:muketsu_elf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "unarmed_kills",
+          "min": 200
+        }
+      ]
+    }
+  ]
+}

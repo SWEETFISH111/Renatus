@@ -23,11 +23,42 @@
   },
   "evolutions": [
     {
+      "target": "renatus:iwahada_dwarf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
+        }
+      ]
+    },
+    {
+      "target": "renatus:meiko",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "crafted",
+          "min": 150
+        }
+      ]
+    },
+    {
+      "target": "renatus:ro_dwarf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "smelted",
+          "min": 64
+        }
+      ]
+    },
+    {
       "target": "renatus:elder_dwarf",
       "requirements": [
         {
-          "type": "level",
-          "min": 25
+          "type": "counter",
+          "key": "ores_mined",
+          "min": 200
         }
       ]
     }

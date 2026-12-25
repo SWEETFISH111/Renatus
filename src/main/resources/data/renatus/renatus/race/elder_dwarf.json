@@ -37,7 +37,18 @@
     "prof_mult": 1.05
   },
   "depth": 2,
-  "tendency": "balanced",
-  "path": "dwarf",
-  "path_end": true
+  "tendency": "late",
+  "path": "dwarf_old",
+  "evolutions": [
+    {
+      "target": "renatus:fukaki_dwarf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "ores_mined",
+          "min": 600
+        }
+      ]
+    }
+  ]
 }

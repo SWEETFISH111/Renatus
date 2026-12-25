@@ -154,7 +154,7 @@ public final class RaceMechanics {
     }
 
     public static double cooldownMultiplier(LivingEntity entity) {
-        return param(entity, "cooldown_mult", 1.0);
+        return param(entity, "cooldown_mult", 1.0) * io.github.seel110.brew.Drunk.cooldownFactor(entity);
     }
 
     public static double castMultiplier(LivingEntity entity) {
@@ -236,6 +236,9 @@ public final class RaceMechanics {
         if (race.has("familiar")) {
             Familiars.ensure(player);
         }
+        if (race.has("element_arrow")) {
+            EarthForest.askArrowElement(player);
+        }
         if (race.has("lotus")) {
             player.sendSystemMessage(Component.literal("《泥中の蓮》").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
@@ -255,6 +258,9 @@ public final class RaceMechanics {
         Optional<Race> race = race(player);
         if (race.isEmpty()) {
             return false;
+        }
+        if (key.equals("arrow_element")) {
+            return EarthForest.chooseArrowElement(player, value);
         }
         String trait = switch (key) {
             case "blood" -> "beast_blood";
@@ -304,6 +310,15 @@ public final class RaceMechanics {
             case "jump" -> Attributes.JUMP_STRENGTH;
             case "fall" -> Attributes.SAFE_FALL_DISTANCE;
             default -> {
+                if (stat.startsWith("atk.")) {
+                    try {
+                        ResistanceType type = ResistanceType.valueOf(stat.substring(4).toUpperCase());
+                        var h = RenatusAttributes.ATTACK_POINTS.get(type);
+                        yield h == null ? null : BuiltInRegistries.ATTRIBUTE.wrapAsHolder(h.get());
+                    } catch (IllegalArgumentException e) {
+                        yield null;
+                    }
+                }
                 if (stat.startsWith("res.")) {
                     try {
                         ResistanceType type = ResistanceType.valueOf(stat.substring(4).toUpperCase());
@@ -831,6 +846,7 @@ public final class RaceMechanics {
         Broom.everySecond(player, race);
         Familiars.everySecond(player, race);
         Possession.everySecond(player, race, mods);
+        EarthForest.everySecond(player, race, mods, dmg);
     }
 
     /** 毎tick（重くないものだけ） */
@@ -839,7 +855,7 @@ public final class RaceMechanics {
         if (race.has("sink") && player.isInWater() && !player.getAbilities().flying) {
             Vec3 v = player.getDeltaMovement();
             if (v.y > -0.2) {
-                player.setDeltaMovement(v.x, v.y - 0.03, v.z);
+                player.setDeltaMovement(v.x, v.y - 0.03 * race.param("sink_mult", 1.0), v.z);
                 player.hurtMarked = true;
             }
         }

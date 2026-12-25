@@ -1,0 +1,55 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 18,
+    "minecraft:generic.scale": -0.08,
+    "minecraft:player.block_break_speed": 1.0,
+    "minecraft:generic.armor": 7,
+    "minecraft:generic.movement_speed": 0.005,
+    "minecraft:generic.knockback_resistance": 0.5
+  },
+  "resistances": {
+    "physical": 4,
+    "fire": 3,
+    "earth": 6
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:earth_sense",
+    "renatus:height_guard"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.9,
+    "minecraft:generic.attack_damage": 0.16,
+    "renatus:max_mana": 2.5
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 6,
+  "path": "dwarf_mountain",
+  "params": {
+    "underground.attack": 2.5,
+    "underground.armor": 5,
+    "underground.regen": 0.15,
+    "prof_mult": 1.05,
+    "sense_radius": 8,
+    "height_guard": 1.5,
+    "on_ground.attack": 2.5,
+    "on_ground.armor": 3,
+    "high.dmg_taken": -0.35
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_ground_shake",
+    "renatus:race_rock_wall",
+    "renatus:race_rock_spikes"
+  ]
+}

@@ -63,4 +63,40 @@ public final class RaceZones {
         list.removeIf(z -> z.until() < now);
         return list;
     }
+
+    /** 誰かが作った、その種類の場所の中にいるか（森を呼ぶ・黒き森を呼ぶは、仲間も敵も中にいれば効く） */
+    public static boolean inAnyZone(net.minecraft.world.entity.Entity entity, String kind) {
+        return owner(entity, kind) != null;
+    }
+
+    /** その種類の場所に入っていれば、作った人のUUID（なければ null） */
+    public static UUID owner(net.minecraft.world.entity.Entity entity, String kind) {
+        if (!(entity.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return null;
+        }
+        long now = level.getGameTime();
+        for (Map.Entry<UUID, List<Zone>> e : ZONES.entrySet()) {
+            for (Zone z : e.getValue()) {
+                if (z.kind().equals(kind) && z.until() >= now && z.dimension() == entity.level().dimension()
+                        && entity.position().distanceToSqr(z.center()) <= z.radius() * z.radius()) {
+                    return e.getKey();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** いま生きている、その種類の場所すべて（見た目を出すため） */
+    public static List<Zone> live(net.minecraft.server.level.ServerLevel level, String kind) {
+        List<Zone> out = new ArrayList<>();
+        long now = level.getGameTime();
+        for (List<Zone> list : ZONES.values()) {
+            for (Zone z : list) {
+                if (z.kind().equals(kind) && z.until() >= now && z.dimension() == level.dimension()) {
+                    out.add(z);
+                }
+            }
+        }
+        return out;
+    }
 }

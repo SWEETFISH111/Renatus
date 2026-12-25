@@ -1,0 +1,63 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 12,
+    "minecraft:generic.scale": -0.1,
+    "minecraft:player.block_break_speed": 0.8,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.movement_speed": -0.005,
+    "minecraft:generic.knockback_resistance": 0.3
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 2,
+    "earth": 4
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:earth_sense"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.8,
+    "minecraft:generic.attack_damage": 0.14,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 4,
+  "path": "dwarf_mountain",
+  "params": {
+    "underground.attack": 2.5,
+    "underground.armor": 5,
+    "underground.regen": 0.15,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sense_radius": 8,
+    "on_ground.attack": 1.5,
+    "on_ground.armor": 2
+  },
+  "evolutions": [
+    {
+      "target": "renatus:yama_ninau",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 300
+        }
+      ]
+    }
+  ],
+  "skills": [
+    "renatus:race_ground_shake"
+  ]
+}

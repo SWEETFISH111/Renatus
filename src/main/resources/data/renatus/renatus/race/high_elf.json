@@ -34,10 +34,24 @@
     "forest.speed": 0.01,
     "nether.magic": -0.15,
     "nether.mana_regen": -0.2,
-    "always.mana_regen": 0.15
+    "always.mana_regen": 0.15,
+    "not_forest.mana_regen": 0.2,
+    "not_forest.regen": 0.03,
+    "spirit_mult": 1.2
   },
   "depth": 2,
   "tendency": "balanced",
-  "path": "elf",
-  "path_end": true
+  "path": "elf_high",
+  "evolutions": [
+    {
+      "target": "renatus:furuki_mori",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 300
+        }
+      ]
+    }
+  ]
 }

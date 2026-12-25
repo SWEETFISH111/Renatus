@@ -1,0 +1,57 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": -2,
+    "minecraft:generic.movement_speed": 0.018,
+    "renatus:max_mana": 15,
+    "renatus:magic_power": 0.1,
+    "minecraft:generic.scale": 0.03
+  },
+  "resistances": {
+    "wind": 2,
+    "spirit": 1,
+    "demonic": -1
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:wind_arrow"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.42,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 3.5,
+    "renatus:mana_regen": 0.04
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "elf_archer",
+  "params": {
+    "forest.mana_regen": 0.4,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "arrow_speed": 1.5,
+    "arrow_forest": 0.25,
+    "close_frail": 0.15
+  },
+  "evolutions": [
+    {
+      "target": "renatus:makyu_shashu",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 120
+        }
+      ]
+    }
+  ]
+}

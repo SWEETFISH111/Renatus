@@ -164,14 +164,26 @@ public final class Forging {
         if (good) {
             quality++;
         }
-        // 量産は「上」まで。「特」は一点物だけ
-        quality = Math.min(3, quality);
+        // 名匠の道（ドワーフ）：作る物の質が上がる
+        if (random.nextDouble() < io.github.seel110.race.RaceMechanics.param(player, "craft_quality", 0)) {
+            quality++;
+        }
+        // 量産は「上」まで。「特」は一点物だけ（大匠は壁を一つ越える）
+        quality = Math.min(3 + wall(player), quality);
         ForgeData data = ForgeData.of(quality).withProperties(material.map(ForgeMaterial::properties).orElse(Map.of()));
-        data = new ForgeData(data.quality(), data.properties(), Optional.empty(), Optional.of(player.getUUID()), false,
+        // 刻む手：量産の品にも自分の印を刻む
+        Optional<String> mark = io.github.seel110.race.RaceMechanics.has(player, "maker_mark")
+                ? Optional.of(player.getName().getString()) : Optional.empty();
+        data = new ForgeData(data.quality(), data.properties(), mark, Optional.of(player.getUUID()), false,
                 data.flags(), Optional.empty(), Optional.empty(), 0, Map.of(), Optional.empty(), 0);
         data = withArmorFlags(player, kind, data);
         apply(made, data);
         ProficiencyEvents.onCraft(player, made);
+    }
+
+    /** 大匠：質の壁を一つ越える（0か1） */
+    static int wall(ServerPlayer player) {
+        return (int) Math.max(0, Math.min(1, io.github.seel110.race.RaceMechanics.param(player, "quality_wall", 0)));
     }
 
     private static ForgeData withArmorFlags(ServerPlayer player, Kind kind, ForgeData data) {
@@ -304,8 +316,11 @@ public final class Forging {
             props = added.isEmpty() ? gear : added;
         }
         int quality = hits == 0 ? 0 : 1 + hits / 2 + (good ? 1 : 0);
+        if (hits > 0 && player.getRandom().nextDouble() < io.github.seel110.race.RaceMechanics.param(player, "craft_quality", 0)) {
+            quality++;
+        }
         ForgeData old = data(main).orElse(ForgeData.of(1));
-        ForgeData data = new ForgeData(Math.min(ForgeData.MAX_QUALITY, quality), Map.copyOf(props),
+        ForgeData data = new ForgeData(Math.min(ForgeData.MAX_QUALITY + wall(player), quality), Map.copyOf(props),
                 Optional.of(player.getName().getString()), Optional.of(player.getUUID()), true, List.of(), old.fitted(),
                 old.fittedName(), old.experience(), old.usage(), old.awakened(), 0);
         data = data.withFlag("masterwork", Perks.smith(player, "master_mark"));
@@ -342,7 +357,7 @@ public final class Forging {
         double mult = Perks.smith(player, "exp_reading") ? 1.25 : 1.0;
         double exp = data.experience() * mult;
         int quality = data.quality();
-        int cap = data.oneOff() ? ForgeData.MAX_QUALITY : 3;
+        int cap = (data.oneOff() ? ForgeData.MAX_QUALITY : 3) + wall(player);
         int steps = 0;
         while (quality < cap && exp >= EXP_PER_STEP * (quality + 1)) {
             exp -= EXP_PER_STEP * (quality + 1);

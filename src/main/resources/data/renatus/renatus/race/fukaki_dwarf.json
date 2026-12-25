@@ -1,0 +1,67 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.scale": -0.12,
+    "minecraft:player.block_break_speed": 0.8,
+    "minecraft:generic.armor": 4,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistances": {
+    "physical": 2,
+    "fire": 2,
+    "earth": 3
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:earth_sense"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.75,
+    "minecraft:generic.attack_damage": 0.13,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 3,
+  "path": "dwarf_old",
+  "params": {
+    "underground.attack": 2.5,
+    "underground.armor": 5,
+    "underground.regen": 0.15,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sense_radius": 8
+  },
+  "evolutions": [
+    {
+      "target": "renatus:yama_nezasu",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 150
+        }
+      ]
+    },
+    {
+      "target": "renatus:soko_horu",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "ores_mined",
+          "min": 1200
+        }
+      ]
+    }
+  ]
+}

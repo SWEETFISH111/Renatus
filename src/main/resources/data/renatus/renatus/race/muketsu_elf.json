@@ -1,0 +1,45 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "minecraft:generic.movement_speed": 0.016,
+    "renatus:max_mana": 80,
+    "renatus:magic_power": 0.3,
+    "minecraft:generic.scale": 0.04
+  },
+  "resistances": {
+    "wind": 3,
+    "spirit": 3,
+    "physical": 2
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:mana_circulation",
+    "renatus:mana_flow",
+    "renatus:mana_residue"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.7,
+    "minecraft:generic.attack_damage": 0.13,
+    "renatus:max_mana": 5.5,
+    "renatus:mana_regen": 0.06
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "elf_meguri",
+  "params": {
+    "always.mana_regen": 0.3,
+    "always.regen": 0.1,
+    "always.speed": 0.01,
+    "circ": 2.0,
+    "flow": 1.6
+  },
+  "path_end": true
+}

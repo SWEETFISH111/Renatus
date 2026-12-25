@@ -1,0 +1,63 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.movement_speed": 0.015,
+    "renatus:max_mana": 35,
+    "renatus:magic_power": 0.35,
+    "minecraft:generic.scale": 0.04
+  },
+  "resistances": {
+    "wind": 1,
+    "spirit": 1,
+    "demonic": 3,
+    "dark": 2,
+    "holy": -1
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:dark_vision",
+    "renatus:dusk_forest"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.42,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 3.5,
+    "renatus:mana_regen": 0.04
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 3,
+  "path": "elf_dark",
+  "params": {
+    "forest.mana_regen": 0.4,
+    "night.magic": 0.3,
+    "night.attack": 0.5,
+    "dark.attack": 1,
+    "dark.speed": 0.01,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "always.atk.demonic": 3,
+    "sunlit.magic": -0.1
+  },
+  "evolutions": [
+    {
+      "target": "renatus:kuroki_mori",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 300
+        }
+      ]
+    }
+  ]
+}

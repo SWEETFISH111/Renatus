@@ -1,0 +1,61 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 14,
+    "minecraft:generic.scale": -0.12,
+    "minecraft:player.block_break_speed": 2.5,
+    "minecraft:generic.armor": 6,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 2,
+    "earth": 5,
+    "dark": 1
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:earth_sense",
+    "renatus:dark_stealth",
+    "renatus:tremor_sense"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.85,
+    "minecraft:generic.attack_damage": 0.15,
+    "renatus:max_mana": 2
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "late",
+  "depth": 5,
+  "path": "dwarf_depth",
+  "params": {
+    "underground.attack": 2.5,
+    "underground.armor": 5,
+    "underground.regen": 0.15,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sense_radius": 12,
+    "deep.regen": 0.4
+  },
+  "evolutions": [
+    {
+      "target": "renatus:chitei_no_o",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "time_underground",
+          "min": 18000
+        }
+      ]
+    }
+  ]
+}

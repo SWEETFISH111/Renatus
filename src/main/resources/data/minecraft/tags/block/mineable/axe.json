@@ -1,6 +1,8 @@
 {
   "values": [
     "renatus:medicine_table",
-    "renatus:cooking_table"
+    "renatus:cooking_table",
+    "renatus:brew_barrel",
+    "renatus:dwarf_barrel"
   ]
 }

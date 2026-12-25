@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "renatus:mana_leak",
-    "renatus:space_magic"
+    "renatus:space_magic",
+    "renatus:mana_flow"
   ]
 }

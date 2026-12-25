@@ -136,6 +136,10 @@ public final class Fields {
                 raw.put(forced, Math.max(raw.get(forced), 0.8 * (1 - depl * 0.5)));
             }
         }
+        // 大樹のエルフの「森を呼ぶ」の中は、木の場が濃い
+        if (io.github.seel110.race.RaceZones.inAnyZone(player, "forest")) {
+            raw.put(FieldKind.WOOD, Math.max(raw.get(FieldKind.WOOD), 0.85));
+        }
         FieldKind inner = SpiritPacts.spiritized(player);
         if (inner != null) {
             raw.put(inner, Math.max(raw.get(inner), 0.6));

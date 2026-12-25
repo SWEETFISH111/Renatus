@@ -1,0 +1,52 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 2,
+    "minecraft:generic.movement_speed": 0.015,
+    "renatus:max_mana": 60,
+    "renatus:magic_power": 0.45,
+    "renatus:mana_regen": 0.5,
+    "minecraft:generic.scale": 0.06
+  },
+  "resistances": {
+    "wind": 3,
+    "spirit": 4,
+    "holy": 2,
+    "demonic": -1
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:plant_growth"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.5,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 5,
+    "renatus:mana_regen": 0.06
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 4,
+  "path": "elf_high",
+  "params": {
+    "forest.mana_regen": 1.2,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "forest.magic": 0.15,
+    "not_forest.mana_regen": 0.25,
+    "always.mana_regen": 0.2,
+    "spirit_mult": 1.5
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_call_forest"
+  ]
+}

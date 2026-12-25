@@ -1,0 +1,60 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.scale": -0.12,
+    "minecraft:player.block_break_speed": 0.6,
+    "minecraft:generic.armor": 4,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistances": {
+    "physical": 2,
+    "fire": 8,
+    "earth": 2,
+    "water": -2
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:burn_touch",
+    "renatus:lava_swim"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.75,
+    "minecraft:generic.attack_damage": 0.14,
+    "renatus:max_mana": 1.5
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "special",
+  "depth": 4,
+  "path": "dwarf_forge",
+  "params": {
+    "underground.attack": 1.5,
+    "underground.armor": 3,
+    "underground.regen": 0.1,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "wet.attack": -2,
+    "wet.armor": -2,
+    "wet.speed": -0.01,
+    "cold.attack": -2,
+    "cold.speed": -0.01,
+    "lava_near.attack": 4,
+    "lava_near.armor": 4,
+    "nether.attack": 3,
+    "nether.armor": 3,
+    "always.atk.fire": 5
+  },
+  "path_end": true,
+  "skills": [
+    "renatus:race_eruption"
+  ]
+}

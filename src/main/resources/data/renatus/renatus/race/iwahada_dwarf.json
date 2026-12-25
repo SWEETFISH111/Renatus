@@ -1,0 +1,59 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "minecraft:generic.scale": -0.12,
+    "minecraft:player.block_break_speed": 0.5,
+    "minecraft:generic.armor": 6,
+    "minecraft:generic.knockback_resistance": 1.0,
+    "minecraft:generic.movement_speed": -0.012
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 1,
+    "earth": 2,
+    "lightning": -1
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.75,
+    "minecraft:generic.attack_damage": 0.09,
+    "renatus:max_mana": 0.8,
+    "minecraft:generic.armor": 0.05
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "early",
+  "depth": 2,
+  "path": "dwarf_rock",
+  "params": {
+    "underground.attack": 1.5,
+    "underground.armor": 3,
+    "underground.regen": 0.1,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.05,
+    "sink_mult": 1.5
+  },
+  "evolutions": [
+    {
+      "target": "renatus:tetsuheki_dwarf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 120
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.scale": -0.12,
+    "minecraft:player.block_break_speed": 0.6,
+    "minecraft:generic.armor": 2,
+    "minecraft:generic.movement_speed": -0.005
+  },
+  "resistances": {
+    "physical": 1,
+    "fire": 2,
+    "earth": 1
+  },
+  "traits": [
+    "renatus:dark_vision",
+    "renatus:rooted",
+    "renatus:sink",
+    "renatus:master_craft"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.6,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 1.5
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 2,
+  "path": "dwarf_craft",
+  "params": {
+    "underground.attack": 1.5,
+    "underground.armor": 3,
+    "underground.regen": 0.1,
+    "open_sky.attack": -1,
+    "open_sky.armor": -1,
+    "prof_mult": 1.15,
+    "craft_quality": 0.15,
+    "furnace_speed": 0.5
+  },
+  "evolutions": [
+    {
+      "target": "renatus:hi_wo_shiru_te",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "crafted",
+          "min": 400
+        }
+      ]
+    }
+  ]
+}

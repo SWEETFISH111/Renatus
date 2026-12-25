@@ -23,7 +23,7 @@ public final class RaceConditions {
         BlockPos pos = player.blockPosition();
         return switch (cond) {
             case "forest" -> level.getBiome(pos).is(BiomeTags.IS_FOREST) || level.getBiome(pos).is(BiomeTags.IS_TAIGA)
-                    || level.getBiome(pos).is(BiomeTags.IS_JUNGLE);
+                    || level.getBiome(pos).is(BiomeTags.IS_JUNGLE) || EarthForest.countsAsForest(player);
             case "not_forest" -> !test(player, "forest");
             case "underground" -> !level.canSeeSky(pos.above()) && pos.getY() < 50;
             case "open_sky" -> level.canSeeSky(pos.above());
@@ -48,6 +48,12 @@ public final class RaceConditions {
             case "end" -> level.dimension() == Level.END;
             case "always" -> true;
             case "high" -> level.canSeeSky(pos.above()) && pos.getY() >= 100;
+            case "still" -> EarthForest.isStill(player);
+            case "lava_near" -> EarthForest.lavaNear(player);
+            case "deep" -> !level.canSeeSky(pos.above()) && pos.getY() < 0;
+            case "wet" -> player.isInWaterOrRain();
+            case "sunlit" -> dayLike(player) && level.canSeeSky(pos.above()) && !RaceZones.inAnyZone(player, "dark_forest");
+            case "dark_forest" -> RaceZones.inAnyZone(player, "dark_forest");
             default -> false;
         };
     }

@@ -44,11 +44,14 @@ public record ForgeData(int quality,
                         Optional<String> awakened,
                         int engraving) {
 
-    public static final String[] QUALITY_NAMES = {"粗", "並", "良", "上", "特"};
+    public static final String[] QUALITY_NAMES = {"粗", "並", "良", "上", "特", "極"};
+    /** ふつうの生産職の上限 */
     public static final int MAX_QUALITY = 4;
+    /** 壁を一つ越えた質（大匠だけ。2026-12-25） */
+    public static final int BEYOND_QUALITY = 5;
 
     public static final Codec<ForgeData> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.intRange(0, MAX_QUALITY).optionalFieldOf("quality", 1).forGetter(ForgeData::quality),
+            Codec.intRange(0, BEYOND_QUALITY).optionalFieldOf("quality", 1).forGetter(ForgeData::quality),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("properties", Map.of()).forGetter(ForgeData::properties),
             Codec.STRING.optionalFieldOf("maker").forGetter(ForgeData::maker),
             UUIDUtil.CODEC.optionalFieldOf("maker_id").forGetter(ForgeData::makerId),
@@ -78,11 +81,11 @@ public record ForgeData(int quality,
     }
 
     public String qualityName() {
-        return QUALITY_NAMES[Math.max(0, Math.min(MAX_QUALITY, quality))];
+        return QUALITY_NAMES[Math.max(0, Math.min(BEYOND_QUALITY, quality))];
     }
 
     public ForgeData withQuality(int value) {
-        return new ForgeData(Math.max(0, Math.min(MAX_QUALITY, value)), properties, maker, makerId, oneOff, flags, fitted,
+        return new ForgeData(Math.max(0, Math.min(BEYOND_QUALITY, value)), properties, maker, makerId, oneOff, flags, fitted,
                 fittedName, experience, usage, awakened, engraving);
     }
 

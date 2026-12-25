@@ -670,4 +670,176 @@ public final class RaceSkills {
         p.serverLevel().sendParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.6, 0.4, 0);
         return true;
     });
+
+    // =====================================================================
+    // ドワーフ・エルフの道（2026-12-25）
+    // =====================================================================
+
+    private static void blockBurst(ServerPlayer player, LivingEntity e, net.minecraft.world.level.block.state.BlockState state, int count) {
+        player.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state),
+                e.getX(), e.getY() + 0.2, e.getZ(), count, 0.3, 0.2, 0.3, 0.1);
+    }
+
+    /** 噴き上げ（火山のドワーフ）：地面を叩くと、足元から溶岩の熱が噴き上がる。溶岩のそば・ネザーではとても強い */
+    public static final Skill ERUPTION = skill("race_eruption", 20, 300, p -> {
+        boolean hot = RaceConditions.test(p, "lava_near") || RaceConditions.test(p, "nether");
+        float dmg = (float) ((5 + rank(p)) * (hot ? 1.7 : 1.0));
+        for (LivingEntity e : foes(p, hot ? 6 : 5)) {
+            io.github.seel110.magic.MagicEffects.strike(p, e, io.github.seel110.magic.MagicElement.FIRE, dmg, io.github.seel110.magic.MagicEffects.Form.AREA);
+            e.igniteForSeconds(4);
+            e.setDeltaMovement(e.getDeltaMovement().x, 0.9, e.getDeltaMovement().z);
+            e.hurtMarked = true;
+            p.serverLevel().sendParticles(ParticleTypes.LAVA, e.getX(), e.getY(), e.getZ(), 8, 0.3, 0.1, 0.3, 0);
+        }
+        ring(p, ParticleTypes.FLAME, 2.5, 24);
+        ring(p, ParticleTypes.LAVA, 4, 16);
+        sound(p, SoundEvents.LAVA_POP, 0.6f);
+        sound(p, SoundEvents.FIRECHARGE_USE, 0.7f);
+        return true;
+    });
+
+    /** 地揺らし（山に根ざす者）：立っている地面を揺らして、周りの敵をよろめかせる（相手の画面は揺らさない） */
+    public static final Skill GROUND_SHAKE = skill("race_ground_shake", 12, 240, p -> {
+        if (!p.onGround()) {
+            say(p, "地面に足が着いていない");
+            return false;
+        }
+        var under = p.serverLevel().getBlockState(p.blockPosition().below());
+        for (LivingEntity e : foes(p, 6)) {
+            if (!e.onGround()) {
+                continue;
+            }
+            e.hurt(p.damageSources().playerAttack(p), 2 + rank(p) * 0.5f);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
+            blockBurst(p, e, under, 12);
+        }
+        ring(p, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), 3, 24);
+        sound(p, SoundEvents.ROOTED_DIRT_BREAK, 0.5f);
+        return true;
+    });
+
+    /** 岩の壁（山を担う者）：前に岩の壁を盛り上げる。足元を見て使うと、足場として体を持ち上げる。12秒で元に戻る */
+    public static final Skill ROCK_WALL = skill("race_rock_wall", 15, 300, p -> {
+        ServerLevel level = p.serverLevel();
+        int placed = 0;
+        if (p.getXRot() > 50) {
+            BlockPos base = p.blockPosition();
+            if (!level.getBlockState(base.above(2)).isAir() || !level.getBlockState(base.above(3)).isAir() || !level.getBlockState(base.above(4)).isAir()) {
+                say(p, "上が詰まっている");
+                return false;
+            }
+            p.teleportTo(p.getX(), p.getY() + 3, p.getZ());
+            for (int i = 0; i < 3; i++) {
+                placed += EarthForest.raise(level, base.above(i), 240);
+            }
+        } else {
+            Vec3 look = p.getLookAngle();
+            Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
+            Vec3 side = new Vec3(-flat.z, 0, flat.x);
+            Vec3 c = p.position().add(flat.scale(2.5));
+            for (int w = -2; w <= 2; w++) {
+                for (int h = 0; h < 3; h++) {
+                    BlockPos pos = BlockPos.containing(c.x + side.x * w, p.getY() + h, c.z + side.z * w);
+                    placed += EarthForest.raise(level, pos, 240);
+                }
+            }
+        }
+        if (placed == 0) {
+            say(p, "岩を盛り上げる場所がない");
+            return false;
+        }
+        sound(p, SoundEvents.TUFF_PLACE, 0.6f);
+        return true;
+    });
+
+    /** 岩の槍（山の王）：地面を叩くと、周りに岩が突き上がる */
+    public static final Skill ROCK_SPIKES = skill("race_rock_spikes", 20, 300, p -> {
+        boolean high = RaceConditions.test(p, "high");
+        for (LivingEntity e : foes(p, 6)) {
+            e.hurt(p.damageSources().playerAttack(p), (6 + rank(p)) * (high ? 1.3f : 1f));
+            e.setDeltaMovement(e.getDeltaMovement().x, 0.8, e.getDeltaMovement().z);
+            e.hurtMarked = true;
+            blockBurst(p, e, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 20);
+        }
+        ring(p, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()), 4, 32);
+        sound(p, SoundEvents.STONE_BREAK, 0.5f);
+        return true;
+    });
+
+    /** 潜り込み（地底の王）：足元の土や石に潜り、見ている先の地面から出てくる（16ブロックまで） */
+    public static final Skill BURROW = skill("race_burrow", 12, 160, p -> {
+        ServerLevel level = p.serverLevel();
+        if (!p.onGround()) {
+            say(p, "地面に足が着いていない");
+            return false;
+        }
+        Vec3 eye = p.getEyePosition();
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(p.getLookAngle().scale(16)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            say(p, "出てくる地面が見えない");
+            return false;
+        }
+        BlockPos ground = hit.getBlockPos();
+        BlockPos out = null;
+        for (int dy = 1; dy <= 3 && out == null; dy++) {
+            BlockPos at = ground.above(dy);
+            if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir() && !level.getBlockState(at.below()).isAir()) {
+                out = at;
+            }
+        }
+        if (out == null) {
+            say(p, "出てくる場所がない");
+            return false;
+        }
+        BlockPos dest = out;
+        var stone = level.getBlockState(p.blockPosition().below());
+        blockBurst(p, p, stone, 30);
+        p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 12, 0, false, false));
+        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 12, 4, false, false));
+        sound(p, SoundEvents.ROOTED_DIRT_BREAK, 0.7f);
+        after(10, () -> {
+            if (p.isAlive()) {
+                p.teleportTo(dest.getX() + 0.5, dest.getY(), dest.getZ() + 0.5);
+                blockBurst(p, p, level.getBlockState(dest.below()), 30);
+                sound(p, SoundEvents.ROOTED_DIRT_BREAK, 0.9f);
+            }
+        });
+        return true;
+    });
+
+    /** 森を呼ぶ（大樹のエルフ）：1分、まわり10ブロックに淡い森の気配を広げる（見た目だけ）。中は森として数える */
+    public static final Skill CALL_FOREST = skill("race_call_forest", 30, 2400, p -> {
+        RaceZones.add(p, "forest", 10, 1200);
+        Vec3 c = p.position();
+        ServerLevel level = p.serverLevel();
+        repeat(60, 20, () -> {
+            for (int i = 0; i < 40; i++) {
+                double a = Math.PI * 2 * i / 40;
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x + Math.cos(a) * 10, c.y + 0.3, c.z + Math.sin(a) * 10, 1, 0, 0.1, 0, 0);
+            }
+            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, c.x, c.y + 2, c.z, 20, 6, 1.5, 6, 0);
+        });
+        sound(p, SoundEvents.AZALEA_LEAVES_PLACE, 0.8f);
+        say(p, "森を呼んだ");
+        return true;
+    }).cast(20);
+
+    /** 黒き森を呼ぶ（黒き森の主）：1分、まわり10ブロックに闇に沈んだ森の気配を広げる。中の敵は守りが下がり、自分は狙われにくい */
+    public static final Skill CALL_DARK_FOREST = skill("race_call_dark_forest", 30, 2400, p -> {
+        RaceZones.add(p, "dark_forest", 10, 1200);
+        Vec3 c = p.position();
+        ServerLevel level = p.serverLevel();
+        repeat(60, 20, () -> {
+            for (int i = 0; i < 40; i++) {
+                double a = Math.PI * 2 * i / 40;
+                level.sendParticles(ParticleTypes.SQUID_INK, c.x + Math.cos(a) * 10, c.y + 0.3, c.z + Math.sin(a) * 10, 1, 0, 0.05, 0, 0);
+            }
+            level.sendParticles(ParticleTypes.ASH, c.x, c.y + 2, c.z, 30, 6, 1.5, 6, 0);
+        });
+        sound(p, SoundEvents.SCULK_BLOCK_SPREAD, 0.6f);
+        say(p, "黒き森を呼んだ");
+        return true;
+    }).cast(20);
 }

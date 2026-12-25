@@ -22,11 +22,36 @@
   },
   "evolutions": [
     {
-      "target": "renatus:high_elf",
+      "target": "renatus:mori_shashu",
       "requirements": [
         {
-          "type": "level",
-          "min": 25
+          "type": "counter",
+          "key": "life.kills",
+          "min": 30
+        }
+      ]
+    },
+    {
+      "target": "renatus:high_elf",
+      "requirements": []
+    },
+    {
+      "target": "renatus:dark_elf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "time_dark",
+          "min": 1800
+        }
+      ]
+    },
+    {
+      "target": "renatus:meguri_elf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 100
         }
       ]
     }

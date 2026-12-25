@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "renatus:block/brew_barrel"
+    }
+  }
+}

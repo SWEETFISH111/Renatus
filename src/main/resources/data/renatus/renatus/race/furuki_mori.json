@@ -1,0 +1,58 @@
+{
+  "attributes": {
+    "minecraft:generic.movement_speed": 0.015,
+    "renatus:max_mana": 45,
+    "renatus:magic_power": 0.35,
+    "renatus:mana_regen": 0.4,
+    "minecraft:generic.scale": 0.05
+  },
+  "resistances": {
+    "wind": 2,
+    "spirit": 3,
+    "holy": 1,
+    "demonic": -1
+  },
+  "traits": [
+    "renatus:iron_dislike",
+    "renatus:plant_growth"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.45,
+    "minecraft:generic.attack_damage": 0.08,
+    "renatus:max_mana": 4.5,
+    "renatus:mana_regen": 0.05
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.03
+  },
+  "selectable": false,
+  "tendency": "balanced",
+  "depth": 3,
+  "path": "elf_high",
+  "params": {
+    "forest.mana_regen": 1.0,
+    "forest.regen": 0.1,
+    "forest.speed": 0.01,
+    "nether.magic": -0.15,
+    "nether.mana_regen": -0.2,
+    "not_forest.mana_regen": 0.25,
+    "always.mana_regen": 0.15,
+    "spirit_mult": 1.3
+  },
+  "evolutions": [
+    {
+      "target": "renatus:taiju_elf",
+      "requirements": [
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 700
+        }
+      ]
+    }
+  ]
+}
