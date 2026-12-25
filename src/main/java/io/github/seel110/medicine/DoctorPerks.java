@@ -188,14 +188,14 @@ public final class DoctorPerks {
         ItemStack stack = event.getItemStack();
         if (stack.is(MedicineItems.SPIRITS.get()) && has(doctor, "disinfection")) {
             event.setCanceled(true);
-            Treatments.withConsent(doctor, patient, Component.literal("傷の消毒"), treater -> {
+            Treatments.direct(doctor, patient, Component.literal("傷の消毒"), treater -> {
                 if (treater.getItemInHand(event.getHand()).is(MedicineItems.SPIRITS.get()) && wash(treater, patient)) {
                     treater.getItemInHand(event.getHand()).consume(1, treater);
                 }
             });
         } else if (HerbTable.isHerb(stack) && has(doctor, "herb_poultice")) {
             event.setCanceled(true);
-            Treatments.withConsent(doctor, patient, Component.literal("薬草の湿布"), treater -> {
+            Treatments.direct(doctor, patient, Component.literal("薬草の湿布"), treater -> {
                 ItemStack held = treater.getItemInHand(event.getHand());
                 if (HerbTable.isHerb(held) && Treatments.applyTool(treater, patient, "poultice")) {
                     held.consume(1, treater);
@@ -229,7 +229,7 @@ public final class DoctorPerks {
             if (target.isPresent() && target.get() != doctor) {
                 event.setCanceled(true);
                 LivingEntity patient = target.get();
-                Treatments.withConsent(doctor, patient, stack.getHoverName(), treater -> {
+                Treatments.direct(doctor, patient, stack.getHoverName(), treater -> {
                     ItemStack held = treater.getItemInHand(event.getHand());
                     if (held.is(stack.getItem()) && Treatments.applyTool(treater, patient, tool.tool())) {
                         held.consume(1, treater);

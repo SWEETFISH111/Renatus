@@ -32,7 +32,7 @@ public class DiagnosisItem extends Item {
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {
-            Treatments.withConsent(serverPlayer, target, Component.literal("診察"), doctor -> Treatments.diagnose(doctor, target));
+            Treatments.direct(serverPlayer, target, Component.literal("診察"), doctor -> Treatments.diagnose(doctor, target));
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());
     }

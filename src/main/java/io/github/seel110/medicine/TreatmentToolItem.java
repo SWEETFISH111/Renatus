@@ -44,7 +44,7 @@ public class TreatmentToolItem extends Item {
         }
         if (player instanceof ServerPlayer serverPlayer) {
             Item item = stack.getItem();
-            Treatments.withConsent(serverPlayer, target, getDescription(), treater -> {
+            Treatments.direct(serverPlayer, target, getDescription(), treater -> {
                 ItemStack held = treater.getItemInHand(hand);
                 if (held.is(item) && Treatments.applyTool(treater, target, tool)) {
                     held.consume(1, treater);

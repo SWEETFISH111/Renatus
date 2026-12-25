@@ -347,6 +347,25 @@ public final class Treatments {
     // ===== 他のプレイヤーへの治療（相手が受け入れたときだけ） =====
 
     /**
+     * 診察と手当て（道具・技能）は、相手の許しなしにすぐ行う（2026-12-25 ちびちゃん：許しが要るのは薬だけ）。
+     * 相手には、だれに何をされたかを知らせる。
+     * ただし、癒しで傷つく体（アンデッド）の相手には、悪用されないよう今までどおり受け入れてもらう。
+     */
+    public static void direct(ServerPlayer treater, LivingEntity patient, Component what, Consumer<ServerPlayer> action) {
+        if (patient instanceof ServerPlayer target && target != treater) {
+            if (io.github.seel110.race.RaceMechanics.has(target, "undead_body")) {
+                withConsent(treater, patient, what, action);
+                return;
+            }
+            action.accept(treater);
+            target.sendSystemMessage(Component.empty().append(treater.getDisplayName())
+                    .append(" があなたに「").append(what).append("」をした").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        action.accept(treater);
+    }
+
+    /**
      * 治療（診察を含む）を行う。相手がほかのプレイヤーなら、受け入れてもらってから行う。
      * 村人やモブ・自分自身にはすぐに行う。
      */
