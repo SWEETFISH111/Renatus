@@ -88,6 +88,8 @@ public final class Uniques {
 
     /** ユニークが初めて姿を現す日（0始まり。2＝三日目） */
     private static final long FIRST_APPEAR_DAY = 2;
+    /** スポーン地点からこの距離（ブロック）の内側には、ユニークが湧かない（仮） */
+    private static final double SPAWN_SAFE_RADIUS = 256;
     /** ユニークを討ち取ったときの糧の倍率（仮） */
     private static final double UNIQUE_EP_BONUS = 2.0;
     private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
@@ -255,6 +257,10 @@ public final class Uniques {
 
     /** @param debug コマンドで呼んだ個体（区画の個体と入れ替えない） */
     public static UniqueRecord seed(ServerLevel level, BlockPos center, EntityType<?> type, int stage, boolean history, boolean debug) {
+        // スポーン地点のまわり（オーバーワールドでだけ）には湧かない。コマンドで置くときは除く
+        if (!debug && level.dimension() == Level.OVERWORLD && distance(level, center) < SPAWN_SAFE_RADIUS) {
+            return null;
+        }
         RandomSource random = level.getRandom();
         boolean nether = level.dimension() == Level.NETHER;
         UniqueKind kind = null;
@@ -358,6 +364,10 @@ public final class Uniques {
             }
             // 最初のユニークが姿を現すのは、世界の三日目から（それまでは台帳の上で育つだけ）
             if (r.entity == null && level.getServer().overworld().getDayTime() / 24000L < FIRST_APPEAR_DAY) {
+                continue;
+            }
+            // 前に生まれてしまった、スポーン地点のまわりの個体も姿を現さない
+            if (r.entity == null && level.dimension() == Level.OVERWORLD && distance(level, r.center) < SPAWN_SAFE_RADIUS) {
                 continue;
             }
             spawn(level, r);
