@@ -139,5 +139,86 @@ public class MedicineItem extends Item {
         }
         tooltip.add(Component.literal(data.method() == MedicineData.Method.MORTAR ? "すり鉢で調合" : "調合台で調合")
                 .append(data.boiled() ? "・煮詰めた" : "").withStyle(ChatFormatting.DARK_GRAY));
+        // 効き目の強さ（2026-12-25 ちびちゃん：薬の強さを知る手段）。性質の名前は、手帳で分かっているものだけ出す
+        if (!data.has(EVAL)) {
+            tooltip.add(Component.literal("効き目：？（持ち物に入れると分かる）").withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
+        tooltip.add(Component.literal("効き目の強さ").withStyle(ChatFormatting.GRAY));
+        int tox = 0;
+        for (String f : data.flags()) {
+            if (!f.startsWith("ev:")) {
+                continue;
+            }
+            String body = f.substring(3);
+            int eq = body.lastIndexOf('=');
+            if (eq < 0) {
+                continue;
+            }
+            String token = body.substring(0, eq);
+            int n;
+            try {
+                n = Integer.parseInt(body.substring(eq + 1));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (token.equals("tox")) {
+                tox = n;
+                continue;
+            }
+            boolean known = net.neoforged.fml.loading.FMLEnvironment.dist.isClient()
+                    && io.github.seel110.client.MedicineTooltips.knows(data.herbs(), token);
+            tooltip.add(Component.literal("  ").append(known ? label(token) : Component.literal("？？？"))
+                    .append(" " + stars(n)).withStyle(known ? ChatFormatting.AQUA : ChatFormatting.DARK_AQUA));
+        }
+        if (tox > 0) {
+            tooltip.add(Component.literal("  毒性 " + stars(tox)).withStyle(ChatFormatting.RED));
+        }
+        tooltip.add(Component.literal("調合の腕や技能で、使うときにさらに強くなることがある").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    static final String EVAL = "ev";
+
+    private static String stars(int n) {
+        return "★".repeat(Math.max(0, Math.min(n, 5))) + "（" + n + "）";
+    }
+
+    private static Component label(String token) {
+        if (token.startsWith("prop:")) {
+            return MedProperty.byName(token.substring(5)).map(MedProperty::displayName).orElse(Component.literal(token));
+        }
+        if (token.startsWith("axis:") && token.length() > 6) {
+            boolean up = token.endsWith("+");
+            return Element.byName(token.substring(5, token.length() - 1))
+                    .map(e -> e.displayName().copy().append(up ? "▲" : "▼")).orElse(Component.literal(token));
+        }
+        return Component.literal(token);
+    }
+
+    /** 持ち物に入っているあいだに、サーバーで効き目の強さを調べて薬に書いておく（調合の腕は入れない素の強さ） */
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (level.isClientSide() || entity.tickCount % 20 != 0) {
+            return;
+        }
+        MedicineData data = data(stack);
+        if (data.herbs().isEmpty() || data.has(EVAL)) {
+            return;
+        }
+        MedicineEffect effect = MedicineEffect.evaluate(level, data, form, 0);
+        List<String> flags = new java.util.ArrayList<>(data.flags());
+        flags.add(EVAL);
+        effect.properties().forEach((p, v) -> {
+            if (v > 0) {
+                flags.add("ev:prop:" + p.getSerializedName() + "=" + v);
+            }
+        });
+        effect.axes().forEach((e, v) -> {
+            if (v != 0) {
+                flags.add("ev:axis:" + e.getSerializedName() + (v > 0 ? "+" : "-") + "=" + Math.abs(v));
+            }
+        });
+        flags.add("ev:tox=" + effect.toxicity());
+        stack.set(MedicineItems.MEDICINE.get(), new MedicineData(data.herbs(), data.method(), data.boiled(), List.copyOf(flags)));
     }
 }
