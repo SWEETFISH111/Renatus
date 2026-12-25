@@ -39,6 +39,8 @@ public final class Growth {
 
     /** 倒した相手のEPのうち、受け取る割合 */
     public static final double EP_SHARE = 0.3;
+    /** 糧の入り方の全体の倍率（仮） */
+    public static final double GAIN_MULT = 3.0;
 
     public static final DataMapType<EntityType<?>, MobEp> MOB_EP = DataMapType
             .builder(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "ep"), Registries.ENTITY_TYPE, MobEp.CODEC)
@@ -123,6 +125,8 @@ public final class Growth {
         // 到達の印：EPが少し貯まりやすい（印1つにつき3%）
         amount = Math.round(amount * (1 + 0.03 * io.github.seel110.race.Evo.marks(entity)));
         amount = Math.round(amount * io.github.seel110.race.RaceMechanics.epMultiplier(entity));
+        // 全体の育ちの速さ（2026-12-25 ちびちゃん：3倍に）
+        amount = Math.round(amount * GAIN_MULT);
         // 姿ごとのレベルの上限で止まる
         Optional<Race> race = RaceStats.getRace(entity);
         long capEp = race.map(r -> EpLevels.required(r.cap())).orElse(Long.MAX_VALUE);
