@@ -98,16 +98,76 @@ public final class HerbTable {
         }
         long seed = server.getServer().overworld().getSeed();
         synchronized (CACHE) {
-            if (seed != cachedSeed) {
+            if (seed != cachedSeed || CACHE.isEmpty()) {
                 CACHE.clear();
                 cachedSeed = seed;
+                buildAll(seed);
             }
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-            return CACHE.computeIfAbsent(id, key -> generate(seed, key));
+            return CACHE.computeIfAbsent(id, key -> {
+                Raw raw = generateRaw(seed, key);
+                return HerbProfile.of(raw.props, raw.axes);
+            });
         }
     }
 
-    private static HerbProfile generate(long seed, ResourceLocation id) {
+    private record Raw(EnumMap<MedProperty, Integer> props, EnumMap<Element, Integer> axes) {
+    }
+
+    /** 珍しい・特別な薬草は「どの性質も必ずある」の受け皿にしない */
+    private static boolean special(ResourceLocation id) {
+        return id.equals(LILY) || id.getNamespace().equals("renatus");
+    }
+
+    /**
+     * 薬草を全部まとめて決める。そのあとで、毒以外のどの性質も、どの属性の上げ下げも、
+     * 少なくとも一つのふつうの薬草が持つように足す（2026-12-25 ちびちゃん：すべての効果が一種類ずつはあるように）。
+     * 足すだけで、もともとの性質は変えない（同じワールドで調べた知識はそのまま正しい）。
+     */
+    private static void buildAll(long seed) {
+        List<ResourceLocation> ids = new java.util.ArrayList<>();
+        BuiltInRegistries.ITEM.getTagOrEmpty(HERBS).forEach(h -> ids.add(BuiltInRegistries.ITEM.getKey(h.value())));
+        ids.sort(java.util.Comparator.comparing(ResourceLocation::toString));
+        Map<ResourceLocation, Raw> raws = new java.util.LinkedHashMap<>();
+        for (ResourceLocation id : ids) {
+            raws.put(id, generateRaw(seed, id));
+        }
+        List<ResourceLocation> common = ids.stream().filter(id -> !special(id)).toList();
+        if (!common.isEmpty()) {
+            RandomSource random = RandomSource.create(seed ^ 0x5DEECE66DL);
+            for (MedProperty p : MedProperty.values()) {
+                if (p == MedProperty.TOXIC || raws.values().stream().anyMatch(r -> r.props.containsKey(p))) {
+                    continue;
+                }
+                List<ResourceLocation> fit = common.stream().filter(id -> {
+                    Raw r = raws.get(id);
+                    return p.opposite().map(o -> !r.props.containsKey(o)).orElse(true);
+                }).toList();
+                List<ResourceLocation> preferred = fit.stream().filter(id -> {
+                    Tendency t = TENDENCIES.get(id.toString());
+                    return t != null && t.props().contains(p);
+                }).toList();
+                List<ResourceLocation> pool = preferred.isEmpty() ? fit : preferred;
+                if (!pool.isEmpty()) {
+                    raws.get(pool.get(random.nextInt(pool.size()))).props.put(p, 1 + random.nextInt(2));
+                }
+            }
+            for (Element e : Element.values()) {
+                for (int sign : new int[]{1, -1}) {
+                    if (raws.values().stream().anyMatch(r -> r.axes.getOrDefault(e, 0) * sign > 0)) {
+                        continue;
+                    }
+                    List<ResourceLocation> pool = common.stream().filter(id -> !raws.get(id).axes.containsKey(e)).toList();
+                    if (!pool.isEmpty()) {
+                        raws.get(pool.get(random.nextInt(pool.size()))).axes.put(e, sign * (1 + random.nextInt(2)));
+                    }
+                }
+            }
+        }
+        raws.forEach((id, r) -> CACHE.put(id, HerbProfile.of(r.props, r.axes)));
+    }
+
+    private static Raw generateRaw(long seed, ResourceLocation id) {
         RandomSource random = RandomSource.create(seed ^ (id.toString().hashCode() * 0x9E3779B97F4A7C15L));
         EnumMap<MedProperty, Integer> props = new EnumMap<>(MedProperty.class);
         EnumMap<Element, Integer> axes = new EnumMap<>(Element.class);
@@ -155,7 +215,7 @@ public final class HerbTable {
             props.replaceAll((p, v) -> 3);
             props.putIfAbsent(MedProperty.MANA_CALM, 2);
         }
-        return HerbProfile.of(props, axes);
+        return new Raw(props, axes);
     }
 
     private static MedProperty randomProperty(RandomSource random) {
