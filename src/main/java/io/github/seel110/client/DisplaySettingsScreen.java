@@ -16,33 +16,127 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class DisplaySettingsScreen extends Screen {
 
+    private static final int TOP = 42;
+    private static final int ROW_BUTTON = 21;
+    private static final int ROW_SLIDER = 24;
+    private static final int HEADER = 18;
+
     private final Screen parent;
+    /** 中身（ボタン・つまみ・見出し）を、スクロールの量にかかわらない位置で覚えておく */
+    private final java.util.List<Row> rows = new java.util.ArrayList<>();
+    private int contentHeight;
+    private double scroll;
+    private boolean draggingBar;
+
+    private record Row(net.minecraft.client.gui.components.AbstractWidget widget, Component header, int baseY, int height) {
+    }
 
     public DisplaySettingsScreen(Screen parent) {
         super(Component.literal("表示と動きの設定"));
         this.parent = parent;
     }
 
+    /** 中身を出す範囲（下の「もどる」とは重ならない） */
+    private int viewTop() {
+        return TOP;
+    }
+
+    private int viewBottom() {
+        return height - 36;
+    }
+
+    private int maxScroll() {
+        return Math.max(0, contentHeight - (viewBottom() - viewTop()));
+    }
+
     @Override
     protected void init() {
-        int y = 44;
+        rows.clear();
+        int y = 0;
         int x = width / 2 - 150;
+        rows.add(new Row(null, Component.literal("表示"), y, HEADER));
+        y += HEADER;
         for (HudSettings.Element element : HudSettings.Element.values()) {
-            addRenderableWidget(Button.builder(label(element), b -> {
+            Button button = Button.builder(label(element), b -> {
                 HudSettings.setMode(element, HudSettings.mode(element).next());
                 b.setMessage(label(element));
-            }).bounds(x, y, 300, 18).build());
-            y += 21;
+            }).bounds(x, 0, 300, 18).build();
+            rows.add(new Row(addRenderableWidget(button), null, y, ROW_BUTTON));
+            y += ROW_BUTTON;
         }
-
-        y += 26;
+        y += 8;
+        rows.add(new Row(null, Component.literal("動きの上限（素の速さ 〜 今出せるいちばんの速さ）"), y, HEADER));
+        y += HEADER;
         for (StatLimits.Stat stat : StatLimits.Stat.values()) {
-            addRenderableWidget(new LimitSlider(x, y, 300, 20, stat));
-            y += 24;
+            rows.add(new Row(addRenderableWidget(new LimitSlider(x, 0, 300, 20, stat)), null, y, ROW_SLIDER));
+            y += ROW_SLIDER;
         }
+        contentHeight = y;
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
+        layout();
 
+        // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
+    }
+
+    /** スクロールの量に合わせて並べ直す。範囲からはみ出すものは隠して押せなくする */
+    private void layout() {
+        for (Row row : rows) {
+            if (row.widget() == null) {
+                continue;
+            }
+            int y = viewTop() + row.baseY() - (int) scroll;
+            row.widget().setY(y);
+            boolean inside = y >= viewTop() && y + row.widget().getHeight() <= viewBottom();
+            row.widget().visible = inside;
+            row.widget().active = inside;
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        if (maxScroll() > 0) {
+            scroll = Math.max(0, Math.min(maxScroll(), scroll - dy * 20));
+            layout();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, dx, dy);
+    }
+
+    private int barX() {
+        return width / 2 + 156;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (maxScroll() > 0 && mouseX >= barX() && mouseX < barX() + 6 && mouseY >= viewTop() && mouseY < viewBottom()) {
+            draggingBar = true;
+            dragTo(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+        if (draggingBar) {
+            dragTo(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingBar = false;
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    private void dragTo(double mouseY) {
+        double t = (mouseY - viewTop()) / Math.max(1, viewBottom() - viewTop());
+        scroll = Math.max(0, Math.min(maxScroll(), t * maxScroll()));
+        layout();
     }
 
     private static Component label(HudSettings.Element element) {
@@ -62,9 +156,27 @@ public class DisplaySettingsScreen extends Screen {
         graphics.drawCenteredString(font, title, width / 2, 12, 0xFFD080);
         graphics.drawCenteredString(font, Component.literal("「情報を見る」キー：")
                 .append(RenatusKeys.INFO.getTranslatedKeyMessage())
-                .append("（操作設定で変えられる）"), width / 2, 28, 0xA0A0A0);
-        int y = 44 + HudSettings.Element.values().length * 21 + 10;
-        graphics.drawString(font, Component.literal("動きの上限（素の速さ 〜 今出せるいちばんの速さ）"), width / 2 - 150, y, 0xFFD080);
+                .append("（操作設定で変えられる）"), width / 2, 26, 0xA0A0A0);
+        // 見出し（範囲の中だけ）
+        graphics.enableScissor(0, viewTop(), width, viewBottom());
+        for (Row row : rows) {
+            if (row.header() != null) {
+                int y = viewTop() + row.baseY() - (int) scroll + 5;
+                graphics.drawString(font, row.header(), width / 2 - 150, y, 0xFFD080);
+            }
+        }
+        graphics.disableScissor();
+        // スクロールバー
+        if (maxScroll() > 0) {
+            int top = viewTop();
+            int bottom = viewBottom();
+            graphics.fill(barX(), top, barX() + 6, bottom, 0x80000000);
+            int view = bottom - top;
+            int knob = Math.max(16, view * view / Math.max(1, contentHeight));
+            int knobTop = top + (int) ((view - knob) * (scroll / maxScroll()));
+            graphics.fill(barX(), knobTop, barX() + 6, knobTop + knob, 0xFFA0A0A0);
+            graphics.fill(barX(), knobTop, barX() + 5, knobTop + knob - 1, 0xFFC0C0C0);
+        }
     }
 
     @Override

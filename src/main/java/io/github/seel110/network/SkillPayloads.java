@@ -107,7 +107,7 @@ public final class SkillPayloads {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (payload.slot() < 0 || payload.slot() >= PlayerProfile.SKILL_BAR_SIZE) {
+            if (payload.slot() < 0 || payload.slot() >= PlayerProfile.SKILL_BAR_TOTAL) {
                 return;
             }
             if (payload.skill().isPresent()) {

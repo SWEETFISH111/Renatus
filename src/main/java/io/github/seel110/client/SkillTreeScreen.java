@@ -747,6 +747,14 @@ public class SkillTreeScreen extends Screen {
         return true;
     }
 
+    /** 技能バーの編集で見ているページ（開いたときは今のページ） */
+    private int editPage = SkillBarPages.page();
+    private static final int PAGE_TAB = 14;
+
+    private int pageTabLeft() {
+        return barLeft() + PlayerProfile.SKILL_BAR_SIZE * (SkillHud.SLOT + SkillHud.GAP) + 8;
+    }
+
     private int barLeft() {
         return width / 2 - (PlayerProfile.SKILL_BAR_SIZE * (SkillHud.SLOT + SkillHud.GAP)) / 2;
     }
@@ -760,13 +768,22 @@ public class SkillTreeScreen extends Screen {
     }
 
     private void renderSkillBarEditor(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawCenteredString(font, Component.literal("技能バー（所持技能を選んでから枠をクリック／右クリックで外す）"),
+        graphics.drawCenteredString(font, Component.literal("技能バー（技能を選んで枠をクリック／右クリックで外す。右の数字でページを選ぶ）"),
                 width / 2, barTop() - 12, 0xFFD080);
         for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
             int x = barLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
-            SkillHud.drawSlot(graphics, font, x, barTop(), profile().skillInSlot(i).flatMap(Skills::get),
+            SkillHud.drawSlot(graphics, font, x, barTop(), profile().skillInSlot(editPage * PlayerProfile.SKILL_BAR_SIZE + i).flatMap(Skills::get),
                     0, false, RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage());
         }
+        // ページのタブ（押すとそのページを編集する）
+        for (int p = 0; p < PlayerProfile.SKILL_BAR_PAGES; p++) {
+            int tx = pageTabLeft() + p * (PAGE_TAB + 2);
+            boolean on = p == editPage;
+            boolean hover = mouseX >= tx && mouseX < tx + PAGE_TAB && mouseY >= barTop() && mouseY < barTop() + PAGE_TAB;
+            graphics.fill(tx, barTop(), tx + PAGE_TAB, barTop() + PAGE_TAB, on ? 0xFFFFD080 : (hover ? 0xFF606070 : 0xFF3A3A4A));
+            graphics.drawCenteredString(font, String.valueOf(p + 1), tx + PAGE_TAB / 2, barTop() + 3, on ? 0xFF202020 : 0xFFFFFFFF);
+        }
+        graphics.drawString(font, Component.literal("ページ"), pageTabLeft(), barTop() + PAGE_TAB + 2, 0x909090);
         if (ownedActiveSkills().isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("使える技能はまだありません"), width / 2, ownedTop() + 6, 0xA0A0A0);
             return;
@@ -840,13 +857,21 @@ public class SkillTreeScreen extends Screen {
                 return true;
             }
         }
+        for (int p = 0; p < PlayerProfile.SKILL_BAR_PAGES; p++) {
+            int tx = pageTabLeft() + p * (PAGE_TAB + 2);
+            if (mouseX >= tx && mouseX < tx + PAGE_TAB && mouseY >= barTop() && mouseY < barTop() + PAGE_TAB) {
+                editPage = p;
+                return true;
+            }
+        }
         for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
             int x = barLeft() + i * (SkillHud.SLOT + SkillHud.GAP);
+            int slot = editPage * PlayerProfile.SKILL_BAR_SIZE + i;
             if (inside(mouseX, mouseY, x, barTop())) {
                 if (button == 1) {
-                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(i, Optional.empty()));
+                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(slot, Optional.empty()));
                 } else if (selectedSkill != null) {
-                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(i, Optional.of(selectedSkill)));
+                    PacketDistributor.sendToServer(new SkillPayloads.AssignSkill(slot, Optional.of(selectedSkill)));
                     selectedSkill = null;
                 }
                 return true;

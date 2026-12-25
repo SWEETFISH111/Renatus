@@ -60,6 +60,18 @@ public final class RenatusKeys {
 
     /** 前のtickで技能キーを押していたか */
     private static final boolean[] SKILL_HELD = new boolean[4];
+    /** 押したときに送った枠の通し番号（離すときも同じ枠を送る） */
+    private static final int[] SKILL_PRESSED = new int[4];
+
+    /** 技能キーのどれかを押しているか（ページの切り替えを止める） */
+    public static boolean anySkillHeld() {
+        for (boolean held : SKILL_HELD) {
+            if (held) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private RenatusKeys() {
     }
@@ -122,10 +134,11 @@ public final class RenatusKeys {
             }
             boolean down = minecraft.player != null && minecraft.screen == null && SKILL_SLOTS[i].isDown();
             if (down && !SKILL_HELD[i]) {
-                PacketDistributor.sendToServer(new SkillPayloads.UseSkill(i));
-                peekForSkill(minecraft, i);
+                SKILL_PRESSED[i] = SkillBarPages.absolute(i);
+                PacketDistributor.sendToServer(new SkillPayloads.UseSkill(SKILL_PRESSED[i]));
+                peekForSkill(minecraft, SKILL_PRESSED[i]);
             } else if (!down && SKILL_HELD[i] && minecraft.player != null) {
-                PacketDistributor.sendToServer(new SkillPayloads.ReleaseSkill(i));
+                PacketDistributor.sendToServer(new SkillPayloads.ReleaseSkill(SKILL_PRESSED[i]));
             }
             SKILL_HELD[i] = down;
         }

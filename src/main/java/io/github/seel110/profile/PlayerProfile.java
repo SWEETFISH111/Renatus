@@ -25,8 +25,15 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
                             Map<String, ResourceLocation> skillBar,
                             Map<ResourceLocation, io.github.seel110.ailment.AilmentInstance> ailments) {
 
-    /** 技能バーの枠の数（Z・X・C・Vキー） */
+    /** 技能バーの枠の数（Z・X・C・Vキー）。1ページ分 */
     public static final int SKILL_BAR_SIZE = 4;
+    /**
+     * 技能バーのページ（プリセット）の数（2026-12-25。仮）。保存は skill_bar の "ページ×4＋枠" 番目。
+     * 1ページ目は前と同じ "0"〜"3" なので、前のセーブはそのまま1ページ目になる
+     */
+    public static final int SKILL_BAR_PAGES = 4;
+    /** 技能バーの枠の数（全ページ） */
+    public static final int SKILL_BAR_TOTAL = SKILL_BAR_SIZE * SKILL_BAR_PAGES;
 
     public static final PlayerProfile EMPTY = new PlayerProfile(BodyData.EMPTY, SoulData.EMPTY, List.of(), Map.of(), Map.of());
 
@@ -73,18 +80,31 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
         return new PlayerProfile(body, soul, skills, skillBar, Map.copyOf(newAilments));
     }
 
-    /** 技能バーの slot 番目に入っている技能 */
+    private static int parseSlot(String key) {
+        try {
+            return Integer.parseInt(key);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /** 技能バーの slot 番目（ページ×4＋枠）に入っている技能 */
     public Optional<ResourceLocation> skillInSlot(int slot) {
         return Optional.ofNullable(skillBar.get(String.valueOf(slot)));
     }
 
-    /** 技能バーの slot 番目に技能を入れる（空なら外す）。同じ技能が別の枠にあれば、そちらは外す */
+    /**
+     * 技能バーの slot 番目（ページ×4＋枠）に技能を入れる（空なら外す）。
+     * 同じページの別の枠に同じ技能があれば、そちらは外す（ほかのページには同じ技能を置ける）
+     */
     public PlayerProfile withSlot(int slot, Optional<ResourceLocation> skillId) {
-        if (slot < 0 || slot >= SKILL_BAR_SIZE) {
+        if (slot < 0 || slot >= SKILL_BAR_TOTAL) {
             return this;
         }
         Map<String, ResourceLocation> map = new HashMap<>(skillBar);
-        skillId.ifPresent(id -> map.values().removeIf(id::equals));
+        int page = slot / SKILL_BAR_SIZE;
+        skillId.ifPresent(id -> map.entrySet().removeIf(e -> id.equals(e.getValue())
+                && parseSlot(e.getKey()) / SKILL_BAR_SIZE == page));
         if (skillId.isPresent()) {
             map.put(String.valueOf(slot), skillId.get());
         } else {

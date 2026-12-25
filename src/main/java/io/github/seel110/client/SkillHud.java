@@ -55,11 +55,24 @@ public final class SkillHud {
 
         for (int i = 0; i < PlayerProfile.SKILL_BAR_SIZE; i++) {
             int x = left + i * (SLOT + GAP);
-            Optional<Skill> skill = profile.skillInSlot(i).flatMap(Skills::get);
+            Optional<Skill> skill = profile.skillInSlot(SkillBarPages.absolute(i)).flatMap(Skills::get);
             float cooldown = skill.map(s -> ClientSkillState.cooldownProgress(s.id())).orElse(0f);
             boolean lackMana = skill.map(s -> mana < s.manaCost()).orElse(false);
             Component key = RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage();
             drawSlot(graphics, minecraft.font, x, top, skill, cooldown, lackMana, key);
+        }
+        // 今のページ（左Alt＋1〜4／ホイールで切り替え）。切り替えた直後は大きく出す
+        int page = SkillBarPages.page() + 1;
+        graphics.pose().pushPose();
+        graphics.pose().translate(left - 9, top + 1, 0);
+        graphics.pose().scale(0.75f, 0.75f, 1f);
+        graphics.drawString(minecraft.font, String.valueOf(page), 0, 0, 0xFFD080);
+        graphics.drawString(minecraft.font, "/" + PlayerProfile.SKILL_BAR_PAGES, 0, 10, 0x909090);
+        graphics.pose().popPose();
+        if (SkillBarPages.flash() > 0) {
+            int alpha = Math.min(255, SkillBarPages.flash() * 16);
+            graphics.drawCenteredString(minecraft.font, Component.literal("技能バー " + page),
+                    left + total / 2, top - 12, (alpha << 24) | 0xFFD080);
         }
     }
 

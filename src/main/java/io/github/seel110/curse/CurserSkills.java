@@ -465,7 +465,7 @@ public final class CurserSkills {
             curse(player, e, SEAL, 160, 1);
             if (e instanceof ServerPlayer p) {
                 List<ResourceLocation> bar = new ArrayList<>();
-                for (int i = 0; i < 10; i++) {
+                for (int i = 0; i < io.github.seel110.profile.PlayerProfile.SKILL_BAR_TOTAL; i++) {
                     Profiles.get(p).skillInSlot(i).ifPresent(bar::add);
                 }
                 if (!bar.isEmpty()) {
