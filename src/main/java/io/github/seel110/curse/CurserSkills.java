@@ -1,5 +1,7 @@
 package io.github.seel110.curse;
 
+import io.github.seel110.skill.ChannelSkill;
+
 import io.github.seel110.Renatus;
 import io.github.seel110.ailment.Ailments;
 import io.github.seel110.damage.DamageCalculator;
@@ -676,42 +678,45 @@ public final class CurserSkills {
     });
 
     /**
-     * 呪い返し（新しい発動方式）：押すと「準備」になる（最長5秒）。もう一度押すと、準備のあいだに受けたダメージを、見ている敵に与える。
-     * 準備を始める1回目は魔素も再使用の時間も使わない（2回目で払う）
+     * 痛みの共有（前の「呪い返し」。2026-12-25 ちびちゃん）：キーを押したまま、同じ相手を3秒見つめ続けるとリンクがつながる。
+     * つながっているあいだ（15秒）、術者が受けたダメージが、そのまま相手にも入る（術者のダメージは減らない。返すだけ）。
+     * 見つめているあいだは魔素が少しずつ減る。目を逸らす・離す・遠すぎると、つながらない。数値は仮
      */
-    public static final Skill CURSE_RETURN = Skills.registerSkill(new Skill(Skills.id("curse_return"), 10, 200, false) {
+    public static final ChannelSkill CURSE_RETURN = (ChannelSkill) Skills.registerSkill(new ChannelSkill(Skills.id("curse_return"), 4, 400) {
         @Override
-        public double cost(LivingEntity caster) {
-            return caster instanceof ServerPlayer p && CurserEvents.isReady(p) ? manaCost() : 0;
-        }
-
-        @Override
-        public int cooldown(LivingEntity caster) {
-            return caster instanceof ServerPlayer p && CurserEvents.isReady(p) ? 0 : cooldownTicks();
-        }
-
-        @Override
-        public boolean activate(ServerPlayer player) {
-            if (!CurserEvents.isReady(player)) {
-                CurserEvents.ready(player);
-                player.displayClientMessage(Component.literal("呪い返しの構え（5秒）").withStyle(ChatFormatting.DARK_PURPLE), true);
-                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1f, 0.4f);
-                return true;
-            }
+        public boolean start(ServerPlayer player) {
             Optional<LivingEntity> target = Skills.lookedAt(player, 16);
             if (target.isEmpty()) {
                 return noTarget(player);
             }
-            float taken = CurserEvents.finish(player);
-            if (Perks.curser(player, "turbidity")) {
-                taken *= 1.5f;
-            }
-            if (taken > 0) {
-                hurt(player, target.get(), taken);
-                ink(target.get(), 16);
-            }
-            player.displayClientMessage(Component.literal(String.format("呪い返し：%.1f", taken)).withStyle(ChatFormatting.DARK_PURPLE), true);
+            CurserEvents.beginGaze(player, target.get());
+            player.displayClientMessage(Component.literal("見つめる……").withStyle(ChatFormatting.DARK_PURPLE), true);
             return true;
+        }
+
+        @Override
+        public boolean tick(ServerPlayer player, int ticks) {
+            Optional<LivingEntity> target = Skills.lookedAt(player, 16);
+            if (target.isEmpty() || !CurserEvents.isGazing(player, target.get())) {
+                player.displayClientMessage(Component.literal("目を逸らした").withStyle(ChatFormatting.GRAY), true);
+                return false;
+            }
+            if (ticks % 10 == 0) {
+                ink(target.get(), 3);
+            }
+            if (ticks >= CurserEvents.GAZE_TICKS) {
+                CurserEvents.link(player, target.get());
+                ink(target.get(), 20);
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1f, 0.4f);
+                player.displayClientMessage(Component.literal("痛みがつながった（" + CurserEvents.LINK_TICKS / 20 + "秒）").withStyle(ChatFormatting.DARK_PURPLE), true);
+                return false;
+            }
+            return true;
+        }
+
+        @Override
+        public void stop(ServerPlayer player) {
+            CurserEvents.endGaze(player);
         }
     });
 

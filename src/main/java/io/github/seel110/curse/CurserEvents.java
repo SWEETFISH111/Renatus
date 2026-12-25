@@ -68,6 +68,36 @@ public final class CurserEvents {
     private static final ResourceLocation TOOL_ID = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "cursed_tool_sacrifice");
     private static final String TOOL_COUNTER = "cursed_tool_hp";
 
+    /** 痛みの共有：見つめ始めた相手と時刻、つながった相手と切れる時刻 */
+    private record Gaze(java.util.UUID target, long start) {
+    }
+
+    private record Link(java.util.UUID target, long until) {
+    }
+
+    static final int GAZE_TICKS = 60;
+    static final int LINK_TICKS = 300;
+    private static final Map<UUID, Gaze> GAZES = new HashMap<>();
+    private static final Map<UUID, Link> LINKS = new HashMap<>();
+    private static boolean REFLECTING = false;
+
+    static void beginGaze(ServerPlayer player, LivingEntity target) {
+        GAZES.put(player.getUUID(), new Gaze(target.getUUID(), player.serverLevel().getGameTime()));
+    }
+
+    static boolean isGazing(ServerPlayer player, LivingEntity target) {
+        Gaze g = GAZES.get(player.getUUID());
+        return g != null && g.target().equals(target.getUUID());
+    }
+
+    static void endGaze(ServerPlayer player) {
+        GAZES.remove(player.getUUID());
+    }
+
+    static void link(ServerPlayer player, LivingEntity target) {
+        LINKS.put(player.getUUID(), new Link(target.getUUID(), player.serverLevel().getGameTime() + LINK_TICKS));
+    }
+
     private record Ready(long start, float taken) {
     }
 
@@ -152,9 +182,22 @@ public final class CurserEvents {
                 && Perks.curser(attacker, "blood_tie") && !attacker.getMainHandItem().isEmpty()) {
             LAST_WOUNDED.put(attacker.getUUID(), new CurseItems.Bond(victim.getUUID(), victim.getName().getString(), attacker.serverLevel().getGameTime()));
         }
-        if (victim instanceof ServerPlayer player && READY.containsKey(player.getUUID())) {
-            Ready r = READY.get(player.getUUID());
-            READY.put(player.getUUID(), new Ready(r.start(), r.taken() + event.getNewDamage()));
+        // 痛みの共有：つながっている術者が受けたダメージを、相手にも入れる（返したダメージがまた返らないように）
+        if (victim instanceof ServerPlayer player && !REFLECTING && LINKS.containsKey(player.getUUID())) {
+            Link link = LINKS.get(player.getUUID());
+            if (player.serverLevel().getGameTime() > link.until()) {
+                LINKS.remove(player.getUUID());
+            } else if (player.serverLevel().getEntity(link.target()) instanceof LivingEntity target && target.isAlive()
+                    && target.level() == player.level() && target.distanceTo(player) <= 32) {
+                float amount = event.getNewDamage() * (Perks.curser(player, "turbidity") ? 1.5f : 1f);
+                REFLECTING = true;
+                try {
+                    CurserSkills.hurt(player, target, amount);
+                } finally {
+                    REFLECTING = false;
+                }
+                CurserSkills.ink(target, 6);
+            }
         }
     }
 
@@ -432,6 +475,8 @@ public final class CurserEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         READY.remove(id);
+        GAZES.remove(id);
+        LINKS.remove(id);
         LAST_WOUNDED.remove(id);
     }
 }
