@@ -522,9 +522,19 @@ public final class Uniques {
             target = null;
         }
         if (target == null) {
-            Player intruder = level.getNearestPlayer(r.center.getX(), r.center.getY(), r.center.getZ(), radius, p -> !((Player) p).isCreative() && !p.isSpectator());
-            if (intruder != null && mob.hasLineOfSight(intruder) && mob.distanceTo(intruder) < 32) {
-                mob.setTarget(intruder);
+            // 縄張りの中の、自分以外のすべての生き物を襲う（同じ種族でも。2026-12-25 ちびちゃん）。いちばん近いものから
+            LivingEntity prey = null;
+            double best = Double.MAX_VALUE;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(Math.min(radius, 32)),
+                    e -> isPrey(mob, e) && Math.sqrt(e.blockPosition().distSqr(r.center)) <= radius)) {
+                double d = mob.distanceToSqr(e);
+                if (d < best && mob.hasLineOfSight(e)) {
+                    best = d;
+                    prey = e;
+                }
+            }
+            if (prey != null) {
+                mob.setTarget(prey);
                 return;
             }
             if (homeDist > radius) {
@@ -535,6 +545,17 @@ public final class Uniques {
                 mob.getNavigation().moveTo(r.center.getX() + Math.cos(a) * d, r.center.getY(), r.center.getZ() + Math.sin(a) * d, 0.8);
             }
         }
+    }
+
+    /** ユニークの獲物になるか：自分以外の生き物すべて（クリエイティブ・観戦中の人、防具立て、透明なものは除く） */
+    static boolean isPrey(Mob self, LivingEntity e) {
+        if (e == self || !e.isAlive() || e.isSpectator() || e.isInvisible() || e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+            return false;
+        }
+        if (e instanceof Player p) {
+            return !p.isCreative();
+        }
+        return true;
     }
 
     private static void bossBar(ServerLevel level, Mob mob, UniqueRecord r) {

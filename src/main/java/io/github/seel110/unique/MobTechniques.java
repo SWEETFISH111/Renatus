@@ -444,6 +444,10 @@ public final class MobTechniques {
         if (other instanceof Player player) {
             return !player.isCreative();
         }
+        // ユニークの技は、自分以外のすべての生き物に当たる（同じ種族でも）
+        if (Uniques.isUnique(caster)) {
+            return Uniques.isPrey(caster, other);
+        }
         if (other == caster.getTarget()) {
             return true;
         }
