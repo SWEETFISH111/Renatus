@@ -78,6 +78,10 @@ public final class ClientPayloadHandler {
         PossessionClient.morph(payload);
     }
 
+    public static void dragonParts(io.github.seel110.network.PossessionPayloads.DragonParts payload) {
+        DragonPartsLayer.set(payload.player(), payload.stage(), payload.color());
+    }
+
     public static void body(io.github.seel110.network.PossessionPayloads.Body payload) {
         PossessionClient.body(payload);
     }

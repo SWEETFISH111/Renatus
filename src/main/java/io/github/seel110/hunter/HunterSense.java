@@ -126,10 +126,10 @@ public final class HunterSense {
 
     /** 格上か */
     static boolean hidden(ServerPlayer player, LivingEntity target) {
-        int rank = Profiles.get(player).soul().rank();
+        int rank = io.github.seel110.growth.Rank.of(player);
         int level = Growth.level(player);
         if (target instanceof Player other) {
-            return Profiles.get(other).soul().rank() > rank || Growth.level(other) > level + 10;
+            return io.github.seel110.growth.Rank.of(other) > rank || Growth.level(other) > level + 10;
         }
         Rank.Reward reward = BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(target.getType()).getData(Rank.REWARD);
         if (reward != null && reward.rank() > rank) {

@@ -82,7 +82,7 @@ public record Requirement(Type type,
         PlayerProfile profile = entity.getData(RenatusAttachments.PROFILE);
         return switch (type) {
             case LEVEL -> Growth.level(entity) >= minValue();
-            case RANK -> profile.soul().rank() >= minValue();
+            case RANK -> io.github.seel110.growth.Rank.of(entity) >= minValue();
             case REINCARNATIONS -> profile.soul().reincarnations() >= minValue();
             case SKILL -> skill.map(profile.skills()::contains).orElse(false);
             case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder).map(holder -> {

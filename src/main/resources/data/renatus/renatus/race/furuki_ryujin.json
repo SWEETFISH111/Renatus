@@ -1,0 +1,66 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 4,
+    "minecraft:generic.attack_damage": 1,
+    "minecraft:generic.armor": 2,
+    "renatus:max_mana": 20,
+    "renatus:magic_power": 0.1
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 3,
+    "spirit": 3
+  },
+  "traits": [
+    "renatus:dragon_scales",
+    "renatus:dragon_breath",
+    "renatus:dragon_rank",
+    "renatus:dragon_pride"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.9,
+    "minecraft:generic.attack_damage": 0.2,
+    "minecraft:generic.armor": 0.05,
+    "renatus:max_mana": 3
+  },
+  "free_points_per_level": 1,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.05
+  },
+  "params": {
+    "ep_mult": 0.5,
+    "breath_power": 4,
+    "breath_range": 8,
+    "pack.dmg_dealt": -0.05,
+    "pack.dmg_taken": 0.03,
+    "pack_max": 5,
+    "cold.speed": -0.01,
+    "cold.attack": -1
+  },
+  "skills": [
+    "renatus:race_dragon_breath"
+  ],
+  "selectable": false,
+  "tendency": "dragon",
+  "depth": 2,
+  "level_cap": 70,
+  "path": "dragon",
+  "evolutions": [
+    {
+      "target": "renatus:ryu_no_keshin",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 65
+        },
+        {
+          "type": "rank",
+          "min": 3
+        }
+      ]
+    }
+  ]
+}

@@ -124,7 +124,7 @@ public final class Possession {
 
     /** 乗っ取れる強さ（精神の耐性がこれまでの相手なら乗っ取れる） */
     private static int reach(ServerPlayer player) {
-        return (int) RaceMechanics.param(player, "possess_reach", 1) + Profiles.get(player).soul().rank();
+        return (int) RaceMechanics.param(player, "possess_reach", 1) + io.github.seel110.growth.Rank.of(player);
     }
 
     // =====================================================================
@@ -200,7 +200,7 @@ public final class Possession {
 
     /** 取り憑かれた人の抗う力：精神の耐性と魂の格 */
     private static int victimDefense(ServerPlayer victim) {
-        return DamageCalculator.effectiveResistance(victim, ResistanceType.SPIRIT) + Profiles.get(victim).soul().rank();
+        return DamageCalculator.effectiveResistance(victim, ResistanceType.SPIRIT) + io.github.seel110.growth.Rank.of(victim);
     }
 
     private static void cancelContest(ServerPlayer ghost, String message) {

@@ -58,6 +58,19 @@ public class RenatusClient {
                 io.github.seel110.client.MedicineTableScreen::new);
     }
 
+    /** 竜人の角・尾・翼を、プレイヤーの体に重ねて描く */
+    @SubscribeEvent
+    static void onAddLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.AddLayers event) {
+        for (var skin : event.getSkins()) {
+            io.github.seel110.client.DragonPartsLayer.attach(event.getSkin(skin));
+        }
+    }
+
+    @SubscribeEvent
+    static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        io.github.seel110.client.DragonPartsLayer.clear();
+    }
+
     @SubscribeEvent
     static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(io.github.seel110.death.DeathItems.REMAINS.get(), io.github.seel110.client.RemainsRenderer::new);

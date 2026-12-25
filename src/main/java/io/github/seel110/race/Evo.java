@@ -26,6 +26,8 @@ public final class Evo {
     public static final int COLOR_BALANCED = 0xFFF0F0F0;
     public static final int COLOR_SPECIAL = 0xFFFFC840;
     public static final int COLOR_LATE = 0xFFB070FF;
+    /** 竜人だけの色（四つの傾向のどれにも当てはまらない。ちびちゃんの決定） */
+    public static final int COLOR_DRAGON = 0xFFE0383A;
 
     private Evo() {
     }
@@ -43,6 +45,7 @@ public final class Evo {
             case "early" -> COLOR_EARLY;
             case "special" -> COLOR_SPECIAL;
             case "late" -> COLOR_LATE;
+            case "dragon" -> COLOR_DRAGON;
             default -> COLOR_BALANCED;
         };
     }

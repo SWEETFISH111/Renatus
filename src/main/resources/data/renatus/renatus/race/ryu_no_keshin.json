@@ -1,0 +1,63 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 6,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 2,
+    "renatus:max_mana": 30,
+    "renatus:magic_power": 0.2
+  },
+  "resistances": {
+    "physical": 3,
+    "fire": 3,
+    "spirit": 3
+  },
+  "traits": [
+    "renatus:dragon_scales",
+    "renatus:dragon_breath",
+    "renatus:dragon_rank",
+    "renatus:dragon_pride",
+    "renatus:dragon_guise"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.22,
+    "minecraft:generic.armor": 0.05,
+    "renatus:max_mana": 3.5
+  },
+  "free_points_per_level": 2,
+  "allocatable": {
+    "minecraft:generic.max_health": 1,
+    "minecraft:generic.attack_damage": 0.25,
+    "renatus:max_mana": 3,
+    "renatus:magic_power": 0.05
+  },
+  "params": {
+    "ep_mult": 0.5,
+    "breath_power": 5,
+    "breath_range": 10,
+    "pack.dmg_dealt": -0.05,
+    "pack.dmg_taken": 0.03,
+    "pack_max": 5,
+    "cold.speed": -0.01,
+    "cold.attack": -1,
+    "guise.attack": 6,
+    "guise.armor": 6,
+    "guise.speed": 0.03,
+    "guise.max_health": 30,
+    "guise.max_mana": 150,
+    "guise.magic": 0.6,
+    "guise.res": 4,
+    "guise.scale": 0.3,
+    "guise.lock": 60
+  },
+  "skills": [
+    "renatus:race_dragon_breath",
+    "renatus:race_dragon_guise"
+  ],
+  "selectable": false,
+  "tendency": "dragon",
+  "depth": 3,
+  "level_cap": 100,
+  "path": "dragon",
+  "path_end": true
+}

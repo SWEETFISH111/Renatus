@@ -223,7 +223,7 @@ public final class SoulGifts {
 
     /** 同時に灯せる数（魂の格で決まる。1〜2で1つ、3〜4で2つ、5以上で3つ。格0も1つ） */
     public static int capacity(LivingEntity entity) {
-        int rank = Profiles.get(entity).soul().rank();
+        int rank = io.github.seel110.growth.Rank.of(entity);
         if (rank >= 5) {
             return 3;
         }

@@ -1,0 +1,60 @@
+{
+  "attributes": {
+    "minecraft:generic.max_health": 8,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 4,
+    "renatus:max_mana": 20,
+    "renatus:magic_power": 0.2
+  },
+  "resistances": {
+    "physical": 2,
+    "fire": 2,
+    "spirit": 3
+  },
+  "traits": [
+    "renatus:dragon_scales",
+    "renatus:dragon_breath",
+    "renatus:dragon_rank",
+    "renatus:dragon_pride"
+  ],
+  "growth": {
+    "minecraft:generic.max_health": 0.8,
+    "minecraft:generic.attack_damage": 0.18,
+    "minecraft:generic.armor": 0.05,
+    "renatus:max_mana": 2.5
+  },
+  "params": {
+    "ep_mult": 0.5,
+    "breath_power": 2.5,
+    "breath_range": 6,
+    "pack.dmg_dealt": -0.05,
+    "pack.dmg_taken": 0.03,
+    "pack_max": 5,
+    "cold.speed": -0.01,
+    "cold.attack": -1
+  },
+  "skills": [
+    "renatus:race_dragon_breath"
+  ],
+  "selectable": true,
+  "tendency": "dragon",
+  "depth": 1,
+  "level_cap": 45,
+  "path": "dragon",
+  "evolutions": [
+    {
+      "target": "renatus:furuki_ryujin",
+      "requirements": [
+        {
+          "type": "level",
+          "min": 40
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 150
+        }
+      ]
+    }
+  ]
+}

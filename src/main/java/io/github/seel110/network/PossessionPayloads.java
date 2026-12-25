@@ -47,4 +47,21 @@ public final class PossessionPayloads {
             return TYPE;
         }
     }
+
+    /**
+     * サーバー → 見ている人と本人：竜人の体のパーツ（design/renatus-race-dragonkin.md）。
+     * stage：0なし、1＝角と短い尾（竜人）、2＝大きな角・長い尾・翼の芽（古き竜人・竜の化身の人の姿）、3＝竜装（大きな翼・長い尾・角の光）
+     * color：息吹の属性の色（角の光・翼の膜に使う）
+     */
+    public record DragonParts(int player, int stage, int color) implements CustomPacketPayload {
+        public static final Type<DragonParts> TYPE = new Type<>(id("dragon_parts"));
+        public static final StreamCodec<ByteBuf, DragonParts> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, DragonParts::player, ByteBufCodecs.VAR_INT, DragonParts::stage,
+                ByteBufCodecs.INT, DragonParts::color, DragonParts::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

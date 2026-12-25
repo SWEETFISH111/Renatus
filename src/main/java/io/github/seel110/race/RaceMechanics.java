@@ -244,6 +244,10 @@ public final class RaceMechanics {
         if (race.has("element_arrow")) {
             EarthForest.askArrowElement(player);
         }
+        if (race.has("dragon_breath") && Evo.body(player).meta("breath").isEmpty()) {
+            choices(player, "竜の息吹の属性を選ぶ（変えられない）", "breath",
+                    new String[][]{{"fire", "火"}, {"water", "水"}, {"wind", "風"}, {"earth", "土"}});
+        }
         Beastfolk.onBecome(player, race);
         if (race.has("lotus")) {
             player.sendSystemMessage(Component.literal("《泥中の蓮》").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -276,6 +280,7 @@ public final class RaceMechanics {
             case "familiar" -> "familiar";
             case "aspiration" -> "aspiration";
             case "recall" -> "life_memory";
+            case "breath" -> "dragon_breath";
             default -> "";
         };
         if (trait.isEmpty() || !race.get().has(trait)) {
@@ -358,6 +363,15 @@ public final class RaceMechanics {
         if (player.tickCount % 20 != 0) {
             return;
         }
+        secondly(player, race);
+    }
+
+    /** 今すぐ体の動きで変わるステータスを付け直す（竜装の切り替えなど） */
+    public static void tickPlayerNow(ServerPlayer player) {
+        race(player).ifPresent(race -> secondly(player, race));
+    }
+
+    private static void secondly(ServerPlayer player, Race race) {
         Map<Holder<Attribute>, Double> mods = new HashMap<>();
         double[] dmg = {1.0, 1.0}; // 受ける・与える
         double regen = 0;
@@ -394,6 +408,7 @@ public final class RaceMechanics {
             }
         }
         traitsEverySecond(player, race, mods, dmg);
+        Dragonkin.everySecond(player, race, mods);
         applyDynamic(player, mods);
         Possession.applyBody(player);
         DAMAGE_MULT.put(player.getUUID(), dmg);
@@ -534,7 +549,7 @@ public final class RaceMechanics {
                 adversity++;
             }
             LivingEntity foe = player.getLastHurtByMob();
-            if (foe != null && Profiles.get(foe).soul().rank() > Profiles.get(player).soul().rank()) {
+            if (foe != null && io.github.seel110.growth.Rank.of(foe) > io.github.seel110.growth.Rank.of(player)) {
                 adversity++;
             }
             dmg[1] *= 1 + 0.2 * adversity;
@@ -958,7 +973,7 @@ public final class RaceMechanics {
             // 怒れる鬼：体力が減ると鬼火が体を包む
             if (race.has("onibi_armor") && player.getHealth() < player.getMaxHealth() * 0.4f
                     && source.getEntity() instanceof LivingEntity attacker && attacker != player) {
-                attacker.hurt(spiritSource(player), (float) (2 + Profiles.get(player).soul().rank()));
+                attacker.hurt(spiritSource(player), (float) (2 + io.github.seel110.growth.Rank.of(player)));
             }
             // 倍率（条件で変わるもの）
             double[] mult = DAMAGE_MULT.get(player.getUUID());
@@ -1002,7 +1017,7 @@ public final class RaceMechanics {
             }
             // 越える者：格上の相手ほど伸びる（格の差の不利をなくす）
             if (race.has("overcome")) {
-                int diff = Profiles.get(target).soul().rank() - Profiles.get(attacker).soul().rank();
+                int diff = io.github.seel110.growth.Rank.of(target) - io.github.seel110.growth.Rank.of(attacker);
                 if (diff > 0) {
                     amount *= 1 + 0.15f * diff;
                 }
@@ -1039,7 +1054,7 @@ public final class RaceMechanics {
             }
             // 鬼の霊気：攻撃に精神のダメージが少し乗る。羅刹は追い込まれると魂を焼く
             if (race.has("reiki_touch") && melee) {
-                float extra = 1 + Profiles.get(attacker).soul().rank() * 0.5f;
+                float extra = 1 + io.github.seel110.growth.Rank.of(attacker) * 0.5f;
                 boolean rakshasa = race.has("rakshasa") && attacker.getHealth() < attacker.getMaxHealth() * 0.3f;
                 target.invulnerableTime = 0;
                 target.hurt(rakshasa ? soulSource(attacker) : spiritSource(attacker), rakshasa ? extra * 2 : extra);
@@ -1053,7 +1068,7 @@ public final class RaceMechanics {
                 if (attacker.getMainHandItem().isEmpty() && (race.has("spirit_touch") || race.has("soul_touch"))) {
                     boolean soul = race.has("soul_touch");
                     LivingEntity t = target;
-                    float power = soul ? 4 + Profiles.get(attacker).soul().rank() : 2 + Profiles.get(attacker).soul().rank() * 0.5f;
+                    float power = soul ? 4 + io.github.seel110.growth.Rank.of(attacker) : 2 + io.github.seel110.growth.Rank.of(attacker) * 0.5f;
                     io.github.seel110.skill.Scheduler.later(1, () -> {
                         t.invulnerableTime = 0;
                         t.hurt(soul ? soulSource(attacker) : spiritSource(attacker), power);

@@ -54,6 +54,8 @@ public final class RaceConditions {
             case "wet" -> player.isInWaterOrRain();
             case "sunlit" -> dayLike(player) && level.canSeeSky(pos.above()) && !RaceZones.inAnyZone(player, "dark_forest");
             case "dark_forest" -> RaceZones.inAnyZone(player, "dark_forest");
+            case "guise" -> Dragonkin.inGuise(player);
+            case "human_form" -> !Dragonkin.inGuise(player);
             default -> false;
         };
     }

@@ -163,6 +163,10 @@ public final class DamageCalculator {
         for (Skill skill : skillsOf(target)) {
             wall = Math.max(wall, skill.wallFor(type));
         }
+        // 竜装（竜の化身の本当の姿）：壁越えの鍵の一つ（7まで。ほかの鍵とは重ならない）
+        if (io.github.seel110.race.Dragonkin.inGuise(target)) {
+            wall = Math.max(wall, WALL_KEY);
+        }
         return wall;
     }
 

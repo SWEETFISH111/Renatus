@@ -91,7 +91,7 @@ public final class RaceSkills {
     }
 
     private static int rank(ServerPlayer player) {
-        return Profiles.get(player).soul().rank();
+        return io.github.seel110.growth.Rank.of(player);
     }
 
     private static List<LivingEntity> foes(ServerPlayer player, double radius) {
@@ -534,7 +534,7 @@ public final class RaceSkills {
     private static void burst(ServerPlayer p, String type, ParticleOptions particle) {
         int myRank = rank(p);
         for (LivingEntity e : foes(p, 10)) {
-            int theirs = Profiles.get(e).soul().rank();
+            int theirs = io.github.seel110.growth.Rank.of(e);
             float power = (float) (10 + myRank * 3) * (theirs < myRank ? 1.3f : 1f);
             e.invulnerableTime = 0;
             e.hurt(RaceMechanics.source(p, type), power);
@@ -893,4 +893,14 @@ public final class RaceSkills {
 
     /** 血の切り替え（獣王）：主の血を、五つの血のあいだで切り替える */
     public static final Skill BLOOD_SWITCH = skill("race_blood_switch", 0, 100, Beastfolk::switchBlood);
+
+    // =====================================================================
+    // 竜人（2026-12-25。design/renatus-race-dragonkin.md）
+    // =====================================================================
+
+    /** 竜の息吹：生まれたときに選んだ属性の息を、前へ吐く（竜装では遠く・強く） */
+    public static final Skill DRAGON_BREATH = skill("race_dragon_breath", 8, 160, Dragonkin::breath);
+
+    /** 竜装（竜の化身）：封じを解いて本当の姿を晒す／内に封じる（一度晒すと1分は戻れない） */
+    public static final Skill DRAGON_GUISE = skill("race_dragon_guise", 0, 40, Dragonkin::toggleGuise);
 }

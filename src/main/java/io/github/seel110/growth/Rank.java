@@ -67,6 +67,16 @@ public final class Rank {
         event.register(REWARD);
     }
 
+    /**
+     * 実際に働く魂の格。竜人は生まれつき一つ高い（竜の格。design/renatus-race-dragonkin.md）。
+     * 魂に刻まれた格そのものは変えない（転生して別の種族になれば元に戻る）
+     */
+    public static int of(LivingEntity entity) {
+        int rank = Profiles.get(entity).soul().rank();
+        boolean dragon = io.github.seel110.race.RaceStats.getRace(entity).map(r -> r.has("dragon_rank")).orElse(false);
+        return rank + (dragon ? 1 : 0);
+    }
+
     /** 格による肉体の成長速度の倍率（EPの獲得に掛ける） */
     public static double growthMultiplier(LivingEntity entity) {
         int rank = Profiles.get(entity).soul().rank();
