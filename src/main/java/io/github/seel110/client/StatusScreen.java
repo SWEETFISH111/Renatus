@@ -88,6 +88,30 @@ public class StatusScreen extends Screen {
             return;
         }
 
+        // 乗っ取っているあいだ：「自分」／「乗っ取った体」の切り替え
+        lastPossessing = possessingNow();
+        if (lastPossessing) {
+            Button self = Button.builder(Component.literal("自分"), b -> {
+                showBody = false;
+                rebuildWidgets();
+            }).bounds(leftX(), TOP - 18, 50, 14).build();
+            Button bodyTab = Button.builder(Component.literal("乗っ取った体"), b -> {
+                showBody = true;
+                rebuildWidgets();
+            }).bounds(leftX() + 52, TOP - 18, 80, 14).build();
+            self.active = showBody;
+            bodyTab.active = !showBody;
+            addRenderableWidget(self);
+            addRenderableWidget(bodyTab);
+        } else {
+            showBody = false;
+        }
+        if (showBody) {
+            // 体を見ているあいだは、自分の振り分けの「＋」は出さない
+            addSelfRebirth();
+            return;
+        }
+
         // 振り分け：ステータスごとに「＋」
         boolean hasPoints = Growth.freePoints(minecraft.player) > 0;
         int y = allocTop();
@@ -101,7 +125,11 @@ public class StatusScreen extends Screen {
             y += ROW;
         }
 
-        // 自分から転生する（2回押すと決定。道の途中なら到達の印はもらえない）
+        addSelfRebirth();
+    }
+
+    /** 自分から転生する（2回押すと決定。道の途中なら到達の印はもらえない） */
+    private void addSelfRebirth() {
         if (!minecraft.player.isSpectator()) {
             addRenderableWidget(Button.builder(Component.literal(selfRebirthArmed ? "本当に転生する？（もう一度押す）" : "自分から転生する"), b -> {
                 if (selfRebirthArmed) {
@@ -236,6 +264,110 @@ public class StatusScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    // ===== 乗っ取った体の表示 =====
+
+    /** 「乗っ取った体」の欄を見ているか */
+    private boolean showBody;
+    /** 前に見たときに乗っ取っていたか（変わったらボタンを作り直す） */
+    private boolean lastPossessing;
+
+    private boolean possessingNow() {
+        return !PossessionClient.bodyStats().isEmpty();
+    }
+
+    /** 左の欄：乗っ取っている体の中身 */
+    private void renderBodyView(GuiGraphics graphics, int x, int y) {
+        net.minecraft.nbt.CompoundTag stats = PossessionClient.bodyStats();
+        net.minecraft.nbt.CompoundTag nums = stats.getCompound("nums");
+        String label = stats.getString("label");
+        graphics.drawString(font, Component.literal(label.isEmpty() ? "乗っ取った体" : label), x, y, 0xFFD080);
+        y += ROW;
+        String prace = stats.getString("prace");
+        if (!prace.isEmpty()) {
+            ResourceLocation rid = ResourceLocation.parse(prace);
+            graphics.drawString(font, Component.literal("種族と姿：").append(Component.translatableWithFallback(
+                    "race." + rid.getNamespace() + "." + rid.getPath(), rid.getPath())), x, y, 0xFFFFFF);
+            y += ROW;
+        }
+        float[] dur = PossessionClient.bodyDurability();
+        double hp = dur != null ? dur[0] : nums.getDouble("php");
+        double max = dur != null ? dur[1] : nums.getDouble("pmax");
+        graphics.drawString(font, Component.literal(String.format("体の耐久：%.1f / %.1f", hp, max)), x, y, 0xFFFFFF);
+        y += 11;
+        int barWidth = 166;
+        float progress = max > 0 ? (float) Math.max(0, Math.min(1, hp / max)) : 0;
+        graphics.fill(x, y, x + barWidth, y + 5, 0xFF000000);
+        graphics.fill(x + 1, y + 1, x + 1 + Math.round((barWidth - 2) * progress), y + 4, 0xFFD06060);
+        y += ROW - 4;
+        String[][] rows = {{"patk", "攻撃"}, {"parmor", "防御（防具の値）"}, {"ptough", "防具の強靭さ"},
+                {"pspeed", "速さ"}, {"pscale", "大きさ"}, {"pmana", "最大魔素"}};
+        for (String[] row : rows) {
+            if (nums.contains(row[0])) {
+                graphics.drawString(font, Component.literal(row[1] + "：" + trim(Math.round(nums.getDouble(row[0]) * 100) / 100.0)), x, y, 0xE0E0E0);
+                y += 11;
+            }
+        }
+        // 耐性：体のもの（精神・魂は自分のもの）
+        y += 4;
+        graphics.drawString(font, Component.literal("耐性"), x, y, 0xFFD080);
+        y += 12;
+        StringBuilder line = new StringBuilder();
+        int count = 0;
+        for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
+            boolean own = type == io.github.seel110.resistance.ResistanceType.SPIRIT || type == io.github.seel110.resistance.ResistanceType.SOUL;
+            double value;
+            if (own) {
+                AttributeInstance inst = minecraft.player.getAttribute(
+                        net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.wrapAsHolder(io.github.seel110.RenatusAttributes.RESISTANCES.get(type).get()));
+                value = inst == null ? 0 : inst.getValue();
+            } else {
+                String key = "pres_" + type.name().toLowerCase();
+                if (!nums.contains(key)) {
+                    continue;
+                }
+                value = nums.getDouble(key);
+            }
+            if (value == 0 && !own) {
+                continue;
+            }
+            Component name = Component.translatable("attribute.renatus." + type.attributeName());
+            String text = name.getString() + " " + trim(Math.round(value * 10) / 10.0) + (own ? "（自分）" : "");
+            if (line.length() > 0 && font.width(line + "　" + text) > 176) {
+                graphics.drawString(font, Component.literal(line.toString()), x, y, 0xE0E0E0);
+                y += 11;
+                line.setLength(0);
+            }
+            line.append(line.length() > 0 ? "　" : "").append(text);
+            count++;
+        }
+        if (line.length() > 0) {
+            graphics.drawString(font, Component.literal(line.toString()), x, y, 0xE0E0E0);
+            y += 11;
+        }
+        if (count == 0) {
+            graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
+            y += 11;
+        }
+        graphics.drawString(font, Component.literal("精神・魂の耐性は、乗っ取っても自分のまま").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0x808080);
+        y += 14;
+        // 借りた体の姿の仕組み（プレイヤーの体だけ）
+        if (!prace.isEmpty()) {
+            Optional<Race> borrowed = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.RACE)
+                    .flatMap(r -> r.getOptional(ResourceLocation.parse(prace)));
+            graphics.drawString(font, Component.literal("体の姿の仕組み"), x, y, 0xFFD080);
+            y += 12;
+            if (borrowed.isEmpty() || borrowed.get().traits().isEmpty()) {
+                graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
+            } else {
+                for (ResourceLocation trait : borrowed.get().traits()) {
+                    graphics.drawString(font, Component.literal("・").append(Component.translatableWithFallback(
+                            "trait." + trait.getNamespace() + "." + trait.getPath(), trait.getPath())), x, y, 0xA0E0A0);
+                    y += 11;
+                }
+            }
+        }
+    }
+
     private int allocTop() {
         return TOP + ROW * 5;
     }
@@ -243,7 +375,7 @@ public class StatusScreen extends Screen {
     @Override
     public void tick() {
         // サーバーからデータが届いたら、ボタンの状態（押せる／押せない）を作り直す
-        if (profile() != lastProfile) {
+        if (profile() != lastProfile || possessingNow() != lastPossessing) {
             rebuildWidgets();
         }
     }
@@ -263,9 +395,12 @@ public class StatusScreen extends Screen {
             return;
         }
 
-        // ===== 左：レベルとEP =====
+        // ===== 左：レベルと糧（乗っ取った体を見ているときは、体の中身） =====
         int x = leftX();
         int y = TOP;
+        if (showBody && possessingNow()) {
+            renderBodyView(graphics, x, y);
+        } else {
         graphics.drawString(font, Component.literal("種族：").append(Component.translatable(
                 "race." + raceId.get().getNamespace() + "." + raceId.get().getPath())), x, y, 0xFFFFFF);
         y += ROW;
@@ -331,6 +466,7 @@ public class StatusScreen extends Screen {
         if (gifts > 0) {
             graphics.drawString(font, Component.literal("異能・冠 " + gifts + " つ（右上のボタンから）"), x, y, 0x7FD3FF);
             y += 11;
+        }
         }
 
         // ===== 右：進化 =====

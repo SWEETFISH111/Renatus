@@ -86,6 +86,22 @@ public final class PossessionClient {
         }
     }
 
+    /** 乗っ取っている体の中身（ステータス画面用）。乗っ取っていなければ空 */
+    private static net.minecraft.nbt.CompoundTag bodyStats = new net.minecraft.nbt.CompoundTag();
+
+    public static void bodyStats(net.minecraft.nbt.CompoundTag stats) {
+        bodyStats = stats == null ? new net.minecraft.nbt.CompoundTag() : stats;
+    }
+
+    public static net.minecraft.nbt.CompoundTag bodyStats() {
+        return bodyStats;
+    }
+
+    /** 体の耐久（今の値と最大。HUDの帯と同じもの）。なければ null */
+    public static float[] bodyDurability() {
+        return body == null || body.max() <= 0 ? null : new float[]{body.hp(), body.max()};
+    }
+
     public static void body(PossessionPayloads.Body payload) {
         body = payload.max() <= 0 && payload.contest() <= 0 ? null : payload;
     }

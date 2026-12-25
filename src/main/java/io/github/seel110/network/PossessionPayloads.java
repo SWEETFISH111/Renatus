@@ -64,4 +64,19 @@ public final class PossessionPayloads {
             return TYPE;
         }
     }
+
+    /**
+     * サーバー → 本人：乗っ取っている体の中身（ステータス画面の「乗っ取った体」のため）。空なら乗っ取っていない。
+     * label：体の名前、prace：プレイヤーの体なら種族と姿のID、nums：体の値（pmax・php・patk・parmor・ptough・pspeed・pscale・pmana・pres_〇〇）
+     */
+    public record BodyStats(CompoundTag stats) implements CustomPacketPayload {
+        public static final Type<BodyStats> TYPE = new Type<>(id("possession_body_stats"));
+        public static final StreamCodec<ByteBuf, BodyStats> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.COMPOUND_TAG, BodyStats::stats, BodyStats::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

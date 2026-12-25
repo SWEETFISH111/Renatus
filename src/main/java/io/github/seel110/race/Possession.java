@@ -754,6 +754,24 @@ public final class Possession {
                 set(player, resistanceHolder(type), body.num("pres_" + type.name().toLowerCase()));
             }
         }
+        sendBodyStats(player, body);
+    }
+
+    /** 本人のステータス画面に、乗っ取っている体の中身を送る（毎秒。小さいので軽い） */
+    private static void sendBodyStats(ServerPlayer player, EvoBody body) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("label", body.meta("plabel"));
+        tag.putString("kind", body.meta("pk"));
+        tag.putString("prace", body.meta("prace"));
+        tag.putBoolean("forced", body.num("pforced") > 0);
+        CompoundTag nums = new CompoundTag();
+        body.nums().forEach((k, v) -> {
+            if (k.startsWith("p")) {
+                nums.putDouble(k, v);
+            }
+        });
+        tag.put("nums", nums);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.seel110.network.PossessionPayloads.BodyStats(tag));
     }
 
     private static void set(ServerPlayer player, Holder<Attribute> holder, double target) {
@@ -769,6 +787,7 @@ public final class Possession {
     }
 
     private static void clearBody(ServerPlayer player) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.seel110.network.PossessionPayloads.BodyStats(new CompoundTag()));
         for (Holder<Attribute> h : new Holder[]{Attributes.ATTACK_DAMAGE, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS,
                 Attributes.MOVEMENT_SPEED, Attributes.SCALE, RenatusAttributes.MAX_MANA}) {
             AttributeInstance inst = player.getAttribute(h);
