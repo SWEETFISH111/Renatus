@@ -136,7 +136,7 @@ public final class VillagerPatients {
             long ticks = instance.ticks() + INTERVAL;
             if (definition.isPresent()) {
                 Ailment def = definition.get();
-                if (def.healsNaturally() && ticks >= def.naturalDays() * TICKS_PER_DAY) {
+                if (def.healsNaturally() && instance.difficulty() <= def.difficulty() && ticks >= def.naturalDays() * TICKS_PER_DAY) {
                     cured.add(entry.getKey());
                     continue;
                 }

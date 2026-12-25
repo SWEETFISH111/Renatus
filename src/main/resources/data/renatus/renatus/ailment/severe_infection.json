@@ -1,7 +1,7 @@
 {
   "category": "disease",
   "difficulty": 3,
-  "severity": "strong",
+  "severity": "light",
   "symptoms": [
     "swollen_wound",
     "high_fever"
@@ -19,5 +19,6 @@
     "minecraft:generic.movement_speed": -0.01
   },
   "blocks_regen": true,
-  "resistance": "corrosion"
+  "resistance": "corrosion",
+  "natural_days": 3.0
 }

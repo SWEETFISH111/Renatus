@@ -1,7 +1,7 @@
 {
   "category": "disease",
   "difficulty": 2,
-  "severity": "average",
+  "severity": "light",
   "symptoms": [
     "swollen_wound"
   ],
@@ -15,7 +15,8 @@
   },
   "progresses_to": {
     "ailment": "renatus:severe_infection",
-    "days": 2.0
+    "days": 4.0
   },
-  "resistance": "corrosion"
+  "resistance": "corrosion",
+  "natural_days": 3.0
 }

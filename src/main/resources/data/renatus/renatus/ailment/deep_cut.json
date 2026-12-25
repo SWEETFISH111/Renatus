@@ -1,7 +1,7 @@
 {
   "category": "injury",
   "difficulty": 2,
-  "severity": "strong",
+  "severity": "light",
   "symptoms": [
     "heavy_bleeding"
   ],
@@ -12,7 +12,8 @@
   },
   "progresses_to": {
     "ailment": "renatus:wound_infection",
-    "days": 0.5
+    "days": 4.0
   },
-  "resistance": "physical"
+  "resistance": "physical",
+  "natural_days": 3.0
 }

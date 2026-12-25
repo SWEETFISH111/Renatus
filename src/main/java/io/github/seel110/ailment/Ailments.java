@@ -391,7 +391,7 @@ public final class Ailments {
                 drained += def.manaLeakPerDay() * INTERVAL / TICKS_PER_DAY;
                 leaking = true;
             }
-            if (def.healsNaturally() && ticks >= def.naturalDays() * TICKS_PER_DAY) {
+            if (def.healsNaturally() && instance.difficulty() <= def.difficulty() && ticks >= def.naturalDays() * TICKS_PER_DAY) {
                 cured.add(entry.getKey());
                 if (drained > 0) {
                     map.put(entry.getKey(), new AilmentInstance(instance.difficulty(), ticks, drained));
@@ -532,7 +532,7 @@ public final class Ailments {
 
     // ===== 眠る・自然回復を止める =====
 
-    /** ベッドで一晩眠ると、軽い症状は治る */
+    /** ベッドで一晩眠ると、軽い症状（1日以内で治るもの）は治る */
     @SubscribeEvent
     public static void onSleepFinished(SleepFinishedTimeEvent event) {
         if (event.getLevel() instanceof ServerLevel level) {
@@ -541,7 +541,9 @@ public final class Ailments {
                     continue;
                 }
                 for (var entry : Map.copyOf(of(player)).entrySet()) {
-                    definition(player, entry.getKey()).filter(Ailment::healsNaturally).ifPresent(def -> {
+                    // 一晩で治るのは、1日以内で自然に治るものだけ（3日かかるケガ・感染症は眠っても治らない）
+                    definition(player, entry.getKey()).filter(Ailment::healsNaturally)
+                            .filter(def -> def.naturalDays() <= 1.0 && entry.getValue().difficulty() <= def.difficulty()).ifPresent(def -> {
                         message(player, entry.getKey(), def, "が眠って治った");
                         cure(player, entry.getKey());
                     });
