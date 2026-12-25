@@ -538,6 +538,18 @@ public final class Uniques {
         }
     }
 
+    /**
+     * ユニークは別の種類に変わらない（ゾンビが溺れてドラウンドに、など）。
+     * 変わると名前だけ写った別の実体が残り、元の個体は「見つからない」扱いで出し直され、また溺れて増えていた。
+     */
+    @SubscribeEvent
+    public static void onConvert(net.neoforged.neoforge.event.entity.living.LivingConversionEvent.Pre event) {
+        if (isUnique(event.getEntity())) {
+            event.setCanceled(true);
+            event.setConversionTimer(1200);
+        }
+    }
+
     /** ユニークが世界から外れたら（読み込み外・消滅・出し直し・ワールド移動）、帯を閉じる */
     @SubscribeEvent
     public static void onLeave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
