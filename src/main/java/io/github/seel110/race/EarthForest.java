@@ -228,7 +228,11 @@ public final class EarthForest {
                 }
             }
         }
-        if (!ores.isEmpty()) {
+        // 知らせるのは、まわりの鉱石の顔ぶれが変わったときだけ（同じ内容を5秒ごとに出し続けない）
+        String summary = ores.toString();
+        String before = player.getPersistentData().getString("renatus_earthsense");
+        player.getPersistentData().putString("renatus_earthsense", summary);
+        if (!ores.isEmpty() && !summary.equals(before)) {
             StringBuilder sb = new StringBuilder("地の声：");
             ores.forEach((k, v) -> sb.append(k).append("×").append(v).append(" "));
             player.displayClientMessage(Component.literal(sb.toString().trim()).withStyle(ChatFormatting.GRAY), true);

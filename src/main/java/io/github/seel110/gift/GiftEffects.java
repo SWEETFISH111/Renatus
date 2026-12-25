@@ -247,21 +247,30 @@ public final class GiftEffects {
                 }
             }
         }
-        // 脈勘：近くに鉱石があると、なんとなく分かる
+        // 脈勘：近くに鉱石があると、なんとなく分かる。
+        // 知らせるのは「鉱石の気配がなかったところに、気配が現れたとき」だけ（ずっと鳴り続けないように）。音は本人にだけ
         if (Gifts.has(player, "veinsense") && player.tickCount % 200 == 0) {
             int r = Gifts.has(player, "earthvein") ? 9 : 5;
+            boolean found = false;
             outer:
             for (int dx = -r; dx <= r; dx++) {
                 for (int dy = -r; dy <= r; dy++) {
                     for (int dz = -r; dz <= r; dz++) {
                         if (level.getBlockState(pos.offset(dx, dy, dz)).is(Tags.Blocks.ORES)) {
-                            player.displayClientMessage(Component.literal("《脈勘》近くに鉱石の気配がする").withStyle(ChatFormatting.GOLD), true);
-                            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.3f, 0.6f);
+                            found = true;
                             break outer;
                         }
                     }
                 }
             }
+            boolean before = player.getPersistentData().getBoolean("renatus_veinsense");
+            long last = player.getPersistentData().getLong("renatus_veinsense_at");
+            if (found && !before && level.getGameTime() - last >= 1200) {
+                player.displayClientMessage(Component.literal("《脈勘》近くに鉱石の気配がする").withStyle(ChatFormatting.GOLD), true);
+                player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.25f, 0.6f);
+                player.getPersistentData().putLong("renatus_veinsense_at", level.getGameTime());
+            }
+            player.getPersistentData().putBoolean("renatus_veinsense", found);
         }
     }
 
