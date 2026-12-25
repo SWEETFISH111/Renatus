@@ -87,6 +87,22 @@ public class StatusScreen extends Screen {
         if (race.isEmpty()) {
             return;
         }
+        // 「ふだん」／「詳しい数値」の切り替え
+        Button overview = Button.builder(Component.literal("ふだん"), b -> {
+            tab = 0;
+            rebuildWidgets();
+        }).bounds(6, 6, 56, 14).build();
+        Button detail = Button.builder(Component.literal("詳しい数値"), b -> {
+            tab = 1;
+            rebuildWidgets();
+        }).bounds(64, 6, 74, 14).build();
+        overview.active = tab != 0;
+        detail.active = tab != 1;
+        addRenderableWidget(overview);
+        addRenderableWidget(detail);
+        if (tab == 1) {
+            return;
+        }
 
         // 乗っ取っているあいだ：「自分」／「乗っ取った体」の切り替え
         lastPossessing = possessingNow();
@@ -252,6 +268,21 @@ public class StatusScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int step = (int) Math.round(scrollY * 22);
+        if (tab == 1) {
+            if (detailArea != null) {
+                detailScroll = detailArea.clamp(detailScroll - step);
+            }
+            return true;
+        }
+        if (skillArea != null && skillArea.contains(mouseX, mouseY)) {
+            skillScroll = skillArea.clamp(skillScroll - step);
+            return true;
+        }
+        if (ailArea != null && ailArea.contains(mouseX, mouseY)) {
+            ailScroll = ailArea.clamp(ailScroll - step);
+            return true;
+        }
         Optional<Race> race = RaceStats.getRace(minecraft.player);
         int ex = rightX();
         int top = evolutionTop();
@@ -383,6 +414,8 @@ public class StatusScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        skillArea = null;
+        ailArea = null;
         graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
         if (minecraft.player.isSpectator()) {
             graphics.drawCenteredString(font, Component.literal("―― 色あせた、生前の記憶 ――"), width / 2, 26, 0x9090A0);
@@ -392,6 +425,10 @@ public class StatusScreen extends Screen {
         Optional<ResourceLocation> raceId = profile().body().race();
         if (race.isEmpty() || raceId.isEmpty()) {
             graphics.drawCenteredString(font, Component.literal("種族を選んでいません"), width / 2, height / 2, 0xFFFFFF);
+            return;
+        }
+        if (tab == 1) {
+            renderDetails(graphics, mouseX, mouseY);
             return;
         }
 
@@ -439,10 +476,14 @@ public class StatusScreen extends Screen {
             y += ROW;
         }
 
-        // ===== 左下：所持技能 =====
+        // ===== 左下：所持技能（はみ出す分はホイールで送る） =====
         y += 6;
         graphics.drawString(font, Component.literal("所持技能"), x, y, 0xFFD080);
         y += 12;
+        int skillTop = y;
+        int skillBottom = height - 30;
+        graphics.enableScissor(x - 2, skillTop - 1, x + 176, skillBottom);
+        y = skillTop - skillScroll;
         if (profile().skills().isEmpty()) {
             graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
         }
@@ -467,6 +508,10 @@ public class StatusScreen extends Screen {
             graphics.drawString(font, Component.literal("異能・冠 " + gifts + " つ（右上のボタンから）"), x, y, 0x7FD3FF);
             y += 11;
         }
+        graphics.disableScissor();
+        skillArea = new Area(x - 2, skillTop, 178, Math.max(10, skillBottom - skillTop), y + skillScroll - skillTop);
+        skillScroll = skillArea.clamp(skillScroll);
+        skillArea.bar(graphics, skillScroll);
         }
 
         // ===== 右：進化 =====
@@ -565,8 +610,13 @@ public class StatusScreen extends Screen {
             }
         }
 
-        // ===== 右：不調 =====
+        // ===== 右：不調と職業のボーナス（はみ出す分はホイールで送る） =====
         ey += 4;
+        int ailTop = ey;
+        int ailBottom = height - 30;
+        int ailW = Math.max(150, Math.min(236, width - ex - 4));
+        graphics.enableScissor(ex - 2, ailTop - 1, ex + ailW, ailBottom);
+        ey = ailTop - ailScroll;
         graphics.drawString(font, Component.literal("不調"), ex, ey, 0xFFD080);
         ey += 14;
         var ailments = profile().ailments();
@@ -641,6 +691,88 @@ public class StatusScreen extends Screen {
         }
         if (!anyJob) {
             graphics.drawString(font, Component.literal("（職業に就いていない）"), ex, ey, 0xA0A0A0);
+            ey += 11;
+        }
+        graphics.disableScissor();
+        ailArea = new Area(ex - 2, ailTop, ailW + 2, Math.max(10, ailBottom - ailTop), ey + ailScroll - ailTop);
+        ailScroll = ailArea.clamp(ailScroll);
+        ailArea.bar(graphics, ailScroll);
+    }
+
+    // ===== 送れる欄（所持技能・不調・詳しい数値） =====
+
+    /** 画面の上の欄の範囲と中身の高さ */
+    private record Area(int x, int y, int w, int h, int content) {
+        boolean contains(double mx, double my) {
+            return mx >= x && mx < x + w + 6 && my >= y && my < y + h;
+        }
+
+        int max() {
+            return Math.max(0, content - h);
+        }
+
+        int clamp(int scroll) {
+            return Math.max(0, Math.min(max(), scroll));
+        }
+
+        /** はみ出すときだけ、右に送りのつまみ */
+        void bar(GuiGraphics graphics, int scroll) {
+            if (content <= h) {
+                return;
+            }
+            int bx = x + w + 1;
+            graphics.fill(bx, y, bx + 3, y + h, 0x40FFFFFF);
+            int knob = Math.max(10, h * h / Math.max(1, content));
+            int ky = y + (h - knob) * scroll / Math.max(1, max());
+            graphics.fill(bx, ky, bx + 3, ky + knob, 0xFFD0D0D0);
+        }
+    }
+
+    private Area skillArea;
+    private Area ailArea;
+    private Area detailArea;
+    private int skillScroll;
+    private int ailScroll;
+    private int detailScroll;
+    /** 0＝ふだんの画面、1＝詳しい数値 */
+    private int tab;
+
+    /** 詳しい数値：見出しごとに並べ、カーソルを当てると内訳 */
+    private void renderDetails(GuiGraphics graphics, int mouseX, int mouseY) {
+        List<StatDetails.Line> lines = StatDetails.lines(minecraft.player);
+        int x = Math.max(8, width / 2 - 170);
+        int w = Math.min(340, width - 16);
+        int top = TOP - 4;
+        int bottom = height - 30;
+        graphics.enableScissor(x - 2, top, x + w + 2, bottom);
+        int y = top + 2 - detailScroll;
+        List<Component> hover = null;
+        for (StatDetails.Line line : lines) {
+            if (line.header()) {
+                y += 4;
+                graphics.drawString(font, line.label(), x, y, 0xFFD080);
+                graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+                y += 14;
+                continue;
+            }
+            boolean over = mouseX >= x && mouseX < x + w && mouseY >= y - 1 && mouseY < y + 10 && mouseY >= top && mouseY < bottom;
+            if (over) {
+                graphics.fill(x - 1, y - 1, x + w, y + 10, 0x30FFFFFF);
+                if (!line.tooltip().isEmpty()) {
+                    hover = line.tooltip();
+                }
+            }
+            graphics.drawString(font, line.label(), x + 4, y, 0xE0E0E0);
+            graphics.drawString(font, line.value(), x + w - font.width(line.value()), y, 0xFFFFFF);
+            y += 11;
+        }
+        graphics.disableScissor();
+        detailArea = new Area(x - 2, top, w + 4, bottom - top, y + detailScroll - top + 4);
+        detailScroll = detailArea.clamp(detailScroll);
+        detailArea.bar(graphics, detailScroll);
+        graphics.drawString(font, Component.literal("カーソルを当てると内訳").withStyle(net.minecraft.ChatFormatting.ITALIC), x, height - 26, 0x707070);
+        if (hover != null) {
+            graphics.renderComponentTooltip(font, hover, mouseX, mouseY);
         }
     }
 
