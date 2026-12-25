@@ -319,6 +319,8 @@ public final class Downed {
             REVIVING.remove(helper.getUUID());
             clear(target);
             io.github.seel110.gift.GiftCounters.add(target, "rose_from_downed", 1);
+            io.github.seel110.playlog.PlayLog.count(helper, "downed", "revived_others", 1);
+            io.github.seel110.playlog.PlayLog.count(target, "downed", "revived_by_others", 1);
             target.setHealth(Math.min(target.getMaxHealth(), lifesaver ? 12.0f : 6.0f));
             target.serverLevel().playSound(null, target.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
             Component text = Component.empty().append(helper.getDisplayName()).append(" が ").append(target.getDisplayName())

@@ -42,6 +42,7 @@ public final class Channels {
             return;
         }
         CHANNELS.put(player.getUUID(), new Channel(skill, slot, player.serverLevel().getGameTime()));
+        io.github.seel110.playlog.PlayLog.skillUsed(player, skill.id(), skill.isMagical());
         PacketDistributor.sendToPlayer(player, new CastPayload(skill.id(), 0));
     }
 
