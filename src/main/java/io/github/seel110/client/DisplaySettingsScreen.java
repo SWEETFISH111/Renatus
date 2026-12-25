@@ -87,6 +87,12 @@ public class DisplaySettingsScreen extends Screen {
                 "亡霊の系統の種族だけに効く。切っても落下のダメージは受けない")));
         rows.add(new Row(addRenderableWidget(ghostFall), null, y, ROW_BUTTON));
         y += ROW_BUTTON;
+        Button partySide = Button.builder(partySideLabel(), b -> {
+            HudSettings.setPartyRight(!HudSettings.partyRight());
+            b.setMessage(partySideLabel());
+        }).bounds(x, 0, 300, 18).build();
+        rows.add(new Row(addRenderableWidget(partySide), null, y, ROW_BUTTON));
+        y += ROW_BUTTON;
         contentHeight = y;
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         layout();
@@ -94,6 +100,10 @@ public class DisplaySettingsScreen extends Screen {
         // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
+    }
+
+    private static Component partySideLabel() {
+        return Component.literal("仲間の様子の位置：").append(Component.literal(HudSettings.partyRight() ? "右" : "左").withColor(0xE8D27A));
     }
 
     private Component ghostFallLabel() {

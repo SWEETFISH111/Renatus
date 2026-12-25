@@ -67,6 +67,12 @@ public final class Downed {
         return DOWNED.containsKey(entity.getUUID());
     }
 
+    /** 瀕死の残りtick（瀕死でなければ0） */
+    public static int ticksLeft(LivingEntity entity) {
+        State state = DOWNED.get(entity.getUUID());
+        return state == null ? 0 : Math.max(1, state.ticks());
+    }
+
     /** 救命の手：自分で起き上がった時刻（10分に一度だけ） */
     private static final Map<UUID, Long> SELF_RISE = new HashMap<>();
 

@@ -94,6 +94,14 @@ public final class Uniques {
     private static final double UNIQUE_EP_BONUS = 2.0;
     private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
     private static final Map<UUID, Set<UUID>> CONTRIBUTORS = new HashMap<>();
+    /** 討ち取ったユニーク → 分け前を受け取った人（パーティの糧の分け合いで二重にしないため。次のtickで消える） */
+    private static final Map<UUID, Set<UUID>> SHARED = new HashMap<>();
+
+    /** このユニークの分け前を受け取った人（パーティの分け合いから一度だけ読み出す） */
+    public static Set<UUID> takeShared(UUID dead) {
+        Set<UUID> set = SHARED.remove(dead);
+        return set == null ? Set.of() : set;
+    }
     /** 読み込まれているはずなのに実体が見つからない時間（台帳のID → tick） */
     private static final Map<UUID, Integer> MISSING = new HashMap<>();
 
@@ -665,6 +673,7 @@ public final class Uniques {
         // 蓄えたEPは、戦った人で分ける（増やさない）
         // ユニークを討ち取ったときは大きな糧：個体の糧の2倍を、人数の平方根で分ける（大勢でも一人あたりが減りすぎない）
         long share = Math.round(r.ep * UNIQUE_EP_BONUS / Math.sqrt(players.size()));
+        SHARED.put(dead.getUUID(), new HashSet<>(players.keySet()));
         ResourceLocation bossId = id("unique/" + r.id);
         for (ServerPlayer player : players.values()) {
             player.sendSystemMessage(Component.literal("《ユニーク個体「" + r.name + "」を討ち取った》").withStyle(ChatFormatting.GOLD));

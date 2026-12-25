@@ -53,7 +53,8 @@ public final class HudSettings {
         BREAK("崩しのゲージ（相手の頭の上）", Mode.ALWAYS),
         FIELD("場の力（精霊術師）", Mode.KEY),
         HUNTER_SENSE("狩人の勘（ダメージの見込み）", Mode.KEY),
-        RESIDUE("澱の量（見ている地面）", Mode.KEY);
+        RESIDUE("澱の量（見ている地面）", Mode.KEY),
+        PARTY("仲間の様子（パーティ）", Mode.ALWAYS);
 
         public final String label;
         public final Mode defaultMode;
@@ -65,6 +66,8 @@ public final class HudSettings {
     }
 
     private static final Map<Element, Mode> MODES = new EnumMap<>(Element.class);
+    /** 仲間の様子を右に出すか（false なら左） */
+    private static boolean partyRight = true;
     private static final Map<Element, Long> PEEK = new EnumMap<>(Element.class);
     private static long clientTicks;
     private static boolean loaded;
@@ -95,6 +98,7 @@ public final class HudSettings {
             Renatus.LOGGER.warn("Renatus: 表示の設定を読めなかった", e);
             return;
         }
+        partyRight = !"left".equals(props.getProperty("party_side"));
         for (Element e : Element.values()) {
             String value = props.getProperty(e.name().toLowerCase());
             if (value == null) {
@@ -113,6 +117,7 @@ public final class HudSettings {
         for (Element e : Element.values()) {
             props.setProperty(e.name().toLowerCase(), mode(e).name().toLowerCase());
         }
+        props.setProperty("party_side", partyRight ? "right" : "left");
         try {
             Files.createDirectories(file().getParent());
             try (Writer writer = Files.newBufferedWriter(file())) {
@@ -126,6 +131,17 @@ public final class HudSettings {
     public static Mode mode(Element element) {
         ensureLoaded();
         return MODES.getOrDefault(element, element.defaultMode);
+    }
+
+    public static boolean partyRight() {
+        ensureLoaded();
+        return partyRight;
+    }
+
+    public static void setPartyRight(boolean right) {
+        ensureLoaded();
+        partyRight = right;
+        save();
     }
 
     public static void setMode(Element element, Mode mode) {

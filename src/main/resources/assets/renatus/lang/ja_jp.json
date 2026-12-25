@@ -114,6 +114,7 @@
   "itemGroup.renatus": "Renatus",
   "attribute.renatus.medicine_power": "薬学の腕",
   "attribute.renatus.surgery_power": "手当ての腕",
+  "key.renatus.open_party": "パーティの画面を開く",
   "key.renatus.open_notebook": "手帳を開く",
   "skill.renatus.appraise": "見立て",
   "item.renatus.medicine": "飲み薬",

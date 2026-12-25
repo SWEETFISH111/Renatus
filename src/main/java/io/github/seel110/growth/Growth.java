@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * EPの獲得と、肉体の成長（レベル・自動成長・振り分けポイント）。
@@ -169,5 +170,32 @@ public final class Growth {
         // 魂の格が高いほど、肉体の成長が速い
         long gained = Math.round(epOf(victim) * EP_SHARE * Rank.growthMultiplier(killer));
         addEp(killer, gained);
+        shareWithParty(killer, victim, gained);
+    }
+
+    /**
+     * パーティの糧の分け合い（design/renatus-party.md）：近く（48ブロック・同じ世界）の仲間が、倒した人の糧の3割を受け取る。
+     * 倒した人の分は減らない。ユニークの分け前を受け取った人は、そのユニークについては受け取らない（次のtickで判定）
+     */
+    static void shareWithParty(ServerPlayer killer, LivingEntity victim, long gained) {
+        long share = Math.round(gained * io.github.seel110.party.Party.EP_SHARE);
+        if (share <= 0 && !io.github.seel110.unique.Uniques.isUnique(victim)) {
+            return;
+        }
+        UUID victimId = victim.getUUID();
+        boolean unique = io.github.seel110.unique.Uniques.isUnique(victim);
+        io.github.seel110.skill.Scheduler.later(1, () -> {
+            java.util.Set<UUID> already = unique ? io.github.seel110.unique.Uniques.takeShared(victimId) : java.util.Set.of();
+            if (share <= 0) {
+                return;
+            }
+            for (ServerPlayer member : io.github.seel110.party.Party.onlineMembers(killer)) {
+                if (member == killer || already.contains(member.getUUID()) || member.level() != killer.level()
+                        || member.distanceTo(killer) > io.github.seel110.party.Party.EP_SHARE_RANGE || !member.isAlive()) {
+                    continue;
+                }
+                addEp(member, share);
+            }
+        });
     }
 }

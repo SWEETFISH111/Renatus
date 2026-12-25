@@ -35,6 +35,10 @@ public final class RenatusKeys {
     public static final KeyMapping GIVE_UP = new KeyMapping(
             "key.renatus.give_up", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
 
+    /** パーティの画面（初期設定：O。P はマイクラの「ソーシャル」と重なるので避けた） */
+    public static final KeyMapping OPEN_PARTY = new KeyMapping(
+            "key.renatus.open_party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, CATEGORY);
+
     /** 手帳（Note） */
     public static final KeyMapping OPEN_NOTEBOOK = new KeyMapping(
             "key.renatus.open_notebook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
@@ -81,6 +85,7 @@ public final class RenatusKeys {
         event.register(OPEN_SKILL_TREE);
         event.register(OPEN_STATUS);
         event.register(OPEN_NOTEBOOK);
+        event.register(OPEN_PARTY);
         event.register(GIVE_UP);
         event.register(STOCK);
         event.register(ELEMENT_RING);
@@ -115,6 +120,11 @@ public final class RenatusKeys {
         while (GIVE_UP.consumeClick()) {
             if (DownedHud.isDowned()) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToServer(io.github.seel110.death.DeathPayloads.GiveUp.INSTANCE);
+            }
+        }
+        while (OPEN_PARTY.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                minecraft.setScreen(new PartyScreen());
             }
         }
         while (OPEN_NOTEBOOK.consumeClick()) {
