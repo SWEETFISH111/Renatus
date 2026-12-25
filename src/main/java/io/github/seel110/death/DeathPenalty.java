@@ -140,12 +140,19 @@ public final class DeathPenalty {
             case STANDARD -> {
                 int next = cracks + 1;
                 if (next >= DeathRules.SHATTER) {
-                    DeathRules.setState(player, state.withReincarnate(true));
-                    player.sendSystemMessage(Component.literal("《器が砕けた。もうこの肉体には戻れない……》").withStyle(ChatFormatting.DARK_RED));
+                    // 器が砕けても、肉体は失わない（2026-12-25 ちびちゃん）。今の姿のレベルが10下がり（0より下にはならない）、ひびは消える。
+                    // 種族・姿・ステータス・到達の印・このいのちの記録はそのまま
+                    io.github.seel110.gift.GiftCounters.add(player, "cracks_taken", 1);
+                    int before = io.github.seel110.growth.Growth.level(player);
+                    int after = Math.max(0, before - DeathRules.SHATTER_LEVEL_LOSS);
+                    long ep = io.github.seel110.growth.EpLevels.required(after);
+                    Profiles.update(player, p -> p.withBody(p.body().withCracks(0).withEp(ep)));
+                    DeathRules.setState(player, state.withCrackHeal(0));
+                    player.sendSystemMessage(Component.literal("《器が砕けた。積み上げた力が抜けていく……（レベル " + before + " → " + after + "）》").withStyle(ChatFormatting.DARK_RED));
                 } else {
                     setCracks(player, next);
                     player.sendSystemMessage(Component.literal("《器にひびが入った（" + next + " / " + (DeathRules.SHATTER - 1)
-                            + "）。次に砕ければ、もう戻れない》").withStyle(ChatFormatting.RED));
+                            + "）。次に砕ければ、今の姿で積み上げた力を失う。時が経てば少しずつ癒える》").withStyle(ChatFormatting.RED));
                 }
             }
             case BODY_LOSS -> {
@@ -230,7 +237,7 @@ public final class DeathPenalty {
         }
     }
 
-    // ===== 「軽い」：ひびが時間で直る =====
+    // ===== 「軽い」「標準」：ひびが時間で直る =====
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
@@ -238,12 +245,15 @@ public final class DeathPenalty {
             return;
         }
         int cracks = Profiles.get(player).body().cracks();
-        if (cracks <= 0 || DeathRules.penalty(player.serverLevel()) != DeathRules.Penalty.LIGHT) {
+        DeathRules.Penalty penalty = DeathRules.penalty(player.serverLevel());
+        if (cracks <= 0 || (penalty != DeathRules.Penalty.LIGHT && penalty != DeathRules.Penalty.STANDARD)) {
             return;
         }
         DeathState state = DeathRules.state(player);
         long progress = state.crackHeal() + 20;
-        if (progress >= DeathRules.LIGHT_HEAL_TICKS) {
+        // 軽い：1日でひとつ。標準：3日でひとつ（2026-12-25 ちびちゃん）
+        long need = penalty == DeathRules.Penalty.LIGHT ? DeathRules.LIGHT_HEAL_TICKS : DeathRules.LIGHT_HEAL_TICKS * 3;
+        if (progress >= need) {
             progress = 0;
             setCracks(player, cracks - 1);
             player.sendSystemMessage(Component.literal("《器のひびがひとつ癒えた》").withStyle(ChatFormatting.GRAY));

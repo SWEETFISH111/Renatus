@@ -33,6 +33,8 @@ public final class DeathRules {
     public static final double HEALTH_PER_CRACK = 2.0;
     /** 「軽い」でひびが1つ直るまでの時間（ゲーム内1日） */
     public static final long LIGHT_HEAL_TICKS = 24000L;
+    /** 標準で器が砕けたときに下がるレベル */
+    public static final int SHATTER_LEVEL_LOSS = 10;
 
     private DeathRules() {
     }
