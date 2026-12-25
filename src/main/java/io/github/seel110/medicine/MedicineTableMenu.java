@@ -222,7 +222,7 @@ public class MedicineTableMenu extends AbstractContainerMenu {
         }
         if (data != null && taker instanceof ServerPlayer serverPlayer && stack.getItem() instanceof MedicineItem medicine) {
             Knowledges.update(serverPlayer, k -> k.withMix(new Knowledge.Treat(data.herbs(), medicine.form().id)));
-            io.github.seel110.job.ProficiencyEvents.onCraft(serverPlayer, stack);
+            io.github.seel110.job.ProficiencyEvents.onWork(serverPlayer, "medicine.table", stack, 0.8 + 0.3 * Math.min(4, data.herbs().size()));
         }
         slotsChanged(inputs);
     }

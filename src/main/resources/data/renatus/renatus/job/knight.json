@@ -14,6 +14,14 @@
     {
       "action": "kill",
       "amount": 4
+    },
+    {
+      "action": "block",
+      "amount": 3
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "body_type": {

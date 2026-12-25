@@ -713,7 +713,8 @@ public final class RaceMechanics {
                 && !io.github.seel110.ailment.Ailments.has(player, io.github.seel110.ailment.Ailments.MANA_LEAK)) {
             io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.MANA_LEAK, 1);
         }
-        if (race.has("ghost")) {
+        // 霊のゆっくり落下（表示と動きの設定で切れる。切っても落下のダメージは受けない：onFall）
+        if (race.has("ghost") && io.github.seel110.stats.StatLimits.ghostSlowFall(player)) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 40, 0, true, false));
         }
         // 濁り：病を宿す（病気にかからず、体に宿すだけ）

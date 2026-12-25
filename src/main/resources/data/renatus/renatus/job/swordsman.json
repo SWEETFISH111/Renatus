@@ -10,6 +10,10 @@
       "action": "kill",
       "items": "#minecraft:swords",
       "amount": 10
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "nodes": {

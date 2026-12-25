@@ -93,6 +93,20 @@ public final class StatLimits {
         player.setData(RenatusAttachments.LIMITS, map);
     }
 
+    /** 切り替え：霊（亡霊の系統）のゆっくり落下（初期はオン）。上限の割合と同じ保存先・同じパケットで運ぶ */
+    public static final String GHOST_SLOW_FALL = "toggle.ghost_slow_fall";
+
+    public static boolean ghostSlowFall(Player player) {
+        Double value = player.getData(RenatusAttachments.LIMITS).get(GHOST_SLOW_FALL);
+        return value == null || value > 0.5;
+    }
+
+    static void setToggle(Player player, String key, boolean on) {
+        Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+        map.put(key, on ? 1.0 : 0.0);
+        player.setData(RenatusAttachments.LIMITS, map);
+    }
+
     /** 縮める対象の「上げる力」か */
     private static boolean isBonus(AttributeModifier modifier, Stat stat) {
         if (modifier.amount() <= 0 || modifier.id().equals(stat.modifierId())) {
@@ -198,6 +212,7 @@ public final class StatLimits {
         for (Stat stat : Stat.values()) {
             PacketDistributor.sendToPlayer(player, new Sync(stat.key, fraction(player, stat)));
         }
+        PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
     }
 
     // ===== パケット =====
@@ -215,6 +230,14 @@ public final class StatLimits {
 
         static void handle(SetLimit payload, IPayloadContext context) {
             context.enqueueWork(() -> {
+                if (GHOST_SLOW_FALL.equals(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    setToggle(player, GHOST_SLOW_FALL, payload.fraction() > 0.5);
+                    if (!ghostSlowFall(player)) {
+                        player.removeEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
+                    }
+                    PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
+                    return;
+                }
                 Stat stat = Stat.byKey(payload.key());
                 if (stat != null && context.player() instanceof ServerPlayer player && Double.isFinite(payload.fraction())) {
                     setFraction(player, stat, payload.fraction());
@@ -238,6 +261,10 @@ public final class StatLimits {
 
         static void handle(Sync payload, IPayloadContext context) {
             context.enqueueWork(() -> {
+                if (GHOST_SLOW_FALL.equals(payload.key()) && context.player() != null) {
+                    setToggle(context.player(), GHOST_SLOW_FALL, payload.fraction() > 0.5);
+                    return;
+                }
                 Stat stat = Stat.byKey(payload.key());
                 if (stat != null && context.player() != null) {
                     setFraction(context.player(), stat, payload.fraction());

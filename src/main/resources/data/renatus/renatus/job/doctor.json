@@ -3,15 +3,22 @@
   "proficiency": [
     {
       "action": "craft",
-      "amount": 3
+      "stations": [
+        "medicine"
+      ],
+      "amount": 8
     },
     {
       "action": "treat",
-      "amount": 5
+      "amount": 6
     },
     {
       "action": "gather",
       "amount": 1
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "nodes": {

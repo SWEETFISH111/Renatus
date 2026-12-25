@@ -3,7 +3,13 @@
   "proficiency": [
     {
       "action": "craft",
-      "items": "#renatus:alchemy_goods",
+      "stations": [
+        "alchemy"
+      ],
+      "amount": 10
+    },
+    {
+      "action": "skill",
       "amount": 2
     }
   ],

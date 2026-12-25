@@ -327,6 +327,9 @@ public final class Treatments {
         }
         if (treater instanceof ServerPlayer player) {
             ProficiencyEvents.onTreat(player);
+            // 手当ても営み：他人を治すと糧が多め、自分を治すと少し
+            io.github.seel110.growth.WorkEp.onWork(player, patient == treater ? "medicine.treat_self" : "medicine.treat",
+                    net.minecraft.world.item.ItemStack.EMPTY, patient == treater ? 0.4 : 1.5);
             io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded("treatments", 1)));
             io.github.seel110.villager.VillagerPatients.onTreated(player, patient);
         }

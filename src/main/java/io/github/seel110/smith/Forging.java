@@ -135,7 +135,12 @@ public final class Forging {
             case SHIELD -> "shield_forging";
             case NONE -> null;
         };
-        if (need == null || !Perks.smith(player, need) || made.has(SmithItems.FORGED.get())) {
+        if (need == null || made.has(SmithItems.FORGED.get())) {
+            return;
+        }
+        if (!Perks.smith(player, need)) {
+            // 打つ技をまだ覚えていなくても、装備を作れば鍛冶の熟練度は入る（覚え始めの鍛冶師が詰まないように）
+            ProficiencyEvents.onWork(player, "smith.forge", made, 0.6);
             return;
         }
         var access = player.registryAccess();
@@ -178,7 +183,7 @@ public final class Forging {
                 data.flags(), Optional.empty(), Optional.empty(), 0, Map.of(), Optional.empty(), 0);
         data = withArmorFlags(player, kind, data);
         apply(made, data);
-        ProficiencyEvents.onCraft(player, made);
+        ProficiencyEvents.onWork(player, "smith.forge", made, 0.7 + 0.3 * data.quality());
     }
 
     /** 大匠：質の壁を一つ越える（0か1） */
@@ -280,6 +285,18 @@ public final class Forging {
             return;
         }
         long elapsed = player.serverLevel().getGameTime() - session.openedAt();
+        String station = switch (action.action()) {
+            case SmithPayloads.ONE_OFF -> "smith.one_off";
+            case SmithPayloads.REFORGE -> "smith.reforge";
+            case SmithPayloads.RETEMPER -> "smith.retemper";
+            default -> "smith.fit";
+        };
+        double weight = switch (action.action()) {
+            case SmithPayloads.ONE_OFF -> 2.0 + 0.3 * Math.max(0, Math.min(STRIKES, action.hits()));
+            case SmithPayloads.REFORGE -> 1.5;
+            case SmithPayloads.RETEMPER -> 2.0;
+            default -> 1.0;
+        };
         boolean done = switch (action.action()) {
             case SmithPayloads.ONE_OFF -> canOneOff(player, kind) && elapsed >= 30
                     && oneOff(player, main, off, kind, Math.max(0, Math.min(STRIKES, action.hits())));
@@ -294,7 +311,7 @@ public final class Forging {
             level.playSound(null, session.pos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.8f, 1.1f);
             level.sendParticles(ParticleTypes.LAVA, session.pos().getX() + 0.5, session.pos().getY() + 1.1, session.pos().getZ() + 0.5,
                     6, 0.2, 0.05, 0.2, 0);
-            ProficiencyEvents.onCraft(player, main);
+            ProficiencyEvents.onWork(player, station, main, weight);
         }
     }
 

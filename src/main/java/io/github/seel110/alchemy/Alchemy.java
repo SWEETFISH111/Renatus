@@ -329,7 +329,7 @@ public final class Alchemy {
         say(player, (table ? "分解" : "灰化") + "：" + (sb.isEmpty() ? "何も残らなかった" : sb) + (catalyst ? "（触媒）" : "") + (kept ? "（材料が戻った）" : ""));
         effect(player, got.keySet().stream().findFirst().map(e -> e.color).orElse(0xFFFFFF));
         if (!got.isEmpty()) {
-            ProficiencyEvents.onCraft(player, essenceStack(got.keySet().iterator().next(), 1));
+            ProficiencyEvents.onWork(player, "alchemy.decompose", essenceStack(got.keySet().iterator().next(), 1), table ? 0.6 : 0.5);
         }
         return true;
     }
@@ -362,7 +362,7 @@ public final class Alchemy {
         giveEssence(player, want.get(), n);
         say(player, "抽出：" + want.get().label + n + (catalyst ? "（触媒）" : "") + (kept ? "（材料が戻った）" : ""));
         effect(player, want.get().color);
-        ProficiencyEvents.onCraft(player, essenceStack(want.get(), 1));
+        ProficiencyEvents.onWork(player, "alchemy.extract", essenceStack(want.get(), 1), 0.8);
         return true;
     }
 
@@ -392,7 +392,7 @@ public final class Alchemy {
         give(player, made.copy());
         say(player, "触媒を作った（反対の手に持って分解・変成すると、失う分が減る）");
         effect(player, Essence.WATER.color);
-        ProficiencyEvents.onCraft(player, made);
+        ProficiencyEvents.onWork(player, "alchemy.catalyst", made, 1.2);
         return true;
     }
 
@@ -418,7 +418,7 @@ public final class Alchemy {
         give(player, made.copy());
         say(player, "純粋な" + kind.label + "の本質ができた");
         effect(player, kind.color);
-        ProficiencyEvents.onCraft(player, made);
+        ProficiencyEvents.onWork(player, "alchemy.purify", made, 1.5);
         return true;
     }
 
@@ -458,7 +458,7 @@ public final class Alchemy {
         give(player, good.copy());
         say(player, "質の転化：" + good.getHoverName().getString() + "×" + n + "を良質にした");
         effect(player, kind.color);
-        ProficiencyEvents.onCraft(player, good);
+        ProficiencyEvents.onWork(player, "alchemy.refine", good, 1.5);
         return true;
     }
 
@@ -601,7 +601,7 @@ public final class Alchemy {
         say(player, "変成：" + shown.getHoverName().getString() + "×" + recipe.count() * done
                 + (catalyst ? "（触媒）" : "") + (returned > 0 ? "（材料が" + returned + "回戻った）" : ""));
         effect(player, recipe.isMaterial() ? 0xC0A0FF : 0xE0D0A0);
-        ProficiencyEvents.onCraft(player, shown);
+        ProficiencyEvents.onWork(player, "alchemy.transmute", shown, Math.min(3.0, 0.6 + 0.4 * done) * (recipe.isMaterial() ? 1.3 : 1.0));
         io.github.seel110.gift.GiftCounters.add(player, "transmuted", times);
         return true;
     }

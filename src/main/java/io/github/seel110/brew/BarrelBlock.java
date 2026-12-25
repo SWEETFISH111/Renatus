@@ -131,6 +131,7 @@ public class BarrelBlock extends BaseEntityBlock {
             barrel.setChanged();
             level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1f, 0.9f);
             say(sp, "《" + data.name() + "》をくんだ（残り" + barrel.count + "杯）");
+            io.github.seel110.job.ProficiencyEvents.onWork(sp, "brew.barrel", drink, 0.6 + 0.4 * data.quality());
             return ItemInteractionResult.CONSUME;
         }
         // 仕込む

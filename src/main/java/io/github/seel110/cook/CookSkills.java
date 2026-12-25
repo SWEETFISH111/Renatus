@@ -178,7 +178,7 @@ public final class CookSkills {
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.01);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 3 + meal.quality() * 2, 0.3, 0.2, 0.3, 0);
         give(player, dish);
-        ProficiencyEvents.onCraft(player, dish);
+        ProficiencyEvents.onWork(player, "cook.dish", dish, 0.8 + 0.5 * meal.quality());
         MutableComponent msg = Component.literal("《" + meal.name() + "》ができた（質：" + meal.qualityName() + "・強さ" + meal.strength() + "） ")
                 .withStyle(meal.strength() >= 4 ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
         if (Perks.cook(player, "dish_naming")) {
@@ -390,6 +390,7 @@ public final class CookSkills {
         };
         level.sendParticles(p, player.getX(), player.getEyeY() - 0.3, player.getZ(), 8, 0.3, 0.2, 0.3, 0.01);
         say(player, Cooking.prepName(prep) + stack.getHoverName().getString() + "（" + Cooking.taste(stack).describe() + "）");
+        ProficiencyEvents.onWork(player, "cook.prep." + prep, stack, 0.5);
         return true;
     }
 
@@ -755,6 +756,7 @@ public final class CookSkills {
         }
         event.getDrops().addAll(extra);
         ProficiencyEvents.onGather(player, state);
+        io.github.seel110.growth.WorkEp.onWork(player, "cook.crop", ItemStack.EMPTY, 0.15);
     }
 
     /** 良質な種（や良質な実）を植えると、その作物は良質に実りやすい */
@@ -920,7 +922,7 @@ public final class CookSkills {
             got = processCatch(player, level, at, got);
             for (ItemStack s : got) {
                 give(player, s);
-                ProficiencyEvents.onCraft(player, s);
+                ProficiencyEvents.onWork(player, "cook.fish", s, 0.6);
             }
             level.sendParticles(ParticleTypes.SPLASH, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 40, 1.2, 0.1, 1.2, 0.1);
             level.playSound(null, at, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, 1f, 0.8f);
@@ -1042,7 +1044,7 @@ public final class CookSkills {
         for (ItemStack s : processed) {
             if (s.is(ItemTags.FISHES) || s.is(CookItems.SILVER_SCALE.get()) || s.is(CookItems.SWAMP_CATFISH.get())
                     || s.is(CookItems.ICE_FISH.get()) || s.is(CookItems.CAVE_BLINDFISH.get())) {
-                ProficiencyEvents.onCraft(player, s);
+                ProficiencyEvents.onWork(player, "cook.fish", s, s.has(CookItems.FINE.get()) ? 1.2 : 0.8);
             }
         }
         if (replaced) {
@@ -1114,7 +1116,7 @@ public final class CookSkills {
                     ItemStack lord = new ItemStack(CookItems.LORD_FISH.get());
                     lord.set(CookItems.FINE.get(), 1);
                     give(player, lord);
-                    ProficiencyEvents.onCraft(player, lord);
+                    ProficiencyEvents.onWork(player, "cook.fish", lord, 3.0);
                     level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, 20));
                     player.displayClientMessage(Component.literal("水場の主を釣り上げた！").withStyle(ChatFormatting.GOLD), true);
                     level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.2f);

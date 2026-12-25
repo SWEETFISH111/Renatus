@@ -3,13 +3,20 @@
   "proficiency": [
     {
       "action": "craft",
-      "items": "#renatus:cook_goods",
-      "amount": 4
+      "stations": [
+        "cook",
+        "brew"
+      ],
+      "amount": 9
     },
     {
       "action": "gather",
       "blocks": "#minecraft:crops",
       "amount": 1
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "nodes": {

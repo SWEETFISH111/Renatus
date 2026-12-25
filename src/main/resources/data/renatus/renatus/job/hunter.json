@@ -15,6 +15,10 @@
       "action": "kill",
       "entities": "#renatus:animals",
       "amount": 8
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "layout": "x",

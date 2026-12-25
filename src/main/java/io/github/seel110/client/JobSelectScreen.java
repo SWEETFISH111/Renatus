@@ -223,6 +223,16 @@ public class JobSelectScreen extends Screen {
                 y += 11;
             }
         }
+        // 熟練度が上がる行動（まだ見ぬ道は伏せる）
+        if (!hidden) {
+            y += 4;
+            graphics.drawString(font, Component.translatable("proficiency.renatus.header"), x, y, 0xFFD080);
+            y += 12;
+            for (Component line : ProficiencyText.lines(job.get())) {
+                graphics.drawString(font, line, x, y, 0xE0E0E0);
+                y += 11;
+            }
+        }
     }
 
     @Override

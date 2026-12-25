@@ -212,7 +212,7 @@ public final class ArtificeSkills {
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.6f);
         player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.4, 0.4, 0.4, 0.6);
         say(player, "刻印（" + Engravings.label(element) + "・強さ" + strength + "・魔素" + stone.mana() + "）を刻んだ");
-        ProficiencyEvents.onCraft(player, marker());
+        ProficiencyEvents.onWork(player, "artifice.engrave", marker(), 1.0 + 0.5 * strength);
         return true;
     }
 
@@ -302,7 +302,7 @@ public final class ArtificeSkills {
             }
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.7f, 1.4f);
             say(player, "魔石を磨いた（入る魔素 " + data.polish(clear).capacity() + "）");
-            ProficiencyEvents.onCraft(player, marker());
+            ProficiencyEvents.onWork(player, "artifice.polish", marker(), 0.8 + 0.3 * data.tier());
             return true;
         }
     });
@@ -346,6 +346,7 @@ public final class ArtificeSkills {
                 Mana.consume(player, put);
                 Stones.set(one, data.withMana(data.mana() + put));
                 say(player, "魔石に魔素を込めた（" + (data.mana() + put) + "/" + data.capacity() + "）");
+                ProficiencyEvents.onWork(player, "artifice.charge", marker(), 0.3 + put / 30.0);
             }
             if (one != stack) {
                 give(player, one);
@@ -390,7 +391,7 @@ public final class ArtificeSkills {
             give(player, Stones.make(tier + 1));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 1f, 0.8f);
             say(player, "魔石を合わせて「" + StoneData.of(tier + 1).tierName() + "」にした");
-            ProficiencyEvents.onCraft(player, marker());
+            ProficiencyEvents.onWork(player, "artifice.combine", marker(), 1.0 + 0.5 * tier);
             return true;
         }
     });
@@ -551,7 +552,7 @@ public final class ArtificeSkills {
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.2f);
         say(player, result.getDescription().getString() + "を作った");
         io.github.seel110.gift.GiftCounters.add(player, "devices_made", 1);
-        ProficiencyEvents.onCraft(player, marker());
+        ProficiencyEvents.onWork(player, "artifice.device", made, 1.5 + 0.5 * tier);
         return true;
     }
 
@@ -635,7 +636,7 @@ public final class ArtificeSkills {
         if (type != Formulae.Type.TELEPORT) {
             say(player, type.label + "を描いた");
         }
-        ProficiencyEvents.onCraft(player, marker());
+        ProficiencyEvents.onWork(player, "artifice.circle", marker(), 2.0 + 0.3 * stone.tier());
         return true;
     }
 

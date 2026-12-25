@@ -4,12 +4,18 @@
     {
       "action": "break",
       "blocks": "#c:ores",
-      "amount": 2
+      "amount": 3
     },
     {
       "action": "craft",
-      "items": "#renatus:smith_gear",
-      "amount": 4
+      "stations": [
+        "smith"
+      ],
+      "amount": 10
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "nodes": {

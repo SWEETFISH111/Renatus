@@ -101,18 +101,6 @@ public class StatusScreen extends Screen {
             y += ROW;
         }
 
-        // 進化：見えている進化先ごとに「進化する」（条件を満たした姿だけ押せる）
-        int ey = TOP + 14;
-        for (Evolution evolution : visibleEvolutions(race.get())) {
-            io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
-            ey += evolutionHeight(evolution, view);
-            if (view == io.github.seel110.race.Evo.View.READY) {
-                addRenderableWidget(Button.builder(Component.literal("進化する"),
-                                b -> PacketDistributor.sendToServer(new GrowthPayloads.Evolve(evolution.target())))
-                        .bounds(rightX() + 4, ey - 18, 70, 14).build());
-            }
-            ey += 6;
-        }
         // 自分から転生する（2回押すと決定。道の途中なら到達の印はもらえない）
         if (!minecraft.player.isSpectator()) {
             addRenderableWidget(Button.builder(Component.literal(selfRebirthArmed ? "本当に転生する？（もう一度押す）" : "自分から転生する"), b -> {
@@ -139,18 +127,113 @@ public class StatusScreen extends Screen {
         return list;
     }
 
-    /** 進化先の枠の高さ（名前＋見せる条件＋ボタン） */
-    private int evolutionHeight(Evolution evolution, io.github.seel110.race.Evo.View view) {
+    // ===== 進化先の欄（行を畳んで並べ、押した行だけ開く。はみ出す分はホイールで送る） =====
+
+    /** 開いている進化先（一つだけ。なければ null） */
+    private ResourceLocation expandedEvolution;
+    /** 進化先の欄の送り量（ピクセル） */
+    private int evolutionScroll;
+    /** 畳んだ行の高さ */
+    private static final int EVO_ROW = 16;
+    /** 進化先の欄の幅 */
+    private static final int EVO_WIDTH = 170;
+
+    /** 進化先の欄の上端（見出しの下） */
+    private int evolutionTop() {
+        return TOP + 14;
+    }
+
+    /** 進化先の欄の高さの上限：下の「不調」「職業のボーナス」が見えるだけ残す（GUIの大きさ3〜4でも） */
+    private int evolutionMaxHeight() {
+        return Math.max(EVO_ROW * 2, Math.min(170, height - evolutionTop() - 130));
+    }
+
+    /** 開いた行の中身の行数（見せる条件＋伏せた「？」） */
+    private int requirementLines(Evolution evolution, io.github.seel110.race.Evo.View view) {
         int lines = 0;
+        boolean hidden = false;
         for (Requirement requirement : evolution.requirements()) {
             if (view == io.github.seel110.race.Evo.View.READY || requirement.test(minecraft.player)) {
                 lines++;
+            } else {
+                hidden = true;
             }
         }
-        if (view == io.github.seel110.race.Evo.View.MYSTERY && lines < evolution.requirements().size()) {
-            lines++;
+        return lines + (hidden ? 1 : 0);
+    }
+
+    /** 行の高さ（開いていれば条件と「進化する」のぶん伸びる） */
+    private int evolutionRowHeight(Evolution evolution, io.github.seel110.race.Evo.View view) {
+        if (!evolution.target().equals(expandedEvolution)) {
+            return EVO_ROW;
         }
-        return 14 + lines * 11 + (view == io.github.seel110.race.Evo.View.READY ? 18 : 2);
+        return EVO_ROW + requirementLines(evolution, view) * 11
+                + (view == io.github.seel110.race.Evo.View.READY ? 18 : 0) + 4;
+    }
+
+    private int evolutionContentHeight(Race race) {
+        int total = 0;
+        for (Evolution evolution : visibleEvolutions(race)) {
+            total += evolutionRowHeight(evolution, io.github.seel110.race.Evo.view(minecraft.player, race, evolution)) + 2;
+        }
+        return total;
+    }
+
+    private void clampEvolutionScroll(Race race) {
+        int max = Math.max(0, evolutionContentHeight(race) - evolutionMaxHeight());
+        evolutionScroll = Math.max(0, Math.min(max, evolutionScroll));
+    }
+
+    /** 開いた行の「進化する」の位置（行の上端から） */
+    private int evolveButtonY(Evolution evolution, io.github.seel110.race.Evo.View view) {
+        return EVO_ROW + requirementLines(evolution, view) * 11 + 1;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        Optional<Race> race = RaceStats.getRace(minecraft.player);
+        int ex = rightX();
+        int top = evolutionTop();
+        int areaH = Math.min(evolutionMaxHeight(), race.map(this::evolutionContentHeight).orElse(0));
+        if (button == 0 && race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH
+                && mouseY >= top - 3 && mouseY < top + areaH) {
+            int ry = top - evolutionScroll;
+            for (Evolution evolution : visibleEvolutions(race.get())) {
+                io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
+                int h = evolutionRowHeight(evolution, view);
+                if (mouseY >= ry - 3 && mouseY < ry + h - 1) {
+                    boolean expanded = evolution.target().equals(expandedEvolution);
+                    if (expanded && view == io.github.seel110.race.Evo.View.READY) {
+                        int by = ry + evolveButtonY(evolution, view);
+                        if (mouseY >= by && mouseY < by + 14 && mouseX >= ex + 4 && mouseX < ex + 74) {
+                            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                            PacketDistributor.sendToServer(new GrowthPayloads.Evolve(evolution.target()));
+                            return true;
+                        }
+                    }
+                    expandedEvolution = expanded ? null : evolution.target();
+                    clampEvolutionScroll(race.get());
+                    return true;
+                }
+                ry += h + 2;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        Optional<Race> race = RaceStats.getRace(minecraft.player);
+        int ex = rightX();
+        int top = evolutionTop();
+        if (race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH + 6
+                && mouseY >= top - 3 && mouseY < top + evolutionMaxHeight()) {
+            evolutionScroll -= (int) Math.round(scrollY * EVO_ROW);
+            clampEvolutionScroll(race.get());
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private int allocTop() {
@@ -194,7 +277,7 @@ public class StatusScreen extends Screen {
         long ep = profile().body().ep();
         long from = EpLevels.required(level);
         long to = EpLevels.required(level + 1);
-        graphics.drawString(font, Component.literal("レベル " + level + "　（EP " + ep + " / " + to + "）"), x, y, 0xFFFFFF);
+        graphics.drawString(font, Component.translatable("growth.renatus.level_line", level, ep, to), x, y, 0xFFFFFF);
         y += ROW;
         // EPのバー
         int barWidth = 166;
@@ -262,38 +345,88 @@ public class StatusScreen extends Screen {
             graphics.drawString(font, Component.literal(race.get().evolutions().isEmpty() ? "（この先はない）" : "（まだ何も見えない）"), ex, ey, 0xA0A0A0);
             ey += 14;
         }
-        for (Evolution evolution : shown) {
-            ResourceLocation target = evolution.target();
-            io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
-            int h = evolutionHeight(evolution, view);
-            // 傾向は枠の色だけで示す（言葉では言わない）
-            int color = io.github.seel110.race.Evo.race(minecraft.player, target)
-                    .map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
-            int w = 170;
-            graphics.fill(ex - 3, ey - 3, ex + w, ey - 2, color);
-            graphics.fill(ex - 3, ey + h - 5, ex + w, ey + h - 4, color);
-            graphics.fill(ex - 3, ey - 3, ex - 2, ey + h - 4, color);
-            graphics.fill(ex + w - 1, ey - 3, ex + w, ey + h - 4, color);
-            boolean known = view == io.github.seel110.race.Evo.View.READY;
-            graphics.drawString(font, io.github.seel110.race.Evolutions.displayName(target, known), ex + 2, ey, 0xFFFFFF);
-            int ly = ey + 13;
-            boolean hidden = false;
-            for (Requirement requirement : evolution.requirements()) {
-                boolean ok = requirement.test(minecraft.player);
-                if (ok) {
-                    graphics.drawString(font, Component.literal("  ✔ ").append(requirement.describe()), ex, ly, 0x7FD34E);
-                    ly += 11;
-                } else if (known) {
-                    graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()), ex, ly, 0xD06060);
-                    ly += 11;
-                } else {
-                    hidden = true;
+        clampEvolutionScroll(race.get());
+        int areaTop = ey;
+        int contentH = evolutionContentHeight(race.get());
+        int areaH = Math.min(evolutionMaxHeight(), contentH);
+        if (!shown.isEmpty()) {
+            graphics.enableScissor(ex - 4, areaTop - 4, ex + EVO_WIDTH + 1, areaTop + areaH);
+            int ry = areaTop - evolutionScroll;
+            for (Evolution evolution : shown) {
+                ResourceLocation target = evolution.target();
+                io.github.seel110.race.Evo.View view = io.github.seel110.race.Evo.view(minecraft.player, race.get(), evolution);
+                int h = evolutionRowHeight(evolution, view);
+                if (ry + h > areaTop - 4 && ry - 4 < areaTop + areaH) {
+                    // 傾向は枠の色だけで示す（言葉では言わない）
+                    int color = io.github.seel110.race.Evo.race(minecraft.player, target)
+                            .map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
+                    boolean expanded = target.equals(expandedEvolution);
+                    boolean hovered = mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH && mouseY >= Math.max(ry - 3, areaTop - 3)
+                            && mouseY < Math.min(ry + h - 1, areaTop + areaH);
+                    if (hovered || expanded) {
+                        graphics.fill(ex - 2, ry - 2, ex + EVO_WIDTH - 1, ry + h - 4, 0x30FFFFFF);
+                    }
+                    graphics.fill(ex - 3, ry - 3, ex + EVO_WIDTH, ry - 2, color);
+                    graphics.fill(ex - 3, ry + h - 4, ex + EVO_WIDTH, ry + h - 3, color);
+                    graphics.fill(ex - 3, ry - 3, ex - 2, ry + h - 3, color);
+                    graphics.fill(ex + EVO_WIDTH - 1, ry - 3, ex + EVO_WIDTH, ry + h - 3, color);
+                    boolean known = view == io.github.seel110.race.Evo.View.READY;
+                    int met = 0;
+                    for (Requirement requirement : evolution.requirements()) {
+                        if (requirement.test(minecraft.player)) {
+                            met++;
+                        }
+                    }
+                    graphics.drawString(font, Component.literal(expanded ? "▾ " : "▸ ")
+                            .append(io.github.seel110.race.Evolutions.displayName(target, known)), ex + 1, ry + 1, 0xFFFFFF);
+                    String count = "✔" + met + "/" + evolution.requirements().size();
+                    graphics.drawString(font, Component.literal(count), ex + EVO_WIDTH - 4 - font.width(count), ry + 1,
+                            known ? 0x7FD34E : 0xA0A0A0);
+                    if (expanded) {
+                        int ly = ry + EVO_ROW;
+                        boolean hidden = false;
+                        for (Requirement requirement : evolution.requirements()) {
+                            boolean ok = requirement.test(minecraft.player);
+                            if (ok) {
+                                graphics.drawString(font, Component.literal("  ✔ ").append(requirement.describe()), ex, ly, 0x7FD34E);
+                                ly += 11;
+                            } else if (known) {
+                                graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()), ex, ly, 0xD06060);
+                                ly += 11;
+                            } else {
+                                hidden = true;
+                            }
+                        }
+                        if (hidden) {
+                            graphics.drawString(font, Component.literal("  ？ ……"), ex, ly, 0x808080);
+                        }
+                        if (known) {
+                            // 「進化する」（行といっしょに動く）
+                            int by = ry + evolveButtonY(evolution, view);
+                            boolean over = mouseX >= ex + 4 && mouseX < ex + 74 && mouseY >= by && mouseY < by + 14
+                                    && mouseY >= areaTop && mouseY < areaTop + areaH;
+                            graphics.fill(ex + 4, by, ex + 74, by + 14, over ? 0xFF6A8A4A : 0xFF3A5A2A);
+                            graphics.renderOutline(ex + 4, by, 70, 14, 0xFFA0E080);
+                            graphics.drawCenteredString(font, Component.literal("進化する"), ex + 39, by + 3, 0xFFFFFF);
+                        }
+                    }
                 }
+                ry += h + 2;
             }
-            if (hidden) {
-                graphics.drawString(font, Component.literal("  ？ ……"), ex, ly, 0x808080);
+            graphics.disableScissor();
+            // はみ出すときは、右に送りのつまみ
+            if (contentH > areaH) {
+                int barX = ex + EVO_WIDTH + 3;
+                graphics.fill(barX, areaTop - 3, barX + 3, areaTop + areaH, 0x40FFFFFF);
+                int knobH = Math.max(10, areaH * areaH / contentH);
+                int knobY = areaTop - 3 + (areaH + 3 - knobH) * evolutionScroll / Math.max(1, contentH - areaH);
+                graphics.fill(barX, knobY, barX + 3, knobY + knobH, 0xFFD0D0D0);
             }
-            ey += h + 6;
+            ey = areaTop + areaH + 2;
+            if (expandedEvolution == null) {
+                graphics.drawString(font, Component.literal("押すと条件が開く").withStyle(net.minecraft.ChatFormatting.ITALIC), ex, ey, 0x707070);
+                ey += 10;
+            }
         }
 
         // ===== 右：不調 =====

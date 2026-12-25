@@ -228,7 +228,7 @@ public final class AlchemySkills {
             }
             level.playSound(null, hit.getBlockPos(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 0.7f, 1.4f);
             say(player, "場の変成：" + changed + "ブロックを変えた");
-            ProficiencyEvents.onCraft(player, new ItemStack(to, 1));
+            ProficiencyEvents.onWork(player, "alchemy.field", new ItemStack(to, 1), Math.min(3.0, 0.8 + changed / 20.0));
             return true;
         }
     });
@@ -354,7 +354,7 @@ public final class AlchemySkills {
         player.serverLevel().sendParticles(ParticleTypes.WITCH, at.x, player.getY() + 0.8, at.z, 30, 0.4, 0.6, 0.4, 0.05);
         player.serverLevel().playSound(null, golem.blockPosition(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 0.8f, 1.2f);
         say(player, body.label + "の" + size.label + "が目を覚ました" + (Perks.alchemist(player, "sturdy_vessel") ? "" : "（20分で崩れる）"));
-        ProficiencyEvents.onCraft(player, new ItemStack(AlchemyItems.CATALYST.get()));
+        ProficiencyEvents.onWork(player, "alchemy.golem", new ItemStack(AlchemyItems.CATALYST.get()), 1.5 + size.ordinal());
         return true;
     }
 

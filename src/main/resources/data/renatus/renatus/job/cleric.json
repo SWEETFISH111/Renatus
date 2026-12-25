@@ -13,6 +13,10 @@
     {
       "action": "treat",
       "amount": 2
+    },
+    {
+      "action": "skill",
+      "amount": 1
     }
   ],
   "layout": "x",

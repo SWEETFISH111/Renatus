@@ -84,12 +84,41 @@ public final class ProficiencyEvents {
         gain(player, ProficiencySource.Action.INFUSE, source -> source.matches(staff, Optional.empty()));
     }
 
-    /** 治療が成功した（Treatments から呼ばれる）。自分を治しても他人を治しても同じ（ちびちゃんの決定） */
-    /** 生産職：品物を作った */
+    /** 生産職：品物を作った（作業の名前なし。昔からの呼び方） */
     public static void onCraft(ServerPlayer player, ItemStack made) {
-        gain(player, ProficiencySource.Action.CRAFT, source -> source.items().map(set -> set.contains(made.getItemHolder())).orElse(true));
+        onWork(player, "", made, 1.0);
     }
 
+    /**
+     * 生産職の仕事をした。
+     * @param station 作業の名前（"alchemy.transmute" など。ProficiencySource の一覧）
+     * @param made    作ったもの（なければ ItemStack.EMPTY）
+     * @param weight  仕事の大きさ（品質・難しさ。1が並。熟練度と糧の両方に掛かる）
+     */
+    public static void onWork(ServerPlayer player, String station, ItemStack made, double weight) {
+        double w = Math.max(0.25, Math.min(4.0, weight));
+        gain(player, ProficiencySource.Action.CRAFT, source -> source.matchesWork(station, made), w);
+        if (!station.isEmpty()) {
+            io.github.seel110.growth.WorkEp.onWork(player, station, made, w);
+        }
+    }
+
+    /** 技能を使った（SkillActions から。魔法でないものも含む） */
+    public static void onSkill(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        gain(player, ProficiencySource.Action.SKILL, source -> source.matches(held, Optional.empty()));
+    }
+
+    /** 盾で攻撃を防いだ */
+    @SubscribeEvent
+    public static void onShieldBlock(net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getBlocked() && event.getBlockedDamage() > 0) {
+            ItemStack held = player.getUseItem();
+            gain(player, ProficiencySource.Action.BLOCK, source -> source.matches(held, Optional.empty()));
+        }
+    }
+
+    /** 治療が成功した（Treatments から呼ばれる）。自分を治しても他人を治しても同じ（ちびちゃんの決定） */
     /** 生産職：材料を採った */
     public static void onGather(ServerPlayer player, net.minecraft.world.level.block.state.BlockState state) {
         gain(player, ProficiencySource.Action.GATHER, source -> source.blocks().map(set -> set.contains(state.getBlockHolder())).orElse(true));
@@ -121,6 +150,10 @@ public final class ProficiencyEvents {
      * 毎回の攻撃や採掘で呼ばれるので、ステータスの付け直しはしない（熟練度ではステータスは変わらないため）。
      */
     private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches) {
+        gain(player, action, matches, 1.0);
+    }
+
+    private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches, double weight) {
         SoulData before = Profiles.get(player).soul();
         if (before.job().isEmpty() && before.craft().isEmpty()) {
             return;
@@ -149,6 +182,9 @@ public final class ProficiencyEvents {
             }
             if (amount <= 0) {
                 continue;
+            }
+            if (weight != 1.0) {
+                amount = (int) Math.max(1, Math.round(amount * weight));
             }
             // 博学の異能：熟練度が1割ほど貯まりやすい
             if (io.github.seel110.gift.Gifts.has(player, "polymath") && player.getRandom().nextDouble() < 0.1) {

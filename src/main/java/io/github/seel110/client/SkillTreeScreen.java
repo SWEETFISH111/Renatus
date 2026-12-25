@@ -294,9 +294,20 @@ public class SkillTreeScreen extends Screen {
                                 ? String.format("　★ボーナス %d%%", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, id) * 100)) : "")
                                 .withColor(0xA0E0A0)),
                 width / 2, 14, 0xFFD080);
-        graphics.drawCenteredString(font, Component.literal("技能ポイント：" + soul.skillPointsIn(id)
-                        + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint()),
-                width / 2, 28, 0xFFFFFF);
+        Component pointsLine = Component.literal("技能ポイント：" + soul.skillPointsIn(id)
+                        + "　　熟練度：" + soul.proficiencyIn(id) + " / " + job.get().proficiencyPerPoint())
+                .append(Component.literal("　(?)").withColor(0x80C0FF));
+        graphics.drawCenteredString(font, pointsLine, width / 2, 28, 0xFFFFFF);
+        // 見出しにカーソルを当てると「熟練度が上がる行動」
+        int pw = font.width(pointsLine);
+        if (mouseX >= width / 2 - pw / 2 && mouseX <= width / 2 + pw / 2 && mouseY >= 26 && mouseY <= 38) {
+            List<net.minecraft.util.FormattedCharSequence> tip = new java.util.ArrayList<>();
+            tip.add(Component.translatable("proficiency.renatus.header").withColor(0xFFD080).getVisualOrderText());
+            for (Component line : ProficiencyText.lines(job.get())) {
+                tip.add(line.getVisualOrderText());
+            }
+            setTooltipForNextRenderPass(tip);
+        }
         // 型を持つ上位職なら、求める型とこの肉体の型を表示
         job.get().lockingType().ifPresent(type -> {
             Optional<String> side = PathLocks.activeSide(minecraft.player, type.axis());

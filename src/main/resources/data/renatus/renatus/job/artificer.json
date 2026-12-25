@@ -3,8 +3,14 @@
   "proficiency": [
     {
       "action": "craft",
-      "items": "#renatus:artificer_goods",
-      "amount": 4
+      "stations": [
+        "artifice"
+      ],
+      "amount": 10
+    },
+    {
+      "action": "skill",
+      "amount": 2
     }
   ],
   "nodes": {

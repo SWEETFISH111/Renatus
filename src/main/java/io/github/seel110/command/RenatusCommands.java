@@ -375,7 +375,7 @@ public class RenatusCommands {
         String text = "[Renatus] " + player.getName().getString() + " のデータ\n"
                 + "― 肉体 ―\n"
                 + "  種族: " + p.body().race().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
-                + "  レベル: " + Growth.level(player) + "（EP " + p.body().ep() + " / 次のレベルまで "
+                + "  レベル: " + Growth.level(player) + "（糧 " + p.body().ep() + " / 次のレベルまで "
                 + (EpLevels.required(Growth.level(player) + 1) - p.body().ep()) + "）\n"
                 + "  振り分けポイント: " + Growth.freePoints(player) + "\n"
                 + "  魔素: " + String.format("%.1f", p.body().currentMana()) + " / " + String.format("%.1f", Mana.max(player))

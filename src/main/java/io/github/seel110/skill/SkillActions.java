@@ -313,6 +313,7 @@ public final class SkillActions {
             startCooldown(player, skill);
         }
         io.github.seel110.playlog.PlayLog.skillUsed(player, skill.id(), skill.isMagical());
+        ProficiencyEvents.onSkill(player);
         if (io.github.seel110.job.PathLocks.isDormantSkill(player, skill.id())) {
             backlash(player, skill, multiplier);
         }

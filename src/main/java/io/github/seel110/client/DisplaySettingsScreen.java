@@ -71,6 +71,22 @@ public class DisplaySettingsScreen extends Screen {
             rows.add(new Row(addRenderableWidget(new LimitSlider(x, 0, 300, 20, stat)), null, y, ROW_SLIDER));
             y += ROW_SLIDER;
         }
+        y += 8;
+        rows.add(new Row(null, Component.literal("その他"), y, HEADER));
+        y += HEADER;
+        Button ghostFall = Button.builder(ghostFallLabel(), b -> {
+            boolean on = !StatLimits.ghostSlowFall(minecraft.player);
+            PacketDistributor.sendToServer(new StatLimits.SetLimit(StatLimits.GHOST_SLOW_FALL, on ? 1.0 : 0.0));
+            // 届くまでの見た目のため、手元でも先に切り替える
+            java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
+            map.put(StatLimits.GHOST_SLOW_FALL, on ? 1.0 : 0.0);
+            minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
+            b.setMessage(ghostFallLabel());
+        }).bounds(x, 0, 300, 18).build();
+        ghostFall.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "亡霊の系統の種族だけに効く。切っても落下のダメージは受けない")));
+        rows.add(new Row(addRenderableWidget(ghostFall), null, y, ROW_BUTTON));
+        y += ROW_BUTTON;
         contentHeight = y;
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         layout();
@@ -78,6 +94,12 @@ public class DisplaySettingsScreen extends Screen {
         // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
+    }
+
+    private Component ghostFallLabel() {
+        boolean on = StatLimits.ghostSlowFall(minecraft.player);
+        return Component.literal("霊のゆっくり落下：").append(on
+                ? Component.literal("オン").withColor(0x7FD34E) : Component.literal("オフ").withColor(0xD06060));
     }
 
     /** スクロールの量に合わせて並べ直す。範囲からはみ出すものは隠して押せなくする */

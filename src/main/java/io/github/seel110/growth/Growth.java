@@ -136,7 +136,7 @@ public final class Growth {
                 }
                 player.displayClientMessage(Component.literal("レベルアップ！ Lv" + after + extra), true);
             } else {
-                player.displayClientMessage(Component.literal("EP +" + amount), true);
+                player.displayClientMessage(Component.translatable("growth.renatus.ep_gain", amount), true);
             }
         }
     }

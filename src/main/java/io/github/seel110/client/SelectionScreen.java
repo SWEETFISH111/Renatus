@@ -1,7 +1,6 @@
 package io.github.seel110.client;
 
 import io.github.seel110.job.Job;
-import io.github.seel110.job.ProficiencySource;
 import io.github.seel110.network.SelectionPayload;
 import io.github.seel110.profile.RenatusAttachments;
 import io.github.seel110.race.Race;
@@ -193,10 +192,8 @@ public class SelectionScreen extends Screen {
             jobs().flatMap(reg -> reg.getOptional(selectedJob)).ifPresent(job -> {
                 lines.add(Component.translatable("job." + selectedJob.getNamespace() + "." + selectedJob.getPath()));
                 lines.add(Component.literal("技能ツリー：" + job.nodes().size() + "個の技能"));
-                lines.add(Component.literal("熟練度が上がる行動："));
-                for (ProficiencySource source : job.proficiency()) {
-                    lines.add(Component.literal("・" + describe(source)));
-                }
+                lines.add(Component.translatable("proficiency.renatus.header"));
+                lines.addAll(ProficiencyText.lines(job));
             });
         } else if (selectedRace != null) {
             races().flatMap(reg -> reg.getOptional(selectedRace)).ifPresent(race -> {
@@ -229,31 +226,6 @@ public class SelectionScreen extends Screen {
             graphics.drawString(font, line, x, y, 0xE0E0E0);
             y += 11;
         }
-    }
-
-    private static String describe(ProficiencySource source) {
-        String action = switch (source.action()) {
-            case ATTACK -> "攻撃を当てる";
-            case KILL -> "倒す";
-            case BREAK -> "ブロックを壊す";
-            case USE -> "アイテムを使う";
-            case CAST -> "魔法系技能を発動する";
-            case INFUSE -> "魔素を注ぐ（右クリック長押し）";
-            case TREAT -> "治療を成功させる（自分でも他人でも）";
-            case CRAFT -> "品物を作る";
-            case GATHER -> "材料を採る";
-        };
-        StringBuilder sb = new StringBuilder();
-        source.items().ifPresent(items -> sb.append(holderSetName(items)).append("で"));
-        source.entities().ifPresent(entities -> sb.append(holderSetName(entities)).append("を"));
-        source.blocks().ifPresent(blocks -> sb.append(holderSetName(blocks)).append("を"));
-        return sb + action;
-    }
-
-    /** タグなら「#minecraft:swords」、そうでなければ先頭の要素の名前 */
-    private static String holderSetName(net.minecraft.core.HolderSet<?> set) {
-        return set.unwrapKey().map(tag -> "#" + tag.location().getPath())
-                .orElseGet(() -> set.size() > 0 ? set.get(0).unwrapKey().map(k -> k.location().getPath()).orElse("?") : "?");
     }
 
     private static String signed(double value) {
