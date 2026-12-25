@@ -1941,7 +1941,7 @@
   "skill.renatus.race_ground_slam": "地鳴らし",
   "skill.renatus.race_ground_slam.desc": "地面を叩いて、周りの敵を吹き飛ばす",
   "skill.renatus.race_familiar_sight": "使い魔の目",
-  "skill.renatus.race_familiar_sight.desc": "10秒、使い魔のまわりの敵が見える",
+  "skill.renatus.race_familiar_sight.desc": "目を使い魔に移し、移動のキーで動かす（黒猫は歩き、鳥は飛ぶ。跳ぶ／しゃがむで上下）。体はその場に残り無防備。1秒に魔素2、使い魔のまわりの敵が光る。もう一度使う・傷つく・離れすぎると戻る",
   "skill.renatus.race_familiar_swap": "入れ替わり",
   "skill.renatus.race_familiar_swap.desc": "使い魔と位置を入れ替える",
   "skill.renatus.race_frog_curse": "蛙の呪い",

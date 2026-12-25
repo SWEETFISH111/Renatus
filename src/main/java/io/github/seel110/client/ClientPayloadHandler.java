@@ -86,6 +86,10 @@ public final class ClientPayloadHandler {
         PossessionClient.body(payload);
     }
 
+    public static void familiarControl(io.github.seel110.network.FamiliarPayloads.Control payload) {
+        FamiliarControlClient.control(payload.entity());
+    }
+
     public static void bodyStats(io.github.seel110.network.PossessionPayloads.BodyStats payload) {
         PossessionClient.bodyStats(payload.stats());
     }

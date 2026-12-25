@@ -35,6 +35,10 @@ public final class RenatusNetwork {
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.dragonParts(payload)));
         registrar.playToClient(PossessionPayloads.Body.TYPE, PossessionPayloads.Body.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.body(payload)));
+        registrar.playToClient(FamiliarPayloads.Control.TYPE, FamiliarPayloads.Control.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.familiarControl(payload)));
+        registrar.playToServer(FamiliarPayloads.Input.TYPE, FamiliarPayloads.Input.STREAM_CODEC,
+                io.github.seel110.race.FamiliarControl::handleInput);
         registrar.playToClient(PossessionPayloads.BodyStats.TYPE, PossessionPayloads.BodyStats.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.bodyStats(payload)));
         registrar.playToClient(SmithPayloads.Open.TYPE, SmithPayloads.Open.STREAM_CODEC,

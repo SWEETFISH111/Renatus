@@ -106,6 +106,10 @@ public final class Minions {
             mob.discard();
             return;
         }
+        // 魔女が使い魔の目で動かしているあいだは、狙いも呼び戻しもしない
+        if (FamiliarControl.isControlled(mob)) {
+            return;
+        }
         // 持ち主が戦っている相手を狙う。離れすぎたら持ち主のそばへ
         LivingEntity foe = owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() ? owner.getLastHurtMob()
                 : owner.getLastHurtByMob();

@@ -393,15 +393,11 @@ public final class RaceSkills {
     // 魔女
     // =====================================================================
 
-    /** 使い魔の目：10秒、使い魔のまわりの敵が見える */
-    public static final Skill FAMILIAR_SIGHT = skill("race_familiar_sight", 5, 300, p -> {
-        if (Familiars.of(p).isEmpty()) {
-            say(p, "使い魔がいない");
-            return false;
-        }
-        say(p, "使い魔の目で見た（" + Familiars.sight(p, 200) + "体）");
-        return true;
-    });
+    /**
+     * 使い魔の目（2026-12-25 作り直し）：目を使い魔に移して、使い魔を直接動かす（FamiliarControl）。
+     * もう一度使うと戻る。動かしているあいだ1秒に魔素2、使い魔のまわりの敵が光る
+     */
+    public static final Skill FAMILIAR_SIGHT = skill("race_familiar_sight", 5, 20, FamiliarControl::toggle);
 
     /** 入れ替わり（使い魔の主）：使い魔と位置を入れ替える */
     public static final Skill FAMILIAR_SWAP = skill("race_familiar_swap", 6, 100, p -> {

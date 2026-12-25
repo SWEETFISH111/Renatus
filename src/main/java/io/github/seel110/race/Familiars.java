@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * 魔女の使い魔（黒猫・カラス・フクロウ）。味方のモブ（Minions）として連れて歩く。
- * 倒れても死なない：しばらくすると、魔女の魔素を使ってひとりでに呼び戻される。
+ * 倒れても死なない：使い魔は魔女の一部なので、一夜明けると（倒れた次の夜明け。ベッドで夜を越せばすぐ）ただで戻ってくる。
  */
 public final class Familiars {
     public static final String KIND = "familiar";
@@ -36,6 +36,10 @@ public final class Familiars {
     static void ensure(ServerPlayer player) {
         String type = Evo.body(player).meta("familiar");
         if (type.isEmpty()) {
+            return;
+        }
+        // 倒れた使い魔は、夜が明けるまで戻らない（使い魔は魔女の一部。魔素で無理に呼び戻さない）
+        if (Evo.body(player).num("familiar_lost") > 0) {
             return;
         }
         int missing = wanted(player) - of(player).size();
@@ -73,17 +77,35 @@ public final class Familiars {
         }
     }
 
-    /** 毎秒：倒れた使い魔を、しばらくして魔素で呼び戻す。結びの魔女は、使い魔の見たものがいつも分かる */
+    /** ゲームの何日目か（夜を越えると増える。ベッドで夜を飛ばしても増える） */
+    private static long day(ServerPlayer player) {
+        return Math.floorDiv(player.serverLevel().getDayTime(), 24000L);
+    }
+
+    /** 昼か（夜明けから日暮れまで） */
+    private static boolean daytime(ServerPlayer player) {
+        return Math.floorMod(player.serverLevel().getDayTime(), 24000L) < 12000L;
+    }
+
+    /**
+     * 毎秒：倒れた使い魔は、一夜明けたら（倒れた次の夜明け。ベッドで夜を越したらすぐ）ただで戻る（2026-12-25）。
+     * 倒れていないのに足りない（ログインし直したときなど）ときは、すぐ呼ぶ。結びの魔女は、使い魔の見たものがいつも分かる
+     */
     static void everySecond(ServerPlayer player, Race race) {
-        if (!race.has("familiar") || player.tickCount % 100 != 0) {
+        if (!race.has("familiar") || player.tickCount % 20 != 0) {
             return;
         }
-        long now = player.serverLevel().getGameTime();
-        if (of(player).size() < wanted(player) && now - (long) Evo.body(player).num("familiar_lost_at") > 600
-                && Mana.consume(player, 15)) {
+        EvoBody body = Evo.body(player);
+        if (body.num("familiar_lost") > 0) {
+            if (day(player) > (long) body.num("familiar_lost_day") && daytime(player)) {
+                Evo.update(player, b -> b.withNum("familiar_lost", 0));
+                ensure(player);
+                player.displayClientMessage(Component.literal("夜が明けた。使い魔が戻ってきた").withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            }
+        } else if (player.tickCount % 100 == 0 && of(player).size() < wanted(player)) {
             ensure(player);
         }
-        if (race.has("familiar_link")) {
+        if (race.has("familiar_link") && player.tickCount % 100 == 0) {
             sight(player, 100);
         }
     }
@@ -106,9 +128,11 @@ public final class Familiars {
         if (!(familiar.level().getPlayerByUUID(Minions.ownerOf(familiar)) instanceof ServerPlayer owner)) {
             return;
         }
-        Evo.update(owner, b -> b.withNum("familiar_lost_at", owner.serverLevel().getGameTime()));
+        long lostDay = day(owner);
+        Evo.update(owner, b -> b.withNum("familiar_lost_at", owner.serverLevel().getGameTime())
+                .withNum("familiar_lost", 1).withNum("familiar_lost_day", lostDay));
         double pain = RaceMechanics.param(owner, "familiar_pain", 5);
         Mana.set(owner, Math.max(0, Mana.current(owner) - pain));
-        owner.displayClientMessage(Component.literal("使い魔が倒れた……").withStyle(ChatFormatting.GRAY), true);
+        owner.displayClientMessage(Component.literal("使い魔が倒れた。夜が明ければ、また戻ってくる").withStyle(ChatFormatting.GRAY), false);
     }
 }
