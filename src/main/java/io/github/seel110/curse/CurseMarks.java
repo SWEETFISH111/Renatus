@@ -23,7 +23,7 @@ import java.util.UUID;
  * - 呪いは相手に「呪印」として残る。種類（kind）ごとに、重ねた数・強さ・切れる時刻・かけた人を持つ
  * - 神官の解呪・聖なるオーラ・神の息吹・聖水で消せる（{@link #dispel}・{@link #weaken}）
  * - 執着（tenacious）のある呪印は解かれにくい（解く強さに +2 の抵抗）
- * - 時間が切れると消える。死んでも消える（持ち越さない）
+ * - 時間では消えない（解呪するまで残る。2026-12-27）。死ぬと消える（持ち越さない）
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class CurseMarks {
@@ -46,6 +46,9 @@ public final class CurseMarks {
     }
 
     public static final Codec<List<Mark>> LIST_CODEC = Mark.CODEC.listOf();
+
+    /** 時間で解ける縛り（それ以外の呪いは、解呪するまで残る） */
+    static final java.util.Set<String> TIMED = java.util.Set.of(CurserSkills.BIND, CurserSkills.SILENCE, CurserSkills.SEAL, CurserSkills.PARALYSIS);
 
     private CurseMarks() {
     }
@@ -164,16 +167,18 @@ public final class CurseMarks {
         return true;
     }
 
-    /** 時間が切れた呪印を消す（1秒ごと）。呪印のある生き物だけ見る */
+    /** 呪印のある生き物に、呪いの煙を出す（1秒ごと）。呪印は時間では消えない */
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity living) || living.level().isClientSide()
                 || !living.hasData(RenatusAttachments.CURSES) || living.tickCount % 20 != 0) {
             return;
         }
+        // 呪いは時間では解けない。解呪するか、死ぬまで残る（2026-12-27 ちびちゃん）。
+        // ただし、動きや魔法を止める縛り（足枷・沈黙・封印・麻痺）は、ずっと続くと遊べないので時間で解ける
         long now = living.level().getGameTime();
         List<Mark> list = new ArrayList<>(marks(living));
-        if (list.removeIf(m -> m.expires() <= now)) {
+        if (list.removeIf(m -> TIMED.contains(m.kind()) && m.expires() <= now)) {
             set(living, list);
         }
         if (!list.isEmpty() && living.level() instanceof ServerLevel level) {
