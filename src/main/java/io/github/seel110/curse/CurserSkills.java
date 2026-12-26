@@ -816,13 +816,14 @@ public final class CurserSkills {
     });
 
     /**
-     * 呪具：反対の手の武器（耐久のある道具）に自分の最大HPを4差し出して、呪いの武器にする（3回まで重ねられる＝12）。
-     * 本人が使うと、差し出したHPの半分だけ攻撃が強くなる。他人が持つと強烈な呪い（蝕み・ウィザー・ダメージ）がかかる。
-     * しゃがんで自分の呪具に使うと、手放す儀式（呪いが解け、差し出した最大HPが戻る）
+     * 呪具（2026-12-27 作り直し）：反対の手の武器を持ってキーを押し続けるあいだ、0.5秒ごとに最大HPを1ずつ差し出して、呪具を強くしていく。
+     * 好きなときに離して止める。本人が使うと、差し出したHPの半分だけ攻撃が強くなる（上限なし）。
+     * 差し出しすぎると呪いが噛み返す：12を超えると1つ差し出すごとに (差し出した量−12)×3% で器にひび（最大60%）。
+     * 最大HPが6を切るところまでは差し出せない。しゃがんで自分の呪具に使うと、手放す儀式（差し出した最大HPが戻る）
      */
-    public static final Skill CURSED_TOOL = Skills.registerSkill(new Skill(Skills.id("cursed_tool"), 30, 200, false) {
+    public static final ChannelSkill CURSED_TOOL = (ChannelSkill) Skills.registerSkill(new ChannelSkill(Skills.id("cursed_tool"), 2, 200) {
         @Override
-        public boolean activate(ServerPlayer player) {
+        public boolean start(ServerPlayer player) {
             ItemStack item = player.getOffhandItem();
             if (item.isEmpty() || !item.isDamageableItem()) {
                 player.displayClientMessage(Component.literal("武器を反対の手に持つ"), true);
@@ -836,28 +837,46 @@ public final class CurserSkills {
                 }
                 CurserEvents.releaseTool(player, item);
                 player.displayClientMessage(Component.literal("呪具を手放した。差し出した体が戻ってくる").withStyle(ChatFormatting.GRAY), true);
-                return true;
+                return false;
             }
             if (tool.isPresent() && !tool.get().owner().equals(player.getUUID())) {
                 player.displayClientMessage(Component.literal("ほかの人の呪具だ"), true);
                 return false;
             }
-            int hp = tool.map(CurserEvents.Tool::hp).orElse(0);
-            if (hp >= 12) {
-                player.displayClientMessage(Component.literal("これ以上は込められない"), true);
+            player.displayClientMessage(Component.literal("自分の一部を、刃へ注ぎ込んでいく……（離すと止まる）").withStyle(ChatFormatting.DARK_RED), true);
+            return true;
+        }
+
+        @Override
+        public boolean tick(ServerPlayer player, int ticks) {
+            if (ticks % 10 != 0) {
+                return true;
+            }
+            ItemStack item = player.getOffhandItem();
+            if (item.isEmpty() || !item.isDamageableItem()) {
                 return false;
             }
-            if (player.getMaxHealth() - 4 < 6) {
+            int hp = CurserEvents.tool(item).map(CurserEvents.Tool::hp).orElse(0);
+            if (player.getMaxHealth() - 1 < 6) {
                 player.displayClientMessage(Component.literal("これ以上差し出せる体がない"), true);
                 return false;
             }
-            CurserEvents.forgeTool(player, item, hp + 4);
-            player.serverLevel().sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1, player.getZ(), 30, 0.4, 0.6, 0.4, 0.02);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 0.5f);
-            player.displayClientMessage(Component.literal("自分の一部を込めた（差し出した最大HP " + (hp + 4) + "）").withStyle(ChatFormatting.DARK_RED), true);
+            CurserEvents.forgeTool(player, item, hp + 1);
+            player.serverLevel().sendParticles(ParticleTypes.CRIMSON_SPORE, player.getX(), player.getY() + 1, player.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+            player.displayClientMessage(Component.literal("差し出した最大HP " + (hp + 1) + "（攻撃+" + (hp + 1) / 2.0 + "）").withStyle(ChatFormatting.DARK_RED), true);
+            // 差し出しすぎると、呪いが噛み返す
+            if (hp + 1 > TOOL_SAFE && player.getRandom().nextDouble() < Math.min(0.6, (hp + 1 - TOOL_SAFE) * 0.03)) {
+                io.github.seel110.death.DeathPenalty.addCrackCapped(player);
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.6f, 0.6f);
+                player.displayClientMessage(Component.literal("呪いが噛み返した――器が軋む").withStyle(ChatFormatting.DARK_RED), true);
+                return false;
+            }
             return true;
         }
-    }.cast(40));
+    });
+
+    /** 呪具：ここまでは噛み返さずに差し出せる最大HP（仮） */
+    static final int TOOL_SAFE = 12;
 
     /** 魂の代価（完成形）：自分の器にひびを入れて、魂の病に届く最上位の呪いをかける（魂の侵蝕＋解けにくい呪印＋8×呪いの強さのダメージ） */
     public static final Skill SOUL_PRICE = Skills.registerSkill(new Skill(Skills.id("soul_price"), 60, 12000, false) {

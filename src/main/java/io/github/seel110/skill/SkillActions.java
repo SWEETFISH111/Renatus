@@ -439,8 +439,10 @@ public final class SkillActions {
             return;
         }
         if (casting.ready()) {
-            if (has(player, Skills.OVERCHARGE) && casting.skill().manaCost() > 0) {
-                double drain = casting.skill().manaCost() * OVERCHARGE_DRAIN_PER_SECOND / 20.0;
+            // 過剰充填はしゃがんでいるときだけ注ぐ。立っていれば、準備のまま保つだけ（狙いすまして放つ戦い方の邪魔をしない。2026-12-27）
+            // 注ぐ速さは魔力に比例する（魔力2なら2倍）
+            if (has(player, Skills.OVERCHARGE) && casting.skill().manaCost() > 0 && player.isShiftKeyDown()) {
+                double drain = casting.skill().manaCost() * OVERCHARGE_DRAIN_PER_SECOND * Skill.magicPower(player) / 20.0;
                 if (Mana.consume(player, drain)) {
                     casting = casting.withCharge(drain);
                     CASTING.put(player.getUUID(), casting);

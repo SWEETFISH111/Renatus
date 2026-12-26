@@ -134,8 +134,14 @@ public final class Treatments {
             notify(treater, patient, Component.literal("《何も変わらない》").withStyle(ChatFormatting.DARK_GRAY));
         }
         // 薬も過ぎれば毒。強い薬は二日酔いになることがある
+        // 毒の薬を飲めば、避けようなく毒が回る（医師のボーナスや無病の異能では避けられない。毒の耐性だけが効く。2026-12-27 直し）
         if (effect.toxicity() >= 2) {
-            Ailments.inflict(patient, Ailments.DRUG_POISONING, Math.min(MedicineEffect.WALL, effect.toxicity() - 1));
+            boolean poisoned = Ailments.inflict(patient, Ailments.DRUG_POISONING, Math.min(MedicineEffect.WALL, effect.toxicity() - 1), true);
+            if (!poisoned && !Ailments.has(patient, Ailments.DRUG_POISONING)) {
+                notify(treater, patient, Component.literal("《毒が回りかけたが、体がこらえた（毒の耐性）》").withStyle(ChatFormatting.GRAY));
+            }
+        } else if (data.has("serum") && data.herbs().stream().anyMatch(h -> h.getPath().equals("venom"))) {
+            notify(treater, patient, Component.literal("《血清として作られた薬なので、毒にはならない》").withStyle(ChatFormatting.GRAY));
         }
         // 血清：毒の不調を治し、しばらくその毒にかからない
         if (data.has("serum")) {

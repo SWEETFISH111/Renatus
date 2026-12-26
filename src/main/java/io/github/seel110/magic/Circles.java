@@ -235,31 +235,55 @@ public final class Circles {
 
     // ===== 防壁 =====
 
-    /** 自分の周りに小さなドームを張る */
+    /**
+     * 防壁の残り時間（tick。少しずつ減り、防いだ攻撃でも一気に減る。2026-12-27 ちびちゃん：使った魔素の分だけ保つバリア）
+     */
+    private static final Map<UUID, double[]> DOME_LEFT = new HashMap<>();
+    /** 防壁の真ん中と半径（防いだかの判定に使う） */
+    private static final Map<UUID, Vec3> DOME_CENTER = new HashMap<>();
+    static final double DOME_RADIUS = 3.0;
+
+    /** 自分の周りに小さなドームを張る。ticks が保つ時間（防いだ攻撃で減る） */
     public static void dome(ServerPlayer owner, MagicElement element, int ticks) {
         ServerLevel level = owner.serverLevel();
         Vec3 center = owner.position();
-        double radius = 3.0;
-        long until = level.getGameTime() + ticks;
-        DOME_UNTIL.put(owner.getUUID(), until);
+        double radius = DOME_RADIUS;
+        double[] left = new double[]{ticks, ticks};
+        DOME_LEFT.put(owner.getUUID(), left);
+        DOME_CENTER.put(owner.getUUID(), center);
+        DOME_UNTIL.put(owner.getUUID(), Long.MAX_VALUE);
         level.playSound(null, owner.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.6f);
         Scheduler.every(() -> {
             long now = level.getGameTime();
-            if (now >= until || !owner.isAlive() || owner.level() != level) {
+            if (DOME_LEFT.get(owner.getUUID()) != left) {
+                return false; // 張り直した
+            }
+            left[0] -= 1;
+            if (left[0] <= 0 || !owner.isAlive() || owner.level() != level) {
+                endDome(owner, level, center, element, left[0] <= 0 && owner.isAlive());
                 return false;
             }
+            double frac = Math.max(0, Math.min(1, left[0] / left[1]));
             if (now % 3 == 0) {
-                for (int i = 0; i < 24; i++) {
+                int n = 6 + (int) (18 * frac); // 残りが少ないほど薄くなる
+                for (int i = 0; i < n; i++) {
                     double theta = owner.getRandom().nextDouble() * Math.PI * 2;
                     double phi = owner.getRandom().nextDouble() * Math.PI / 2;
                     level.sendParticles(element.dust(0.9f), center.x + Math.cos(theta) * Math.cos(phi) * radius,
                             center.y + Math.sin(phi) * radius, center.z + Math.sin(theta) * Math.cos(phi) * radius, 1, 0, 0, 0, 0);
                 }
             }
+            if (now % 10 == 0) {
+                int bars = (int) Math.ceil(frac * 10);
+                owner.displayClientMessage(Component.literal("防壁 " + "■".repeat(bars) + "□".repeat(10 - bars)
+                        + String.format("  %.1f秒", left[0] / 20.0)).withStyle(frac < 0.25 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.AQUA), true);
+            }
             AABB box = new AABB(center, center).inflate(radius + 1.5);
-            // 飛んでくるものは止まる（風なら跳ね返す）
+            // 飛んでくるものは止まる（風なら跳ね返す）。止めた分だけ防壁が削れる
             for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, box,
                     p -> p.position().distanceTo(center) < radius + 0.5 && p.getOwner() != null && !allowed(owner, p.getOwner()))) {
+                double hit = Math.max(2.0, projectile.getDeltaMovement().length() * 3.0);
+                drain(owner, hit, projectile.getOwner() instanceof LivingEntity le ? le : null);
                 if (element.family() == MagicElement.WIND) {
                     projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1));
                     projectile.setOwner(owner);
@@ -293,6 +317,49 @@ public final class Circles {
             }
             return true;
         });
+    }
+
+    private static void endDome(ServerPlayer owner, ServerLevel level, Vec3 center, MagicElement element, boolean broken) {
+        DOME_LEFT.remove(owner.getUUID());
+        DOME_CENTER.remove(owner.getUUID());
+        DOME_UNTIL.remove(owner.getUUID());
+        if (broken) {
+            level.playSound(null, net.minecraft.core.BlockPos.containing(center), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 0.8f);
+            level.sendParticles(element.dust(1.2f), center.x, center.y + 1.5, center.z, 40, 1.8, 1.2, 1.8, 0.05);
+            owner.displayClientMessage(Component.literal("防壁が砕けた").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        }
+    }
+
+    /**
+     * 防壁が攻撃を防いだ：残り時間が一気に減る。
+     * 減る秒数＝防いだダメージ×0.5×(1＋相手の攻撃点÷3)（仮）
+     */
+    public static void drain(ServerPlayer owner, double blocked, LivingEntity attacker) {
+        double[] left = DOME_LEFT.get(owner.getUUID());
+        if (left == null) {
+            return;
+        }
+        int ap = 0;
+        if (attacker != null) {
+            for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
+                ap = Math.max(ap, io.github.seel110.damage.DamageCalculator.attackPoint(attacker, type));
+            }
+        }
+        left[0] -= blocked * 0.5 * (1 + ap / 3.0) * 20;
+    }
+
+    /** その位置を守っている防壁の持ち主（なければ null） */
+    public static ServerPlayer domeCovering(ServerLevel level, Vec3 pos) {
+        for (var e : DOME_CENTER.entrySet()) {
+            if (e.getValue().distanceTo(pos) <= DOME_RADIUS + 0.3 && level.getPlayerByUUID(e.getKey()) instanceof ServerPlayer p && p.level() == level) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public static Vec3 domeCenter(UUID owner) {
+        return DOME_CENTER.get(owner);
     }
 
     /** 土の防壁：受けるダメージがとても減る（防壁の中にいるあいだ） */

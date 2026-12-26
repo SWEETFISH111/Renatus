@@ -174,6 +174,9 @@ public class MedicineItem extends Item {
         if (tox > 0) {
             tooltip.add(Component.literal("  毒性 " + stars(tox)).withStyle(ChatFormatting.RED));
         }
+        if (data.has("serum")) {
+            tooltip.add(Component.literal("血清：毒から作ったが、毒にはならない").withStyle(ChatFormatting.DARK_AQUA));
+        }
         tooltip.add(Component.literal("調合の腕や技能で、使うときにさらに強くなることがある").withStyle(ChatFormatting.DARK_GRAY));
     }
 

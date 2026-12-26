@@ -111,13 +111,34 @@ public final class CurseMarks {
         }
         long now = target.level().getGameTime();
         int casterRank = caster == null || caster == target ? -1 : io.github.seel110.gift.Seethrough.rankOf(caster);
+        int targetRank = io.github.seel110.gift.Seethrough.rankOf(target);
         List<Mark> list = new ArrayList<>(marks(target));
         Optional<UUID> who = Optional.ofNullable(caster).map(LivingEntity::getUUID);
+        // 死の呪い（2026-12-27）：同じ術者の蝕みが8つ以上重なり、相手の体力が2割を切っていれば、次に呪いをかけた瞬間に死ぬ
+        if (caster != null && caster != target && target.getHealth() < target.getMaxHealth() * 0.2f) {
+            Optional<Mark> erosion = list.stream().filter(m -> m.kind().equals(CurserSkills.ERODE)
+                    && m.caster().map(caster.getUUID()::equals).orElse(false) && m.stacks() >= DEATH_STACKS).findFirst();
+            if (erosion.isPresent()) {
+                deathCurse(target, caster, casterRank, targetRank);
+                return erosion.get().stacks();
+            }
+        }
         int stacks = 1;
         for (int i = 0; i < list.size(); i++) {
             Mark m = list.get(i);
             if (m.kind().equals(kind)) {
                 stacks = Math.min(maxStacks, m.stacks() + 1);
+                // 4つ目から先は、重ねるたびに失敗しやすい（格が上の相手にはさらに）
+                if (caster != null && caster != target && stacks > m.stacks() && stacks > 3) {
+                    double fail = Math.min(0.8, 0.15 * (stacks - 3) + (targetRank > casterRank ? 0.15 : 0));
+                    if (target.getRandom().nextDouble() < fail) {
+                        if (caster instanceof net.minecraft.server.level.ServerPlayer cp) {
+                            cp.displayClientMessage(net.minecraft.network.chat.Component.literal("呪いが滑った――重ならなかった")
+                                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                        }
+                        return m.stacks();
+                    }
+                }
                 list.set(i, new Mark(kind, stacks, Math.max(power, m.power()), Math.max(m.expires(), now + durationTicks),
                         who.or(m::caster), tenacious || m.tenacious(), Math.max(casterRank, m.casterRank())));
                 set(target, list);
@@ -130,6 +151,51 @@ public final class CurseMarks {
             level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
         }
         return stacks;
+    }
+
+    /** 死の呪いに要る蝕みの重ね（濃い怨念で8つまで重ねられる） */
+    static final int DEATH_STACKS = 8;
+
+    /**
+     * 死の呪い：モブは術者の格が同じか上なら死ぬ。プレイヤーは術者の格が上なら即死、そうでなければ最大体力の3割の闇のダメージ
+     */
+    private static void deathCurse(LivingEntity target, LivingEntity caster, int casterRank, int targetRank) {
+        if (target.level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
+            level.playSound(null, target.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.HOSTILE, 1.5f, 0.5f);
+        }
+        boolean player = target instanceof net.minecraft.world.entity.player.Player;
+        boolean lethal = player ? casterRank > targetRank : casterRank >= targetRank;
+        target.invulnerableTime = 0;
+        if (lethal) {
+            target.hurt(CurserSkills.dark(caster), target.getHealth() + 1000f);
+            if (target.isAlive() && player) {
+                io.github.seel110.damage.TrueKill.kill(target);
+            }
+            if (caster instanceof net.minecraft.server.level.ServerPlayer cp) {
+                cp.displayClientMessage(net.minecraft.network.chat.Component.literal("死の呪いが届いた").withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
+            }
+        } else {
+            target.hurt(CurserSkills.dark(caster), target.getMaxHealth() * 0.3f);
+        }
+    }
+
+    /**
+     * 呪いの反動：重ねた呪いが解呪や格で解かれると、術者に返ってくる（4つ以上。重ね×1.5の魔法のダメージ、6つ以上で疲労の不調）
+     */
+    private static void backlash(LivingEntity target, Mark m) {
+        if (m.stacks() < 4 || m.caster().isEmpty() || !(target.level() instanceof ServerLevel level)
+                || !(level.getEntity(m.caster().get()) instanceof LivingEntity caster) || caster == target) {
+            return;
+        }
+        caster.invulnerableTime = 0;
+        caster.hurt(caster.damageSources().magic(), m.stacks() * 1.5f);
+        if (m.stacks() >= 6) {
+            io.github.seel110.ailment.Ailments.inflict(caster, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("renatus", "exhaustion"));
+        }
+        if (caster instanceof net.minecraft.server.level.ServerPlayer cp) {
+            cp.displayClientMessage(net.minecraft.network.chat.Component.literal("解かれた呪いが、こちらへ返ってきた").withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
+        }
     }
 
     /** 呪印を1種類、まるごと消す */
@@ -149,8 +215,16 @@ public final class CurseMarks {
     public static int dispel(LivingEntity target, int power) {
         List<Mark> list = new ArrayList<>(marks(target));
         int before = list.size();
-        list.removeIf(m -> power >= m.resistance());
+        List<Mark> gone = new ArrayList<>();
+        list.removeIf(m -> {
+            if (power >= m.resistance()) {
+                gone.add(m);
+                return true;
+            }
+            return false;
+        });
         set(target, list);
+        gone.forEach(m -> backlash(target, m));
         return before - list.size();
     }
 
@@ -209,8 +283,41 @@ public final class CurseMarks {
                 }
             }
         }
+        // 蝕みが8つ以上：体が戻らず（回復は CurserEvents で止める）、毎秒最大体力の2%を失う
+        for (Mark m : list) {
+            if (m.kind().equals(CurserSkills.ERODE) && m.stacks() >= DEATH_STACKS && !m.caster().map(living.getUUID()::equals).orElse(false)) {
+                LivingEntity caster = m.caster().isPresent() && living.level() instanceof ServerLevel lv
+                        && lv.getEntity(m.caster().get()) instanceof LivingEntity c && c.isAlive() ? c : null;
+                living.invulnerableTime = 0;
+                float dmg = living.getMaxHealth() * 0.02f;
+                living.hurt(caster != null ? CurserSkills.dark(caster) : living.damageSources().magic(), dmg);
+                if (!living.isAlive()) {
+                    return;
+                }
+            }
+        }
+        // 6つ以上の重ねは、術者が見ていないと保てない（5秒ごとに、24ブロック以内で見通せなければ1つ滑る）
+        if (living.tickCount % 100 == 0 && living.level() instanceof ServerLevel lvSlip) {
+            boolean slipped = false;
+            for (int i = 0; i < list.size(); i++) {
+                Mark m = list.get(i);
+                if (m.stacks() <= 5 || m.caster().isEmpty()) {
+                    continue;
+                }
+                boolean held = lvSlip.getEntity(m.caster().get()) instanceof LivingEntity c && c.isAlive()
+                        && c.distanceTo(living) <= 24 && c.hasLineOfSight(living);
+                if (!held) {
+                    list.set(i, new Mark(m.kind(), m.stacks() - 1, m.power(), m.expires(), m.caster(), m.tenacious(), m.casterRank()));
+                    slipped = true;
+                }
+            }
+            if (slipped) {
+                set(living, list);
+            }
+        }
         // 呪われた側の魂の格が、術者を超えたら解ける（2026-12-27 ちびちゃん）
         int mine = io.github.seel110.gift.Seethrough.rankOf(living);
+        List<Mark> liftedMarks = new ArrayList<>();
         boolean lifted = list.removeIf(m -> {
             if (m.casterRank() < 0) {
                 return false;
@@ -220,10 +327,15 @@ public final class CurseMarks {
                     && lvl.getEntity(m.caster().get()) instanceof LivingEntity c) {
                 caster = Math.max(caster, io.github.seel110.gift.Seethrough.rankOf(c));
             }
-            return mine > caster;
+            if (mine > caster) {
+                liftedMarks.add(m);
+                return true;
+            }
+            return false;
         });
         if (lifted) {
             set(living, list);
+            liftedMarks.forEach(m -> backlash(living, m));
             if (living instanceof net.minecraft.server.level.ServerPlayer p) {
                 p.sendSystemMessage(net.minecraft.network.chat.Component.literal("魂の格が術者を上回り、呪いが解けた")
                         .withStyle(net.minecraft.ChatFormatting.GRAY));

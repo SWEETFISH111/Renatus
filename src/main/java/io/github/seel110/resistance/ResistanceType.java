@@ -29,7 +29,8 @@ public enum ResistanceType implements StringRepresentable {
     PARALYSIS("paralysis", 0), // 麻痺
     DEBILITY("debility", 0),   // 衰弱（バニラの weakness と名前が被らないように debility）
     BLINDNESS("blindness", 0), // 盲目
-    PAIN("pain", 0);           // 痛覚（のけぞり・ノックバック）
+    PAIN("pain", 0),           // 痛覚（のけぞり・ノックバック）
+    DISEASE("disease", 0);     // 病気（病気の不調にかかりにくい。2026-12-27）
 
     /** JSONで "fire" のように書けるようにするためのCodec */
     public static final Codec<ResistanceType> CODEC = StringRepresentable.fromEnum(ResistanceType::values);

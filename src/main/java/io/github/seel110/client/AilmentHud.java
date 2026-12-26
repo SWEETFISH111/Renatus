@@ -61,8 +61,18 @@ public final class AilmentHud {
             if (!effects.getString().isEmpty()) {
                 line.append(net.minecraft.network.chat.Component.literal(" ").append(effects).withColor(io.github.seel110.ailment.AilmentEffects.BAD));
             }
-            line.append(net.minecraft.network.chat.Component.literal(" ").append(
-                    io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), true, namer)));
+            if (entry.getKey().equals(io.github.seel110.medicine.Poisons.TOXIN)) {
+                // 毒：強さと、自然に抜けるまで（3以上は治療が要る）
+                int s = Math.max(1, entry.getValue().difficulty());
+                long natural = io.github.seel110.medicine.PoisonAilment.naturalTicks(s);
+                String tail = natural > 0
+                        ? "あと" + Math.max(0, (natural - entry.getValue().ticks()) / 20) + "秒で抜ける"
+                        : "解毒しないと抜けない" + (s >= 3 ? "・命に関わる" : "");
+                line.append(net.minecraft.network.chat.Component.literal(" 強さ" + s + "（" + tail + "）").withColor(natural > 0 ? 0x80E080 : 0xFF8040));
+            } else {
+                line.append(net.minecraft.network.chat.Component.literal(" ").append(
+                        io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), true, namer)));
+            }
             int w = font.width(line);
             graphics.fill(2, y - 1, 6 + w, y + 9, 0x60000000);
             graphics.drawString(font, line, 4, y, def.category().color);

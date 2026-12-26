@@ -299,7 +299,8 @@ public final class CurserEvents {
         LivingEntity victim = event.getEntity();
         int erode = CurseMarks.stacks(victim, CurserSkills.ERODE);
         if (erode > 0) {
-            event.setAmount(event.getAmount() * (1 + 0.05f * erode));
+            // 重ねるほど急に重くなる：+5%×重ね＋1%×重ね²（3つで+24%、5つで+50%、8つで+104%）
+            event.setAmount(event.getAmount() * (1 + 0.05f * erode + 0.01f * erode * erode));
         }
         // 呪具：本人が使うと、差し出したHPの半分だけ強い
         if (event.getSource().getEntity() instanceof ServerPlayer attacker && event.getSource().getDirectEntity() == attacker) {
@@ -310,6 +311,11 @@ public final class CurserEvents {
 
     @SubscribeEvent
     public static void onHeal(LivingHealEvent event) {
+        // 蝕みが8つ以上：体が戻らない
+        if (CurseMarks.stacks(event.getEntity(), CurserSkills.ERODE) >= CurseMarks.DEATH_STACKS) {
+            event.setCanceled(true);
+            return;
+        }
         if (CurseMarks.mark(event.getEntity(), CurserSkills.MIASMA).isPresent()) {
             event.setAmount(event.getAmount() * 0.5f);
         }
@@ -449,7 +455,9 @@ public final class CurserEvents {
             return;
         }
         Optional<Tool> tool = tool(stack);
-        if (tool.isPresent() && !tool.get().owner().equals(holder.getUUID())) {
+        // パーティの仲間は、呪具をふつうの武器として扱える（呪いはかからない。攻撃の上乗せは持ち主だけ）
+        if (tool.isPresent() && !tool.get().owner().equals(holder.getUUID())
+                && !io.github.seel110.party.Party.sameParty(tool.get().owner(), holder.getUUID())) {
             // 呪具：強烈な呪い（毎秒）
             CurseMarks.apply(holder, CurserSkills.ERODE, null, 5, 200, 5, true);
             holder.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 1));

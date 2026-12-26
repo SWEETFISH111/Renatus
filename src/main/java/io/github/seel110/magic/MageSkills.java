@@ -402,11 +402,17 @@ public final class MageSkills {
         @Override
         public boolean activate(ServerPlayer player) {
             MagicElement element = element(player);
-            int ticks = Perks.mage(player, "firm_formula") ? 160 : 100;
-            if (element.family() == MagicElement.EARTH) {
-                ticks += 60; // 土：とても硬い（長く保つ）
+            // 使った魔素の分だけ保つ（魔素1につき0.5秒。過剰充填で注いだ魔素も数える。2026-12-27）
+            double poured = (io.github.seel110.skill.SkillActions.currentMultiplier(player) - 1.0) / 0.5 * manaCost();
+            double spent = cost(player) + Math.max(0, poured);
+            double ticks = spent * 10;
+            if (Perks.mage(player, "firm_formula")) {
+                ticks *= 1.5;
             }
-            Circles.dome(player, element, ticks);
+            if (element.family() == MagicElement.EARTH) {
+                ticks *= 1.4; // 土：とても硬い（長く保つ）
+            }
+            Circles.dome(player, element, (int) Math.max(20, ticks));
             return true;
         }
     }.cast(12));

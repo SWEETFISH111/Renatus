@@ -205,6 +205,23 @@ public final class Ailments {
 
     // ===== かかる・治る =====
 
+    /**
+     * かかりにくさを決める耐性（2026-12-27）：病気は病気耐性（毒だけは毒の耐性）、ケガは物理の耐性。ほか（魂の病気など）は定義のまま
+     */
+    public static Optional<io.github.seel110.resistance.ResistanceType> resistanceFor(ResourceLocation id, Ailment def) {
+        if (def.category() == AilmentCategory.DISEASE) {
+            // 毒そのもの（毒・薬の毒）は毒の耐性。食中毒などの病気は病気耐性（2026-12-27）
+            if (id.equals(io.github.seel110.medicine.Poisons.TOXIN) || id.equals(DRUG_POISONING)) {
+                return Optional.of(io.github.seel110.resistance.ResistanceType.POISON);
+            }
+            return Optional.of(io.github.seel110.resistance.ResistanceType.DISEASE);
+        }
+        if (def.category() == AilmentCategory.INJURY) {
+            return Optional.of(io.github.seel110.resistance.ResistanceType.PHYSICAL);
+        }
+        return def.resistance();
+    }
+
     public static boolean inflict(LivingEntity entity, ResourceLocation id) {
         return inflict(entity, id, 0);
     }
@@ -214,6 +231,13 @@ public final class Ailments {
      * すでにかかっていれば、困難さの上書きが大きいときだけ重くなる。かかったら true
      */
     public static boolean inflict(LivingEntity entity, ResourceLocation id, int difficulty) {
+        return inflict(entity, id, difficulty, false);
+    }
+
+    /**
+     * @param direct 自分で口にした毒など、避けようのないもの：医師のボーナス・無病の異能の「かかりにくさ」は効かない（耐性はそのまま効く）
+     */
+    public static boolean inflict(LivingEntity entity, ResourceLocation id, int difficulty, boolean direct) {
         Optional<Ailment> ailment = definition(entity, id);
         if (ailment.isEmpty() || entity.level().isClientSide()) {
             return false;
@@ -223,17 +247,18 @@ public final class Ailments {
             return false;
         }
         // 医師のボーナス：病気にかかりにくい（就いている間だけ）
-        if (ailment.get().category() == AilmentCategory.DISEASE
+        if (!direct && ailment.get().category() == AilmentCategory.DISEASE
                 && entity.getRandom().nextDouble() < io.github.seel110.job.JobBonus.value(entity, io.github.seel110.job.JobBonus.Bonus.ILLNESS_RESIST)) {
             return false;
         }
         // 無病の異能：病気に4割かかりにくい
-        if (ailment.get().category() == AilmentCategory.DISEASE && io.github.seel110.gift.Gifts.has(entity, "nosick")
+        if (!direct && ailment.get().category() == AilmentCategory.DISEASE && io.github.seel110.gift.Gifts.has(entity, "nosick")
                 && entity.getRandom().nextDouble() < 0.4) {
             return false;
         }
-        if (ailment.get().resistance().isPresent()) {
-            int tier = DamageCalculator.effectiveResistance(entity, ailment.get().resistance().get());
+        Optional<io.github.seel110.resistance.ResistanceType> resist = resistanceFor(id, ailment.get());
+        if (resist.isPresent()) {
+            int tier = DamageCalculator.effectiveResistance(entity, resist.get());
             if (tier > 0 && entity.getRandom().nextFloat() < Math.min(0.9f, 0.15f * tier)) {
                 return false;
             }
@@ -250,6 +275,14 @@ public final class Ailments {
             return p.withAilments(map);
         });
         Ailment def = ailment.get();
+        // 病気耐性は、病気にかかるたびに伸びに近づく（困難さ×20）
+        if (current == null && def.category() == AilmentCategory.DISEASE && entity instanceof ServerPlayer sp
+                && resist.map(r -> r == io.github.seel110.resistance.ResistanceType.DISEASE).orElse(false)) {
+            // 一度に数えられるのは20までなので、20ずつに分けて数える
+            for (int i = Math.max(1, Math.max(difficulty, def.difficulty())); i > 0; i--) {
+                io.github.seel110.resistance.Exposure.expose(sp, io.github.seel110.resistance.ResistanceType.DISEASE, 20.0);
+            }
+        }
         Knowledges.update(entity, k -> k.withSymptoms(id, def.symptoms(), def.category() == AilmentCategory.INJURY));
         if (entity instanceof ServerPlayer player && current == null) {
             Knowledge knowledge = Knowledges.get(player);
@@ -417,6 +450,13 @@ public final class Ailments {
             }
             map.put(entry.getKey(), new AilmentInstance(instance.difficulty(), ticks, drained));
             symptomEffects(player, def);
+            if (player instanceof ServerPlayer sp && def.category() == AilmentCategory.DISEASE
+                    && resistanceFor(entry.getKey(), def).orElse(null) == io.github.seel110.resistance.ResistanceType.DISEASE) {
+                // 病気で過ごした時間：1時間（1000tick）あたり +5×重さ
+                int sev = switch (def.severity()) { case LIGHT -> 1; case AVERAGE -> 2; default -> 3; };
+                io.github.seel110.resistance.Exposure.expose(sp, io.github.seel110.resistance.ResistanceType.DISEASE,
+                        5.0 * sev * INTERVAL / 1000.0);
+            }
         }
         boolean changed = !cured.isEmpty() || !progressed.isEmpty();
         player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withAilments(map));

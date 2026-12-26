@@ -79,9 +79,21 @@ public final class CastHud {
         Component name = Component.translatable("skill." + skill.getNamespace() + "." + skill.getPath());
         graphics.drawCenteredString(minecraft.font,
                 ready ? Component.literal("準備完了：").append(name)
-                        .append(bonus > 0 ? String.format("（威力 +%d%%%s）", Math.round(bonus * 100), danger ? "・暴発の危険" : "") : "（離して発射）")
+                        .append(readyHint(minecraft, bonus, danger))
                         : Component.literal("詠唱中：").append(name),
                 graphics.guiWidth() / 2, top + 6, danger ? 0xFF6060 : ready ? 0xFFD080 : 0xE0D0FF);
+    }
+
+    /** 準備完了の添え書き。過剰充填を知っていれば「しゃがむと注ぐ」を知らせる（2026-12-27：しゃがんでいるあいだだけ注ぐ） */
+    private static String readyHint(Minecraft minecraft, float bonus, boolean danger) {
+        boolean knows = minecraft.player != null && minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.PROFILE)
+                .skills().contains(io.github.seel110.skill.Skills.OVERCHARGE.id());
+        boolean pouring = knows && minecraft.player.isShiftKeyDown();
+        if (bonus > 0) {
+            return String.format("（威力 +%d%%%s%s）", Math.round(bonus * 100),
+                    pouring ? "・注ぎ込み中" : "・保持中", pouring && danger ? "・暴発の危険" : "");
+        }
+        return knows ? (pouring ? "（注ぎ込み中）" : "（離して発射・しゃがむと注ぐ）") : "（離して発射）";
     }
 
     /** ストックしている魔法を、技能バーの上に表示する */
