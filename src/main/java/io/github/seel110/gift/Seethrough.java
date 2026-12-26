@@ -133,12 +133,21 @@ public final class Seethrough {
         int mine = Rank.of(player);
         int theirs = rankOf(t);
         if (theirs > mine) {
-            player.displayClientMessage(Component.literal("《見透》はじかれた――相手の魂のほうが重い").withStyle(ChatFormatting.DARK_PURPLE), true);
+            // 相手がプレイヤーなら、チャットで受け入れてもらえば見られる（仲間どうしで見せ合えるように。2026-12-27 ちびちゃん）
             if (t instanceof ServerPlayer other) {
-                other.displayClientMessage(Component.literal("誰かに覗かれかけた").withStyle(ChatFormatting.GRAY), true);
+                player.displayClientMessage(Component.literal("《見透》相手の魂のほうが重い――見せてもらえるか尋ねた").withStyle(ChatFormatting.DARK_PURPLE), true);
+                io.github.seel110.medicine.Treatments.withConsent(player, other, Component.literal("見透（あなたの力を見る）"), viewer -> show(viewer, other));
+                return false;
             }
+            player.displayClientMessage(Component.literal("《見透》はじかれた――相手の魂のほうが重い").withStyle(ChatFormatting.DARK_PURPLE), true);
             return false;
         }
+        show(player, t);
+        return true;
+    }
+
+    /** 見透かした中身を、チャットに出す */
+    private static void show(ServerPlayer player, LivingEntity t) {
         player.sendSystemMessage(Component.literal("《見透》").withStyle(ChatFormatting.LIGHT_PURPLE).append(t.getDisplayName()));
         if (t instanceof ServerPlayer other) {
             other.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).body().race().ifPresent(id ->
@@ -170,8 +179,7 @@ public final class Seethrough {
             res.append("とくになし");
         }
         line(player, res);
-        line(player, Component.literal("魂の格 " + theirs));
-        return true;
+        line(player, Component.literal("魂の格 " + rankOf(t)));
     }
 
     private static void line(ServerPlayer player, Component text) {
