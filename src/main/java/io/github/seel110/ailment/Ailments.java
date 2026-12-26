@@ -246,6 +246,10 @@ public final class Ailments {
         if (io.github.seel110.medicine.DoctorPerks.immune(entity, id)) {
             return false;
         }
+        // 魔道具の護符（温度の護符は防ぐ・毒消しの護符は擦り減る）
+        if (io.github.seel110.artifice.CarriedDevices.prevents(entity, id, ailment.get(), difficulty, resistanceFor(id, ailment.get()))) {
+            return false;
+        }
         // 医師のボーナス：病気にかかりにくい（就いている間だけ）
         if (!direct && ailment.get().category() == AilmentCategory.DISEASE
                 && entity.getRandom().nextDouble() < io.github.seel110.job.JobBonus.value(entity, io.github.seel110.job.JobBonus.Bonus.ILLNESS_RESIST)) {

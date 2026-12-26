@@ -1,0 +1,13 @@
+{
+  "result": "renatus:night_goggles",
+  "ingredients": {
+    "minecraft:glass_pane": 2,
+    "minecraft:leather": 2,
+    "minecraft:glow_ink_sac": 1
+  },
+  "min_tier": 2,
+  "mana": 20,
+  "charges": 20,
+  "node": "device_making",
+  "order": 9
+}

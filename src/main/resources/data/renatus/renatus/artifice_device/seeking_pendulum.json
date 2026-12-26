@@ -1,0 +1,13 @@
+{
+  "result": "renatus:seeking_pendulum",
+  "ingredients": {
+    "minecraft:string": 1,
+    "minecraft:amethyst_shard": 2,
+    "minecraft:gold_nugget": 4
+  },
+  "min_tier": 2,
+  "mana": 15,
+  "charges": 6,
+  "node": "device_making",
+  "order": 7
+}

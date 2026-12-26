@@ -1,13 +1,17 @@
 package io.github.seel110.artifice;
 
 import io.github.seel110.Renatus;
+import io.github.seel110.RenatusAttributes;
 import io.github.seel110.damage.DamageCalculator;
 import io.github.seel110.magic.MagicElement;
+import io.github.seel110.resistance.ResistanceType;
 import io.github.seel110.skill.Skill;
 import io.github.seel110.smith.ForgeData;
 import io.github.seel110.smith.SmithItems;
 import io.github.seel110.spirit.Spirit;
+import io.github.seel110.stats.Mana;
 import io.github.seel110.tree.Perks;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,36 +19,68 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.VanillaGameEvent;
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * 刻印（design/renatus-artificer.md の「刻印」）。
+ * 刻印（design/renatus-engravings.md。18種は {@link EngravingKind}）。
  *
- * - 防具と盾に、属性を1つ選んで刻む。その属性の魔法を軽くする。「すべての魔法」を選ぶと強さが1下がる
- * - 刻印の強さ＝次の小さい方：魔石の強さ（染めた属性と同じなら+1）・刻んだ人の届く強さ（魔力×2、細い線で+1）・
- *   品の刻印の枠（鍛冶師が打った品はその枠、ほかの品は1）・壁（3。封魔の刻印で4）
- * - 強さで競う（ちびちゃん：大事に）：入ってくる魔法の強さ＝撃った人のその属性の攻撃点と、魔力×2の高い方（壁で頭打ち）
- *   差（刻印−魔法）が −1以下＝効かない、0＝30%軽く、1＝55%、2＝80%、3以上＝95%
- * - 擦り減り：軽くした量×2の魔素が刻印から減る（深い彫りで×1）。0になると効かない（刻み直しがいる）
- * - 防具の刻印はいつでも、盾の刻印は盾を構えて正面から受けたときだけ。一番よく効く1つだけが使われる
- * - 断魔の刻印（武器）：精霊や魔の存在（タグ renatus:magical_beings）へのダメージが1.5倍（強さ1つにつき+10%）
+ * 枠（2026-12-27）：
+ * - 品の枠の最大＝グレード。鍛冶師が打った品は質（粗・並1／良・上2／特3／極4）＋素材（ダイヤ+1・ネザライト+2）
+ *   ＋刻印の器（鍛冶師のマス）+1。打っていない品は素材だけ（ダイヤ・トライデント2、ネザライト3、ほか1）。5まで
+ * - 刻める数＝魔道具師の腕：1＋細い線・二重の刻印・深い彫り・封魔の刻印のマスごとに+1（5まで）。
+ *   刻める数より多くは刻めない（ほかの人が刻んだ分も数える）。同じ刻印は刻み直し、擦り減ったものは上書きできる
+ *
+ * 強さ（ちびちゃん：武器＝刻んだ人の攻撃点、防具＝刻んだ人の耐性）：
+ * - 強さ＝刻んだ人のその刻印の元（{@link EngravingKind#makerStat}）。ただし魔石が上限
+ *   （屑1・小2・並3・大4、染めた属性と同じなら+1。核の石は上限なし）。いちばん低くても1
+ * - 魔弱め（すべての魔法）は属性を選ばない分、1弱い
+ * - 壁の向こうの人（攻撃点・耐性が4以上）が刻むと、壁の向こうの強さの刻印になる（持ち主の壁には縛られない）
+ *
+ * 強さ比べ（いつも）：
+ * - 守り：入ってくる魔法の強さ（撃った人の攻撃点と、魔力×2の高い方）との差で軽くなる割合が決まる
+ * - 鋭さ・属性の刃：相手の耐性との差（DamageCalculator.tierMultiplier）で上乗せが減る。壁の向こうの耐性には届かない
+ * - 吸魔：相手の精神の耐性との差で戻る量が減る
  */
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class Engravings {
@@ -53,6 +89,7 @@ public final class Engravings {
     public static final String DISPEL = "dispel";
     /** 刻める属性（「すべての魔法」と断魔のほか） */
     public static final List<String> ELEMENTS = List.of("fire", "water", "wind", "earth", "space", "lightning", "holy", "dark");
+    public static final int MAX_SLOTS = 5;
 
     public static final TagKey<EntityType<?>> MAGICAL_BEINGS = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "magical_beings"));
@@ -73,14 +110,11 @@ public final class Engravings {
         }
     }
 
-    public static String label(String element) {
-        if (ALL_MAGIC.equals(element)) {
-            return "すべての魔法";
+    public static String label(String id) {
+        if (ALL_MAGIC.equals(id)) {
+            return "魔弱め（すべての魔法）";
         }
-        if (DISPEL.equals(element)) {
-            return "断魔";
-        }
-        return MagicElement.byId(element).map(e -> e.label).orElse(element);
+        return EngravingKind.label(id);
     }
 
     public static boolean isShield(ItemStack stack) {
@@ -100,23 +134,58 @@ public final class Engravings {
         return mods.modifiers().stream().anyMatch(e -> e.attribute().is(Attributes.ATTACK_DAMAGE));
     }
 
-    /** 品の刻印の枠（鍛冶師が打った盾・防具はその枠、ほかは1） */
-    public static int capacity(ItemStack stack) {
+    // =====================================================================
+    // 枠
+    // =====================================================================
+
+    /** 素材の段（1 ふつう・2 ダイヤ／トライデント・3 ネザライト） */
+    public static int materialRank(ItemStack stack) {
+        if (stack.getItem() instanceof TieredItem t) {
+            if (t.getTier() == Tiers.NETHERITE) {
+                return 3;
+            }
+            return t.getTier() == Tiers.DIAMOND ? 2 : 1;
+        }
+        if (stack.getItem() instanceof ArmorItem a) {
+            if (a.getMaterial().is(ArmorMaterials.NETHERITE)) {
+                return 3;
+            }
+            return a.getMaterial().is(ArmorMaterials.DIAMOND) ? 2 : 1;
+        }
+        return stack.getItem() instanceof TridentItem ? 2 : 1;
+    }
+
+    /** 品の刻印の枠の最大（グレード） */
+    public static int maxSlots(ItemStack stack) {
         ForgeData data = stack.get(SmithItems.FORGED.get());
-        if (data != null && data.engraving() > 0) {
-            return data.engraving();
+        int rank = materialRank(stack);
+        if (data == null) {
+            return rank;
         }
-        if (data != null && isWeapon(stack)) {
-            return data.quality() + 1;
-        }
-        return 1;
+        int q = data.quality();
+        int fromQuality = q <= 1 ? 1 : q <= 3 ? 2 : q == 4 ? 3 : 4;
+        // 刻印の器（鍛冶師）：打ったときの枠が質より大きい
+        int vessel = data.engraving() > data.quality() ? 1 : 0;
+        return Math.min(MAX_SLOTS, fromQuality + (rank - 1) + vessel);
     }
 
-    public static int slots(ServerPlayer maker) {
-        return Perks.artificer(maker, "double_engraving") ? 2 : 1;
+    /** 魔道具師の腕で刻める数 */
+    public static int skillSlots(LivingEntity maker) {
+        int n = 1;
+        for (String node : List.of("fine_lines", "double_engraving", "deep_carving", "sealing_engraving")) {
+            if (Perks.artificer(maker, node)) {
+                n++;
+            }
+        }
+        return Math.min(MAX_SLOTS, n);
     }
 
-    /** 刻んだ人の届く強さ：魔力×2（細い線で+1）。1〜5 */
+    /** この人がこの品に刻める数 */
+    public static int allowed(LivingEntity maker, ItemStack stack) {
+        return Math.min(maxSlots(stack), skillSlots(maker));
+    }
+
+    /** 読み解きで消せる強さ：魔力×2（細い線で+1）。1〜5 */
     public static int reach(LivingEntity maker) {
         int r = (int) Math.round(Skill.magicPower(maker) * 2);
         if (Perks.artificer(maker, "fine_lines")) {
@@ -125,21 +194,105 @@ public final class Engravings {
         return Math.max(1, Math.min(5, r));
     }
 
+    /** 陣の強さの壁（Formulae が使う）：3。封魔の刻印のマスで4 */
     public static int wall(LivingEntity maker) {
         return DamageCalculator.WALL_COMMON + (Perks.artificer(maker, "sealing_engraving") ? 1 : 0);
     }
 
+    // =====================================================================
+    // 強さ
+    // =====================================================================
+
+    /** 魔石の上限：屑1・小2・並3・大4（染めた属性と同じなら+1）、核の石は上限なし */
+    public static int stoneCap(StoneData stone, Optional<MagicElement> element) {
+        if (stone.tier() >= StoneData.MAX_TIER) {
+            return DamageCalculator.WALL_TOP;
+        }
+        boolean dyed = element.isPresent() && stone.element().map(element.get().id::equals).orElse(false);
+        return stone.tier() + (dyed ? 1 : 0);
+    }
+
     /** 刻むときの強さ */
-    public static int strength(ServerPlayer maker, ItemStack target, StoneData stone, String element) {
-        int fromStone = stone.tier() + (stone.element().map(element::equals).orElse(false) ? 1 : 0);
-        int s = Math.min(Math.min(fromStone, reach(maker)), Math.min(capacity(target), wall(maker)));
-        if (ALL_MAGIC.equals(element)) {
+    public static int strength(LivingEntity maker, ItemStack target, StoneData stone, String id) {
+        Optional<EngravingKind> kind = EngravingKind.of(id);
+        if (kind.isEmpty()) {
+            return 1;
+        }
+        Optional<MagicElement> element = EngravingKind.element(id);
+        int s = Math.min(kind.get().makerStat(maker, target, element), stoneCap(stone, element));
+        if (ALL_MAGIC.equals(id)) {
             s--;
         }
         return Math.max(1, s);
     }
 
-    // ===== 魔法を軽くする =====
+    /** 品にある、擦り減っていないその刻印のうち一番強いもの */
+    public static Optional<Engraving> find(ItemStack stack, String id) {
+        Engraving best = null;
+        for (Engraving e : list(stack)) {
+            if (!e.worn() && e.element().equals(id) && (best == null || e.strength() > best.strength())) {
+                best = e;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    public static int strengthOf(ItemStack stack, String id) {
+        return find(stack, id).map(Engraving::strength).orElse(0);
+    }
+
+    /** 擦り減らす（その ID の一番強いもの） */
+    public static void wear(ItemStack stack, String id, int amount) {
+        List<Engraving> list = new ArrayList<>(list(stack));
+        int best = -1;
+        for (int i = 0; i < list.size(); i++) {
+            Engraving e = list.get(i);
+            if (!e.worn() && e.element().equals(id) && (best < 0 || e.strength() > list.get(best).strength())) {
+                best = i;
+            }
+        }
+        if (best >= 0) {
+            Engraving e = list.get(best);
+            list.set(best, e.withMana(e.mana() - Math.max(1, e.deep() ? (amount + 1) / 2 : amount)));
+            set(stack, list);
+        }
+    }
+
+    private static void wear(ItemStack stack, int index, int amount, Engraving e) {
+        List<Engraving> list = new ArrayList<>(list(stack));
+        if (index >= list.size()) {
+            return;
+        }
+        list.set(index, e.withMana(e.mana() - amount));
+        set(stack, list);
+    }
+
+    // =====================================================================
+    // 封魔：壁を越える（極の一振り・不壊の鎧と同じ。物理の壁を7へ）
+    // =====================================================================
+
+    /** 封魔の刻印で武器が壁を越えるか：利き手の武器に、壁より強い封魔の刻印 */
+    public static boolean sealedWeapon(LivingEntity entity) {
+        return entity != null && strengthOf(entity.getMainHandItem(), EngravingKind.SEAL.id) > DamageCalculator.WALL_COMMON;
+    }
+
+    /** 封魔の刻印で守りが壁を越えるか：壁より強い封魔の刻印の防具を2つ以上 */
+    public static boolean sealedArmor(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        int n = 0;
+        for (ItemStack armor : entity.getArmorSlots()) {
+            if (strengthOf(armor, EngravingKind.SEAL.id) > DamageCalculator.WALL_COMMON) {
+                n++;
+            }
+        }
+        return n >= 2;
+    }
+
+    // =====================================================================
+    // 魔法を軽くする
+    // =====================================================================
 
     /** 魔法のダメージなら、その属性のID（fire_magic → fire）。魔法でなければ空 */
     public static Optional<String> magicElement(DamageSource source) {
@@ -171,6 +324,11 @@ public final class Engravings {
         };
     }
 
+    /** 相手の耐性と刻印の強さを比べた、効き目の割合（DamageCalculator と同じ表） */
+    public static float against(LivingEntity target, ResistanceType type, int strength) {
+        return DamageCalculator.tierMultiplier(DamageCalculator.effectiveResistance(target, type), strength);
+    }
+
     private record Candidate(ItemStack stack, int index, float cut) {
     }
 
@@ -181,20 +339,18 @@ public final class Engravings {
             return;
         }
         DamageSource source = event.getSource();
-        // 断魔の刻印：魔の存在へよく効く
-        if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker
-                && (target instanceof Spirit || target.getType().is(MAGICAL_BEINGS))) {
-            ItemStack weapon = attacker.getMainHandItem();
-            List<Engraving> list = list(weapon);
-            for (int i = 0; i < list.size(); i++) {
-                Engraving e = list.get(i);
-                if (DISPEL.equals(e.element()) && !e.worn()) {
-                    event.setAmount(event.getAmount() * (1.4f + 0.1f * e.strength()));
-                    wear(weapon, i, io.github.seel110.job.JobBonus.spend(attacker, 2), e);
-                    level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.1);
-                    break;
-                }
+        if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker && attacker != target) {
+            onHit(event, level, attacker, target);
+        }
+        // 跳ね：落下のダメージが、強さ1つにつき15%減る（75%まで）
+        if (source.is(DamageTypeTags.IS_FALL)) {
+            ItemStack boots = target.getItemBySlot(EquipmentSlot.FEET);
+            int s = strengthOf(boots, EngravingKind.SPRING.id);
+            if (s > 0) {
+                event.setAmount(event.getAmount() * (1f - Math.min(0.75f, 0.15f * s)));
+                wear(boots, EngravingKind.SPRING.id, Math.max(1, Math.round(event.getAmount())));
             }
+            return;
         }
 
         Optional<String> magic = magicElement(source);
@@ -211,19 +367,23 @@ public final class Engravings {
             }
         }
         // 盾：構えていて、正面から受けたときだけ
+        ItemStack shield = ItemStack.EMPTY;
         Vec3 from = source.getSourcePosition();
         if (target.isBlocking() && from != null) {
             Vec3 look = target.getViewVector(1f).multiply(1, 0, 1).normalize();
             Vec3 to = from.subtract(target.position()).multiply(1, 0, 1).normalize();
             if (look.dot(to) > 0.2) {
-                pieces.add(target.getUseItem());
+                shield = target.getUseItem();
+                pieces.add(shield);
             }
         }
         for (ItemStack piece : pieces) {
             List<Engraving> list = list(piece);
             for (int i = 0; i < list.size(); i++) {
                 Engraving e = list.get(i);
-                if (e.worn() || !(e.element().equals(element) || e.element().equals(ALL_MAGIC))) {
+                boolean matches = e.element().equals(element) || e.element().equals(ALL_MAGIC)
+                        || (piece == shield && e.element().equals(EngravingKind.WARD.id));
+                if (e.worn() || !matches) {
                     continue;
                 }
                 float cut = reduction(e.strength(), incoming);
@@ -248,12 +408,264 @@ public final class Engravings {
         }
     }
 
-    private static void wear(ItemStack stack, int index, int amount, Engraving e) {
-        List<Engraving> list = new ArrayList<>(list(stack));
-        if (index >= list.size()) {
+    /** 武器の刻印（断魔・鋭さ・属性の刃・吸魔） */
+    private static void onHit(LivingIncomingDamageEvent event, ServerLevel level, LivingEntity attacker, LivingEntity target) {
+        ItemStack weapon = attacker.getMainHandItem();
+        List<Engraving> list = list(weapon);
+        if (list.isEmpty()) {
             return;
         }
-        list.set(index, e.withMana(e.mana() - amount));
-        set(stack, list);
+        float amount = event.getAmount();
+        float bonus = 0;
+        boolean shown = false;
+        for (int i = 0; i < list.size(); i++) {
+            Engraving e = list(weapon).get(i);
+            if (e.worn()) {
+                continue;
+            }
+            String id = e.element();
+            Optional<EngravingKind> kind = EngravingKind.of(id);
+            if (kind.isEmpty()) {
+                continue;
+            }
+            int s = e.strength();
+            switch (kind.get()) {
+                case DISPEL -> {
+                    if (target instanceof Spirit || target.getType().is(MAGICAL_BEINGS)) {
+                        amount *= 1.4f + 0.1f * s;
+                        wear(weapon, i, io.github.seel110.job.JobBonus.spend(attacker, 2), e);
+                        shown = true;
+                    }
+                }
+                // 鋭さ：強さ1つにつき+1。相手の物理の耐性と比べる
+                case SHARP -> {
+                    float add = s * against(target, ResistanceType.PHYSICAL, s);
+                    if (add > 0) {
+                        bonus += add;
+                        wear(weapon, i, io.github.seel110.job.JobBonus.spend(attacker, 1), e);
+                    }
+                }
+                // 属性の刃：強さ1つにつき+1.5の属性の上乗せ。相手のその属性の耐性と比べる
+                case ELEMENT_BLADE -> {
+                    Optional<MagicElement> el = EngravingKind.element(id);
+                    if (el.isPresent()) {
+                        float add = 1.5f * s * against(target, el.get().resistance, s);
+                        if (add > 0) {
+                            bonus += add;
+                            wear(weapon, i, io.github.seel110.job.JobBonus.spend(attacker, 1), e);
+                            level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
+                                            Vec3.fromRGB24(el.get().color).toVector3f(), 1.2f),
+                                    target.getX(), target.getY(0.5), target.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+                        }
+                    }
+                }
+                // 吸魔：当てると魔素が強さ×1戻る。相手の精神の耐性と比べる
+                case DRAIN -> {
+                    float back = s * against(target, ResistanceType.SPIRIT, s);
+                    if (back > 0 && attacker.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
+                        Mana.set(attacker, Math.min(Mana.max(attacker), Mana.current(attacker) + back));
+                        wear(weapon, i, 1, e);
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+        if (bonus > 0) {
+            shown = true;
+        }
+        event.setAmount(amount + bonus);
+        if (shown) {
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.1);
+        }
+    }
+
+    // =====================================================================
+    // 身に着けているあいだの刻印（堅さ・速さ・湧魔）
+    // =====================================================================
+
+    private static ResourceLocation id(String name) {
+        return ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "engraving_" + name);
+    }
+
+    private static void add(ItemAttributeModifierEvent event, Holder<Attribute> attribute, String name, double value,
+                            AttributeModifier.Operation op, EquipmentSlotGroup slot) {
+        if (Math.abs(value) < 1e-6) {
+            return;
+        }
+        event.addModifier(attribute, new AttributeModifier(id(name + "_" + slot.getSerializedName()), value, op), slot);
+    }
+
+    @SubscribeEvent
+    public static void onModifiers(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof ArmorItem armor) || !stack.has(ArtificeItems.ENGRAVINGS.get())) {
+            return;
+        }
+        EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(armor.getEquipmentSlot());
+        int hard = strengthOf(stack, EngravingKind.HARD.id);
+        add(event, Attributes.ARMOR, "hard", 0.5 * hard, AttributeModifier.Operation.ADD_VALUE, slot);
+        add(event, Attributes.ARMOR_TOUGHNESS, "hard_t", 0.25 * hard, AttributeModifier.Operation.ADD_VALUE, slot);
+        add(event, Attributes.MOVEMENT_SPEED, "speed", 0.03 * Math.min(5, strengthOf(stack, EngravingKind.SPEED.id)),
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
+        add(event, RenatusAttributes.MANA_REGEN, "mana_spring", 0.2 * strengthOf(stack, EngravingKind.MANA_SPRING.id),
+                AttributeModifier.Operation.ADD_VALUE, slot);
+    }
+
+    // =====================================================================
+    // 長持ち（耐久力）・帰り（忠誠）：エンチャントの段として数える（もとのエンチャントより高いときだけ）
+    // =====================================================================
+
+    @SubscribeEvent
+    public static void onEnchantLevel(GetEnchantmentLevelEvent event) {
+        ItemStack stack = event.getStack();
+        if (!stack.has(ArtificeItems.ENGRAVINGS.get())) {
+            return;
+        }
+        raise(event, Enchantments.UNBREAKING, Math.min(3, strengthOf(stack, EngravingKind.DURABLE.id)));
+        raise(event, Enchantments.LOYALTY, Math.min(3, strengthOf(stack, EngravingKind.RETURN.id)));
+    }
+
+    private static void raise(GetEnchantmentLevelEvent event, ResourceKey<Enchantment> key, int level) {
+        if (level <= 0 || !event.isTargetting(key)) {
+            return;
+        }
+        event.getHolder(key).ifPresent(holder -> {
+            if (event.getEnchantments().getLevel(holder) < level) {
+                event.getEnchantments().set(holder, level);
+            }
+        });
+    }
+
+    // =====================================================================
+    // 静けさ：足音（振動）を出さず、見つかりにくい
+    // =====================================================================
+
+    /** 静けさの強さ（靴・脚・胸のうち一番強いもの） */
+    public static int quiet(LivingEntity entity) {
+        int s = 0;
+        for (EquipmentSlot slot : List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST)) {
+            s = Math.max(s, strengthOf(entity.getItemBySlot(slot), EngravingKind.SILENT.id));
+        }
+        return s;
+    }
+
+    @SubscribeEvent
+    public static void onGameEvent(VanillaGameEvent event) {
+        if (!(event.getCause() instanceof LivingEntity living)) {
+            return;
+        }
+        Holder<GameEvent> ge = event.getVanillaEvent();
+        if ((ge.is(GameEvent.STEP) || ge.is(GameEvent.HIT_GROUND) || ge.is(GameEvent.SWIM)) && quiet(living) > 0) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** 見張り・モンスターから見えにくい：強さ1つにつき8%（40%まで）。見る側の魔力が届く強さより弱ければ効かない */
+    @SubscribeEvent
+    public static void onVisibility(LivingEvent.LivingVisibilityEvent event) {
+        int s = quiet(event.getEntity());
+        if (s <= 0) {
+            return;
+        }
+        if (event.getLookingEntity() instanceof LivingEntity looker && reach(looker) > s
+                && looker instanceof Player) {
+            return;
+        }
+        event.modifyVisibility(1.0 - Math.min(0.4, 0.08 * s));
+    }
+
+    // =====================================================================
+    // 灯り（兜）・癒し（胸当て）と、身に着けている刻印の擦り減り
+    // =====================================================================
+
+    /** 兜の灯り（StaffLight が見る）：明るさ6＋強さ（15まで） */
+    public static int headLight(LivingEntity entity) {
+        int s = strengthOf(entity.getItemBySlot(EquipmentSlot.HEAD), EngravingKind.LIGHT.id);
+        return s <= 0 ? 0 : Math.min(15, 6 + s);
+    }
+
+    @SubscribeEvent
+    public static void onTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) {
+            return;
+        }
+        long t = player.level().getGameTime();
+        // 癒し：5秒ごとに強さ×0.5回復（5まで）
+        if (t % 100 == 0) {
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            int s = strengthOf(chest, EngravingKind.HEAL.id);
+            if (s > 0 && player.getHealth() < player.getMaxHealth() && !io.github.seel110.death.Downed.isDowned(player)) {
+                player.heal(0.5f * Math.min(5, s));
+                wear(chest, EngravingKind.HEAL.id, 1);
+            }
+        }
+        // 身に着けているあいだ効く刻印は、1分に魔素1ずつ擦り減る
+        if (t % 1200 == 0) {
+            for (ItemStack armor : player.getArmorSlots()) {
+                for (EngravingKind k : List.of(EngravingKind.HARD, EngravingKind.SPEED, EngravingKind.MANA_SPRING,
+                        EngravingKind.SILENT, EngravingKind.LIGHT)) {
+                    if (strengthOf(armor, k.id) > 0) {
+                        wear(armor, k.id, 1);
+                    }
+                }
+            }
+        }
+    }
+
+    // =====================================================================
+    // 魂留め：死んでも、その品だけは手元に残る（刻印の魔素を最大の半分使う。足りなければ効かない）
+    // =====================================================================
+
+    private static final Map<UUID, List<ItemStack>> KEPT = new HashMap<>();
+
+    /** 魂留めで残せるか。残せるなら魔素を使って true */
+    static boolean bindSoul(ItemStack stack) {
+        Optional<Engraving> e = find(stack, EngravingKind.SOUL_BIND.id);
+        if (e.isEmpty()) {
+            return false;
+        }
+        int cost = Math.max(1, e.get().max() / 2);
+        if (e.get().mana() < cost) {
+            return false;
+        }
+        wear(stack, EngravingKind.SOUL_BIND.id, cost);
+        return true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        List<ItemStack> kept = new ArrayList<>();
+        event.getDrops().removeIf(drop -> {
+            ItemStack stack = drop.getItem();
+            if (stack.has(ArtificeItems.ENGRAVINGS.get()) && bindSoul(stack)) {
+                kept.add(stack.copy());
+                return true;
+            }
+            return false;
+        });
+        if (!kept.isEmpty()) {
+            KEPT.computeIfAbsent(player.getUUID(), k -> new ArrayList<>()).addAll(kept);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath()) {
+            return;
+        }
+        List<ItemStack> kept = KEPT.remove(event.getEntity().getUUID());
+        if (kept == null) {
+            return;
+        }
+        for (ItemStack stack : kept) {
+            if (!event.getEntity().getInventory().add(stack)) {
+                event.getEntity().drop(stack, false);
+            }
+        }
+        event.getEntity().displayClientMessage(net.minecraft.network.chat.Component.literal("魂留めの刻印の品が、手元に戻った"), true);
     }
 }

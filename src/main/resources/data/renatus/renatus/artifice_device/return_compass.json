@@ -1,0 +1,13 @@
+{
+  "result": "renatus:return_compass",
+  "ingredients": {
+    "minecraft:compass": 1,
+    "minecraft:gold_ingot": 2,
+    "minecraft:ender_pearl": 1
+  },
+  "min_tier": 3,
+  "mana": 30,
+  "charges": 1,
+  "node": "scroll",
+  "order": 10
+}

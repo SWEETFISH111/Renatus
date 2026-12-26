@@ -1,0 +1,13 @@
+{
+  "result": "renatus:storage_pouch",
+  "ingredients": {
+    "minecraft:leather": 6,
+    "minecraft:string": 2,
+    "minecraft:chest": 1
+  },
+  "min_tier": 3,
+  "mana": 40,
+  "charges": 0,
+  "node": "mana_flask",
+  "order": 12
+}

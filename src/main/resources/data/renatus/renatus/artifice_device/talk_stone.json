@@ -1,0 +1,12 @@
+{
+  "result": "renatus:talk_stone",
+  "ingredients": {
+    "minecraft:amethyst_shard": 4,
+    "minecraft:copper_ingot": 2
+  },
+  "min_tier": 3,
+  "mana": 30,
+  "charges": 10,
+  "node": "scroll",
+  "order": 15
+}

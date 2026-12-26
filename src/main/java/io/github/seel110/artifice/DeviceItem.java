@@ -44,7 +44,17 @@ import java.util.UUID;
  */
 public class DeviceItem extends Item {
 
-    public enum Kind { LAMP, IGNITER, WATER, FLASK, SCROLL, CRYSTAL }
+    public enum Kind {
+        LAMP, IGNITER, WATER, FLASK, SCROLL, CRYSTAL,
+        // 携帯する魔道具（design/renatus-artificer-content.md。2026-12-27）
+        COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL,
+        SHACKLE, SMOKE, WARD_CHARM;
+
+        /** 携帯する魔道具（CarriedDevices が動かす） */
+        public boolean carried() {
+            return ordinal() >= COMPASS.ordinal();
+        }
+    }
 
     private final Kind kind;
 
@@ -88,7 +98,8 @@ public class DeviceItem extends Item {
             return kind == Kind.FLASK && !player.isShiftKeyDown() && data(stack).stored() > 0
                     ? startDrinking(player, hand, stack) : InteractionResultHolder.success(stack);
         }
-        if (player.isShiftKeyDown() && kind != Kind.FLASK && kind != Kind.SCROLL && hand == InteractionHand.MAIN_HAND) {
+        if (player.isShiftKeyDown() && kind != Kind.FLASK && kind != Kind.SCROLL && hand == InteractionHand.MAIN_HAND
+                && data(stack).max() > 0) {
             recharge(server, stack);
             return InteractionResultHolder.success(stack);
         }
@@ -145,6 +156,9 @@ public class DeviceItem extends Item {
                 }
             }
             default -> {
+                if (kind.carried()) {
+                    CarriedDevices.use(server, stack, kind, hand);
+                }
             }
         }
         return InteractionResultHolder.success(stack);
@@ -383,6 +397,13 @@ public class DeviceItem extends Item {
                 }
                 if (kind == Kind.LAMP) {
                     lines.add(Component.literal(d.lit() ? "灯している" : "消している").withStyle(gray));
+                }
+                if (kind.carried()) {
+                    if (d.max() <= 0) {
+                        lines.add(Component.literal("動力：強さ" + d.tier()).withStyle(gray));
+                    }
+                    lines.add(Component.translatable("item.renatus." + net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(this).getPath() + ".desc").withStyle(ChatFormatting.DARK_AQUA));
                 }
             }
         }

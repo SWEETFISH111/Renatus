@@ -130,31 +130,50 @@ public final class ArtificeSkills {
     // 刻印
     // =====================================================================
 
-    /** 刻印：利き手の防具か盾に、反対の手の魔石で刻印を刻む。属性はチャットのボタンで選ぶ */
+    /** 刻印：利き手の品に、反対の手の魔石で刻印を刻む。刻める刻印はチャットのボタンで選ぶ（品と魔道具師のマスで変わる） */
     public static final Skill ENGRAVE = Skills.registerSkill(new Skill(Skills.id("engrave"), 5, 40, false) {
         @Override
         public boolean activate(ServerPlayer player) {
             ItemStack target = player.getMainHandItem();
-            if (!Engravings.isArmor(target) && !Engravings.isShield(target)) {
-                say(player, "利き手に防具か盾を持ってください");
+            List<String> ids = engravable(player, target);
+            if (ids.isEmpty()) {
+                say(player, "利き手に、刻印を刻める品（武器・防具・盾・道具）を持ってください");
                 return false;
             }
             if (!checkStone(player, Stones.offhandStone(player), 1)) {
                 return false;
             }
-            MutableComponent text = Component.literal("《刻む属性を選ぶ》 ").withStyle(ChatFormatting.AQUA);
             StoneData stone = Stones.get(Stones.offhandStone(player));
-            for (String e : Engravings.ELEMENTS) {
-                int s = Engravings.strength(player, target, stone, e);
-                int color = MagicElement.byId(e).map(m -> m.color).orElse(0xFFFFFF);
-                text.append(button(Engravings.label(e), "/renatus_artifice engrave " + e, color, "強さ" + s + "で刻む")).append(" ");
+            int have = Engravings.list(target).size();
+            MutableComponent text = Component.literal("《刻む刻印を選ぶ》枠 " + have + "/" + Engravings.maxSlots(target)
+                    + "（腕で刻めるのは" + Engravings.skillSlots(player) + "つまで） ").withStyle(ChatFormatting.AQUA);
+            for (String id : ids) {
+                int s = Engravings.strength(player, target, stone, id);
+                int color = EngravingKind.element(id).map(m -> m.color).orElse(0xE0E0E0);
+                text.append(button(Engravings.label(id), "/renatus_artifice engrave " + id, color, "強さ" + s + "で刻む")).append(" ");
             }
-            int all = Engravings.strength(player, target, stone, Engravings.ALL_MAGIC);
-            text.append(button("すべての魔法", "/renatus_artifice engrave " + Engravings.ALL_MAGIC, 0xE0E0E0, "強さ" + all + "で刻む（属性を選ばない分、1弱い）"));
             player.sendSystemMessage(text);
             return true;
         }
     });
+
+    /** この人がこの品に刻める刻印の ID */
+    static List<String> engravable(ServerPlayer player, ItemStack target) {
+        List<String> ids = new ArrayList<>();
+        for (EngravingKind k : EngravingKind.values()) {
+            if (!k.fits(target) || !Perks.artificer(player, k.node)) {
+                continue;
+            }
+            if (k == EngravingKind.ELEMENT_GUARD) {
+                ids.addAll(Engravings.ELEMENTS);
+            } else if (k == EngravingKind.ELEMENT_BLADE) {
+                Engravings.ELEMENTS.forEach(e -> ids.add(k.id + e));
+            } else {
+                ids.add(k.id);
+            }
+        }
+        return ids;
+    }
 
     /** 断魔の刻印：利き手の武器に刻む */
     public static final Skill DISPEL_ENGRAVING = Skills.registerSkill(new Skill(Skills.id("dispel_engraving"), 5, 40, false) {
@@ -170,38 +189,47 @@ public final class ArtificeSkills {
     });
 
     /** 刻む（コマンドからも呼ぶ） */
-    static boolean engrave(ServerPlayer player, String element) {
+    static boolean engrave(ServerPlayer player, String id) {
         ItemStack target = player.getMainHandItem();
-        boolean dispel = Engravings.DISPEL.equals(element);
-        if (dispel ? !Engravings.isWeapon(target) : (!Engravings.isArmor(target) && !Engravings.isShield(target))) {
-            say(player, dispel ? "利き手に武器を持ってください" : "利き手に防具か盾を持ってください");
+        Optional<EngravingKind> kind = EngravingKind.of(id);
+        if (kind.isEmpty()) {
             return false;
         }
-        if (!dispel && !Engravings.ELEMENTS.contains(element) && !Engravings.ALL_MAGIC.equals(element)) {
+        if (!kind.get().fits(target)) {
+            say(player, "その刻印は、この品には刻めない");
             return false;
         }
-        if (!Perks.artificer(player, dispel ? "dispel_engraving" : "engrave")) {
+        if (!Perks.artificer(player, kind.get().node)) {
+            say(player, "その刻印を刻むマスがまだない");
             return false;
         }
         ItemStack stoneStack = Stones.offhandStone(player);
         if (!checkStone(player, stoneStack, 1)) {
             return false;
         }
+        List<Engraving> list = new ArrayList<>(Engravings.list(target));
+        list.removeIf(old -> old.element().equals(id));
+        int allowed = Engravings.allowed(player, target);
+        if (list.size() >= allowed) {
+            // いっぱい：擦り減ったものだけ上書きできる（ほかの人の刻印をむやみに消さない）
+            Optional<Engraving> worn = list.stream().filter(Engraving::worn).findFirst();
+            if (worn.isEmpty()) {
+                say(player, "これ以上は刻めない（品の枠" + Engravings.maxSlots(target) + "・腕で" + Engravings.skillSlots(player)
+                        + "つまで）。読み解き（しゃがむ）で消せる");
+                return false;
+            }
+            list.remove(worn.get());
+        }
         StoneData stone = Stones.get(stoneStack);
-        int strength = Engravings.strength(player, target, stone, element);
-        Engraving e = new Engraving(element, strength, stone.mana(), stone.mana(), player.getName().getString(), player.getUUID(),
+        int strength = Engravings.strength(player, target, stone, id);
+        Engraving e = new Engraving(id, strength, stone.mana(), stone.mana(), player.getName().getString(), player.getUUID(),
                 Perks.artificer(player, "deep_carving"));
         boolean split = target.getCount() > 1;
         if (split) {
             target = takeOne(player, target);
-        }
-        List<Engraving> list = new ArrayList<>(Engravings.list(target));
-        list.removeIf(old -> old.element().equals(element));
-        int slots = Engravings.slots(player);
-        while (list.size() >= slots) {
-            // いっぱいなら、擦り減ったもの、なければ古いものを外す
-            Optional<Engraving> worn = list.stream().filter(Engraving::worn).findFirst();
-            list.remove(worn.orElse(list.get(0)));
+            List<Engraving> rest = new ArrayList<>(Engravings.list(target));
+            rest.removeIf(old -> old.element().equals(id));
+            list = rest;
         }
         list.add(e);
         Engravings.set(target, list);
@@ -211,7 +239,7 @@ public final class ArtificeSkills {
         stoneStack.shrink(1);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.6f);
         player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(), 30, 0.4, 0.4, 0.4, 0.6);
-        say(player, "刻印（" + Engravings.label(element) + "・強さ" + strength + "・魔素" + stone.mana() + "）を刻んだ");
+        say(player, "刻印（" + Engravings.label(id) + "・強さ" + strength + "・魔素" + stone.mana() + "）を刻んだ");
         ProficiencyEvents.onWork(player, "artifice.engrave", marker(), 1.0 + 0.5 * strength);
         return true;
     }
@@ -260,7 +288,7 @@ public final class ArtificeSkills {
                     player.sendSystemMessage(Component.literal("《" + whose + "》" + stack.getHoverName().getString() + "：刻印（"
                             + Engravings.label(e.element()) + "）強さ" + e.strength() + "・魔素" + e.mana() + "/" + e.max() + "・刻んだ人 " + e.maker())
                             .withStyle(ChatFormatting.AQUA));
-                    if (erase && !e.makerId().equals(player.getUUID()) && e.strength() < reach) {
+                    if (erase && (e.makerId().equals(player.getUUID()) || e.strength() < reach)) {
                         list.remove(e);
                         say(player, "刻印を消した");
                     }
@@ -542,7 +570,7 @@ public final class ArtificeSkills {
         if (result == ArtificeItems.MANA_FLASK.get()) {
             made.set(ArtificeItems.DEVICE.get(), new DeviceData(tier, 0, 0, maker, false, 0));
         }
-        if (result == ArtificeItems.PAIR_CRYSTAL.get()) {
+        if (result == ArtificeItems.PAIR_CRYSTAL.get() || result == ArtificeItems.TALK_STONE.get()) {
             UUID pair = UUID.randomUUID();
             made.set(ArtificeItems.PAIR.get(), pair);
             ItemStack twin = made.copy();
@@ -649,6 +677,9 @@ public final class ArtificeSkills {
         event.getDispatcher().register(Commands.literal("renatus_artifice")
                 .then(Commands.literal("engrave").then(Commands.argument("element", StringArgumentType.word())
                         .executes(ctx -> engrave(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "element")) ? 1 : 0)))
+                .then(Commands.literal("talk").then(Commands.argument("message", StringArgumentType.greedyString())
+                        .executes(ctx -> CarriedDevices.talk(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "message")) ? 1 : 0)))
+                .then(Commands.literal("pouch").executes(ctx -> CarriedDevices.openAnyPouch(ctx.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("make").then(Commands.argument("id", StringArgumentType.greedyString())
                         .executes(ctx -> {
                             ResourceLocation id = ResourceLocation.tryParse(StringArgumentType.getString(ctx, "id").trim());

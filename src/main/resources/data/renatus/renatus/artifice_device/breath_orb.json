@@ -1,0 +1,13 @@
+{
+  "result": "renatus:breath_orb",
+  "ingredients": {
+    "minecraft:glass": 1,
+    "minecraft:kelp": 4,
+    "minecraft:prismarine_crystals": 1
+  },
+  "min_tier": 2,
+  "mana": 15,
+  "charges": 3,
+  "node": "device_making",
+  "order": 8
+}

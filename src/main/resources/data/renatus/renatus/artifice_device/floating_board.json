@@ -1,0 +1,13 @@
+{
+  "result": "renatus:floating_board",
+  "ingredients": {
+    "minecraft:phantom_membrane": 1,
+    "minecraft:feather": 4,
+    "minecraft:oak_slab": 2
+  },
+  "min_tier": 3,
+  "mana": 25,
+  "charges": 3,
+  "node": "mana_flask",
+  "order": 11
+}

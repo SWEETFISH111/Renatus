@@ -52,6 +52,42 @@ public final class ArtificeItems {
     public static final DeferredItem<DeviceItem> PAIR_CRYSTAL = Renatus.ITEMS.registerItem("pair_crystal",
             p -> new DeviceItem(p, DeviceItem.Kind.CRYSTAL), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 
+    public static final DeferredItem<DeviceItem> COMPASS = Renatus.ITEMS.registerItem("return_compass",
+            p -> new DeviceItem(p, DeviceItem.Kind.COMPASS), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<DeviceItem> PENDULUM = Renatus.ITEMS.registerItem("seeking_pendulum",
+            p -> new DeviceItem(p, DeviceItem.Kind.PENDULUM), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> FLOAT_BOARD = Renatus.ITEMS.registerItem("floating_board",
+            p -> new DeviceItem(p, DeviceItem.Kind.FLOAT_BOARD), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> BREATH_ORB = Renatus.ITEMS.registerItem("breath_orb",
+            p -> new DeviceItem(p, DeviceItem.Kind.BREATH_ORB), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<WearableDeviceItem> GOGGLES = Renatus.ITEMS.registerItem("night_goggles",
+            p -> new WearableDeviceItem(p, DeviceItem.Kind.GOGGLES), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> POUCH = Renatus.ITEMS.registerItem("storage_pouch",
+            p -> new DeviceItem(p, DeviceItem.Kind.POUCH), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<DeviceItem> TALK_STONE = Renatus.ITEMS.registerItem("talk_stone",
+            p -> new DeviceItem(p, DeviceItem.Kind.TALK_STONE), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<DeviceItem> SIGNAL = Renatus.ITEMS.registerItem("signal_tube",
+            p -> new DeviceItem(p, DeviceItem.Kind.SIGNAL), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> ANTIDOTE = Renatus.ITEMS.registerItem("antidote_charm",
+            p -> new DeviceItem(p, DeviceItem.Kind.ANTIDOTE), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> THERMAL = Renatus.ITEMS.registerItem("thermal_charm",
+            p -> new DeviceItem(p, DeviceItem.Kind.THERMAL), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> BELL = Renatus.ITEMS.registerItem("exorcism_bell",
+            p -> new DeviceItem(p, DeviceItem.Kind.BELL), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeviceItem> DOLL = Renatus.ITEMS.registerItem("substitute_doll",
+            p -> new DeviceItem(p, DeviceItem.Kind.DOLL), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<DeviceItem> SHACKLE = Renatus.ITEMS.registerItem("binding_shackle",
+            p -> new DeviceItem(p, DeviceItem.Kind.SHACKLE), new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<DeviceItem> SMOKE = Renatus.ITEMS.registerItem("smoke_ball",
+            p -> new DeviceItem(p, DeviceItem.Kind.SMOKE), new Item.Properties().stacksTo(16));
+    public static final DeferredItem<DeviceItem> WARD_CHARM = Renatus.ITEMS.registerItem("spell_ward",
+            p -> new DeviceItem(p, DeviceItem.Kind.WARD_CHARM), new Item.Properties().stacksTo(16));
+
+    /** 携帯する魔道具（CarriedDevices） */
+    public static List<DeferredItem<? extends DeviceItem>> carried() {
+        return List.of(COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM);
+    }
+
     private ArtificeItems() {
     }
 
@@ -59,6 +95,6 @@ public final class ArtificeItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(LAMP, IGNITER, WATER_VIAL, MANA_FLASK, SCROLL_ITEM, PAIR_CRYSTAL);
+        return List.of(LAMP, IGNITER, WATER_VIAL, MANA_FLASK, SCROLL_ITEM, PAIR_CRYSTAL, COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM);
     }
 }

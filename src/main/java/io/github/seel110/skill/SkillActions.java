@@ -150,6 +150,10 @@ public final class SkillActions {
         if (io.github.seel110.curse.CurserEvents.blocks(player, skill.get())) {
             return;
         }
+        // 封じの枷（魔道具）
+        if (io.github.seel110.artifice.CarriedDevices.shackled(player)) {
+            return;
+        }
         // 使い魔の目のあいだは、魔法だけ（使い魔から放つ）
         if (!io.github.seel110.race.FamiliarControl.allows(player, skill.get())) {
             player.displayClientMessage(Component.literal("使い魔の目のあいだは、魔法だけ放てる"), true);

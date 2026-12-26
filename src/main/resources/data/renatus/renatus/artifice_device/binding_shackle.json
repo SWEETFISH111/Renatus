@@ -1,0 +1,13 @@
+{
+  "result": "renatus:binding_shackle",
+  "ingredients": {
+    "minecraft:iron_ingot": 4,
+    "minecraft:chain": 2,
+    "minecraft:obsidian": 1
+  },
+  "min_tier": 4,
+  "mana": 50,
+  "charges": 1,
+  "node": "great_device",
+  "order": 21
+}

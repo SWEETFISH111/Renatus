@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "renatus:return_compass",
+    "renatus:substitute_doll",
+    "renatus:talk_stone",
+    "renatus:spell_ward"
+  ]
+}

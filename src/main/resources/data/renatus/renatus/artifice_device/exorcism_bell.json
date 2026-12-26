@@ -1,0 +1,12 @@
+{
+  "result": "renatus:exorcism_bell",
+  "ingredients": {
+    "minecraft:bell": 1,
+    "minecraft:bone": 2
+  },
+  "min_tier": 3,
+  "mana": 25,
+  "charges": 4,
+  "node": "scroll",
+  "order": 16
+}

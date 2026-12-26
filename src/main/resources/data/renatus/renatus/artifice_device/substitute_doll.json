@@ -1,0 +1,14 @@
+{
+  "result": "renatus:substitute_doll",
+  "ingredients": {
+    "minecraft:white_wool": 2,
+    "minecraft:string": 2,
+    "minecraft:gold_ingot": 2,
+    "minecraft:emerald": 1
+  },
+  "min_tier": 4,
+  "mana": 60,
+  "charges": 0,
+  "node": "great_device",
+  "order": 20
+}

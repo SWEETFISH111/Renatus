@@ -1,0 +1,13 @@
+{
+  "result": "renatus:signal_tube",
+  "ingredients": {
+    "minecraft:paper": 2,
+    "minecraft:gunpowder": 1,
+    "minecraft:glowstone_dust": 2
+  },
+  "min_tier": 2,
+  "mana": 15,
+  "charges": 3,
+  "node": "device_making",
+  "order": 10
+}

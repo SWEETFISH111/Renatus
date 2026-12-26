@@ -1,0 +1,13 @@
+{
+  "result": "renatus:smoke_ball",
+  "ingredients": {
+    "minecraft:gunpowder": 1,
+    "minecraft:paper": 1,
+    "minecraft:charcoal": 2
+  },
+  "min_tier": 2,
+  "mana": 10,
+  "charges": 0,
+  "node": "device_making",
+  "order": 9
+}

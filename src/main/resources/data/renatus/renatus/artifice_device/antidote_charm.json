@@ -1,0 +1,13 @@
+{
+  "result": "renatus:antidote_charm",
+  "ingredients": {
+    "minecraft:gold_ingot": 1,
+    "minecraft:string": 1,
+    "minecraft:glistering_melon_slice": 1
+  },
+  "min_tier": 3,
+  "mana": 25,
+  "charges": 8,
+  "node": "mana_flask",
+  "order": 13
+}

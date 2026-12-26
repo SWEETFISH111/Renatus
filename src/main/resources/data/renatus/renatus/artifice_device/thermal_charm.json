@@ -1,0 +1,14 @@
+{
+  "result": "renatus:thermal_charm",
+  "ingredients": {
+    "minecraft:gold_ingot": 1,
+    "minecraft:string": 1,
+    "minecraft:magma_cream": 1,
+    "minecraft:snowball": 2
+  },
+  "min_tier": 3,
+  "mana": 25,
+  "charges": 8,
+  "node": "mana_flask",
+  "order": 14
+}

@@ -1,0 +1,13 @@
+{
+  "result": "renatus:spell_ward",
+  "ingredients": {
+    "minecraft:paper": 2,
+    "minecraft:lapis_lazuli": 2,
+    "minecraft:amethyst_shard": 1
+  },
+  "min_tier": 3,
+  "mana": 25,
+  "charges": 0,
+  "node": "scroll",
+  "order": 17
+}

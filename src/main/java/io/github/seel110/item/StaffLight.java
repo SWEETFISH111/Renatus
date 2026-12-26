@@ -62,7 +62,8 @@ public final class StaffLight {
                 StaffItem.brightness(player.getMainHandItem(), level),
                 Math.max(StaffItem.brightness(player.getOffhandItem(), level),
                         Math.max(io.github.seel110.artifice.DeviceItem.brightness(player.getMainHandItem()),
-                                io.github.seel110.artifice.DeviceItem.brightness(player.getOffhandItem()))));
+                                Math.max(io.github.seel110.artifice.DeviceItem.brightness(player.getOffhandItem()),
+                                        io.github.seel110.artifice.Engravings.headLight(player)))));
         BlockPos pos = brightness > 0 ? findSpot(player, level) : null;
         if (pos == null) {
             remove(player.getUUID());
