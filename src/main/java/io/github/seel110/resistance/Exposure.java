@@ -52,6 +52,16 @@ public final class Exposure {
 
     /** RenatusStats.apply から呼ぶ：伸びた分をステータスに付け直す */
     public static void apply(LivingEntity entity) {
+        // 壊れた値（無限・とても大きい）を直す
+        var soul = Profiles.get(entity).soul();
+        for (ResistanceType type : ResistanceType.values()) {
+            double v = soul.counter("res_exp." + type.id());
+            if (!Double.isFinite(v) || v < 0 || v > 100000) {
+                String key = "res_exp." + type.id();
+                entity.setData(io.github.seel110.profile.RenatusAttachments.PROFILE,
+                        Profiles.get(entity).withSoul(Profiles.get(entity).soul().withCounter(key, 0)));
+            }
+        }
         for (ResistanceType type : ResistanceType.values()) {
             AttributeInstance instance = entity.getAttribute(RenatusAttributes.RESISTANCES.get(type));
             if (instance == null) {
@@ -72,8 +82,10 @@ public final class Exposure {
 
     @SubscribeEvent
     public static void onDamaged(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0) {
-            return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getNewDamage() <= 0
+                || !Float.isFinite(event.getNewDamage())
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return; // /kill・奈落などの、無敵を貫く・無限のダメージは数えない（2026-12-26：/kill で値が壊れた）
         }
         DamageProfile profile = DamageCalculator.profileOf(player, event.getSource());
         float totalRatio = 0;
@@ -102,17 +114,24 @@ public final class Exposure {
     /** 効いている攻撃を part だけ受けた：その属性の耐性が伸びに近づく。伸びたら true */
     public static boolean expose(ServerPlayer player, ResistanceType type, double part) {
         int current = raw(player, type);
-        if (current >= DamageCalculator.defenseWall(player, type) || part <= 0) {
+        if (current >= DamageCalculator.defenseWall(player, type) || part <= 0 || !Double.isFinite(part)) {
             return false;
         }
+        // 一度に数えるのは、最大体力ぶんまで
+        part = Math.min(part, Math.max(20, player.getMaxHealth()));
         String key = "res_exp." + type.id();
-        double progress = Profiles.get(player).soul().counter(key) + part;
+        double before = Profiles.get(player).soul().counter(key);
+        if (!Double.isFinite(before) || before < 0) {
+            before = 0;
+        }
+        double progress = before + part;
         double need = need(current);
         if (progress < need) {
             Profiles.update(player, p -> p.withSoul(p.soul().withCounter(key, progress)));
             return false;
         }
-        double rest = progress - need;
+        // 次の段に持ち越すのは、次の段に要る量の手前まで（一度に何段も伸びない）
+        double rest = Math.min(progress - need, need(current + 1) - 1);
         Profiles.update(player, p -> p.withSoul(p.soul().withCounter(key, rest)
                 .withCounterAdded("res_grown." + type.id(), 1)));
         apply(player);
