@@ -8,7 +8,7 @@ package io.github.seel110.growth;
  */
 public final class EpLevels {
 
-    private static final double BASE = 100;
+    private static final double BASE = 20; // 2026-12-26 ちびちゃん：要る糧を5分の1に（前は100）
     private static final double EXPONENT = 1.6;
 
     private EpLevels() {
