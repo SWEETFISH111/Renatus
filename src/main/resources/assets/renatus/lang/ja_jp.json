@@ -1267,7 +1267,7 @@
   "job.renatus.artificer.node.circle_guard": "陣の守り",
   "job.renatus.artificer.node.circle_guard.desc": "【術式】術式がほかの人の読み解きで消されにくくなる",
   "job.renatus.artificer.node.great_barrier": "大結界",
-  "job.renatus.artificer.node.great_barrier.desc": "【術式の完成形】半径24の大きな結界を張る。通す相手は通過の許可で選ぶ。魔素が尽きたら、結界の中の自分の集魔の陣の魔石から足す",
+  "job.renatus.artificer.node.great_barrier.desc": "【術式の完成形】半径24の大きな結界を張る。自分の結界を見て使うと、13の力（侵入を阻む・防壁・技能を禁じる・爆発を禁じる・敵モブが湧かない・荒らし止め・戦いを禁じる・火を止める・転移を禁じる・モブのいたずら止め・見張り・癒しの場・魔素の泉）を好きに足せる。足すほど魔素を使う。どの力も、強すぎる相手には効かない。核を素手で右クリックすると誰でも魔素を込められ、割れた結界は起動し直す。核を壊された結界は、張った人と同じくらいの腕の魔道具師が見て使うと直る",
   "skill.renatus.mana_brush": "魔素の筆",
   "skill.renatus.engrave": "刻印",
   "skill.renatus.dispel_engraving": "断魔の刻印",

@@ -1274,7 +1274,7 @@
   "job.renatus.artificer.node.circle_guard": "Circle Guard",
   "job.renatus.artificer.node.circle_guard.desc": "[Artificer] Circle Guard",
   "job.renatus.artificer.node.great_barrier": "Great Barrier",
-  "job.renatus.artificer.node.great_barrier.desc": "[Artificer] Great Barrier",
+  "job.renatus.artificer.node.great_barrier.desc": "[Artificer] Raise a radius-24 barrier. Use it while looking at your barrier to toggle any of 13 powers (more powers cost more mana). Every power fails against far stronger foes. Anyone can refill or restart it by right-clicking the core bare-handed; a broken core needs an artificer of comparable skill.",
   "skill.renatus.mana_brush": "Mana Brush",
   "skill.renatus.engrave": "Engrave",
   "skill.renatus.dispel_engraving": "Dispel Engraving",

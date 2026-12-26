@@ -88,6 +88,19 @@ public final class Formulae {
         public Optional<UUID> link = Optional.empty();
         public ItemStack stone = ItemStack.EMPTY;
         public int passage;
+        // ===== 大結界（2026-12-27 その2）=====
+        /** 張っている力（Barriers.Power の id）。前のセーブは「侵入を阻む・防壁」 */
+        public java.util.Set<String> powers = new java.util.LinkedHashSet<>();
+        /** 破損の度合い：0 無事・1 縁で割られた（魔素を込め直せば誰でも起動し直せる）・2 核を壊された（魔道具師にしか直せない） */
+        public int damage;
+        /** 核の耐久 */
+        public double coreHp;
+        /** 張った人の腕（魔道具師のマスの数）。核を壊されたら、これ以上の腕が要る */
+        public int skill;
+        /** 張った人の空間の強さ（空間の攻撃点と空間の耐性の高いほう）。転移の禁止に使う */
+        public int spaceDef;
+        /** 張った人の魂の格 */
+        public int rank;
 
         CompoundTag save(HolderLookup.Provider provider) {
             CompoundTag tag = new CompoundTag();
@@ -107,6 +120,14 @@ public final class Formulae {
                 tag.put("stone", stone.save(provider));
             }
             tag.putInt("passage", passage);
+            if (type == Type.BARRIER) {
+                tag.putString("powers", String.join(",", powers));
+                tag.putInt("damage", damage);
+                tag.putDouble("core", coreHp);
+                tag.putInt("skill", skill);
+                tag.putInt("space", spaceDef);
+                tag.putInt("rank", rank);
+            }
             return tag;
         }
 
@@ -130,6 +151,24 @@ public final class Formulae {
                 c.stone = ItemStack.parse(provider, tag.getCompound("stone")).orElse(ItemStack.EMPTY);
             }
             c.passage = tag.getInt("passage");
+            if (c.type == Type.BARRIER) {
+                if (tag.contains("powers")) {
+                    for (String id : tag.getString("powers").split(",")) {
+                        if (!id.isBlank()) {
+                            c.powers.add(id);
+                        }
+                    }
+                } else {
+                    // 前の大結界：侵入を阻む＋防壁
+                    c.powers.add("intrude");
+                    c.powers.add("wall");
+                }
+                c.damage = tag.getInt("damage");
+                c.coreHp = tag.contains("core") ? tag.getDouble("core") : Barriers.coreMax(c);
+                c.skill = tag.getInt("skill");
+                c.spaceDef = tag.getInt("space");
+                c.rank = tag.getInt("rank");
+            }
             return c;
         }
 
@@ -215,6 +254,14 @@ public final class Formulae {
         c.maxMana = type == Type.GATHER ? 0 : stone.capacity();
         c.stone = placedStone;
         c.passage = Circles.passage(owner).ordinal();
+        if (type == Type.BARRIER) {
+            c.powers.add("intrude");
+            c.powers.add("wall");
+            c.skill = Barriers.skillOf(owner);
+            c.spaceDef = Barriers.spaceOf(owner);
+            c.rank = io.github.seel110.growth.Rank.of(owner);
+            c.coreHp = Barriers.coreMax(c);
+        }
         if (type == Type.TELEPORT) {
             // 自分の、まだ結ばれていない転移陣と結ぶ（同じ世界の中だけ）
             for (Circle other : store.circles) {
@@ -282,7 +329,7 @@ public final class Formulae {
         }
     }
 
-    private static DustParticleOptions dust(int color, float size) {
+    static DustParticleOptions dust(int color, float size) {
         return new DustParticleOptions(new Vector3f(((color >> 16) & 255) / 255f, ((color >> 8) & 255) / 255f, (color & 255) / 255f), size);
     }
 
@@ -325,8 +372,8 @@ public final class Formulae {
             if (!level.isLoaded(c.center)) {
                 continue;
             }
-            if (c.type == Type.BARRIER && now % 2 == 0) {
-                barrier(level, c, now);
+            if (c.type == Type.BARRIER) {
+                Barriers.tick(level, c, now);
             }
             if (now % 20 != 0) {
                 continue;
@@ -334,7 +381,7 @@ public final class Formulae {
             double drain = switch (c.type) {
                 case LIGHT -> 0.05;
                 case GROWTH -> 0.1;
-                case BARRIER -> 0.5;
+                case BARRIER -> Barriers.active(c) ? Barriers.upkeep(c) : 0;
                 default -> 0;
             } * (c.steady ? 0.5 : 1.0);
             // 魔道具師のボーナス：描いた人が魔道具師に就いていて、この世界にいるあいだは減りが少ない
@@ -345,6 +392,13 @@ public final class Formulae {
                 c.mana -= drain;
                 if (c.mana <= 0 && c.type == Type.BARRIER) {
                     refillFromGather(level, c);
+                    if (c.mana <= 0) {
+                        // 大結界は消えずに止まる（魔素を込め直せば起動し直す）
+                        c.mana = 0;
+                        Barriers.stopped(level, c);
+                        store.setDirty();
+                        continue;
+                    }
                 }
                 if (c.mana <= 0) {
                     gone.add(c);
@@ -360,7 +414,12 @@ public final class Formulae {
                 }
             }
             if (now % 40 == 0) {
-                ring(level, c, c.type == Type.BARRIER ? 96 : 32);
+                if (c.type == Type.BARRIER && !Barriers.active(c)) {
+                    Vec3 v = c.centerVec();
+                    level.sendParticles(c.damage >= 2 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, v.x, v.y + 0.5, v.z, 6, 0.3, 0.2, 0.3, 0.01);
+                } else {
+                    ring(level, c, c.type == Type.BARRIER ? 96 : 32);
+                }
             }
         }
         for (Circle c : gone) {
@@ -431,35 +490,8 @@ public final class Formulae {
         };
     }
 
-    private static void barrier(ServerLevel level, Circle c, long now) {
-        Vec3 v = c.centerVec();
-        AABB box = new AABB(v, v).inflate(c.radius + 2, 16, c.radius + 2);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !allowed(c, e))) {
-            Vec3 flat = new Vec3(e.getX() - v.x, 0, e.getZ() - v.z);
-            double d = flat.length();
-            if (d < c.radius + 0.5) {
-                Vec3 dir = d < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
-                e.setDeltaMovement(dir.x * 0.6, 0.2, dir.z * 0.6);
-                e.hurtMarked = true;
-                if (d < c.radius - 0.5) {
-                    e.teleportTo(v.x + dir.x * (c.radius + 0.8), e.getY(), v.z + dir.z * (c.radius + 0.8));
-                }
-                if (now % 20 == 0) {
-                    level.sendParticles(dust(c.type.color, 1.4f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.6, 0.3, 0);
-                }
-            }
-        }
-        for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !allowed(c, p.getOwner()))) {
-            double d = new Vec3(p.getX() - v.x, 0, p.getZ() - v.z).length();
-            if (d < c.radius + 0.5) {
-                level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY(), p.getZ(), 6, 0.1, 0.1, 0.1, 0.1);
-                p.discard();
-            }
-        }
-    }
-
     /** 大結界の魔素が尽きたら、描いた人の集魔の陣（結界の中）の魔石から足す */
-    private static void refillFromGather(ServerLevel level, Circle barrier) {
+    static void refillFromGather(ServerLevel level, Circle barrier) {
         for (Circle g : all(level)) {
             if (g.type != Type.GATHER || !g.owner.equals(barrier.owner) || g.stone.isEmpty()
                     || g.center.distSqr(barrier.center) > barrier.radius * barrier.radius) {
@@ -482,14 +514,20 @@ public final class Formulae {
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
-                || !player.getMainHandItem().isEmpty()) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
             return;
         }
         ServerLevel level = player.serverLevel();
         BlockPos clicked = event.getPos();
+        boolean bare = player.getMainHandItem().isEmpty();
+        boolean stone = Stones.is(player.getMainHandItem());
         for (Circle c : all(level)) {
-            if (c.type != Type.GATHER) {
+            if (c.type == Type.BARRIER && (bare || stone) && (clicked.equals(c.center) || clicked.equals(c.center.below()))) {
+                event.setCanceled(true);
+                Barriers.rightClickCore(player, c);
+                return;
+            }
+            if (!bare || c.type != Type.GATHER) {
                 continue;
             }
             if (!(clicked.equals(c.center) || clicked.equals(c.center.below()))) {

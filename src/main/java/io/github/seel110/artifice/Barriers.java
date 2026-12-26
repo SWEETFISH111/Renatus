@@ -1,0 +1,833 @@
+package io.github.seel110.artifice;
+
+import io.github.seel110.Renatus;
+import io.github.seel110.damage.DamageCalculator;
+import io.github.seel110.growth.Rank;
+import io.github.seel110.party.Party;
+import io.github.seel110.profile.Profiles;
+import io.github.seel110.resistance.ResistanceType;
+import io.github.seel110.stats.Mana;
+import io.github.seel110.tree.Perks;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * 結界（魔道具師その2。design/renatus-barrier.md。2026-12-27）。大結界（Formulae の BARRIER）に、力を好きなだけ足していける。
+ *
+ * - 力を足すほど、動かし続ける魔素（1秒あたり）が増える（{@link Power#upkeep}）。尽きたら止まる（消えない。込め直すと起動し直す）
+ * - いつも強さ比べ：結界の強さ S＝陣の強さ（魔石と描いた人の届く強さ・壁の小さい方）＋陣の守り。
+ *   相手の強さ P と比べて、差 g＝P−S が 0以下なら全部効く・1なら弱まって効く・2以上なら効かない
+ * - 侵入を阻む・防壁は、効かない相手（g≥2）に破られると割れる（軽い破損：核は無事。誰でも魔素を込め直せば起動し直せる）
+ * - 核（陣の真ん中）を叩いて壊されると重い破損：張った人と同じくらいの腕（魔道具師のマスの数）の魔道具師にしか直せない
+ * - 転移を禁じる：転移する側の空間の攻撃点が、張った人の空間の強さ（空間の攻撃点と耐性の高いほう）を上回れば転移できる
+ */
+@EventBusSubscriber(modid = Renatus.MODID)
+public final class Barriers {
+
+    public enum Power {
+        INTRUDE("intrude", "侵入を阻む", 0.3, "通してよい相手（描いたときの通過の許可）以外を押し返す。破られると割れる"),
+        WALL("wall", "防壁", 0.3, "外の相手の飛び道具を止める。破られると割れる"),
+        SKILLS("skills", "技能を禁じる", 0.4, "仲間以外は中で技能を使えない"),
+        EXPLOSION("explosion", "爆発を禁じる", 0.2, "中のブロックと生き物を爆発から守る（クリーパー・TNTも）"),
+        SPAWN("spawn", "敵モブが湧かない", 0.2, "中で敵モブが自然に湧かない（スポナーは別）"),
+        GRIEF("grief", "荒らし止め", 0.3, "仲間以外はブロックを壊す・置く・入れ物を開けることができない"),
+        PEACE("peace", "戦いを禁じる", 0.2, "中ではプレイヤーどうしで攻撃できない"),
+        FIRE("fire", "火を止める", 0.1, "火が燃え広がらない（中の火は消える）。雷が落ちない"),
+        TELEPORT("teleport", "転移を禁じる", 0.3, "仲間以外は、エンダーパール・コーラスフルーツ・転移の技能で外から入れない（空間の攻撃点の比べ）"),
+        MOBGRIEF("mobgrief", "モブのいたずら止め", 0.1, "エンダーマンがブロックを持ち去らない、村人がゾンビにならない、など"),
+        WATCH("watch", "見張り", 0.1, "仲間以外が入ってきたら、持ち主と仲間に知らせる（技術の高い隠密はすり抜ける）"),
+        HEAL("heal", "癒しの場", 0.4, "中にいる仲間の体力と魔素の戻りが少し速い"),
+        SPRING("spring", "魔素の泉", 0.4, "中にいる仲間の魔素がよく戻る");
+
+        public final String id;
+        public final String label;
+        public final double upkeep;
+        public final String desc;
+
+        Power(String id, String label, double upkeep, String desc) {
+            this.id = id;
+            this.label = label;
+            this.upkeep = upkeep;
+            this.desc = desc;
+        }
+
+        public static Optional<Power> byId(String id) {
+            for (Power p : values()) {
+                if (p.id.equals(id)) {
+                    return Optional.of(p);
+                }
+            }
+            return Optional.empty();
+        }
+    }
+
+    /** どの結界にも、動かしているだけでかかる魔素（1秒あたり） */
+    public static final double BASE_UPKEEP = 0.1;
+
+    private Barriers() {
+    }
+
+    // =====================================================================
+    // 強さ
+    // =====================================================================
+
+    public static int strength(Formulae.Circle c) {
+        return c.strength + (c.guard ? 1 : 0);
+    }
+
+    public static double coreMax(Formulae.Circle c) {
+        return 20 + 20 * strength(c);
+    }
+
+    public static double upkeep(Formulae.Circle c) {
+        double u = BASE_UPKEEP;
+        for (String id : c.powers) {
+            u += Power.byId(id).map(p -> p.upkeep).orElse(0.0);
+        }
+        return u;
+    }
+
+    public static boolean active(Formulae.Circle c) {
+        return c.damage == 0 && c.mana > 0;
+    }
+
+    public static boolean has(Formulae.Circle c, Power p) {
+        return active(c) && c.powers.contains(p.id);
+    }
+
+    /** 腕：魔道具師のマスの数 */
+    public static int skillOf(LivingEntity e) {
+        if (!e.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
+            return 0;
+        }
+        return Profiles.get(e).soul().learnedIn(Perks.ARTIFICER).size();
+    }
+
+    /** 空間の強さ（転移の禁止の結界側）：空間の攻撃点と空間の耐性の高いほう */
+    public static int spaceOf(LivingEntity e) {
+        return Math.max(DamageCalculator.attackPoint(e, ResistanceType.SPACE), Math.max(0, DamageCalculator.effectiveResistance(e, ResistanceType.SPACE)));
+    }
+
+    /** 押し通る強さ：一番高い攻撃点と魂の格の高いほう */
+    public static int force(LivingEntity e) {
+        int best = 0;
+        for (ResistanceType t : ResistanceType.values()) {
+            if (t.isDamageType()) {
+                best = Math.max(best, DamageCalculator.attackPoint(e, t));
+            }
+        }
+        return Math.max(best, Rank.of(e));
+    }
+
+    /** 差 g＝P−S：0以下 全部効く(0)・1 弱まる(1)・2以上 効かない(2) */
+    public static int level(Formulae.Circle c, int power) {
+        int g = power - strength(c);
+        return g <= 0 ? 0 : g == 1 ? 1 : 2;
+    }
+
+    /** 隠密の腕：しゃがみ1・隠密の技能2・隠密の異能2・透明1・静けさの刻印の強さ */
+    public static int stealth(LivingEntity e) {
+        int s = 0;
+        if (e.isShiftKeyDown()) {
+            s++;
+        }
+        if (io.github.seel110.skill.SkillStates.active(e, io.github.seel110.skill.SkillStates.STEALTH)) {
+            s += 2;
+        }
+        if (io.github.seel110.gift.Gifts.has(e, "stealth")) {
+            s += 2;
+        }
+        if (e.hasEffect(MobEffects.INVISIBILITY)) {
+            s++;
+        }
+        return s + Engravings.quiet(e);
+    }
+
+    /** 仲間：持ち主か、同じパーティ */
+    public static boolean ally(Formulae.Circle c, Entity e) {
+        return e.getUUID().equals(c.owner) || (e instanceof Player && Party.sameParty(c.owner, e.getUUID()));
+    }
+
+    public static boolean inside(Formulae.Circle c, Vec3 pos) {
+        Vec3 v = c.centerVec();
+        double dx = pos.x - v.x;
+        double dz = pos.z - v.z;
+        double dy = pos.y - v.y;
+        return dx * dx + dz * dz <= c.radius * c.radius && dy >= -16 && dy <= 16;
+    }
+
+    /** pos を含む、その力が動いている結界 */
+    public static List<Formulae.Circle> covering(ServerLevel level, Vec3 pos, Power p) {
+        List<Formulae.Circle> out = new ArrayList<>();
+        for (Formulae.Circle c : Formulae.all(level)) {
+            if (c.type == Formulae.Type.BARRIER && has(c, p) && inside(c, pos)) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    private static ServerLevel server(Entity e) {
+        return e.level() instanceof ServerLevel l ? l : null;
+    }
+
+    private static void say(Player player, String text, ChatFormatting color) {
+        player.displayClientMessage(Component.literal(text).withStyle(color), true);
+    }
+
+    // =====================================================================
+    // 壊れる・止まる・直す
+    // =====================================================================
+
+    /** 縁で割られた（軽い破損） */
+    static void shatter(ServerLevel level, Formulae.Circle c, Entity by) {
+        if (c.damage > 0) {
+            return;
+        }
+        c.damage = 1;
+        Formulae.Store.get(level).setDirty();
+        Vec3 v = c.centerVec();
+        level.playSound(null, c.center, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2f, 0.6f);
+        for (int i = 0; i < 64; i++) {
+            double a = Math.PI * 2 * i / 64;
+            level.sendParticles(ParticleTypes.END_ROD, v.x + Math.cos(a) * c.radius, v.y + 1 + level.random.nextDouble() * 3, v.z + Math.sin(a) * c.radius, 1, 0, 0.1, 0, 0.05);
+        }
+        String who = by == null ? "何か" : by.getDisplayName().getString();
+        notify(level, c, "《結界》" + who + "に結界が打ち破られた。核は無事――魔素を込め直すと起動し直せる", ChatFormatting.RED);
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(v, v).inflate(c.radius + 8, 24, c.radius + 8))) {
+            p.displayClientMessage(Component.literal("結界が割れた").withStyle(ChatFormatting.GRAY), true);
+        }
+    }
+
+    /** 魔素が尽きて止まった */
+    static void stopped(ServerLevel level, Formulae.Circle c) {
+        notify(level, c, "《結界》" + c.ownerName + "の結界の魔素が尽きて止まった。魔素を込め直すと起動し直す", ChatFormatting.GRAY);
+    }
+
+    /** 持ち主と仲間（いる人だけ）に知らせる */
+    static void notify(ServerLevel level, Formulae.Circle c, String text, ChatFormatting color) {
+        for (UUID id : Party.members(c.owner)) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+            if (p != null) {
+                p.sendSystemMessage(Component.literal(text).withStyle(color));
+            }
+        }
+    }
+
+    /** 核を素手（か魔石）で右クリック：魔素を込める（誰でも）。しゃがんだ持ち主は結界を解く */
+    static void rightClickCore(ServerPlayer player, Formulae.Circle c) {
+        ServerLevel level = player.serverLevel();
+        if (player.isShiftKeyDown() && player.getUUID().equals(c.owner) && player.getMainHandItem().isEmpty()) {
+            Formulae.remove(level, c);
+            say(player, "結界を解いた", ChatFormatting.GRAY);
+            return;
+        }
+        if (c.damage >= 2) {
+            say(player, "核が壊れている。張った人と同じくらいの腕の魔道具師にしか直せない", ChatFormatting.RED);
+            return;
+        }
+        double room = c.maxMana - c.mana;
+        if (room <= 0 && c.damage == 0) {
+            say(player, "結界の魔素はいっぱい（" + (int) c.mana + "/" + (int) c.maxMana + "）", ChatFormatting.GRAY);
+            return;
+        }
+        int put;
+        ItemStack hand = player.getMainHandItem();
+        if (Stones.is(hand)) {
+            StoneData s = Stones.get(hand);
+            put = (int) Math.min(s.mana(), Math.max(0, room));
+            if (put <= 0 && c.damage == 0) {
+                say(player, "魔石に魔素がない", ChatFormatting.GRAY);
+                return;
+            }
+            Stones.set(hand, s.withMana(s.mana() - put));
+        } else {
+            put = (int) Math.min(Math.min(20, Math.max(0, room)), Math.floor(Mana.current(player)));
+            if (put <= 0 && (c.damage == 0 || c.mana <= 0)) {
+                say(player, "魔素が足りません", ChatFormatting.GRAY);
+                return;
+            }
+            Mana.consume(player, put);
+        }
+        c.mana += put;
+        boolean restarted = false;
+        if (c.damage == 1 && c.mana > 0) {
+            c.damage = 0;
+            restarted = true;
+        }
+        Formulae.Store.get(level).setDirty();
+        Vec3 v = c.centerVec();
+        level.sendParticles(Formulae.dust(Formulae.Type.BARRIER.color, 1.2f), v.x, v.y + 0.8, v.z, 16, 0.3, 0.4, 0.3, 0);
+        level.playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, restarted ? 0.7f : 1.2f);
+        say(player, (restarted ? "結界を起動し直した" : "結界に魔素を込めた") + "（" + (int) c.mana + "/" + (int) c.maxMana + "）", ChatFormatting.AQUA);
+        if (restarted) {
+            notify(level, c, "《結界》" + player.getName().getString() + "が結界を起動し直した", ChatFormatting.AQUA);
+        }
+    }
+
+    /** 核を叩く（仲間以外）：核の耐久を削る。尽きると重い破損 */
+    @SubscribeEvent
+    public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        for (Formulae.Circle c : List.copyOf(Formulae.all(level))) {
+            if (c.type != Formulae.Type.BARRIER || !(event.getPos().equals(c.center) || event.getPos().equals(c.center.below()))) {
+                continue;
+            }
+            event.setCanceled(true);
+            if (ally(c, player) || c.damage >= 2) {
+                return;
+            }
+            long now = level.getGameTime();
+            if (CORE_HIT.getOrDefault(player.getUUID(), 0L) > now) {
+                return;
+            }
+            CORE_HIT.put(player.getUUID(), now + 10);
+            int atk = DamageCalculator.attackPoint(player, ResistanceType.PHYSICAL);
+            float pass = DamageCalculator.tierMultiplier(strength(c), Math.max(atk, Rank.of(player)));
+            double hit = Math.max(1, player.getAttributeValue(Attributes.ATTACK_DAMAGE)) * pass;
+            Vec3 v = c.centerVec();
+            if (hit <= 0) {
+                say(player, "核はびくともしない（強さ" + strength(c) + "）", ChatFormatting.GRAY);
+                level.playSound(null, c.center, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4f, 1.8f);
+                return;
+            }
+            c.coreHp -= hit;
+            Formulae.Store.get(level).setDirty();
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, v.x, v.y + 0.5, v.z, 8, 0.2, 0.2, 0.2, 0.2);
+            level.playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 1f, 0.6f);
+            if (c.coreHp <= 0) {
+                c.coreHp = 0;
+                c.damage = 2;
+                level.playSound(null, c.center, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2f, 0.4f);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, v.x, v.y + 0.5, v.z, 30, 0.5, 0.5, 0.5, 0.05);
+                notify(level, c, "《結界》" + player.getName().getString() + "に結界の核を壊された。直せるのは、張った人と同じくらいの腕の魔道具師だけ", ChatFormatting.DARK_RED);
+                say(player, "結界の核を壊した", ChatFormatting.YELLOW);
+            } else {
+                say(player, "結界の核 " + (int) Math.ceil(c.coreHp) + "/" + (int) coreMax(c), ChatFormatting.GRAY);
+                if (c.damage == 0 && now % 3 == 0) {
+                    notify(level, c, "《結界》" + player.getName().getString() + "が結界の核を叩いている", ChatFormatting.RED);
+                }
+            }
+            return;
+        }
+    }
+
+    private static final Map<UUID, Long> CORE_HIT = new HashMap<>();
+
+    /** 魔道具師が直す（核を壊された結界）。張った人と同じくらいの腕が要る */
+    public static boolean repair(ServerPlayer player, Formulae.Circle c) {
+        if (c.damage == 0) {
+            return false;
+        }
+        int skill = skillOf(player);
+        if (c.damage >= 2 && skill < c.skill) {
+            say(player, "直すには、張った人と同じくらいの腕が要る（腕 " + skill + "/" + c.skill + "）", ChatFormatting.RED);
+            return true;
+        }
+        c.damage = 0;
+        c.coreHp = coreMax(c);
+        Formulae.Store.get(player.serverLevel()).setDirty();
+        player.serverLevel().playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1f);
+        say(player, "結界を直した" + (c.mana <= 0 ? "（魔素を込めると動き出す）" : ""), ChatFormatting.AQUA);
+        notify(player.serverLevel(), c, "《結界》" + player.getName().getString() + "が結界を直した", ChatFormatting.AQUA);
+        return true;
+    }
+
+    // =====================================================================
+    // 力の選び方（チャットのボタン）
+    // =====================================================================
+
+    public static void menu(ServerPlayer player, Formulae.Circle c) {
+        MutableComponent head = Component.literal("《結界》強さ" + strength(c) + "・魔素" + (int) c.mana + "/" + (int) c.maxMana
+                + "・1秒に" + String.format("%.1f", upkeep(c) * (c.steady ? 0.5 : 1.0)) + "使う・核" + (int) Math.ceil(c.coreHp) + "/" + (int) coreMax(c)
+                + (c.damage == 1 ? "・割れている" : c.damage >= 2 ? "・核が壊れている" : c.mana <= 0 ? "・止まっている" : "")).withStyle(ChatFormatting.AQUA);
+        player.sendSystemMessage(head);
+        MutableComponent line = Component.literal("");
+        for (Power p : Power.values()) {
+            boolean on = c.powers.contains(p.id);
+            line.append(Component.literal("[" + (on ? "●" : "○") + p.label + "]").withStyle(Style.EMPTY
+                    .withColor(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " " + p.id))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(p.desc + "（魔素 1秒に+" + p.upkeep + "）")))))
+                    .append(" ");
+        }
+        player.sendSystemMessage(line);
+    }
+
+    public static boolean toggle(ServerPlayer player, UUID id, String power) {
+        Optional<Power> p = Power.byId(power);
+        Formulae.Circle c = Formulae.all(player.serverLevel()).stream().filter(x -> x.id.equals(id)).findFirst().orElse(null);
+        if (p.isEmpty() || c == null || c.type != Formulae.Type.BARRIER) {
+            return false;
+        }
+        if (!c.owner.equals(player.getUUID())) {
+            say(player, "張った人だけが力を選べる", ChatFormatting.GRAY);
+            return false;
+        }
+        if (player.position().distanceTo(c.centerVec()) > c.radius + 16) {
+            say(player, "結界から離れすぎている", ChatFormatting.GRAY);
+            return false;
+        }
+        if (!c.powers.remove(p.get().id)) {
+            c.powers.add(p.get().id);
+        }
+        Formulae.Store.get(player.serverLevel()).setDirty();
+        menu(player, c);
+        return true;
+    }
+
+    public static String describe(Formulae.Circle c) {
+        List<String> names = new ArrayList<>();
+        for (Power p : Power.values()) {
+            if (c.powers.contains(p.id)) {
+                names.add(p.label);
+            }
+        }
+        return "力：" + (names.isEmpty() ? "なし" : String.join("・", names)) + "　1秒に" + String.format("%.1f", upkeep(c))
+                + "　核" + (int) Math.ceil(c.coreHp) + "/" + (int) coreMax(c)
+                + (c.damage == 1 ? "　割れている" : c.damage >= 2 ? "　核が壊れている" : c.mana <= 0 ? "　止まっている" : "");
+    }
+
+    // =====================================================================
+    // 毎tick（Formulae から）
+    // =====================================================================
+
+    private static final Map<UUID, Set<UUID>> SEEN = new HashMap<>();
+    private static final Map<UUID, Integer> FIRE_SLICE = new HashMap<>();
+
+    static void tick(ServerLevel level, Formulae.Circle c, long now) {
+        if (!active(c)) {
+            SEEN.remove(c.id);
+            return;
+        }
+        Vec3 v = c.centerVec();
+        AABB box = new AABB(v, v).inflate(c.radius + 2, 16, c.radius + 2);
+        if (now % 2 == 0 && c.powers.contains(Power.INTRUDE.id)) {
+            intrude(level, c, box, now);
+        }
+        if (!active(c)) {
+            return;
+        }
+        if (now % 2 == 0 && c.powers.contains(Power.WALL.id)) {
+            wall(level, c, box);
+        }
+        if (!active(c) || now % 20 != 0) {
+            return;
+        }
+        if (c.coreHp < coreMax(c) && now % 200 == 0) {
+            c.coreHp = Math.min(coreMax(c), c.coreHp + 1);
+        }
+        boolean heal = c.powers.contains(Power.HEAL.id);
+        boolean spring = c.powers.contains(Power.SPRING.id);
+        if (heal || spring) {
+            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box, p -> ally(c, p) && inside(c, p.position()))) {
+                if (heal) {
+                    if (p.getHealth() < p.getMaxHealth()) {
+                        p.heal(0.25f);
+                    }
+                    Mana.set(p, Math.min(Mana.max(p), Mana.current(p) + 0.3));
+                }
+                if (spring) {
+                    Mana.set(p, Math.min(Mana.max(p), Mana.current(p) + 1.0));
+                }
+            }
+        }
+        if (c.powers.contains(Power.WATCH.id)) {
+            watch(level, c, box);
+        }
+        if (c.powers.contains(Power.FIRE.id)) {
+            putOutFire(level, c);
+        }
+    }
+
+    private static void intrude(ServerLevel level, Formulae.Circle c, AABB box, long now) {
+        Vec3 v = c.centerVec();
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !Formulae.allowed(c, e))) {
+            if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
+                continue;
+            }
+            Vec3 flat = new Vec3(e.getX() - v.x, 0, e.getZ() - v.z);
+            double d = flat.length();
+            if (d >= c.radius + 0.5 || Math.abs(e.getY() - v.y) > 16) {
+                continue;
+            }
+            int lv = level(c, force(e));
+            if (lv >= 2) {
+                shatter(level, c, e);
+                return;
+            }
+            Vec3 dir = d < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
+            double push = lv == 1 ? 0.25 : 0.6;
+            e.setDeltaMovement(dir.x * push, 0.15, dir.z * push);
+            e.hurtMarked = true;
+            if (lv == 0 && d < c.radius - 0.5) {
+                e.teleportTo(v.x + dir.x * (c.radius + 0.8), e.getY(), v.z + dir.z * (c.radius + 0.8));
+            }
+            if (now % 20 == 0) {
+                level.sendParticles(Formulae.dust(Formulae.Type.BARRIER.color, 1.4f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.6, 0.3, 0);
+            }
+        }
+    }
+
+    private static void wall(ServerLevel level, Formulae.Circle c, AABB box) {
+        Vec3 v = c.centerVec();
+        for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !Formulae.allowed(c, p.getOwner()))) {
+            double d = new Vec3(p.getX() - v.x, 0, p.getZ() - v.z).length();
+            if (d >= c.radius + 0.5) {
+                continue;
+            }
+            int lv = p.getOwner() instanceof LivingEntity owner ? level(c, force(owner)) : 0;
+            if (lv >= 2) {
+                shatter(level, c, p.getOwner());
+                return;
+            }
+            if (lv == 1) {
+                // 弱まって効く：半分は止まる（一度だけ決める）
+                var data = p.getPersistentData();
+                if (!data.contains("renatus_wall")) {
+                    data.putBoolean("renatus_wall", level.random.nextBoolean());
+                }
+                if (data.getBoolean("renatus_wall")) {
+                    continue;
+                }
+            }
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY(), p.getZ(), 6, 0.1, 0.1, 0.1, 0.1);
+            p.discard();
+        }
+    }
+
+    private static void watch(ServerLevel level, Formulae.Circle c, AABB box) {
+        Set<UUID> seen = SEEN.computeIfAbsent(c.id, k -> new HashSet<>());
+        Set<UUID> now = new HashSet<>();
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box, p -> !ally(c, p) && !p.isSpectator() && inside(c, p.position()))) {
+            now.add(p.getUUID());
+            if (seen.contains(p.getUUID())) {
+                continue;
+            }
+            // 技術の高い隠密は、結界の強さを上回るとすり抜ける（入ったときに一度だけ決める）
+            if (stealth(p) > strength(c)) {
+                seen.add(p.getUUID());
+                continue;
+            }
+            seen.add(p.getUUID());
+            BlockPos at = p.blockPosition();
+            notify(level, c, "《見張り》" + p.getName().getString() + "が結界に入った（" + at.getX() + ", " + at.getY() + ", " + at.getZ() + "）", ChatFormatting.YELLOW);
+        }
+        seen.retainAll(now);
+    }
+
+    /** 中の火を少しずつ消す（1秒に結界の5分の1ずつ見る） */
+    private static void putOutFire(ServerLevel level, Formulae.Circle c) {
+        int slice = FIRE_SLICE.merge(c.id, 1, (a, b) -> (a + 1) % 5);
+        int r = (int) Math.ceil(c.radius);
+        BlockPos o = c.center;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int x = -r + slice; x <= r; x += 5) {
+            for (int z = -r; z <= r; z++) {
+                if (x * x + z * z > r * r) {
+                    continue;
+                }
+                for (int y = -12; y <= 12; y++) {
+                    m.set(o.getX() + x, o.getY() + y, o.getZ() + z);
+                    if (level.isLoaded(m) && level.getBlockState(m).getBlock() instanceof BaseFireBlock) {
+                        level.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
+                        level.sendParticles(ParticleTypes.SMOKE, m.getX() + 0.5, m.getY() + 0.3, m.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    // =====================================================================
+    // 世界のできごと
+    // =====================================================================
+
+    /** 技能を禁じる（SkillActions から）：仲間以外。弱まると半分の確率で乱れる */
+    public static boolean blocksSkill(ServerPlayer player) {
+        for (Formulae.Circle c : covering(player.serverLevel(), player.position(), Power.SKILLS)) {
+            if (ally(c, player)) {
+                continue;
+            }
+            int lv = level(c, force(player));
+            if (lv == 0 || (lv == 1 && player.getRandom().nextBoolean())) {
+                say(player, lv == 0 ? "結界に技能を禁じられている" : "結界に技能を乱された", ChatFormatting.GRAY);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 爆発を禁じる：中のブロックと生き物を守る（弱まるとブロックだけ） */
+    @SubscribeEvent
+    public static void onDetonate(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        List<Formulae.Circle> list = new ArrayList<>();
+        for (Formulae.Circle c : Formulae.all(level)) {
+            if (c.type == Formulae.Type.BARRIER && has(c, Power.EXPLOSION)) {
+                list.add(c);
+            }
+        }
+        if (list.isEmpty()) {
+            return;
+        }
+        Explosion ex = event.getExplosion();
+        Entity source = ex.getIndirectSourceEntity() != null ? ex.getIndirectSourceEntity() : ex.getDirectSourceEntity();
+        int power = source instanceof LivingEntity le ? force(le) : 0;
+        for (Formulae.Circle c : list) {
+            int lv = level(c, power);
+            if (lv >= 2) {
+                continue;
+            }
+            event.getAffectedBlocks().removeIf(pos -> inside(c, Vec3.atCenterOf(pos)));
+            if (lv == 0) {
+                event.getAffectedEntities().removeIf(e -> inside(c, e.position()));
+            }
+        }
+    }
+
+    /** 敵モブが湧かない：自然に湧くもの・巡回・援軍（スポナーは別） */
+    @SubscribeEvent
+    public static void onSpawn(FinalizeSpawnEvent event) {
+        if (!(event.getEntity() instanceof Enemy) || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        MobSpawnType t = event.getSpawnType();
+        if (t != MobSpawnType.NATURAL && t != MobSpawnType.CHUNK_GENERATION && t != MobSpawnType.PATROL && t != MobSpawnType.REINFORCEMENT) {
+            return;
+        }
+        Vec3 pos = new Vec3(event.getX(), event.getY(), event.getZ());
+        for (Formulae.Circle c : covering(level, pos, Power.SPAWN)) {
+            int lv = level(c, force(event.getEntity()));
+            if (lv == 0 || (lv == 1 && level.random.nextBoolean())) {
+                event.setSpawnCancelled(true);
+                return;
+            }
+        }
+    }
+
+    /** 荒らし止め：壊す */
+    @SubscribeEvent
+    public static void onBreak(BlockEvent.BreakEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer player && grief(player, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** 荒らし止め：置く */
+    @SubscribeEvent
+    public static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && grief(player, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** 荒らし止め：入れ物を開ける */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUse(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        BlockEntity be = player.serverLevel().getBlockEntity(event.getPos());
+        if (be instanceof MenuProvider && grief(player, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean grief(ServerPlayer player, BlockPos pos) {
+        if (player.isCreative()) {
+            return false;
+        }
+        for (Formulae.Circle c : covering(player.serverLevel(), Vec3.atCenterOf(pos), Power.GRIEF)) {
+            if (ally(c, player)) {
+                continue;
+            }
+            int lv = level(c, force(player));
+            if (lv == 0 || (lv == 1 && player.getRandom().nextBoolean())) {
+                say(player, "結界が荒らしを止めた", ChatFormatting.GRAY);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 戦いを禁じる：中ではプレイヤーどうしで攻撃できない（弱まると半分） */
+    @SubscribeEvent
+    public static void onDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer victim) || !(event.getSource().getEntity() instanceof ServerPlayer attacker) || attacker == victim) {
+            return;
+        }
+        List<Formulae.Circle> list = covering(victim.serverLevel(), victim.position(), Power.PEACE);
+        if (list.isEmpty()) {
+            list = covering(attacker.serverLevel(), attacker.position(), Power.PEACE);
+        }
+        for (Formulae.Circle c : list) {
+            int lv = level(c, force(attacker));
+            if (lv == 0) {
+                event.setCanceled(true);
+                say(attacker, "結界の中では戦えない", ChatFormatting.GRAY);
+                return;
+            }
+            if (lv == 1) {
+                event.setAmount(event.getAmount() * 0.5f);
+                return;
+            }
+        }
+    }
+
+    /** 火を止める：雷が落ちない（起こした人がいれば比べる） */
+    @SubscribeEvent
+    public static void onLightning(EntityJoinLevelEvent event) {
+        if (!(event.getEntity() instanceof LightningBolt bolt) || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        int power = bolt.getCause() != null ? force(bolt.getCause()) : 0;
+        for (Formulae.Circle c : covering(level, bolt.position(), Power.FIRE)) {
+            if (level(c, power) <= 1) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+    }
+
+    /** モブのいたずら止め */
+    @SubscribeEvent
+    public static void onMobGrief(EntityMobGriefingEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level) || event.getEntity() instanceof Player) {
+            return;
+        }
+        int power = event.getEntity() instanceof LivingEntity le ? force(le) : 0;
+        for (Formulae.Circle c : covering(level, event.getEntity().position(), Power.MOBGRIEF)) {
+            if (level(c, power) <= 1) {
+                event.setCanGrief(false);
+                return;
+            }
+        }
+    }
+
+    /** モブのいたずら止め：村人がゾンビ（や魔女）にならない */
+    @SubscribeEvent
+    public static void onConvert(LivingConversionEvent.Pre event) {
+        if (!(event.getEntity() instanceof Villager v) || !(v.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!covering(level, v.position(), Power.MOBGRIEF).isEmpty()) {
+            event.setCanceled(true);
+        }
+    }
+
+    // ===== 転移を禁じる =====
+
+    /** 転移で外から入れるか（空間の攻撃点の比べ）。入れないなら true */
+    public static boolean blocksTeleport(LivingEntity e, Vec3 from, Vec3 to) {
+        ServerLevel level = server(e);
+        if (level == null || e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
+            return false;
+        }
+        for (Formulae.Circle c : covering(level, to, Power.TELEPORT)) {
+            if (ally(c, e) || inside(c, from)) {
+                continue;
+            }
+            if (DamageCalculator.attackPoint(e, ResistanceType.SPACE) <= c.spaceDef) {
+                if (e instanceof ServerPlayer p) {
+                    say(p, "結界に転移を阻まれた（空間の強さ " + c.spaceDef + "）", ChatFormatting.GRAY);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onTeleport(EntityTeleportEvent event) {
+        if (event instanceof EntityTeleportEvent.TeleportCommand || event instanceof EntityTeleportEvent.SpreadPlayersCommand) {
+            return;
+        }
+        if (event.getEntity() instanceof LivingEntity e && blocksTeleport(e, event.getPrev(), event.getTarget())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** 転移の技能（直接位置を変えるもの）も捕まえる：1tickで8ブロック以上跳んで結界に入ったら、元の場所に戻す */
+    private static final Map<UUID, Vec3> LAST = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
+            Vec3 now = p.position();
+            Vec3 before = LAST.put(p.getUUID(), now);
+            if (before == null || p.isPassenger() || before.distanceToSqr(now) < 64) {
+                continue;
+            }
+            // 同じ世界での跳躍だけ（世界を移ったときは比べない）
+            if (blocksTeleport(p, before, now)) {
+                p.teleportTo(before.x, before.y, before.z);
+                LAST.put(p.getUUID(), before);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        LAST.remove(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
+        LAST.remove(event.getEntity().getUUID());
+    }
+}

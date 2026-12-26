@@ -154,6 +154,10 @@ public final class SkillActions {
         if (io.github.seel110.artifice.CarriedDevices.shackled(player)) {
             return;
         }
+        // 技能を禁じる結界（魔道具師）
+        if (io.github.seel110.artifice.Barriers.blocksSkill(player)) {
+            return;
+        }
         // 使い魔の目のあいだは、魔法だけ（使い魔から放つ）
         if (!io.github.seel110.race.FamiliarControl.allows(player, skill.get())) {
             player.displayClientMessage(Component.literal("使い魔の目のあいだは、魔法だけ放てる"), true);

@@ -257,6 +257,9 @@ public final class ArtificeSkills {
                 player.sendSystemMessage(Component.literal("《" + c.type.label + "》描いた人：" + c.ownerName + "　強さ" + s
                         + "　魔素" + (int) Math.ceil(c.type == Formulae.Type.GATHER && !c.stone.isEmpty() ? Stones.get(c.stone).mana() : c.mana))
                         .withStyle(ChatFormatting.AQUA));
+                if (c.type == Formulae.Type.BARRIER) {
+                    player.sendSystemMessage(Component.literal("　" + Barriers.describe(c)).withStyle(ChatFormatting.AQUA));
+                }
                 if (erase && !c.owner.equals(player.getUUID())) {
                     if (s < reach) {
                         Formulae.remove(player.serverLevel(), c);
@@ -633,6 +636,21 @@ public final class ArtificeSkills {
     public static final Skill GREAT_BARRIER = Skills.registerSkill(new Skill(Skills.id("great_barrier"), 40, 600, false) {
         @Override
         public boolean activate(ServerPlayer player) {
+            // 見ている結界があれば：壊れていれば直す、自分のものなら力を選ぶ（2026-12-27 その2）
+            Optional<Formulae.Circle> looked = Formulae.looked(player).filter(c -> c.type == Formulae.Type.BARRIER);
+            if (looked.isPresent()) {
+                Formulae.Circle c = looked.get();
+                if (c.damage >= 2) {
+                    return Barriers.repair(player, c);
+                }
+                if (c.owner.equals(player.getUUID())) {
+                    if (c.damage == 1) {
+                        Barriers.repair(player, c);
+                    }
+                    Barriers.menu(player, c);
+                    return true;
+                }
+            }
             return circle(player, Formulae.Type.BARRIER);
         }
     });
@@ -685,6 +703,15 @@ public final class ArtificeSkills {
                             ResourceLocation id = ResourceLocation.tryParse(StringArgumentType.getString(ctx, "id").trim());
                             return id != null && make(ctx.getSource().getPlayerOrException(), id) ? 1 : 0;
                         })))
+                .then(Commands.literal("barrier").then(Commands.argument("id", StringArgumentType.word())
+                        .then(Commands.argument("power", StringArgumentType.word()).executes(ctx -> {
+                            try {
+                                return Barriers.toggle(ctx.getSource().getPlayerOrException(), java.util.UUID.fromString(StringArgumentType.getString(ctx, "id")),
+                                        StringArgumentType.getString(ctx, "power")) ? 1 : 0;
+                            } catch (IllegalArgumentException e) {
+                                return 0;
+                            }
+                        }))))
                 .then(Commands.literal("circle").then(Commands.argument("type", StringArgumentType.word())
                         .executes(ctx -> {
                             String t = StringArgumentType.getString(ctx, "type");
