@@ -143,7 +143,7 @@ public final class AttackGrowth {
 
     /** 効いている攻撃を part だけ当てた。伸びたら true */
     public static boolean use(ServerPlayer player, ResistanceType type, double part) {
-        if (!type.isDamageType() || part <= 0 || !Double.isFinite(part)) {
+        if (!type.hasAttackPoint() || part <= 0 || !Double.isFinite(part)) {
             return false;
         }
         int current = raw(player, type);

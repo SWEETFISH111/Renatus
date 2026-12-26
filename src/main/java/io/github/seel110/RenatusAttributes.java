@@ -78,7 +78,7 @@ public class RenatusAttributes {
 
     static {
         for (ResistanceType type : ResistanceType.values()) {
-            if (!type.isDamageType()) {
+            if (!type.hasAttackPoint()) {
                 continue;
             }
             String name = type.attackAttributeName();

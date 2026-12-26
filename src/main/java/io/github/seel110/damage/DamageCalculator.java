@@ -218,7 +218,7 @@ public final class DamageCalculator {
      * ダメージの種類の攻撃点と比べて高い方が使われる（足し合わせない。仮）。
      */
     public static int attackPoint(LivingEntity attacker, ResistanceType type) {
-        if (attacker == null || !type.isDamageType()) {
+        if (attacker == null || !type.hasAttackPoint()) {
             return 0;
         }
         AttributeInstance instance = attacker.getAttribute(RenatusAttributes.ATTACK_POINTS.get(type));

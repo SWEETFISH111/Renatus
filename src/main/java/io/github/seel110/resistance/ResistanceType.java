@@ -59,6 +59,11 @@ public enum ResistanceType implements StringRepresentable {
         return ordinal() <= SOUL.ordinal();
     }
 
+    /** 攻撃点を持つか（ダメージ系と、呪い。呪いの攻撃点は呪いのかかりやすさに使う。2026-12-27） */
+    public boolean hasAttackPoint() {
+        return isDamageType() || this == CURSE;
+    }
+
     /** 攻撃点のAttributeとして登録するときの名前（例：attack_point_fire） */
     public String attackAttributeName() {
         return "attack_point_" + id;

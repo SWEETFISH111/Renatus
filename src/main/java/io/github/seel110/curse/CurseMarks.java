@@ -1,5 +1,7 @@
 package io.github.seel110.curse;
 
+import io.github.seel110.resistance.ResistanceType;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.seel110.Renatus;
@@ -146,10 +148,17 @@ public final class CurseMarks {
                 if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
                     exposeCurse(target, 10 + 5 * power);
                 }
+                if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
+                    io.github.seel110.resistance.AttackGrowth.use(sp, ResistanceType.CURSE, 5 + power);
+                }
                 return stacks;
             }
         }
         list.add(new Mark(kind, 1, power, now + durationTicks, who, tenacious, casterRank));
+        // 呪いを刻むと、呪いの攻撃点が伸びに近づく（相手の呪い耐性で弾かれたものは数えない：ここまで来たら刻めている）
+        if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
+            io.github.seel110.resistance.AttackGrowth.use(sp, ResistanceType.CURSE, 5 + power);
+        }
         set(target, list);
         if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
             exposeCurse(target, 10 + 5 * power);
