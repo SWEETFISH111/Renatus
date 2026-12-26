@@ -52,6 +52,52 @@ public final class PastForms {
         return Math.max(1, (int) soul.counter(LEVEL_PREFIX + raceId));
     }
 
+    private static final String SNAP_PREFIX = "carrysnap.";
+
+    /**
+     * 転生の直前に、今の体で伸びた分を魂に写しておく（かつての姿へ生まれ直したときだけ、新しい体に引き継ぐ）。
+     * 2026-12-26 いったんの仕様：振り分けた分の積み重ねは今度考える
+     */
+    public static void snapshotGrowth(LivingEntity entity) {
+        var growth = io.github.seel110.growth.Growth.bodyGrowth(entity);
+        Profiles.update(entity, p -> {
+            var soul = p.soul();
+            for (String key : List.copyOf(soul.counters().keySet())) {
+                if (key.startsWith(SNAP_PREFIX)) {
+                    soul = soul.withCounter(key, 0);
+                }
+            }
+            for (var e : growth.entrySet()) {
+                soul = soul.withCounter(SNAP_PREFIX + e.getKey(), e.getValue());
+            }
+            return p.withSoul(soul);
+        });
+    }
+
+    /** 写しておいた伸びを取り出して消す */
+    public static java.util.Map<ResourceLocation, Double> takeSnapshot(LivingEntity entity) {
+        java.util.Map<ResourceLocation, Double> out = new java.util.HashMap<>();
+        var soul = Profiles.get(entity).soul();
+        for (var e : soul.counters().entrySet()) {
+            if (e.getKey().startsWith(SNAP_PREFIX) && e.getValue() != 0) {
+                ResourceLocation id = ResourceLocation.tryParse(e.getKey().substring(SNAP_PREFIX.length()));
+                if (id != null) {
+                    out.put(id, e.getValue());
+                }
+            }
+        }
+        Profiles.update(entity, p -> {
+            var s = p.soul();
+            for (String key : List.copyOf(s.counters().keySet())) {
+                if (key.startsWith(SNAP_PREFIX)) {
+                    s = s.withCounter(key, 0);
+                }
+            }
+            return p.withSoul(s);
+        });
+        return out;
+    }
+
     public static boolean has(SoulData soul, ResourceLocation raceId) {
         return soul.counter(PREFIX + raceId) > 0;
     }

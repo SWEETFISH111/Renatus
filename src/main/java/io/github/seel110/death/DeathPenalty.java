@@ -215,6 +215,7 @@ public final class DeathPenalty {
             sendRebirthPrompt(player);
         } else if (state.reincarnate()) {
             DeathRules.setState(player, state.withReincarnate(false));
+            io.github.seel110.race.PastForms.snapshotGrowth(player);
             Profiles.update(player, PlayerProfile::reincarnate);
             player.sendSystemMessage(Component.literal("《新しい肉体で、生まれ直す》").withStyle(ChatFormatting.GOLD));
             RenatusNetwork.openSelection(player);

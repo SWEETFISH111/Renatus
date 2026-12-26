@@ -54,6 +54,7 @@ public final class RenatusStats {
             touched.addAll(race.allocatable().keySet());
         });
         jobs.forEach(job -> job.nodes().values().forEach(node -> touched.addAll(node.attributes().keySet())));
+        touched.addAll(io.github.seel110.growth.Allocation.attributes());
         for (Holder<Attribute> attribute : touched) {
             AttributeInstance instance = entity.getAttribute(attribute);
             if (instance != null) {

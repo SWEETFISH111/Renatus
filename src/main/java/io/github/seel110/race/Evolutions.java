@@ -73,13 +73,8 @@ public final class Evolutions {
         }
         Map<ResourceLocation, Double> carry = new HashMap<>();
         current.growth().forEach((attribute, perLevel) -> key(attribute).ifPresent(id -> carry.merge(id, perLevel * level, Double::sum)));
-        Profiles.get(player).body().allocated().forEach((attributeId, points) ->
-                BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).ifPresent(attribute -> {
-                    Double perPoint = current.allocatable().get(attribute);
-                    if (perPoint != null) {
-                        carry.merge(attributeId, perPoint * points, Double::sum);
-                    }
-                }));
+        io.github.seel110.growth.Allocation.bonuses(player).forEach((attribute, amount) ->
+                attribute.unwrapKey().ifPresent(k -> carry.merge(k.location(), amount, Double::sum)));
         Evo.update(player, b -> b.withCarried(carry));
 
         // 2. 姿を変え、レベルをLv1に戻す（EPは0から）
@@ -123,6 +118,7 @@ public final class Evolutions {
         if (Profiles.get(player).body().race().isEmpty()) {
             return;
         }
+        io.github.seel110.race.PastForms.snapshotGrowth(player);
         Profiles.update(player, io.github.seel110.profile.PlayerProfile::reincarnate);
         player.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, EvoBody.EMPTY);
         RenatusStats.apply(player);

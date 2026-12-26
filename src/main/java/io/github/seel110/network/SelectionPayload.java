@@ -70,8 +70,12 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             }
         }
 
-        // 新しい人生：進化まわりの肉体のデータを空にする
+        // 新しい人生：進化まわりの肉体のデータを空にする（前の体で伸びた分は、かつての姿のときだけ引き継ぐ）
+        java.util.Map<ResourceLocation, Double> inherited = io.github.seel110.race.PastForms.takeSnapshot(player);
         player.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, io.github.seel110.race.EvoBody.EMPTY);
+        if (pastForm && !inherited.isEmpty()) {
+            io.github.seel110.race.Evo.update(player, b -> b.withCarried(inherited));
+        }
         Profiles.update(player, p -> {
             PlayerProfile updated = p.withBody(pastForm
                     ? p.body().withRaceReborn(payload.race()).withEp(io.github.seel110.growth.EpLevels.required(1))

@@ -102,14 +102,28 @@ public final class Growth {
             result.merge(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(io.github.seel110.RenatusAttributes.MAX_MANA.get()), marks * 2, Double::sum);
         }
         race.get().growth().forEach((attribute, perLevel) -> result.merge(attribute, perLevel * level, Double::sum));
-        Profiles.get(entity).body().allocated().forEach((attributeId, points) ->
-                BuiltInRegistries.ATTRIBUTE.getHolder(attributeId).ifPresent(attribute -> {
-                    Double perPoint = race.get().allocatable().get(attribute);
-                    if (perPoint != null) {
-                        result.merge(attribute, perPoint * points, Double::sum);
-                    }
-                }));
+        // 振り分けた分（growth/Allocation の表で計算する）
+        Allocation.bonuses(entity).forEach((attribute, amount) -> result.merge(attribute, amount, Double::sum));
         return result;
+    }
+
+    /**
+     * 今の体で伸びた分（持ち越し＋種族の growth×レベル＋振り分け）。到達の印の分は入れない。
+     * かつての姿へ生まれ直すとき、新しい体に引き継ぐ（2026-12-26 いったんの仕様）
+     */
+    public static Map<ResourceLocation, Double> bodyGrowth(LivingEntity entity) {
+        Map<ResourceLocation, Double> out = new HashMap<>();
+        Optional<Race> race = RaceStats.getRace(entity);
+        if (race.isEmpty()) {
+            return out;
+        }
+        int level = level(entity);
+        io.github.seel110.race.Evo.body(entity).carried().forEach((id, amount) -> out.merge(id, amount, Double::sum));
+        race.get().growth().forEach((attribute, perLevel) ->
+                attribute.unwrapKey().ifPresent(k -> out.merge(k.location(), perLevel * level, Double::sum)));
+        Allocation.bonuses(entity).forEach((attribute, amount) ->
+                attribute.unwrapKey().ifPresent(k -> out.merge(k.location(), amount, Double::sum)));
+        return out;
     }
 
     /** EPを加える。レベルが上がったらステータスを付け直し、本人に知らせる */
@@ -151,17 +165,26 @@ public final class Growth {
     }
 
     /** 振り分けポイントを使う。成功したら true */
-    public static boolean allocate(LivingEntity entity, ResourceLocation attributeId, int points) {
-        Optional<Race> race = RaceStats.getRace(entity);
-        if (points <= 0 || race.isEmpty() || freePoints(entity) < points) {
+    /**
+     * 振り分けポイントを使う。times 回まで、払えて・上限や壁に当たらないあいだ一回ずつ上げる。
+     * 一回でも上がったら true（growth/Allocation）
+     */
+    public static boolean allocate(LivingEntity entity, ResourceLocation attributeId, int times) {
+        Optional<Allocation.Target> target = Allocation.target(entity, attributeId);
+        if (times <= 0 || target.isEmpty()) {
             return false;
         }
-        Optional<Holder.Reference<Attribute>> attribute = BuiltInRegistries.ATTRIBUTE.getHolder(attributeId);
-        if (attribute.isEmpty() || !race.get().allocatable().containsKey(attribute.get())) {
-            return false;
+        boolean any = false;
+        for (int i = 0; i < times; i++) {
+            int spent = Profiles.get(entity).body().allocated().getOrDefault(attributeId, 0);
+            int cost = Allocation.nextCost(target.get(), spent);
+            if (freePoints(entity) < cost || Allocation.blocked(entity, target.get(), spent) != null) {
+                break;
+            }
+            Profiles.update(entity, p -> p.withBody(p.body().withAllocated(attributeId, cost)));
+            any = true;
         }
-        Profiles.update(entity, p -> p.withBody(p.body().withAllocated(attributeId, points)));
-        return true;
+        return any;
     }
 
     /** モブを倒したらEPを受け取る */

@@ -18,7 +18,7 @@
   "free_points_per_level": 2,
   "allocatable": {
     "minecraft:generic.max_health": 1,
-    "minecraft:generic.attack_damage": 0.25,
+    "minecraft:generic.attack_damage": 0.5,
     "renatus:max_mana": 3,
     "renatus:magic_power": 0.03
   },

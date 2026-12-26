@@ -20,13 +20,19 @@ public final class GrowthPayloads {
     }
 
     /** 振り分けポイントを1つ使う */
-    public record Allocate(ResourceLocation attribute) implements CustomPacketPayload {
+    public record Allocate(ResourceLocation attribute, int times) implements CustomPacketPayload {
+
+        public Allocate(ResourceLocation attribute) {
+            this(attribute, 1);
+        }
 
         public static final Type<Allocate> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "allocate"));
 
-        public static final StreamCodec<ByteBuf, Allocate> STREAM_CODEC =
-                ResourceLocation.STREAM_CODEC.map(Allocate::new, Allocate::attribute);
+        public static final StreamCodec<ByteBuf, Allocate> STREAM_CODEC = StreamCodec.composite(
+                ResourceLocation.STREAM_CODEC, Allocate::attribute,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Allocate::times,
+                Allocate::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -35,7 +41,7 @@ public final class GrowthPayloads {
 
         public static void handleOnServer(Allocate payload, IPayloadContext context) {
             if (context.player() instanceof ServerPlayer player) {
-                Growth.allocate(player, payload.attribute(), 1);
+                Growth.allocate(player, payload.attribute(), Math.max(1, Math.min(5, payload.times())));
             }
         }
     }

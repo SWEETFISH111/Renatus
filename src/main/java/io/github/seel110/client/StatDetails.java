@@ -28,10 +28,64 @@ import java.util.Map;
 public final class StatDetails {
 
     /** 一行。header なら見出し */
-    public record Line(boolean header, Component label, Component value, List<Component> tooltip) {
+    public record Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc) {
+        public Line(boolean header, Component label, Component value, List<Component> tooltip) {
+            this(header, label, value, tooltip, null);
+        }
+
         static Line header(String text) {
             return new Line(true, Component.literal(text), Component.empty(), List.of());
         }
+    }
+
+    /** 振り分けの「＋」を付けた行にする（その人の種族で振れるものだけ）。内訳に振った分と次の一回を足す */
+    private static Line withAlloc(Player player, Line line, Holder<Attribute> attribute) {
+        ResourceLocation id = attribute.unwrapKey().map(k -> k.location()).orElse(null);
+        if (id == null) {
+            return line;
+        }
+        var target = io.github.seel110.growth.Allocation.target(player, id);
+        if (target.isEmpty()) {
+            return line;
+        }
+        int spent = player.getData(RenatusAttachments.PROFILE).body().allocated().getOrDefault(id, 0);
+        List<Component> tip = new ArrayList<>(line.tooltip());
+        tip.add(Component.literal("― 振り分け ―").withStyle(net.minecraft.ChatFormatting.GOLD));
+        double effect = io.github.seel110.growth.Allocation.effect(target.get(), spent);
+        tip.add(Component.literal("振った分：+" + trimNum(effect) + "（" + spent + "ポイント）").withStyle(net.minecraft.ChatFormatting.GRAY));
+        String blocked = io.github.seel110.growth.Allocation.blocked(player, target.get(), spent);
+        int cost = io.github.seel110.growth.Allocation.nextCost(target.get(), spent);
+        if (blocked != null) {
+            tip.add(Component.literal(blocked).withStyle(net.minecraft.ChatFormatting.RED));
+        } else {
+            tip.add(Component.literal("次の一回：" + cost + "ポイントで +" + trimNum(target.get().step())).withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
+        tip.add(Component.literal("＋で振る（シフトを押しながらで5回）").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        return new Line(false, line.label(), line.value(), tip, id);
+    }
+
+    private static String trimNum(double v) {
+        if (v == Math.floor(v)) {
+            return String.valueOf((long) v);
+        }
+        String s = String.format("%.3f", v);
+        while (s.endsWith("0")) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s;
+    }
+
+    /** 振り分けの「＋」の上に出す、次の一回に要るポイント（振れなければ -1） */
+    public static int nextCost(Player player, ResourceLocation id) {
+        var target = io.github.seel110.growth.Allocation.target(player, id);
+        if (target.isEmpty()) {
+            return -1;
+        }
+        int spent = player.getData(RenatusAttachments.PROFILE).body().allocated().getOrDefault(id, 0);
+        if (io.github.seel110.growth.Allocation.blocked(player, target.get(), spent) != null) {
+            return -1;
+        }
+        return io.github.seel110.growth.Allocation.nextCost(target.get(), spent);
     }
 
     private StatDetails() {
@@ -39,6 +93,12 @@ public final class StatDetails {
 
     public static List<Line> lines(Player player) {
         List<Line> lines = new ArrayList<>();
+        int free = 0;
+        try {
+            free = io.github.seel110.growth.Growth.freePoints(player);
+        } catch (RuntimeException ignored) {
+        }
+        lines.add(Line.header("振り分けポイント：" + free + "　（行の「＋」で振る・シフトで5回）"));
         lines.add(Line.header("基本"));
         attr(lines, player, Attributes.MAX_HEALTH, "最大体力", 1);
         attr(lines, player, Attributes.ATTACK_DAMAGE, "攻撃力", 2);
@@ -53,6 +113,7 @@ public final class StatDetails {
         attr(lines, player, Attributes.SAFE_FALL_DISTANCE, "落ちても平気な高さ", 1);
         attr(lines, player, Attributes.BLOCK_INTERACTION_RANGE, "ブロックに届く距離", 1);
         attr(lines, player, Attributes.ENTITY_INTERACTION_RANGE, "相手に届く距離", 1);
+        attr(lines, player, Attributes.BLOCK_BREAK_SPEED, "掘る速さ", 2);
         attr(lines, player, Attributes.LUCK, "幸運", 1);
 
         lines.add(Line.header("魔素"));
@@ -100,8 +161,8 @@ public final class StatDetails {
             } else {
                 value.append("　（壁で止まっている）");
             }
-            lines.add(new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
-                    Component.literal(value.toString()), breakdown(instance, 0)));
+            lines.add(withAlloc(player, new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
+                    Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute()));
         }
 
         lines.add(Line.header("攻撃点"));
@@ -110,8 +171,8 @@ public final class StatDetails {
             if (holder != null) {
                 AttributeInstance instance = player.getAttribute(holder);
                 if (instance != null) {
-                    lines.add(new Line(false, Component.translatable(holder.value().getDescriptionId()),
-                            Component.literal(String.valueOf((int) Math.floor(instance.getValue()))), breakdown(instance, 0)));
+                    lines.add(withAlloc(player, new Line(false, Component.translatable(holder.value().getDescriptionId()),
+                            Component.literal(String.valueOf((int) Math.floor(instance.getValue()))), breakdown(instance, 0)), instance.getAttribute()));
                 }
             }
         }
@@ -144,8 +205,8 @@ public final class StatDetails {
         if (instance == null) {
             return;
         }
-        lines.add(new Line(false, Component.literal(label), Component.literal(format(instance.getValue(), decimals)),
-                breakdown(instance, decimals)));
+        lines.add(withAlloc(player, new Line(false, Component.literal(label), Component.literal(format(instance.getValue(), decimals)),
+                breakdown(instance, decimals)), attribute));
     }
 
     private static String format(double v, int decimals) {

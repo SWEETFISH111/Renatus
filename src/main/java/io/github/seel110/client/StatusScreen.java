@@ -138,19 +138,7 @@ public class StatusScreen extends Screen {
             return;
         }
 
-        // 振り分け：ステータスごとに「＋」
-        boolean hasPoints = Growth.freePoints(minecraft.player) > 0;
-        int y = allocTop();
-        for (Map.Entry<Holder<Attribute>, Double> entry : race.get().allocatable().entrySet()) {
-            ResourceLocation id = entry.getKey().unwrapKey().orElseThrow().location();
-            Button plus = Button.builder(Component.literal("＋"),
-                            b -> PacketDistributor.sendToServer(new GrowthPayloads.Allocate(id)))
-                    .bounds(leftX() + 150, y - 3, 16, 14).build();
-            plus.active = hasPoints;
-            addRenderableWidget(plus);
-            y += ROW;
-        }
-
+        // 振り分けは「詳しい数値」のタブで（2026-12-26）
         addSelfRebirth();
     }
 
@@ -242,6 +230,16 @@ public class StatusScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (tab == 1 && button == 0 && mouseY >= detailTop && mouseY < detailBottom) {
+            for (AllocButton b : allocButtons) {
+                if (mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h()) {
+                    PacketDistributor.sendToServer(new GrowthPayloads.Allocate(b.id(), hasShiftDown() ? 5 : 1));
+                    minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    return true;
+                }
+            }
+        }
         // 所持技能：ダブルクリック・右クリックで詳しい説明
         if (tab == 0 && skillArea != null && skillArea.contains(mouseX, mouseY)) {
             for (SkillRow row : skillRows) {
@@ -485,23 +483,15 @@ public class StatusScreen extends Screen {
         graphics.fill(x + 1, y + 1, x + 1 + Math.round((barWidth - 2) * progress), y + 4, 0xFF7FD34E);
         y += ROW;
 
-        if (race.get().freePointsPerLevel() > 0) {
-            graphics.drawString(font, Component.literal("振り分けポイント：" + Growth.freePoints(minecraft.player)),
-                    x, y, 0xFFD080);
+        int free = Growth.freePoints(minecraft.player);
+        if (free > 0 || race.get().freePointsPerLevel() > 0) {
+            graphics.drawString(font, Component.literal("振り分けポイント：" + free), x, y, 0xFFD080);
+            y += ROW;
+            graphics.drawString(font, Component.literal("振り分けは「詳しい数値」のタブで").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0x909090);
         } else {
             graphics.drawString(font, Component.literal("この種族は自分でポイントを振れない"), x, y, 0xA0A0A0);
         }
-
-        y = allocTop();
-        for (Map.Entry<Holder<Attribute>, Double> entry : race.get().allocatable().entrySet()) {
-            ResourceLocation id = entry.getKey().unwrapKey().orElseThrow().location();
-            int points = profile().body().allocated().getOrDefault(id, 0);
-            AttributeInstance instance = minecraft.player.getAttribute(entry.getKey());
-            String value = instance == null ? "-" : String.format("%.1f", instance.getValue());
-            graphics.drawString(font, Component.translatable(entry.getKey().value().getDescriptionId())
-                    .append("：" + value + "（" + points + "pt, 1ptで+" + trim(entry.getValue()) + "）"), x, y, 0xE0E0E0);
-            y += ROW;
-        }
+        y += ROW;
 
         // ===== 左下：所持技能（はみ出す分はホイールで送る） =====
         y += 6;
@@ -963,12 +953,23 @@ public class StatusScreen extends Screen {
     private int tab;
 
     /** 詳しい数値：見出しごとに並べ、カーソルを当てると内訳 */
+    /** 詳しい数値の「＋」の場所（描くたびに作り直す） */
+    private record AllocButton(ResourceLocation id, int x, int y, int w, int h) {
+    }
+
+    private final java.util.List<AllocButton> allocButtons = new java.util.ArrayList<>();
+    private int detailTop;
+    private int detailBottom;
+
     private void renderDetails(GuiGraphics graphics, int mouseX, int mouseY) {
+        allocButtons.clear();
         List<StatDetails.Line> lines = StatDetails.lines(minecraft.player);
         int x = Math.max(8, width / 2 - 170);
         int w = Math.min(340, width - 16);
         int top = TOP - 4;
         int bottom = height - 30;
+        detailTop = top;
+        detailBottom = bottom;
         graphics.enableScissor(x - 2, top, x + w + 2, bottom);
         int y = top + 2 - detailScroll;
         List<Component> hover = null;
@@ -988,7 +989,23 @@ public class StatusScreen extends Screen {
                 }
             }
             graphics.drawString(font, line.label(), x + 4, y, 0xE0E0E0);
-            graphics.drawString(font, line.value(), x + w - font.width(line.value()), y, 0xFFFFFF);
+            int valueRight = x + w;
+            if (line.alloc() != null) {
+                // 振り分けの「＋」と、次の一回に要るポイント
+                int cost = StatDetails.nextCost(minecraft.player, line.alloc());
+                boolean can = cost > 0 && Growth.freePoints(minecraft.player) >= cost;
+                String label = cost > 0 ? "＋" + cost : "―";
+                int bw = 30;
+                int bx = x + w - bw;
+                boolean overBtn = mouseX >= bx && mouseX < bx + bw && mouseY >= y - 1 && mouseY < y + 10 && mouseY >= top && mouseY < bottom;
+                graphics.fill(bx, y - 1, bx + bw, y + 10, can ? (overBtn ? 0xFF4A7A3A : 0xFF2F5A2A) : 0xFF303030);
+                graphics.drawString(font, label, bx + (bw - font.width(label)) / 2, y, can ? 0xFFFFFF : 0x707070);
+                if (can) {
+                    allocButtons.add(new AllocButton(line.alloc(), bx, y - 1, bw, 11));
+                }
+                valueRight = bx - 4;
+            }
+            graphics.drawString(font, line.value(), valueRight - font.width(line.value()), y, 0xFFFFFF);
             y += 11;
         }
         graphics.disableScissor();
