@@ -103,6 +103,8 @@
   "ailment.renatus.mana_scar": "魔素回路の損傷",
   "ailment.renatus.mana_leak": "魔漏症",
   "ailment.renatus.soul_erosion": "魂の侵蝕",
+  "death.attack.renatus.soul_absolute": "%1$sは魂を砕かれた",
+  "death.attack.renatus.soul_absolute.player": "%1$sは%2$sに魂を砕かれた",
   "death.attack.renatus.mana_leak": "%1$sは魔素が尽き、息絶えた",
   "skill.renatus.heal": "祈りの手",
   "item.renatus.iron_knife": "鉄のナイフ",

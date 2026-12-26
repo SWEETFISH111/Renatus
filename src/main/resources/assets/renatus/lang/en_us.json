@@ -111,6 +111,8 @@
   "ailment.renatus.mana_scar": "Mana Circuit Damage",
   "ailment.renatus.mana_leak": "Mana Leak",
   "ailment.renatus.soul_erosion": "Soul Erosion",
+  "death.attack.renatus.soul_absolute": "%1$s had their soul shattered",
+  "death.attack.renatus.soul_absolute.player": "%1$s had their soul shattered by %2$s",
   "death.attack.renatus.mana_leak": "%1$s ran out of magicules",
   "skill.renatus.heal": "Praying Hands",
   "item.renatus.iron_knife": "Iron Knife",

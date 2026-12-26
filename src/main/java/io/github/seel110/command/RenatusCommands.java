@@ -85,6 +85,12 @@ public class RenatusCommands {
         dispatcher.register(Commands.literal("renatus")
                 .requires(source -> source.hasPermission(2))
 
+                // 本当に倒す（魂の耐性・瀕死・踏みとどまりなどをくぐる。バニラの /kill は魂の耐性で減るため）
+                .then(Commands.literal("kill")
+                        .executes(ctx -> trueKill(ctx.getSource(), java.util.List.of(ctx.getSource().getEntityOrException())))
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ctx -> trueKill(ctx.getSource(), EntityArgument.getEntities(ctx, "targets")))))
+
                 .then(Commands.literal("profile")
                         .executes(ctx -> show(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("target", EntityArgument.player())
@@ -418,5 +424,22 @@ public class RenatusCommands {
                         def.category() == io.github.seel110.ailment.AilmentCategory.INJURY)));
         source.sendSuccess(() -> Component.literal("[Renatus] 不調 " + id + " にしました"), false);
         return 1;
+    }
+
+    private static int trueKill(CommandSourceStack source, java.util.Collection<? extends net.minecraft.world.entity.Entity> targets) {
+        int n = 0;
+        for (var e : targets) {
+            if (e instanceof net.minecraft.world.entity.LivingEntity living) {
+                if (io.github.seel110.damage.TrueKill.kill(living)) {
+                    n++;
+                }
+            } else {
+                e.kill();
+                n++;
+            }
+        }
+        final int count = n;
+        source.sendSuccess(() -> Component.literal("[Renatus] " + count + " 体を本当に倒しました"), true);
+        return count;
     }
 }

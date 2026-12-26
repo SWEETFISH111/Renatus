@@ -109,6 +109,53 @@ public final class Trained {
         });
     }
 
+    private static final String REFUND_UPPER = "refund.upper_093";
+
+    /**
+     * 0.9.3 で上位の属性（光・闇・空間・魂）の耐性と攻撃点が高くなった。それより前に安く振った分を、一度だけ返す。
+     * 振り分けで伸びた分と使ったポイントを消し、そのポイントを戻す（新しい値段で振り直せる）
+     */
+    public static void refundUpper(net.minecraft.server.level.ServerPlayer player) {
+        SoulData soul = Profiles.get(player).soul();
+        if (soul.counter(REFUND_UPPER) > 0) {
+            return;
+        }
+        java.util.List<ResourceLocation> ids = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.network.chat.Component> names = new java.util.ArrayList<>();
+        for (var type : new io.github.seel110.resistance.ResistanceType[]{
+                io.github.seel110.resistance.ResistanceType.LIGHT, io.github.seel110.resistance.ResistanceType.DARK,
+                io.github.seel110.resistance.ResistanceType.SPACE, io.github.seel110.resistance.ResistanceType.SOUL}) {
+            var res = io.github.seel110.RenatusAttributes.RESISTANCES.get(type);
+            if (res != null) {
+                ids.add(BuiltInRegistries.ATTRIBUTE.getKey(res.get()));
+            }
+            var atk = io.github.seel110.RenatusAttributes.ATTACK_POINTS.get(type);
+            if (atk != null) {
+                ids.add(BuiltInRegistries.ATTRIBUTE.getKey(atk.get()));
+            }
+        }
+        int total = 0;
+        SoulData next = soul;
+        for (ResourceLocation id : ids) {
+            int spent = allocated(soul, id);
+            if (spent <= 0 && allocatedEffect(soul, id) == 0) {
+                continue;
+            }
+            total += spent;
+            next = next.withCounter(ALLOC + id, 0).withCounter(ALLOC_FX + id, 0).withCounterAdded(SPENT, -spent);
+            BuiltInRegistries.ATTRIBUTE.getOptional(id).ifPresent(a -> names.add(net.minecraft.network.chat.Component.translatable(a.getDescriptionId())));
+        }
+        final SoulData done = next.withCounter(REFUND_UPPER, 1);
+        Profiles.update(player, p -> p.withSoul(done));
+        if (total > 0) {
+            var msg = net.minecraft.network.chat.Component.literal("上位の属性の振り分けを払い戻した（" + total + "ポイント）：");
+            for (int i = 0; i < names.size(); i++) {
+                msg.append(i == 0 ? "" : "・").append(names.get(i));
+            }
+            player.sendSystemMessage(msg.append("。新しい値段で振り直せます").withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
+    }
+
     /** 新しく生まれた体：移すものはないので、移し済みにしておく（あとで今の体の伸びを二重に移さないように） */
     public static void markMigrated(LivingEntity entity) {
         if (Profiles.get(entity).soul().counter(MIGRATED) <= 0) {

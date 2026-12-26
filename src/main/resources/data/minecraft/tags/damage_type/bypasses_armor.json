@@ -3,6 +3,7 @@
   "values": [
     "renatus:mana_leak",
     "renatus:space_magic",
-    "renatus:mana_flow"
+    "renatus:mana_flow",
+    "renatus:soul_absolute"
   ]
 }

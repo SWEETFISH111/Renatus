@@ -1381,6 +1381,8 @@ public final class RaceMechanics {
                 PastForms.seed(player);
                 // 鍛えた力：古いセーブの体の伸び・振り分けを、一度だけ魂へ移す
                 io.github.seel110.growth.Trained.migrate(player);
+                // 0.9.3 で高くなった上位の属性の振り分けを、一度だけ払い戻す
+                io.github.seel110.growth.Trained.refundUpper(player);
                 io.github.seel110.stats.RenatusStats.apply(player);
             });
         }

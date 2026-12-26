@@ -111,7 +111,9 @@ public final class Downed {
             return; // 本当に死ぬ
         }
         DamageSource source = event.getSource();
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || player.isCreative()) {
+        // 無敵を貫くダメージでは瀕死にならない（魂の絶対のダメージは除く：対人でも瀕死を経る）
+        if ((source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.is(io.github.seel110.damage.DamageEvents.SOUL_ABSOLUTE))
+                || player.isCreative() || io.github.seel110.damage.TrueKill.active(player)) {
             return;
         }
         event.setCanceled(true);
