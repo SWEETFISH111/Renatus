@@ -81,7 +81,7 @@ public final class Evolutions {
 
         // 2. 姿を変え、レベルをLv1に戻す（EPは0から）
         Profiles.update(player, p -> {
-            var updated = p.withBody(p.body().evolvedInto(targetId).withEp(io.github.seel110.growth.EpLevels.required(1)));
+            var updated = p.withBody(p.body().evolvedInto(targetId, level).withEp(io.github.seel110.growth.EpLevels.required(1)));
             for (ResourceLocation skill : current.skills()) {
                 updated = updated.withoutSkill(skill);
             }

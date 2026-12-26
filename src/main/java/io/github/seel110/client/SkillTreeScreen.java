@@ -848,6 +848,7 @@ public class SkillTreeScreen extends Screen {
             if (hoveredSkill.isMagical()) {
                 lines.add(Component.literal("魔法系：威力 ×" + String.format("%.2f", hoveredSkill.power(minecraft.player))));
             }
+            lines.add(Component.literal("ダブルクリックで詳しく").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
@@ -871,6 +872,10 @@ public class SkillTreeScreen extends Screen {
             int x = left + i * (SkillHud.SLOT + SkillHud.GAP);
             if (inside(mouseX, mouseY, x, ownedTop()) && inOwnedRow(mouseX, mouseY)) {
                 ResourceLocation id = owned.get(i).id();
+                // ダブルクリック・右クリックで詳しい説明
+                if (SkillDetailScreen.onClick(this, id, button)) {
+                    return true;
+                }
                 selectedSkill = id.equals(selectedSkill) ? null : id;
                 return true;
             }

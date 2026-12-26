@@ -21,6 +21,11 @@ public abstract class ChannelSkill extends Skill {
         return drainPerSecond;
     }
 
+    /** 素の毎秒の魔素（画面の説明用） */
+    public double baseDrainPerSecond() {
+        return drainPerSecond;
+    }
+
     /** 押し始めた。始められなければ false */
     public boolean start(ServerPlayer player) {
         return true;

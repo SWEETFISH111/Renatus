@@ -33,9 +33,13 @@ public class GiftScreen extends Screen {
     private boolean releaseArmed;
     private PlayerProfile last;
 
-    private record Line(Component text, int color, List<Component> tooltip, String titleId, String command) {
+    private record Line(Component text, int color, List<Component> tooltip, String titleId, String command, ResourceLocation skill) {
         Line(Component text, int color, List<Component> tooltip, String titleId) {
-            this(text, color, tooltip, titleId, null);
+            this(text, color, tooltip, titleId, null, null);
+        }
+
+        Line(Component text, int color, List<Component> tooltip, String titleId, String command) {
+            this(text, color, tooltip, titleId, command, null);
         }
     }
 
@@ -87,7 +91,8 @@ public class GiftScreen extends Screen {
                 tip.add(Component.literal(String.format("王冠へ：冠の力を使った量 %.0f / %.0f（ほかに、持ち続けた日数）",
                         use, Crowns.HIGH_USE.getOrDefault(key, 0.0))).withStyle(s -> s.withColor(0xA0A0A0)));
             }
-            out.add(new Line(name, color, tip, null));
+            tip.add(Component.literal("ダブルクリックで詳しく").withStyle(s -> s.withColor(0x707070)));
+            out.add(new Line(name, color, tip, null, null, ResourceLocation.fromNamespaceAndPath("renatus", key)));
         }
         out.add(new Line(Component.empty(), 0, List.of(), null));
         // 魂の異能（灯せる数は魂の格で決まる。押すと灯す・消す。寝床の近くだけ）
@@ -132,7 +137,8 @@ public class GiftScreen extends Screen {
             if (!parents.isEmpty()) {
                 tip.add(parentsLine(parents));
             }
-            out.add(new Line(name, Skill.Rarity.GIFT.color, tip, null));
+            tip.add(Component.literal("ダブルクリックで詳しく").withStyle(s -> s.withColor(0x707070)));
+            out.add(new Line(name, Skill.Rarity.GIFT.color, tip, null, null, id));
             count++;
         }
         if (count == 0) {
@@ -252,6 +258,10 @@ public class GiftScreen extends Screen {
         if (mouseX >= leftX() && mouseX < leftX() + 170 && mouseY >= TOP) {
             int index = scrollLeft + (int) ((mouseY - TOP) / ROW);
             List<Line> lines = leftLines();
+            if (index >= 0 && index < lines.size() && lines.get(index).skill() != null
+                    && SkillDetailScreen.onClick(this, lines.get(index).skill(), button)) {
+                return true;
+            }
             if (index >= 0 && index < lines.size() && lines.get(index).command() != null) {
                 minecraft.player.connection.sendCommand(lines.get(index).command());
                 return true;

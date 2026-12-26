@@ -96,11 +96,21 @@ public class StatusScreen extends Screen {
             tab = 1;
             rebuildWidgets();
         }).bounds(64, 6, 74, 14).build();
+        Button evolve = Button.builder(Component.literal("進化"), b -> {
+            tab = 2;
+            rebuildWidgets();
+        }).bounds(140, 6, 44, 14).build();
         overview.active = tab != 0;
         detail.active = tab != 1;
+        evolve.active = tab != 2;
         addRenderableWidget(overview);
         addRenderableWidget(detail);
+        addRenderableWidget(evolve);
         if (tab == 1) {
+            return;
+        }
+        if (tab == 2) {
+            addSelfRebirth();
             return;
         }
 
@@ -189,7 +199,7 @@ public class StatusScreen extends Screen {
 
     /** 進化先の欄の高さの上限：下の「不調」「職業のボーナス」が見えるだけ残す（GUIの大きさ3〜4でも） */
     private int evolutionMaxHeight() {
-        return Math.max(EVO_ROW * 2, Math.min(170, height - evolutionTop() - 130));
+        return Math.max(EVO_ROW * 2, height - evolutionTop() - 46);
     }
 
     /** 開いた行の中身の行数（見せる条件＋伏せた「？」） */
@@ -235,11 +245,22 @@ public class StatusScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // 所持技能：ダブルクリック・右クリックで詳しい説明
+        if (tab == 0 && skillArea != null && skillArea.contains(mouseX, mouseY)) {
+            for (SkillRow row : skillRows) {
+                if (mouseY >= row.y() - 1 && mouseY < row.y() + 10 && mouseY >= skillArea.y() && mouseY < skillArea.y() + skillArea.h()) {
+                    if (SkillDetailScreen.onClick(this, row.id(), button)) {
+                        return true;
+                    }
+                    break;
+                }
+            }
+        }
         Optional<Race> race = RaceStats.getRace(minecraft.player);
         int ex = rightX();
         int top = evolutionTop();
         int areaH = Math.min(evolutionMaxHeight(), race.map(this::evolutionContentHeight).orElse(0));
-        if (button == 0 && race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH
+        if (tab == 2 && button == 0 && race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH
                 && mouseY >= top - 3 && mouseY < top + areaH) {
             int ry = top - evolutionScroll;
             for (Evolution evolution : visibleEvolutions(race.get())) {
@@ -275,18 +296,22 @@ public class StatusScreen extends Screen {
             }
             return true;
         }
-        if (skillArea != null && skillArea.contains(mouseX, mouseY)) {
+        if (tab == 2 && raceArea != null && raceArea.contains(mouseX, mouseY)) {
+            raceScroll = raceArea.clamp(raceScroll - step);
+            return true;
+        }
+        if (tab == 0 && skillArea != null && skillArea.contains(mouseX, mouseY)) {
             skillScroll = skillArea.clamp(skillScroll - step);
             return true;
         }
-        if (ailArea != null && ailArea.contains(mouseX, mouseY)) {
+        if (tab == 0 && ailArea != null && ailArea.contains(mouseX, mouseY)) {
             ailScroll = ailArea.clamp(ailScroll - step);
             return true;
         }
         Optional<Race> race = RaceStats.getRace(minecraft.player);
         int ex = rightX();
         int top = evolutionTop();
-        if (race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH + 6
+        if (tab == 2 && race.isPresent() && mouseX >= ex - 3 && mouseX <= ex + EVO_WIDTH + 6
                 && mouseY >= top - 3 && mouseY < top + evolutionMaxHeight()) {
             evolutionScroll -= (int) Math.round(scrollY * EVO_ROW);
             clampEvolutionScroll(race.get());
@@ -431,6 +456,11 @@ public class StatusScreen extends Screen {
             renderDetails(graphics, mouseX, mouseY);
             return;
         }
+        if (tab == 2) {
+            renderEvolutionTab(graphics, mouseX, mouseY, race.get(), raceId.get());
+            return;
+        }
+        raceArea = null;
 
         // ===== 左：レベルと糧（乗っ取った体を見ているときは、体の中身） =====
         int x = leftX();
@@ -488,6 +518,8 @@ public class StatusScreen extends Screen {
             graphics.drawString(font, Component.literal("（なし）"), x, y, 0xA0A0A0);
         }
         int gifts = 0;
+        skillRows.clear();
+        ResourceLocation hoveredSkill = null;
         for (ResourceLocation skillId : profile().skills()) {
             Optional<Skill> skill = Skills.get(skillId);
             // 異能・冠は「異能・冠・称号」の画面にまとめる
@@ -496,6 +528,11 @@ public class StatusScreen extends Screen {
                 continue;
             }
             Component name = Component.translatable("skill." + skillId.getNamespace() + "." + skillId.getPath());
+            skillRows.add(new SkillRow(y, skillId));
+            if (mouseX >= x && mouseX < x + 176 && mouseY >= y - 1 && mouseY < y + 10 && mouseY >= skillTop && mouseY < skillBottom) {
+                graphics.fill(x - 1, y - 1, x + 176, y + 10, 0x30FFFFFF);
+                hoveredSkill = skillId;
+            }
             if (skill.isPresent()) {
                 graphics.drawString(font, Component.literal("[" + skill.get().rarity().label + "] ")
                         .append(name).append(skill.get().isPassive() ? "（パッシブ）" : ""), x, y, skill.get().rarity().color);
@@ -512,8 +549,282 @@ public class StatusScreen extends Screen {
         skillArea = new Area(x - 2, skillTop, 178, Math.max(10, skillBottom - skillTop), y + skillScroll - skillTop);
         skillScroll = skillArea.clamp(skillScroll);
         skillArea.bar(graphics, skillScroll);
+        if (hoveredSkill != null) {
+            graphics.renderTooltip(font, Component.literal("ダブルクリックで詳しく").withStyle(net.minecraft.ChatFormatting.GRAY), mouseX, mouseY);
+        }
         }
 
+        // ===== 右：不調と職業のボーナス（進化は「進化」のタブへ移した） =====
+        int ex = rightX();
+        int ey = TOP;
+        graphics.drawString(font, Component.literal("進化は「進化」のタブ").withStyle(net.minecraft.ChatFormatting.ITALIC), ex, ey, 0x808080);
+        ey += 10;
+        ey += 4;
+        int ailTop = ey;
+        int ailBottom = height - 30;
+        int ailW = Math.max(150, Math.min(236, width - ex - 4));
+        graphics.enableScissor(ex - 2, ailTop - 1, ex + ailW, ailBottom);
+        ey = ailTop - ailScroll;
+        graphics.drawString(font, Component.literal("不調"), ex, ey, 0xFFD080);
+        ey += 14;
+        var ailments = profile().ailments();
+        if (ailments.isEmpty() && profile().body().cracks() == 0) {
+            graphics.drawString(font, Component.literal("（なし）"), ex, ey, 0xA0A0A0);
+        }
+        var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
+        var knowledge = io.github.seel110.medicine.Knowledges.get(minecraft.player);
+        int aw = Math.max(150, Math.min(230, width - ex - 6));
+        var namer = io.github.seel110.ailment.AilmentEffects.namer(knowledge, id -> registry.flatMap(r -> r.getOptional(id)));
+        for (var entry : ailments.entrySet()) {
+            var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
+            if (ailment.isEmpty()) {
+                continue;
+            }
+            var def = ailment.get();
+            // 名前（分からない病気は症状だけ）
+            Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), def);
+            graphics.drawString(font, Component.literal("・").append(line), ex, ey, def.category().color);
+            ey += 11;
+            // 体への影響（分からない病気でも、体に出ているものは分かる）
+            var effects = io.github.seel110.ailment.AilmentEffects.effects(def, entry.getValue());
+            if (!effects.isEmpty()) {
+                net.minecraft.network.chat.MutableComponent text = Component.empty();
+                for (int i = 0; i < effects.size(); i++) {
+                    text.append(i > 0 ? "、" : "").append(effects.get(i).longText());
+                }
+                for (var part : font.split(text, aw - 10)) {
+                    graphics.drawString(font, part, ex + 8, ey, io.github.seel110.ailment.AilmentEffects.BAD);
+                    ey += 10;
+                }
+            }
+            // これからどうなるか
+            for (var part : font.split(io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), false, namer), aw - 10)) {
+                graphics.drawString(font, part, ex + 8, ey, 0xFFFFFF);
+                ey += 10;
+            }
+            // 治し方
+            boolean named = io.github.seel110.ailment.Ailments.isNamed(knowledge, entry.getKey(), def);
+            for (var part : font.split(Component.literal("治し方：").append(io.github.seel110.ailment.AilmentEffects.cure(def, named)), aw - 10)) {
+                graphics.drawString(font, part, ex + 8, ey, 0x9FD0FF);
+                ey += 10;
+            }
+            ey += 3;
+        }
+        int cracks = profile().body().cracks();
+        if (cracks > 0) {
+            graphics.drawString(font, Component.literal("・器にひびが " + cracks + " つ"), ex, ey, 0xC0A0FF);
+            ey += 11;
+        }
+        if (!ailments.isEmpty()) {
+            graphics.drawString(font, Component.literal("くわしくは手帳（Nキー）"), ex, ey + 2, 0x808080);
+            ey += 12;
+        }
+
+        // ===== 右：職業のボーナス（就いている間だけ） =====
+        ey += 14;
+        graphics.drawString(font, Component.literal("職業のボーナス"), ex, ey, 0xFFD080);
+        ey += 14;
+        var soulNow = profile().soul();
+        boolean anyJob = false;
+        for (var jobId : java.util.stream.Stream.of(soulNow.job(), soulNow.craft()).flatMap(java.util.Optional::stream).toList()) {
+            anyJob = true;
+            graphics.drawString(font, Component.translatable("job." + jobId.getNamespace() + "." + jobId.getPath())
+                    .append(String.format("（%d%%）", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, jobId) * 100))), ex, ey, 0xFFFFFF);
+            ey += 11;
+            var lines = io.github.seel110.job.JobBonus.describe(minecraft.player, jobId);
+            for (int i = 1; i < lines.size() - 1; i++) {
+                graphics.drawString(font, Component.literal("・").append(lines.get(i)), ex, ey, 0xA0E0A0);
+                ey += 11;
+            }
+        }
+        if (!anyJob) {
+            graphics.drawString(font, Component.literal("（職業に就いていない）"), ex, ey, 0xA0A0A0);
+            ey += 11;
+        }
+        graphics.disableScissor();
+        ailArea = new Area(ex - 2, ailTop, ailW + 2, Math.max(10, ailBottom - ailTop), ey + ailScroll - ailTop);
+        ailScroll = ailArea.clamp(ailScroll);
+        ailArea.bar(graphics, ailScroll);
+    }
+
+
+    // ===== 「進化」のタブ：左に種族と歩んだ道、右に見えている進化先 =====
+
+    private record SkillRow(int y, ResourceLocation id) {
+    }
+
+    private final List<SkillRow> skillRows = new java.util.ArrayList<>();
+    private Area raceArea;
+    private int raceScroll;
+
+    private void renderEvolutionTab(GuiGraphics graphics, int mouseX, int mouseY, Race current, ResourceLocation currentId) {
+        int x = leftX();
+        int w = 178;
+        int top = TOP - 4;
+        int bottom = height - 30;
+        graphics.enableScissor(x - 2, top, x + w + 2, bottom);
+        int y = top + 2 - raceScroll;
+        List<Component> hover = null;
+
+        // --- 今の種族と姿（傾向は枠の色だけ）
+        int frame = io.github.seel110.race.Evo.color(current.tendency());
+        Component raceName = Component.translatable("race." + currentId.getNamespace() + "." + currentId.getPath());
+        graphics.fill(x - 1, y - 2, x + w, y + 11, 0x30000000);
+        graphics.renderOutline(x - 1, y - 2, w + 1, 13, frame);
+        graphics.drawString(font, Component.literal("今の姿：").append(raceName), x + 2, y + 1, 0xFFFFFF);
+        y += 16;
+        String family = io.github.seel110.race.Evo.body(minecraft.player).meta("family");
+        int level = Growth.level(minecraft.player);
+        graphics.drawString(font, Component.literal(current.depth() + "段目　レベル " + level + " / " + current.cap()
+                + (current.pathEnd() ? "　（道の果て）" : "")), x, y, 0xE0E0E0);
+        y += 11;
+        if (current.evolutions().isEmpty()) {
+            graphics.drawString(font, Component.literal("この先の進化はない"), x, y, 0xA0A0A0);
+            y += 11;
+        }
+
+        // --- 体の仕組み（特性）
+        y += 4;
+        graphics.drawString(font, Component.literal("この姿の体"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        java.util.Set<ResourceLocation> traits = new java.util.LinkedHashSet<>(current.traits());
+        if (traits.isEmpty()) {
+            graphics.drawString(font, Component.literal("（特別な仕組みはない）"), x, y, 0xA0A0A0);
+            y += 11;
+        }
+        for (ResourceLocation trait : traits) {
+            String key = "trait." + trait.getNamespace() + "." + trait.getPath();
+            Component name = Component.translatableWithFallback(key, trait.getPath());
+            for (var part : font.split(Component.literal("・").append(name), w - 4)) {
+                graphics.drawString(font, part, x, y, 0xA0E0A0);
+                y += 10;
+            }
+            String dk = key + ".desc";
+            if (net.minecraft.client.resources.language.I18n.exists(dk)) {
+                for (var part : font.split(Component.literal(net.minecraft.client.resources.language.I18n.get(dk)), w - 12)) {
+                    graphics.drawString(font, part, x + 8, y, 0xB0B0B0);
+                    y += 10;
+                }
+            }
+            y += 1;
+        }
+
+        // --- 得意と苦手（耐性・日の光など）
+        y += 4;
+        graphics.drawString(font, Component.literal("得意と苦手"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        List<Component> good = new java.util.ArrayList<>();
+        List<Component> bad = new java.util.ArrayList<>();
+        current.resistances().forEach((type, tier) -> {
+            Component n = Component.translatable("attribute.renatus." + type.attributeName());
+            if (tier > 0) {
+                good.add(Component.empty().append(n).append(" +" + tier));
+            } else if (tier < 0) {
+                bad.add(Component.empty().append(n).append(" " + tier));
+            }
+        });
+        if (current.params().getOrDefault("sun_burn", 0.0) > 0) {
+            bad.add(Component.literal("日の光（燃える。兜をかぶっても力が落ちる）"));
+        }
+        if (traits.stream().anyMatch(t -> t.getPath().equals("undead_body"))) {
+            bad.add(Component.literal("癒しで傷つく"));
+        }
+        if (traits.stream().anyMatch(t -> t.getPath().equals("iron_dislike"))) {
+            bad.add(Component.literal("鉄の武具"));
+        }
+        if (traits.stream().anyMatch(t -> t.getPath().equals("no_armor"))) {
+            bad.add(Component.literal("防具を着られない"));
+        }
+        y = list(graphics, x, y, w, "得意：", good, 0x7FD34E);
+        y = list(graphics, x, y, w, "苦手：", bad, 0xE08080);
+
+        // --- 歩んできた道（この人生）
+        y += 6;
+        graphics.drawString(font, Component.literal("この人生で歩んだ姿"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        List<String> history = profile().body().history();
+        if (history.isEmpty()) {
+            history = List.of("?" + currentId + "@-1");
+        }
+        for (int i = 0; i < history.size(); i++) {
+            String entry = history.get(i);
+            boolean unknownBefore = entry.startsWith("?");
+            String body = unknownBefore ? entry.substring(1) : entry;
+            int at = body.lastIndexOf('@');
+            String rid = at < 0 ? body : body.substring(0, at);
+            int reached = -1;
+            try {
+                reached = at < 0 ? -1 : Integer.parseInt(body.substring(at + 1));
+            } catch (NumberFormatException ignored) {
+            }
+            boolean last = i == history.size() - 1;
+            if (unknownBefore) {
+                graphics.drawString(font, Component.literal("（これより前は記録なし）").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0x808080);
+                y += 10;
+            }
+            ResourceLocation id = ResourceLocation.tryParse(rid);
+            if (id == null) {
+                continue;
+            }
+            int color = io.github.seel110.race.Evo.race(minecraft.player, id).map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
+            graphics.fill(x, y, x + 3, y + 9, color);
+            String lv = last ? "（今の姿　Lv" + level + "）" : reached >= 0 ? "（Lv" + reached + " で進化）" : "";
+            graphics.drawString(font, Component.translatable("race." + id.getNamespace() + "." + id.getPath()).copy().append(lv), x + 6, y, last ? 0xFFFFFF : 0xC0C0C0);
+            y += 10;
+            if (!last) {
+                graphics.drawString(font, Component.literal("↓"), x + 1, y, 0x808080);
+                y += 10;
+            }
+        }
+
+        // --- 魂に残るもの
+        y += 6;
+        graphics.drawString(font, Component.literal("魂に刻まれたもの"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        int rebirths = profile().soul().reincarnations();
+        double marks = io.github.seel110.race.Evo.marks(minecraft.player);
+        graphics.drawString(font, Component.literal("転生 " + rebirths + " 回　到達の印 " + trim(marks)), x, y, 0xC0A0FF);
+        y += 11;
+        for (var e : profile().soul().counters().entrySet()) {
+            if (e.getKey().startsWith("mark.") && e.getValue() > 0) {
+                graphics.drawString(font, Component.literal("・" + e.getKey().substring(5) + " の道の果て" + (e.getValue() >= 2 ? "（晩成）" : "")), x + 4, y, 0xB090E0);
+                y += 10;
+            }
+        }
+        if (!family.isEmpty()) {
+            y += 2;
+        }
+
+        graphics.disableScissor();
+        raceArea = new Area(x - 2, top, w + 4, bottom - top, y + raceScroll - top + 4);
+        raceScroll = raceArea.clamp(raceScroll);
+        raceArea.bar(graphics, raceScroll);
+
+        // ===== 右：見えている進化先 =====
+        renderEvolutionColumn(graphics, mouseX, mouseY, Optional.of(current));
+    }
+
+    /** 見出し＋項目を折り返して並べる */
+    private int list(GuiGraphics graphics, int x, int y, int w, String head, List<Component> items, int color) {
+        net.minecraft.network.chat.MutableComponent text = Component.literal(head);
+        if (items.isEmpty()) {
+            text.append("とくになし");
+        }
+        for (int i = 0; i < items.size(); i++) {
+            text.append(i > 0 ? "、" : "").append(items.get(i));
+        }
+        for (var part : font.split(text, w - 2)) {
+            graphics.drawString(font, part, x, y, color);
+            y += 10;
+        }
+        return y + 2;
+    }
+
+    private void renderEvolutionColumn(GuiGraphics graphics, int mouseX, int mouseY, Optional<Race> race) {
         // ===== 右：進化 =====
         int ex = rightX();
         int ey = TOP;
@@ -610,93 +921,6 @@ public class StatusScreen extends Screen {
             }
         }
 
-        // ===== 右：不調と職業のボーナス（はみ出す分はホイールで送る） =====
-        ey += 4;
-        int ailTop = ey;
-        int ailBottom = height - 30;
-        int ailW = Math.max(150, Math.min(236, width - ex - 4));
-        graphics.enableScissor(ex - 2, ailTop - 1, ex + ailW, ailBottom);
-        ey = ailTop - ailScroll;
-        graphics.drawString(font, Component.literal("不調"), ex, ey, 0xFFD080);
-        ey += 14;
-        var ailments = profile().ailments();
-        if (ailments.isEmpty() && profile().body().cracks() == 0) {
-            graphics.drawString(font, Component.literal("（なし）"), ex, ey, 0xA0A0A0);
-        }
-        var registry = minecraft.player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.AILMENT);
-        var knowledge = io.github.seel110.medicine.Knowledges.get(minecraft.player);
-        int aw = Math.max(150, Math.min(230, width - ex - 6));
-        var namer = io.github.seel110.ailment.AilmentEffects.namer(knowledge, id -> registry.flatMap(r -> r.getOptional(id)));
-        for (var entry : ailments.entrySet()) {
-            var ailment = registry.flatMap(r -> r.getOptional(entry.getKey()));
-            if (ailment.isEmpty()) {
-                continue;
-            }
-            var def = ailment.get();
-            // 名前（分からない病気は症状だけ）
-            Component line = io.github.seel110.ailment.Ailments.display(knowledge, entry.getKey(), def);
-            graphics.drawString(font, Component.literal("・").append(line), ex, ey, def.category().color);
-            ey += 11;
-            // 体への影響（分からない病気でも、体に出ているものは分かる）
-            var effects = io.github.seel110.ailment.AilmentEffects.effects(def, entry.getValue());
-            if (!effects.isEmpty()) {
-                net.minecraft.network.chat.MutableComponent text = Component.empty();
-                for (int i = 0; i < effects.size(); i++) {
-                    text.append(i > 0 ? "、" : "").append(effects.get(i).longText());
-                }
-                for (var part : font.split(text, aw - 10)) {
-                    graphics.drawString(font, part, ex + 8, ey, io.github.seel110.ailment.AilmentEffects.BAD);
-                    ey += 10;
-                }
-            }
-            // これからどうなるか
-            for (var part : font.split(io.github.seel110.ailment.AilmentEffects.outlook(def, entry.getValue(), false, namer), aw - 10)) {
-                graphics.drawString(font, part, ex + 8, ey, 0xFFFFFF);
-                ey += 10;
-            }
-            // 治し方
-            boolean named = io.github.seel110.ailment.Ailments.isNamed(knowledge, entry.getKey(), def);
-            for (var part : font.split(Component.literal("治し方：").append(io.github.seel110.ailment.AilmentEffects.cure(def, named)), aw - 10)) {
-                graphics.drawString(font, part, ex + 8, ey, 0x9FD0FF);
-                ey += 10;
-            }
-            ey += 3;
-        }
-        int cracks = profile().body().cracks();
-        if (cracks > 0) {
-            graphics.drawString(font, Component.literal("・器にひびが " + cracks + " つ"), ex, ey, 0xC0A0FF);
-            ey += 11;
-        }
-        if (!ailments.isEmpty()) {
-            graphics.drawString(font, Component.literal("くわしくは手帳（Nキー）"), ex, ey + 2, 0x808080);
-            ey += 12;
-        }
-
-        // ===== 右：職業のボーナス（就いている間だけ） =====
-        ey += 14;
-        graphics.drawString(font, Component.literal("職業のボーナス"), ex, ey, 0xFFD080);
-        ey += 14;
-        var soulNow = profile().soul();
-        boolean anyJob = false;
-        for (var jobId : java.util.stream.Stream.of(soulNow.job(), soulNow.craft()).flatMap(java.util.Optional::stream).toList()) {
-            anyJob = true;
-            graphics.drawString(font, Component.translatable("job." + jobId.getNamespace() + "." + jobId.getPath())
-                    .append(String.format("（%d%%）", Math.round(io.github.seel110.job.JobBonus.scale(minecraft.player, jobId) * 100))), ex, ey, 0xFFFFFF);
-            ey += 11;
-            var lines = io.github.seel110.job.JobBonus.describe(minecraft.player, jobId);
-            for (int i = 1; i < lines.size() - 1; i++) {
-                graphics.drawString(font, Component.literal("・").append(lines.get(i)), ex, ey, 0xA0E0A0);
-                ey += 11;
-            }
-        }
-        if (!anyJob) {
-            graphics.drawString(font, Component.literal("（職業に就いていない）"), ex, ey, 0xA0A0A0);
-            ey += 11;
-        }
-        graphics.disableScissor();
-        ailArea = new Area(ex - 2, ailTop, ailW + 2, Math.max(10, ailBottom - ailTop), ey + ailScroll - ailTop);
-        ailScroll = ailArea.clamp(ailScroll);
-        ailArea.bar(graphics, ailScroll);
     }
 
     // ===== 送れる欄（所持技能・不調・詳しい数値） =====
@@ -734,7 +958,7 @@ public class StatusScreen extends Screen {
     private int skillScroll;
     private int ailScroll;
     private int detailScroll;
-    /** 0＝ふだんの画面、1＝詳しい数値 */
+    /** 0＝ふだんの画面、1＝詳しい数値、2＝進化 */
     private int tab;
 
     /** 詳しい数値：見出しごとに並べ、カーソルを当てると内訳 */

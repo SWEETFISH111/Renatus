@@ -1365,7 +1365,7 @@ public final class RaceMechanics {
                     default -> null;
                 };
                 if (moved != null && Evo.race(player, moved).isPresent()) {
-                    Profiles.update(player, p -> p.withBody(p.body().withRace(moved)));
+                    Profiles.update(player, p -> p.withBody(p.body().renamedRace(id, moved)));
                     io.github.seel110.stats.RenatusStats.apply(player);
                 }
                 if (Evo.body(player).meta("family").isEmpty()) {
