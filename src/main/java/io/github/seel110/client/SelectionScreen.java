@@ -228,7 +228,8 @@ public class SelectionScreen extends Screen {
                 lines.add(Component.translatable("race." + selectedRace.getNamespace() + "." + selectedRace.getPath()));
                 if (isPast(selectedRace)) {
                     lines.add(Component.literal("かつての姿（" + Math.max(1, race.depth()) + "段目）").withColor(io.github.seel110.race.Evo.color(race.tendency()) & 0xFFFFFF));
-                    lines.add(Component.literal("この姿のLv1から生まれ直す。").withColor(0xC0A0FF));
+                    int startLv = Math.min(race.cap(), io.github.seel110.race.PastForms.level(minecraft.player.getData(RenatusAttachments.PROFILE).soul(), selectedRace));
+                    lines.add(Component.literal("この姿で前に届いた Lv" + startLv + " から生まれ直す。").withColor(0xC0A0FF));
                     lines.add(Component.literal("前の体で伸ばした分は持ち越さない").withColor(0xA0A0A0));
                 }
                 race.attributes().forEach((attribute, amount) -> lines.add(Component.translatable(

@@ -133,6 +133,9 @@ public final class Growth {
         final long gained = amount;
         Profiles.update(entity, p -> p.withBody(p.body().withEp(Math.min(capEp, p.body().ep() + gained))));
         int after = level(entity);
+        if (after > before) {
+            Profiles.get(entity).body().race().ifPresent(id -> io.github.seel110.race.PastForms.recordLevel(entity, id, after));
+        }
         if (entity instanceof ServerPlayer player) {
             if (after > before) {
                 int points = freePoints(player);

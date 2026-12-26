@@ -17,7 +17,7 @@ import java.util.Set;
 
 /**
  * かつての姿（2026-12-26 ちびちゃん。design/renatus-rebirth-past-forms.md）。
- * 魂に「たどり着いた姿」を全部覚えておき、転生のとき、その姿のLv1からすぐに生まれ直せる。
+ * 魂に「たどり着いた姿」を全部覚えておき、転生のとき、その姿で前に届いたレベルからすぐに生まれ直せる。
  * 記録は魂の経験の記録（counters）に "form.<種族ID>" = 1 として持つ。転生しても残り、魂まで失うと消える。
  */
 public final class PastForms {
@@ -34,6 +34,22 @@ public final class PastForms {
             return;
         }
         Profiles.update(entity, p -> p.withSoul(p.soul().withCounter(key, 1)));
+    }
+
+    private static final String LEVEL_PREFIX = "formlv.";
+
+    /** その姿で届いたいちばん高いレベルを覚える（かつての姿に生まれ直すと、そこから始まる。2026-12-26 ちびちゃん） */
+    public static void recordLevel(LivingEntity entity, ResourceLocation raceId, int level) {
+        String key = LEVEL_PREFIX + raceId;
+        if (level <= Profiles.get(entity).soul().counter(key)) {
+            return;
+        }
+        Profiles.update(entity, p -> p.withSoul(p.soul().withCounter(key, level)));
+    }
+
+    /** その姿で届いたいちばん高いレベル（覚えていなければ1） */
+    public static int level(SoulData soul, ResourceLocation raceId) {
+        return Math.max(1, (int) soul.counter(LEVEL_PREFIX + raceId));
     }
 
     public static boolean has(SoulData soul, ResourceLocation raceId) {
@@ -65,9 +81,18 @@ public final class PastForms {
             ResourceLocation id = ResourceLocation.tryParse(at < 0 ? b : b.substring(0, at));
             if (id != null && Evo.race(entity, id).isPresent()) {
                 record(entity, id);
+                if (at >= 0) {
+                    try {
+                        recordLevel(entity, id, Integer.parseInt(b.substring(at + 1)));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
             }
         }
-        body.race().ifPresent(id -> record(entity, id));
+        body.race().ifPresent(id -> {
+            record(entity, id);
+            recordLevel(entity, id, io.github.seel110.growth.Growth.level(entity));
+        });
     }
 
     /** その姿の系統の始まり（選べる1段目の種族）。見つからなければ自分 */

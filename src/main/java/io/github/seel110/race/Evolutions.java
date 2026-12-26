@@ -68,6 +68,9 @@ public final class Evolutions {
     public static void becomeForm(ServerPlayer player, Race current, ResourceLocation targetId, Race target, boolean forced) {
         // 1. 今の姿で伸びた分を持ち越しに移す
         int level = Growth.level(player);
+        if (!forced) {
+            Profiles.get(player).body().race().ifPresent(id -> PastForms.recordLevel(player, id, level));
+        }
         Map<ResourceLocation, Double> carry = new HashMap<>();
         current.growth().forEach((attribute, perLevel) -> key(attribute).ifPresent(id -> carry.merge(id, perLevel * level, Double::sum)));
         Profiles.get(player).body().allocated().forEach((attributeId, points) ->

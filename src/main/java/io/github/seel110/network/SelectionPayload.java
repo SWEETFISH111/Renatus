@@ -87,7 +87,12 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             // 系統（同族の判定など）は、その姿の系統の始まりの種族
             ResourceLocation root = io.github.seel110.race.PastForms.root(raceRegistry, payload.race());
             io.github.seel110.race.Evo.update(player, b -> b.withMeta("family", root.getPath()));
-            player.sendSystemMessage(Component.literal("《かつての姿で、生まれ直した》").withStyle(net.minecraft.ChatFormatting.GOLD));
+            // その姿で前に届いたレベルから始まる（姿の上限まで）
+            int cap = raceRegistry.getOptional(payload.race()).map(io.github.seel110.race.Race::cap).orElse(1);
+            int startLevel = Math.min(cap, io.github.seel110.race.PastForms.level(profile.soul(), payload.race()));
+            long ep = io.github.seel110.growth.EpLevels.required(startLevel);
+            io.github.seel110.profile.Profiles.update(player, p -> p.withBody(p.body().withEp(ep)));
+            player.sendSystemMessage(Component.literal("《かつての姿で、生まれ直した（Lv" + startLevel + "から）》").withStyle(net.minecraft.ChatFormatting.GOLD));
         }
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);
