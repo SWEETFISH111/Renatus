@@ -80,6 +80,11 @@ public enum MagicElement {
         return new DamageSource(holder, direct == null ? caster : direct, caster);
     }
 
+    /** 持ち主のいない属性ダメージ（自傷用） */
+    public DamageSource ownerless(net.minecraft.server.level.ServerLevel level) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(damageKey()));
+    }
+
     public ResourceKey<DamageType> damageKey() {
         return ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Renatus.MODID, damageType));
     }

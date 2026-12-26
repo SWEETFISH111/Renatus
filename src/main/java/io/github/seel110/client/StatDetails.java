@@ -184,8 +184,19 @@ public final class StatDetails {
             if (holder != null) {
                 AttributeInstance instance = player.getAttribute(holder);
                 if (instance != null) {
+                    int raw = (int) Math.floor(instance.getValue());
+                    StringBuilder value = new StringBuilder(String.valueOf(raw));
+                    try {
+                        int wall = DamageCalculator.attackWall(player, type);
+                        value.append("　壁").append(wall);
+                        if (raw >= type.minTier() && raw < wall) {
+                            value.append(String.format("　次まで %.0f/%.0f",
+                                    soul.counter("atk_exp." + type.id()), io.github.seel110.resistance.AttackGrowth.need(type, raw)));
+                        }
+                    } catch (RuntimeException ignored) {
+                    }
                     lines.add(withAlloc(player, new Line(false, Component.translatable(holder.value().getDescriptionId()),
-                            Component.literal(String.valueOf((int) Math.floor(instance.getValue()))), breakdown(instance, 0)), instance.getAttribute()));
+                            Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute()));
                 }
             }
         }
@@ -308,6 +319,9 @@ public final class StatDetails {
         }
         if (path.equals("exposure")) {
             return "浴びて伸びた";
+        }
+        if (path.equals("atk_growth")) {
+            return "使って伸びた";
         }
         if (path.equals("vigor")) {
             return "個体差";

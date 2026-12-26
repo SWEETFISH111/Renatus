@@ -110,7 +110,8 @@ public final class Contribution {
         ServerPlayer before = actor;
         actor = player;
         try {
-            return call.get();
+            // 技能の中で出た傷は、その人の能動の攻撃（使って伸びる攻撃点）
+            return io.github.seel110.resistance.AttackGrowth.during(player, call);
         } finally {
             actor = before;
         }

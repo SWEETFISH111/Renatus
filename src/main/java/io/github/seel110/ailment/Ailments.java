@@ -325,6 +325,10 @@ public final class Ailments {
 
     /** 治す。魔漏症が治ったら、漏れた分は「器の損傷」として残る */
     public static void cure(LivingEntity entity, ResourceLocation id) {
+        // 呪病の化けた病気は、呪いが解けるまで治らない
+        if (io.github.seel110.curse.CursePlague.holds(entity, id)) {
+            return;
+        }
         AilmentInstance instance = of(entity).get(id);
         if (instance == null) {
             return;
@@ -432,7 +436,8 @@ public final class Ailments {
                 drained += def.manaLeakPerDay() * INTERVAL / TICKS_PER_DAY;
                 leaking = true;
             }
-            if (def.healsNaturally() && instance.difficulty() <= def.difficulty() && ticks >= def.naturalDays() * TICKS_PER_DAY) {
+            if (def.healsNaturally() && instance.difficulty() <= def.difficulty() && ticks >= def.naturalDays() * TICKS_PER_DAY
+                    && !io.github.seel110.curse.CursePlague.holds(player, entry.getKey())) {
                 cured.add(entry.getKey());
                 if (drained > 0) {
                     map.put(entry.getKey(), new AilmentInstance(instance.difficulty(), ticks, drained));

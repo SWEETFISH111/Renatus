@@ -103,6 +103,11 @@ public final class Treatments {
             int difficulty = Ailments.difficulty(def, entry.getValue());
             boolean poison = def.resistance().map(r -> r == io.github.seel110.resistance.ResistanceType.POISON).orElse(false);
             Result result = judge(def, difficulty, poison ? antidote : effect, form);
+            // 呪病の化けた病気には、どんな薬も効かない（手帳には「効かなかった」と残る）
+            if (io.github.seel110.curse.CursePlague.holds(patient, id)) {
+                result = Result.FAILED;
+                notify(treater, patient, Component.literal("《まったく効かない……》").withStyle(ChatFormatting.DARK_GRAY));
+            }
             if (result == Result.NONE) {
                 continue;
             }
@@ -330,6 +335,10 @@ public final class Treatments {
                 doctor.sendSystemMessage(Component.literal("  ・").append(
                         Ailments.display(Knowledges.get(doctor), id, def).withColor(def.category().color)));
             });
+        }
+        // 医師の「解毒の知識」のマスがあれば、呪病を見抜ける
+        if (hasDoctorNode(doctor, "antidote_lore")) {
+            io.github.seel110.curse.CursePlague.reveal(patient).ifPresent(doctor::sendSystemMessage);
         }
     }
 

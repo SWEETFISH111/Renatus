@@ -394,14 +394,37 @@ public final class CurserSkills {
                 player.displayClientMessage(Component.literal("弾けさせる呪いがない（自分が刻んだ呪印が要る）"), true);
                 return false;
             }
-            float damage = (float) Math.min(BURST_CAP, (3 + sum) * (1 + 0.25 * cursePower(player)));
+            float damage = (float) Math.min(BURST_CAP, (3 + sum) * (1 + 0.25 * cursePower(player)))
+                    * CurseMarks.curseFactor(t, cursePower(player));
             CurseMarks.set(t, keep);
             hurt(player, t, damage);
+            CurseMarks.exposeCurse(t, damage);
             ServerLevel level = player.serverLevel();
             level.sendParticles(ParticleTypes.SQUID_INK, t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ(), 40, 0.5, 0.6, 0.5, 0.15);
             level.sendParticles(ParticleTypes.SCULK_SOUL, t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
             level.playSound(null, t.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.5f, 1.4f);
             player.displayClientMessage(Component.literal(String.format("呪爆：%.1f", damage)).withStyle(ChatFormatting.DARK_PURPLE), true);
+            return true;
+        }
+    });
+
+    /**
+     * 呪病（2026-12-27）：見ている相手に、ふつうの病気に化けた呪いをかける（design/renatus-curse-disease.md）。
+     * 薬では治らず、神官の解呪か、魂の格が術者を上回ると解ける。重ねるほど重くなる（5つまで）
+     */
+    public static final Skill PLAGUE = Skills.registerSkill(new Skill(Skills.id("plague"), 18, 200, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            Optional<LivingEntity> target = aim(player, 16);
+            if (target.isEmpty()) {
+                return noTarget(player);
+            }
+            if (!CursePlague.apply(player, target.get())) {
+                return false;
+            }
+            ((ServerLevel) player.level()).sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, target.get().getX(), target.get().getY() + 1,
+                    target.get().getZ(), 25, 0.4, 0.6, 0.4, 0.01);
+            player.displayClientMessage(Component.literal("呪病を植えつけた").withStyle(ChatFormatting.DARK_PURPLE), true);
             return true;
         }
     });

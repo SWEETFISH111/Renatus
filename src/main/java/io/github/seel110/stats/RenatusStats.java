@@ -77,6 +77,8 @@ public final class RenatusStats {
         }
         // 浴びて身につけた耐性（魂に残る）
         io.github.seel110.resistance.Exposure.apply(entity);
+        // 使って伸びた攻撃点（魂に残る）
+        io.github.seel110.resistance.AttackGrowth.apply(entity);
         // 不調（負傷・病気など）によるステータスの低下
         io.github.seel110.ailment.Ailments.applyStats(entity);
         // 器のひび（デスペナルティ）

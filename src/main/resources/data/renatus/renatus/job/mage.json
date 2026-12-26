@@ -278,6 +278,16 @@
         "renatus:max_mana": 5
       }
     },
+    "self_harm": {
+      "requires": [
+        "practiced_hand"
+      ],
+      "cost": 1,
+      "group": "barrier",
+      "x": -3,
+      "y": 1,
+      "skill": "renatus:self_harm"
+    },
     "barrier": {
       "requires": [
         "practiced_hand"

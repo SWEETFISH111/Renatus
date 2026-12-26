@@ -200,7 +200,7 @@ public final class SkillActions {
                 player.displayClientMessage(Component.literal("魔素が足りません"), true);
                 return;
             }
-            if (io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> charging.skill().release(player, held))) {
+            if (io.github.seel110.growth.Contribution.callAs(player, () -> io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> charging.skill().release(player, held)))) {
                 startCooldown(player, charging.skill());
                 if (io.github.seel110.job.PathLocks.isDormantSkill(player, charging.skill().id())) {
                     backlash(player, charging.skill(), 1.0);

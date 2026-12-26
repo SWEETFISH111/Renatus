@@ -283,6 +283,13 @@ public final class Clinic {
                         .append(Component.literal("（").append(Ailments.symptoms(def)).append("）").withStyle(ChatFormatting.GRAY)));
             });
         }
+        // 達人の医者（レベル5）は、呪病を見抜く
+        if (doctor.getVillagerData().getLevel() >= 5) {
+            io.github.seel110.curse.CursePlague.reveal(player).ifPresent(line -> {
+                player.sendSystemMessage(line);
+                player.sendSystemMessage(Component.literal("  「これは病ではない。呪いだ。神官に診てもらいなさい」").withStyle(ChatFormatting.GRAY));
+            });
+        }
         reward(doctor, 2);
         player.serverLevel().playSound(null, doctor.blockPosition(), SoundEvents.VILLAGER_WORK_CLERIC, SoundSource.NEUTRAL, 1f, 1f);
     }

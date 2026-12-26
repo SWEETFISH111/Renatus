@@ -76,6 +76,16 @@
       "y": -3,
       "skill": "renatus:curse_burst"
     },
+    "plague": {
+      "requires": [
+        "miasma"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 4,
+      "y": -2,
+      "skill": "renatus:plague"
+    },
     "tenacity": {
       "requires": [
         "miasma"

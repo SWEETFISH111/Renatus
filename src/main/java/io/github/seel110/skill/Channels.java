@@ -39,7 +39,7 @@ public final class Channels {
 
     static void start(ServerPlayer player, ChannelSkill skill, int slot) {
         if (Mana.current(player) < skill.drainPerSecond(player) / 4
-                || !io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> skill.start(player))) {
+                || !io.github.seel110.growth.Contribution.callAs(player, () -> io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> skill.start(player)))) {
             return;
         }
         CHANNELS.put(player.getUUID(), new Channel(skill, slot, player.serverLevel().getGameTime()));

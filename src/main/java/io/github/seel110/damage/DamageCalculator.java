@@ -233,9 +233,31 @@ public final class DamageCalculator {
         return Math.min(raw, attackWall(attacker, type));
     }
 
+    /** 自傷のあいだ、持ち主のいない属性ダメージを自分の攻撃点で数えるための人（MageSkills.SELF_HARM） */
+    private static LivingEntity selfAttacker;
+
+    /** 自傷：持ち主なしの source で自分を打つ（味方討ち・PvP の設定に止められない）。攻撃点は自分のものを使う */
+    public static boolean hurtSelf(LivingEntity self, DamageSource ownerless, float amount) {
+        LivingEntity before = selfAttacker;
+        selfAttacker = self;
+        try {
+            return self.hurt(ownerless, amount);
+        } finally {
+            selfAttacker = before;
+        }
+    }
+
+    /** そのダメージを出した生き物（自傷なら自分） */
+    public static LivingEntity attackerOf(DamageSource source) {
+        if (source.getEntity() instanceof LivingEntity living) {
+            return living;
+        }
+        return source.getEntity() == null ? selfAttacker : null;
+    }
+
     public static Result compute(LivingEntity target, DamageSource source, float amount) {
         DamageProfile profile = profileOf(target, source);
-        LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
+        LivingEntity attacker = attackerOf(source);
         float totalRatio = 0;
         for (DamageProfile.Component component : profile.components().values()) {
             totalRatio += component.ratio();

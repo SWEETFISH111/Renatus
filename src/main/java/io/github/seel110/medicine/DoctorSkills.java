@@ -120,6 +120,10 @@ public final class DoctorSkills {
                     String note = id.getPath().endsWith("_excess") ? "（多すぎる）" : id.getPath().endsWith("_deficiency") ? "（足りない）" : "";
                     doctor.sendSystemMessage(Component.literal("  ・").append(Ailments.name(id)).append(note).withStyle(ChatFormatting.AQUA));
                 }
+                if (io.github.seel110.curse.CursePlague.reveal(target).isPresent()) {
+                    any = true;
+                    io.github.seel110.curse.CursePlague.reveal(target).ifPresent(doctor::sendSystemMessage);
+                }
                 if (Profiles.get(target).body().cracks() > 0) {
                     any = true;
                     doctor.sendSystemMessage(Component.literal("  ・器にひびが " + Profiles.get(target).body().cracks() + " つ").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -435,6 +439,7 @@ public final class DoctorSkills {
             case "word" -> "呪言";
             case "erode" -> "蝕み";
             case "miasma" -> "瘴気";
+            case "plague" -> "呪病";
             case "rot" -> "腐蝕";
             case "bind" -> "足枷";
             case "silence" -> "沈黙";

@@ -130,7 +130,8 @@ public final class CurseMarks {
                 stacks = Math.min(maxStacks, m.stacks() + 1);
                 // 4つ目から先は、重ねるたびに失敗しやすい（格が上の相手にはさらに）
                 if (caster != null && caster != target && stacks > m.stacks() && stacks > 3) {
-                    double fail = Math.min(0.8, 0.15 * (stacks - 3) + (targetRank > casterRank ? 0.15 : 0));
+                    int curseRes = Math.max(0, io.github.seel110.damage.DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.CURSE));
+                    double fail = Math.min(0.9, 0.15 * (stacks - 3) + (targetRank > casterRank ? 0.15 : 0) + 0.08 * curseRes);
                     if (target.getRandom().nextDouble() < fail) {
                         if (caster instanceof net.minecraft.server.level.ServerPlayer cp) {
                             cp.displayClientMessage(net.minecraft.network.chat.Component.literal("呪いが滑った――重ならなかった")
@@ -142,15 +143,53 @@ public final class CurseMarks {
                 list.set(i, new Mark(kind, stacks, Math.max(power, m.power()), Math.max(m.expires(), now + durationTicks),
                         who.or(m::caster), tenacious || m.tenacious(), Math.max(casterRank, m.casterRank())));
                 set(target, list);
+                if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
+                    exposeCurse(target, 10 + 5 * power);
+                }
                 return stacks;
             }
         }
         list.add(new Mark(kind, 1, power, now + durationTicks, who, tenacious, casterRank));
         set(target, list);
+        if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
+            exposeCurse(target, 10 + 5 * power);
+        }
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
         }
         return stacks;
+    }
+
+    /**
+     * 呪い耐性（2026-12-27）：呪いのダメージに掛ける倍率。ふつうの段階の表（耐性−攻撃点）を使い、攻撃点は呪いの強さ
+     * （術者がいれば CurserSkills.cursePower、いなければ呪印の強さ）
+     */
+    public static float curseFactor(LivingEntity target, int curseAttack) {
+        int res = io.github.seel110.damage.DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.CURSE);
+        return io.github.seel110.damage.DamageCalculator.tierMultiplier(res, curseAttack);
+    }
+
+    public static int curseAttack(LivingEntity caster, int fallbackPower) {
+        return caster != null ? CurserSkills.cursePower(caster) : Math.max(0, fallbackPower);
+    }
+
+    /** 呪いを受けた・呪いのダメージを受けた：効いた分だけ、呪い耐性が伸びに近づく */
+    public static void exposeCurse(LivingEntity target, double amount) {
+        if (target instanceof net.minecraft.server.level.ServerPlayer sp && amount > 0) {
+            io.github.seel110.resistance.Exposure.expose(sp, io.github.seel110.resistance.ResistanceType.CURSE, amount);
+        }
+    }
+
+    /** 呪いのダメージを、呪い耐性で減らしてから与える */
+    static void curseHurt(LivingEntity target, LivingEntity caster, int fallbackPower, float amount) {
+        float f = curseFactor(target, curseAttack(caster, fallbackPower));
+        float dmg = amount * f;
+        if (dmg <= 0) {
+            return;
+        }
+        target.invulnerableTime = 0;
+        target.hurt(caster != null ? CurserSkills.dark(caster) : target.damageSources().magic(), dmg);
+        exposeCurse(target, dmg);
     }
 
     /** 死の呪いに要る蝕みの重ね（濃い怨念で8つまで重ねられる） */
@@ -176,7 +215,7 @@ public final class CurseMarks {
                 cp.displayClientMessage(net.minecraft.network.chat.Component.literal("死の呪いが届いた").withStyle(net.minecraft.ChatFormatting.DARK_RED), true);
             }
         } else {
-            target.hurt(CurserSkills.dark(caster), target.getMaxHealth() * 0.3f);
+            curseHurt(target, caster, 0, target.getMaxHealth() * 0.3f);
         }
     }
 
@@ -272,12 +311,7 @@ public final class CurseMarks {
                 float dmg = (float) Math.min(6.0, 0.5 * m.stacks() * (1 + 0.25 * m.power()));
                 LivingEntity caster = m.caster().isPresent() && living.level() instanceof ServerLevel lv
                         && lv.getEntity(m.caster().get()) instanceof LivingEntity c && c.isAlive() ? c : null;
-                living.invulnerableTime = 0;
-                if (caster != null) {
-                    living.hurt(CurserSkills.dark(caster), dmg);
-                } else {
-                    living.hurt(living.damageSources().magic(), dmg);
-                }
+                curseHurt(living, caster, m.power(), dmg);
                 if (!living.isAlive()) {
                     return;
                 }
@@ -288,9 +322,7 @@ public final class CurseMarks {
             if (m.kind().equals(CurserSkills.ERODE) && m.stacks() >= DEATH_STACKS && !m.caster().map(living.getUUID()::equals).orElse(false)) {
                 LivingEntity caster = m.caster().isPresent() && living.level() instanceof ServerLevel lv
                         && lv.getEntity(m.caster().get()) instanceof LivingEntity c && c.isAlive() ? c : null;
-                living.invulnerableTime = 0;
-                float dmg = living.getMaxHealth() * 0.02f;
-                living.hurt(caster != null ? CurserSkills.dark(caster) : living.damageSources().magic(), dmg);
+                curseHurt(living, caster, m.power(), living.getMaxHealth() * 0.02f);
                 if (!living.isAlive()) {
                     return;
                 }

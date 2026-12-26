@@ -95,7 +95,7 @@ public final class Exposure {
         if (totalRatio <= 0) {
             return;
         }
-        LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living ? living : null;
+        LivingEntity attacker = DamageCalculator.attackerOf(event.getSource());
         for (Map.Entry<ResistanceType, DamageProfile.Component> entry : profile.components().entrySet()) {
             ResistanceType type = entry.getKey();
             int current = raw(player, type);

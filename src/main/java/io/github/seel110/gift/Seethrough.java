@@ -183,6 +183,8 @@ public final class Seethrough {
         line(player, stats);
         showResistances(player, t, consented);
         line(player, Component.literal("魂の格 ").append(hidden(t, consented, "hide.rank") ? HIDDEN : Component.literal(String.valueOf(rankOf(t)))));
+        // 呪病は見透かせる
+        io.github.seel110.curse.CursePlague.reveal(t).ifPresent(player::sendSystemMessage);
     }
 
     private static void showResistances(ServerPlayer player, LivingEntity t, boolean consented) {
