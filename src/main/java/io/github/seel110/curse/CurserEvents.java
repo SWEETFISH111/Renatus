@@ -412,6 +412,7 @@ public final class CurserEvents {
         CurseLedger.get(owner.server).bumpToolGen(owner.getUUID());
         if (hp > 0) {
             addSacrifice(owner, -hp);
+            toolBacklash(owner, hp);
         }
         // いま読み込まれているものは、すぐ崩す
         for (ServerPlayer p : owner.server.getPlayerList().getPlayers()) {
@@ -535,10 +536,34 @@ public final class CurserEvents {
             if (owner != null) {
                 addSacrifice(owner, -t.hp());
                 owner.displayClientMessage(Component.literal("呪具が失われた。差し出した体が戻ってくる（最大HP+" + t.hp() + "）").withStyle(ChatFormatting.GRAY), false);
+                toolBacklash(owner, t.hp());
             } else {
                 CurseLedger.get(server).addRefund(t.owner(), t.hp());
             }
         });
+    }
+
+    /**
+     * 呪具の反動（2026-12-27）：手に持って手放す儀式以外で呪具を失うと、差し出した強さに応じた呪いが返ってくる。
+     * 強さ 1＋差し出した最大HP÷4、重ね 1＋差し出した÷6（5まで）、噛み返す量（12）を超えていたら執着（解きにくい）。
+     * 術者のいない呪いなので、自分の「呪い解き」では解けない（神官の解呪か、魂の格で）。返った体の半分のダメージも受ける
+     */
+    static void toolBacklash(ServerPlayer owner, int hp) {
+        if (hp <= 0 || !owner.isAlive()) {
+            return;
+        }
+        int power = 1 + hp / 4;
+        int stacks = Math.min(5, 1 + hp / 6);
+        boolean tenacious = hp > CurserSkills.TOOL_SAFE;
+        for (int i = 0; i < stacks; i++) {
+            CurseMarks.apply(owner, CurserSkills.ERODE, null, power, 20 * 60, 5, tenacious);
+        }
+        owner.invulnerableTime = 0;
+        owner.hurt(owner.damageSources().magic(), hp * 0.5f);
+        owner.serverLevel().playSound(null, owner.blockPosition(), SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.6f, 0.5f);
+        owner.serverLevel().sendParticles(ParticleTypes.SQUID_INK, owner.getX(), owner.getY() + 1, owner.getZ(), 16, 0.3, 0.5, 0.3, 0.02);
+        owner.displayClientMessage(Component.literal("断ち切られた呪具の呪いが、持ち主に返ってきた（強さ" + power + "・重ね" + stacks + (tenacious ? "・執着" : "") + "）")
+                .withStyle(ChatFormatting.DARK_RED), false);
     }
 
     @SubscribeEvent
@@ -575,6 +600,7 @@ public final class CurserEvents {
         if (hp > 0) {
             addSacrifice(player, -hp);
             player.displayClientMessage(Component.literal("失われた呪具に差し出していた体が戻ってきた（最大HP+" + hp + "）").withStyle(ChatFormatting.GRAY), false);
+            toolBacklash(player, hp);
         }
         int lifted = 0;
         for (UUID caster : ledger.takeReleases(player.getUUID())) {
