@@ -42,7 +42,7 @@ import java.util.UUID;
  *
  * - 熱気（0〜100）：舞っているあいだ、動き回るほど（1tickに0.3。弾む足取りで1.5倍）、攻撃をかわすほど（+8）溜まる。
  *   舞っていて止まっていると1tickに0.5、舞っていなければ1冷める
- * - 舞いは一度に一つだけ。舞いの効き目＝(0.6＋0.4×熱気/100)×観客の倍率。舞っているあいだ毎秒、魔素を1使う
+ * - 舞いは一度に一つだけ。舞いの効き目＝(0.6＋0.4×熱気/100)×観客の倍率。舞っているあいだ毎秒、魔素を 2＋4×熱気/100 使い、魔素は自然に戻らない。始める・切り替えるときに魔素5
  * - 大舞台の上だけ、熱気が冷めず、前の舞いが残って二つ重なる
  * - 観客：16ブロック以内で、こちらを向いている生き物（敵も数える。10人まで）。観客のマスで1人ごとに+8%。独り舞台なら最低3人
  */
@@ -71,6 +71,8 @@ public final class Dances {
 
     static final class State {
         double heat;
+        /** 最後に跳んだ・殴った時刻（冷めない猶予） */
+        long lastBeat;
         Dance dance;
         Dance second;
         int danceTicks;
@@ -84,6 +86,11 @@ public final class Dances {
     record Invite(UUID dancer, long until) {
     }
 
+    static final double DRAIN_BASE = 2.0;
+    static final double DRAIN_HEAT = 4.0;
+    static final double SWITCH_COST = 5.0;
+    static final double JUMP_HEAT = 3.0;
+    static final double HIT_HEAT = 2.0;
     static final Map<UUID, State> STATES = new HashMap<>();
     static final Map<UUID, Invite> INVITED = new HashMap<>();
     private static final Map<UUID, long[]> BEATS = new HashMap<>();
@@ -111,6 +118,12 @@ public final class Dances {
 
     static State state(Player player) {
         return STATES.computeIfAbsent(player.getUUID(), k -> new State());
+    }
+
+    /** 舞っているか（魔素の自然回復を止める） */
+    public static boolean isDancing(Player player) {
+        State s = STATES.get(player.getUUID());
+        return s != null && s.dance != null;
     }
 
     public static double heat(Player player) {
@@ -149,6 +162,11 @@ public final class Dances {
             s.second = null;
             say(player, dance.label + "をやめた");
             return true;
+        }
+        // 始める・切り替えるときにも魔素を払う
+        if (!Mana.consume(player, SWITCH_COST)) {
+            say(player, "魔素が足りない");
+            return false;
         }
         if (s.dance != null) {
             if (onStage(player, s)) {
@@ -240,11 +258,13 @@ public final class Dances {
             double moved = player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance();
             if (moved > 0.08) {
                 addHeat(player, 0.3 * (Perks.dancer(player, "bouncy_step") ? 1.5 : 1));
-            } else if (!stage) {
-                addHeat(player, -0.5 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
+            } else if (!stage && player.serverLevel().getGameTime() - s.lastBeat > 40) {
+                // 跳ぶ・殴るをしていれば、2秒は冷めない（戦いながらでも熱気を保てる。2026-12-26）
+                addHeat(player, -0.2 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
             }
             if (player.tickCount % 20 == 0) {
-                if (!Mana.consume(player, 1)) {
+                // 舞いの魔素：熱気が高いほど多く使う（熱気0で毎秒2、100で毎秒6。仮。2026-12-26 ちびちゃん）
+                if (!Mana.consume(player, DRAIN_BASE + DRAIN_HEAT * s.heat / 100.0)) {
                     s.dance = null;
                     s.second = null;
                     say(player, "魔素が尽きて、舞いが止まった");
@@ -373,6 +393,12 @@ public final class Dances {
         } else {
             WAS_GROUND.remove(player.getUUID());
         }
+        // 舞っているあいだ、跳ぶと熱気が溜まる（拍子をとる）
+        State self = STATES.get(player.getUUID());
+        if (jumped && self != null && self.dance != null) {
+            addHeat(player, JUMP_HEAT);
+            self.lastBeat = player.serverLevel().getGameTime();
+        }
         if (sneak) {
             WAS_SNEAK.add(player.getUUID());
         } else {
@@ -497,6 +523,12 @@ public final class Dances {
         }
         // 踊り子・仲間が殴る：手拍子（次の一撃+20%）、余韻（かわした直後の一撃×1.5）、熱の刃（熱気ぶん最大×1.4）
         if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player) {
+            // 舞いながら殴ると熱気が溜まる
+            State st = STATES.get(player.getUUID());
+            if (st != null && st.dance != null) {
+                addHeat(player, HIT_HEAT);
+                st.lastBeat = player.serverLevel().getGameTime();
+            }
             float mul = 1;
             if (SkillStates.active(player, CLAP)) {
                 mul *= 1.2f;
