@@ -50,6 +50,17 @@ public final class Allocation {
         map.put(id(attribute), new Target(id(attribute), Kind.CONTINUOUS, cost, step, cap, 0, Optional.empty(), false));
     }
 
+    /**
+     * 上位の属性はポイントで取りにくい（2026-12-27 ちびちゃん）：光・闇・空間は3倍、魂は5倍のポイントが要る
+     */
+    static int upper(ResistanceType type) {
+        return switch (type) {
+            case LIGHT, DARK, SPACE -> 3;
+            case SOUL -> 5;
+            default -> 1;
+        };
+    }
+
     /** 全種族に共通の表（順番は画面の並び順）。ふつうの数値は上限なし（2026-12-27 ちびちゃん。吹き飛ばされにくさだけ1まで）。耐性と攻撃点は壁まで */
     public static synchronized Map<ResourceLocation, Target> defaults() {
         if (defaults == null) {
@@ -67,13 +78,15 @@ public final class Allocation {
             cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MAGIC_POWER.get()), 1, 0.03, 0);
             for (ResistanceType type : ResistanceType.values()) {
                 ResourceLocation rid = id(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.RESISTANCES.get(type).get()));
-                map.put(rid, new Target(rid, Kind.TIER, 15, 1, 0, 10, Optional.of(type), false));
+                int k = upper(type);
+                map.put(rid, new Target(rid, Kind.TIER, 15 * k, 1, 0, 10 * k, Optional.of(type), false));
             }
             for (ResistanceType type : ResistanceType.values()) {
                 var holder = RenatusAttributes.ATTACK_POINTS.get(type);
                 if (holder != null) {
                     ResourceLocation aid = id(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(holder.get()));
-                    map.put(aid, new Target(aid, Kind.TIER, 12, 1, 0, 8, Optional.of(type), true));
+                    int k = upper(type);
+                    map.put(aid, new Target(aid, Kind.TIER, 12 * k, 1, 0, 8 * k, Optional.of(type), true));
                 }
             }
             defaults = map;
