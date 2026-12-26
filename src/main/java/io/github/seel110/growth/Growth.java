@@ -103,6 +103,11 @@ public final class Growth {
 
     /** EPを加える。レベルが上がったらステータスを付け直し、本人に知らせる */
     public static void addEp(LivingEntity entity, long amount) {
+        addEp(entity, amount, false);
+    }
+
+    /** contribution：貢献で受け取った分（「糧 +N（貢献）」と出す） */
+    public static void addEp(LivingEntity entity, long amount, boolean contribution) {
         if (amount <= 0) {
             return;
         }
@@ -134,7 +139,9 @@ public final class Growth {
                 }
                 player.displayClientMessage(Component.literal("レベルアップ！ Lv" + after + extra), true);
             } else {
-                player.displayClientMessage(Component.translatable("growth.renatus.ep_gain", amount), true);
+                player.displayClientMessage(contribution
+                        ? Component.translatable("growth.renatus.ep_gain_contribution", amount)
+                        : Component.translatable("growth.renatus.ep_gain", amount), true);
             }
         }
     }
@@ -164,20 +171,62 @@ public final class Growth {
         return any;
     }
 
-    /** モブを倒したらEPを受け取る */
+    /**
+     * モブが倒れたら、糧を貢献度で分ける（growth/Contribution。2026-12-26 ちびちゃん）。
+     * 糧の山（モブの糧×EP_SHARE）を、貢献の重みの割合で全員に分け、とどめを刺した人にはさらに山の2割を足す。
+     * 貢献した人は少なくとも山の5%をもらえる。とどめがモブ（魅了・狂騒・味方モブなど）でも、貢献した人には入る
+     */
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
-            return;
-        }
         LivingEntity victim = event.getEntity();
-        if (victim instanceof Player || victim == killer) {
+        if (victim instanceof Player || !(victim.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return;
         }
-        // 魂の格が高いほど、肉体の成長が速い
-        long gained = Math.round(epOf(victim) * EP_SHARE * Rank.growthMultiplier(killer));
-        addEp(killer, gained);
-        shareWithParty(killer, victim, gained);
+        Map<UUID, Double> weights = new java.util.LinkedHashMap<>(Contribution.take(victim));
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer p && p != victim ? p : null;
+        if (killer == null && event.getSource().getEntity() != null) {
+            // とどめがモブなら、そのモブを動かしていた人をとどめを刺した人とみなす
+            UUID owner = Contribution.controller(event.getSource().getEntity(), level.getGameTime());
+            if (owner != null && level.getServer().getPlayerList().getPlayer(owner) instanceof ServerPlayer o) {
+                killer = o;
+            }
+        }
+        if (killer != null) {
+            weights.putIfAbsent(killer.getUUID(), 1.0);
+        }
+        if (weights.isEmpty()) {
+            return;
+        }
+        double pool = epOf(victim) * EP_SHARE;
+        if (pool <= 0) {
+            return;
+        }
+        double total = weights.values().stream().mapToDouble(Double::doubleValue).sum();
+        java.util.Set<UUID> received = new java.util.HashSet<>();
+        for (var e : weights.entrySet()) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
+            if (player == null || !player.isAlive()) {
+                continue;
+            }
+            double share = Math.max(pool * Contribution.MIN_SHARE, pool * e.getValue() / total);
+            boolean lastHit = player == killer;
+            if (lastHit) {
+                share += pool * Contribution.LAST_HIT_BONUS;
+            }
+            long gained = Math.round(share * Rank.growthMultiplier(player));
+            if (gained > 0) {
+                addEp(player, gained, !lastHit || weights.size() > 1);
+                received.add(player.getUUID());
+            }
+        }
+        ServerPlayer anchor = killer;
+        if (anchor == null) {
+            UUID top = weights.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+            anchor = top == null ? null : level.getServer().getPlayerList().getPlayer(top);
+        }
+        if (anchor != null) {
+            shareWithParty(anchor, victim, Math.round(pool), received);
+        }
     }
 
     /**
@@ -185,6 +234,11 @@ public final class Growth {
      * 倒した人の分は減らない。ユニークの分け前を受け取った人は、そのユニークについては受け取らない（次のtickで判定）
      */
     static void shareWithParty(ServerPlayer killer, LivingEntity victim, long gained) {
+        shareWithParty(killer, victim, gained, java.util.Set.of());
+    }
+
+    /** exclude：もう貢献で受け取った人（二重に入らない） */
+    static void shareWithParty(ServerPlayer killer, LivingEntity victim, long gained, java.util.Set<UUID> exclude) {
         long share = Math.round(gained * io.github.seel110.party.Party.EP_SHARE);
         if (share <= 0 && !io.github.seel110.unique.Uniques.isUnique(victim)) {
             return;
@@ -197,7 +251,7 @@ public final class Growth {
                 return;
             }
             for (ServerPlayer member : io.github.seel110.party.Party.onlineMembers(killer)) {
-                if (member == killer || already.contains(member.getUUID()) || member.level() != killer.level()
+                if (member == killer || already.contains(member.getUUID()) || exclude.contains(member.getUUID()) || member.level() != killer.level()
                         || member.distanceTo(killer) > io.github.seel110.party.Party.EP_SHARE_RANGE || !member.isAlive()) {
                     continue;
                 }

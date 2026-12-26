@@ -2208,6 +2208,7 @@
   "proficiency.renatus.station.medicine.mortar": "すり鉢で薬を練る",
   "growth.renatus.ep_name": "糧",
   "growth.renatus.ep_gain": "糧 +%s",
+  "growth.renatus.ep_gain_contribution": "糧 +%s（貢献）",
   "growth.renatus.level_line": "レベル %s　（糧 %s / %s）",
   "trait.renatus.adaptation": "順応",
   "trait.renatus.adaptation.desc": "受けたダメージの種類ごとに、その耐性が少しずつ上がる",

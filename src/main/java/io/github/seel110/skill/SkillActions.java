@@ -271,7 +271,7 @@ public final class SkillActions {
             io.github.seel110.gift.GiftCounters.add(player, "crown_use.mana_mastery", 1);
         }
         try {
-            return skill.activate(player);
+            return io.github.seel110.growth.Contribution.callAs(player, () -> skill.activate(player));
         } finally {
             CURRENT_MULTIPLIER.remove(player.getUUID());
             io.github.seel110.magic.Elements.clearOverride(player);
@@ -295,7 +295,8 @@ public final class SkillActions {
         CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
         boolean activated;
         try {
-            activated = skill.activate(player);
+            // 技能で付けた効果・癒しは、使った人の貢献（相手を弱らせた・仲間を支えた）
+            activated = io.github.seel110.growth.Contribution.callAs(player, () -> skill.activate(player));
         } finally {
             CURRENT_MULTIPLIER.remove(player.getUUID());
         }

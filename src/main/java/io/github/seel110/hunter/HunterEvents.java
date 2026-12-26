@@ -106,6 +106,9 @@ public final class HunterEvents {
                 if (victim.isAlive()) {
                     victim.invulnerableTime = 0;
                     victim.hurt(victim.damageSources().generic(), amount);
+                    if (from instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        io.github.seel110.growth.Contribution.add(victim, sp.getUUID(), amount); // 出血のダメージも狩人の貢献
+                    }
                     if (victim.level() instanceof ServerLevel level) {
                         level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.7f, 0f, 0f), 1f),
                                 victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ(), 5, 0.2, 0.3, 0.2, 0);

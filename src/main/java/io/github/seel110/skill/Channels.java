@@ -84,7 +84,7 @@ public final class Channels {
             return;
         }
         int ticks = (int) (player.serverLevel().getGameTime() - c.start());
-        if (!c.skill().tick(player, ticks)) {
+        if (!io.github.seel110.growth.Contribution.callAs(player, () -> c.skill().tick(player, ticks))) {
             stop(player, null);
         }
     }

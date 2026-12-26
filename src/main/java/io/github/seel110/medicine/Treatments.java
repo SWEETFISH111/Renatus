@@ -81,6 +81,9 @@ public final class Treatments {
      * @param patient 薬を使われた人
      */
     public static boolean applyMedicine(LivingEntity treater, LivingEntity patient, MedicineData data, MedicineForm form) {
+        if (treater instanceof ServerPlayer sp && patient != treater) {
+            io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
+        }
         int bonus = attribute(treater, RenatusAttributes.MEDICINE_POWER) + DoctorPerks.medicineBonus(treater) + selfBonus(treater, patient);
         MedicineEffect effect = MedicineEffect.evaluate(patient.level(), data, form, bonus);
         DoctorPerks.onMedicineApplied(patient, effect);
@@ -215,6 +218,9 @@ public final class Treatments {
 
     /** 手当ての道具を使う。合うケガがあれば true（道具を消費する） */
     public static boolean applyTool(LivingEntity treater, LivingEntity patient, String tool) {
+        if (treater instanceof ServerPlayer sp && patient != treater) {
+            io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
+        }
         if (tool.equals("suture") && !io.github.seel110.tree.Perks.doctor(treater, "suture")) {
             notify(treater, patient, Component.literal("《縫い方を知らない（医師の技能「縫合」が要る）》").withStyle(ChatFormatting.DARK_GRAY));
             return false;
@@ -267,6 +273,9 @@ public final class Treatments {
 
     /** ヒール：ケガを魔法で治す（治療点 2×威力、壁で3まで）。病気には効かない（薬の知識が要る） */
     public static void healMagic(LivingEntity treater, LivingEntity patient, double power) {
+        if (treater instanceof ServerPlayer sp && patient != treater) {
+            io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
+        }
         int points = (int) Math.max(1, Math.min(MedicineEffect.WALL, Math.round(2 * power) + DoctorPerks.medicineBonus(treater)));
         boolean cured = false;
         for (var entry : Map.copyOf(Ailments.of(patient)).entrySet()) {

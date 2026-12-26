@@ -122,6 +122,12 @@ public final class Dances {
         return STATES.computeIfAbsent(player.getUUID(), k -> new State());
     }
 
+    /** 魅了しているあいだ、そのモブを操っている踊り子（貢献度。いなければ null） */
+    public static UUID charmerOf(net.minecraft.world.entity.Entity mob) {
+        UUID charmer = CHARMER.get(mob.getUUID());
+        return charmer != null && mob instanceof LivingEntity l && SkillStates.active(l, CHARMED) ? charmer : null;
+    }
+
     /** 舞っているか（魔素の自然回復を止める） */
     public static boolean isDancing(Player player) {
         State s = STATES.get(player.getUUID());
@@ -271,7 +277,8 @@ public final class Dances {
                     s.second = null;
                     say(player, "魔素が尽きて、舞いが止まった");
                 } else {
-                    pulse(player, s);
+                    // 舞いで付けた効果・癒しは、踊り子の貢献（相手を弱らせた・仲間を支えた）
+                    io.github.seel110.growth.Contribution.runAs(player, () -> pulse(player, s));
                 }
             }
         } else if (!stage) {
@@ -307,7 +314,10 @@ public final class Dances {
                         SkillActions.reduceCooldowns(sp, (int) Math.round(10 * power));
                     }
                 });
-                case BEWILDER -> enemies(player).forEach(e -> SkillStates.start(e, BEWILDERED, 30));
+                case BEWILDER -> enemies(player).forEach(e -> {
+                    SkillStates.start(e, BEWILDERED, 30);
+                    io.github.seel110.growth.Contribution.debuff(e, player, 1.5);
+                });
                 case ENTRANCE -> enemies(player).forEach(e -> {
                     double chance = 0.2 * power * (Perks.dancer(player, "allure") ? 1.3 : 1);
                     if (player.getRandom().nextDouble() < chance) {
@@ -329,6 +339,8 @@ public final class Dances {
                             others.removeIf(o -> o instanceof Player);
                             if (!others.isEmpty()) {
                                 mob.setTarget(others.get(player.getRandom().nextInt(others.size())));
+                                // 狂騒で同士討ちさせたダメージは、踊り子の貢献
+                                io.github.seel110.growth.Contribution.influence(mob, player, 60);
                             }
                         } else {
                             SkillStates.start(e, FRENZIED, 30);

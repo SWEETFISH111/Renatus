@@ -270,6 +270,10 @@ public final class HunterTraps {
         if (victim instanceof ServerPlayer p) {
             p.displayClientMessage(Component.literal(kind == TrapBlock.Kind.SNARE ? "罠に足を取られた！" : "糸に触れた…").withStyle(ChatFormatting.RED), true);
         }
+        // 罠にかけた・見つけたのは狩人の貢献
+        if (hunter != null) {
+            io.github.seel110.growth.Contribution.debuff(victim, hunter, kind == TrapBlock.Kind.SNARE ? 8 : 4);
+        }
         return true;
     }
 }

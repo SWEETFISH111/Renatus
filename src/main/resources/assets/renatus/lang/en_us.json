@@ -2212,6 +2212,7 @@
   "proficiency.renatus.station.medicine.mortar": "Grind medicine in a mortar",
   "growth.renatus.ep_name": "Sustenance",
   "growth.renatus.ep_gain": "Sustenance +%s",
+  "growth.renatus.ep_gain_contribution": "Sustenance +%s (contribution)",
   "growth.renatus.level_line": "Level %s  (Sustenance %s / %s)",
   "trait.renatus.adaptation": "Adaptation",
   "trait.renatus.adaptation.desc": "受けたダメージの種類ごとに、その耐性が少しずつ上がる",
