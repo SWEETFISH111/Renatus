@@ -181,7 +181,7 @@ public final class PriestSkills {
     // =====================================================================
 
     /**
-     * 解呪：見ている相手（いなければ自分）の呪印を解く。解く強さ＝2＋聖の強さ。呪印の強さ（執着は+2）以下のものが解ける。
+     * 解呪：見ている相手（いなければ自分）の呪印を解く。聖の攻撃点（儀式の場で+1）が、呪印を刻んだときの呪いの攻撃点（業・執着の+2を足す）以上なら解ける。
      * ボスの呪い（魂の病）は解く強さ8以上でやっと解ける（ユニークの領域に近い。仮）
      */
     public static final Skill DISPEL = Skills.registerSkill(new Skill(Skills.id("dispel"), 20, 200, false) {
@@ -191,7 +191,8 @@ public final class PriestSkills {
             int power = 2 + holyStrength(player);
             int before = CurseMarks.marks(target).size();
             io.github.seel110.race.Possession.exorcise(target, power);
-            int removed = CurseMarks.dispel(target, power);
+            // 刻まれた呪い：聖の攻撃点と、呪いの攻撃点の比べ（同じなら解ける。業・執着の+2は呪い側に乗る。儀式の場は聖に+1）。2026-12-27
+            int removed = CurseMarks.dispel(target, holyStrength(player));
             int boss = 0;
             if (power >= 8) {
                 for (String curse : List.of("curse_elder_guardian", "curse_warden", "curse_wither")) {
@@ -206,7 +207,7 @@ public final class PriestSkills {
             if (before == 0 && boss == 0) {
                 msg = Component.literal("《解くべき呪いはない》").withStyle(ChatFormatting.GRAY);
             } else if (removed + boss == 0) {
-                msg = Component.literal("《呪いが強く、解けなかった》").withStyle(ChatFormatting.DARK_PURPLE);
+                msg = Component.literal("《呪いが強く、解けなかった――聖の攻撃点が足りない》").withStyle(ChatFormatting.DARK_PURPLE);
             } else if (removed < before) {
                 msg = Component.literal("《呪いの一部を解いた（" + removed + "/" + before + "）》").withStyle(ChatFormatting.YELLOW);
             } else {

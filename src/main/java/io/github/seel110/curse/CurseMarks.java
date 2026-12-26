@@ -257,7 +257,7 @@ public final class CurseMarks {
     }
 
     /**
-     * 解呪：強さ power 以下の呪印を消す（執着の呪印は +2 の抵抗）。
+     * 解呪：強さ power（神官は 1＋聖の攻撃点）が呪印の強さ（1＋呪いの攻撃点＋業、執着は+2）以上なら消す。
      * @return 消せた種類の数（解けずに残ったものは残る）
      */
     public static int dispel(LivingEntity target, int power) {
