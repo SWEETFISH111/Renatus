@@ -657,12 +657,13 @@ public final class RaceSkills {
     public static final Skill BONE_MEND = skill("race_bone_mend", 0, 200, p -> {
         double bones = RaceMechanics.lifeCount(p, "bones") - Evo.body(p).num("bones_used");
         if (bones < 1) {
-            say(p, "継ぎ足す骨がない");
+            say(p, "継ぎ足す骨がない（何かを倒すと骨が手に入る）");
             return false;
         }
         int use = (int) Math.min(5, bones);
         Evo.update(p, b -> b.addNum("bones_used", use));
         RaceMechanics.heal(p, use * 2);
+        say(p, "骨で体を繕った（骨" + use + "本・体力+" + use * 2 + "　残り " + (int) (bones - use) + "本）");
         p.serverLevel().sendParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.6, 0.4, 0);
         return true;
     });

@@ -1297,6 +1297,9 @@ public final class RaceMechanics {
             }
             if (race.has("bone_graft")) {
                 life(killer, "bones", 1);
+                double left = lifeCount(killer, "bones") - Evo.body(killer).num("bones_used");
+                killer.displayClientMessage(net.minecraft.network.chat.Component.literal("骨を得た（繕いに使える骨 " + (int) left + "本）")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY), true);
             }
             // 荒野のゴブリン：自分より強い相手を倒すと、よく育つ
             if (race.has("wild") && victim.getMaxHealth() > killer.getMaxHealth()) {
