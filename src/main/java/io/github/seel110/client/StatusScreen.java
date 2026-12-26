@@ -207,7 +207,152 @@ public class StatusScreen extends Screen {
             return EVO_ROW;
         }
         return EVO_ROW + requirementLines(evolution, view) * 11
-                + (view == io.github.seel110.race.Evo.View.READY ? 18 : 0) + 4;
+                + (view == io.github.seel110.race.Evo.View.READY ? 18 + previewHeight(evolution) : 0) + 4;
+    }
+
+    // ===== 進化の前に、進化先の姿を見せる（2026-12-26 ちびちゃん：進化の前に特徴がわかるように） =====
+
+    private record PreviewLine(net.minecraft.util.FormattedCharSequence text, int color, int indent) {
+    }
+
+    private ResourceLocation previewFor;
+    private List<PreviewLine> previewCache = List.of();
+
+    /** 開いた行（名前が明らかな進化先）の下に出す、進化先の姿の中身 */
+    private List<PreviewLine> previewLines(Evolution evolution) {
+        if (evolution.target().equals(previewFor)) {
+            return previewCache;
+        }
+        List<PreviewLine> out = new java.util.ArrayList<>();
+        Optional<Race> currentOpt = RaceStats.getRace(minecraft.player);
+        Optional<Race> targetOpt = io.github.seel110.race.Evo.race(minecraft.player, evolution.target());
+        if (currentOpt.isPresent() && targetOpt.isPresent()) {
+            Race cur = currentOpt.get();
+            Race tgt = targetOpt.get();
+            int w = EVO_WIDTH - 10;
+            java.util.function.BiConsumer<Component, Integer> add = (text, color) -> {
+                for (var part : font.split(text, w)) {
+                    out.add(new PreviewLine(part, color, 4));
+                }
+            };
+            java.util.function.BiConsumer<Component, Integer> sub = (text, color) -> {
+                for (var part : font.split(text, w - 8)) {
+                    out.add(new PreviewLine(part, color, 12));
+                }
+            };
+            add.accept(Component.literal("― この姿になると ―"), 0xFFD080);
+            add.accept(Component.literal(tgt.depth() + "段目　レベルの上限 " + tgt.cap() + (tgt.pathEnd() ? "　（道の果て）" : "")
+                    + "　レベルは1から"), 0xE0E0E0);
+            // 体の値の違い（今の姿と比べて）
+            java.util.Map<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, Double> diff = new java.util.LinkedHashMap<>();
+            tgt.attributes().forEach((a, v) -> diff.merge(a, v, Double::sum));
+            cur.attributes().forEach((a, v) -> diff.merge(a, -v, Double::sum));
+            List<Component> up = new java.util.ArrayList<>();
+            List<Component> down = new java.util.ArrayList<>();
+            diff.forEach((a, v) -> {
+                if (Math.abs(v) < 1e-6) {
+                    return;
+                }
+                Component part = Component.translatable(a.value().getDescriptionId()).copy().append(" " + (v > 0 ? "+" : "") + trim(v));
+                (v > 0 ? up : down).add(part);
+            });
+            java.util.Map<io.github.seel110.resistance.ResistanceType, Integer> rdiff = new java.util.EnumMap<>(io.github.seel110.resistance.ResistanceType.class);
+            tgt.resistances().forEach((t, v) -> rdiff.merge(t, v, Integer::sum));
+            cur.resistances().forEach((t, v) -> rdiff.merge(t, -v, Integer::sum));
+            rdiff.forEach((t, v) -> {
+                if (v == 0) {
+                    return;
+                }
+                Component part = Component.translatable("attribute.renatus." + t.attributeName()).copy().append(" " + (v > 0 ? "+" : "") + v);
+                (v > 0 ? up : down).add(part);
+            });
+            if (!up.isEmpty()) {
+                add.accept(joined("伸びる：", up), 0x7FD34E);
+            }
+            if (!down.isEmpty()) {
+                add.accept(joined("下がる：", down), 0xE08080);
+            }
+            if (up.isEmpty() && down.isEmpty()) {
+                add.accept(Component.literal("体の値は変わらない"), 0xA0A0A0);
+            }
+            // 技能
+            List<Component> gained = new java.util.ArrayList<>();
+            List<Component> lost = new java.util.ArrayList<>();
+            for (ResourceLocation sk : tgt.skills()) {
+                if (!cur.skills().contains(sk)) {
+                    gained.add(Component.translatable("skill." + sk.getNamespace() + "." + sk.getPath()));
+                }
+            }
+            for (ResourceLocation sk : cur.skills()) {
+                if (!tgt.skills().contains(sk)) {
+                    lost.add(Component.translatable("skill." + sk.getNamespace() + "." + sk.getPath()));
+                }
+            }
+            if (!gained.isEmpty()) {
+                add.accept(joined("覚える技能：", gained), 0x80C8FF);
+            }
+            if (!lost.isEmpty()) {
+                add.accept(joined("失う技能：", lost), 0xE0A060);
+            }
+            // 体の仕組み（新しく加わるもの・なくなるもの）
+            List<ResourceLocation> newTraits = tgt.traits().stream().filter(t -> !cur.traits().contains(t)).toList();
+            List<ResourceLocation> goneTraits = cur.traits().stream().filter(t -> !tgt.traits().contains(t)).toList();
+            if (!newTraits.isEmpty()) {
+                add.accept(Component.literal("加わる体の仕組み"), 0xA0E0A0);
+                for (ResourceLocation t : newTraits) {
+                    String key = "trait." + t.getNamespace() + "." + t.getPath();
+                    sub.accept(Component.literal("・").append(Component.translatableWithFallback(key, t.getPath())), 0xA0E0A0);
+                    if (net.minecraft.client.resources.language.I18n.exists(key + ".desc")) {
+                        sub.accept(Component.literal("　" + net.minecraft.client.resources.language.I18n.get(key + ".desc")), 0xB0B0B0);
+                    }
+                }
+            }
+            if (!goneTraits.isEmpty()) {
+                List<Component> names = new java.util.ArrayList<>();
+                for (ResourceLocation t : goneTraits) {
+                    names.add(Component.translatableWithFallback("trait." + t.getNamespace() + "." + t.getPath(), t.getPath()));
+                }
+                add.accept(joined("なくなる体の仕組み：", names), 0xC0A080);
+            }
+            // 気をつけること（苦手）
+            List<Component> weak = new java.util.ArrayList<>();
+            tgt.resistances().forEach((t, v) -> {
+                if (v < 0) {
+                    weak.add(Component.translatable("attribute.renatus." + t.attributeName()).copy().append(" " + v));
+                }
+            });
+            if (tgt.params().getOrDefault("sun_burn", 0.0) > 0) {
+                weak.add(Component.literal("日の光"));
+            }
+            if (tgt.traits().stream().anyMatch(t -> t.getPath().equals("undead_body"))) {
+                weak.add(Component.literal("癒しで傷つく"));
+            }
+            if (tgt.traits().stream().anyMatch(t -> t.getPath().equals("iron_dislike"))) {
+                weak.add(Component.literal("鉄の武具"));
+            }
+            if (tgt.traits().stream().anyMatch(t -> t.getPath().equals("no_armor"))) {
+                weak.add(Component.literal("防具を着られない"));
+            }
+            if (!weak.isEmpty()) {
+                add.accept(joined("苦手：", weak), 0xE08080);
+            }
+        }
+        previewFor = evolution.target();
+        previewCache = out;
+        return out;
+    }
+
+    private static Component joined(String head, List<Component> items) {
+        net.minecraft.network.chat.MutableComponent text = Component.literal(head);
+        for (int i = 0; i < items.size(); i++) {
+            text.append(i > 0 ? "、" : "").append(items.get(i));
+        }
+        return text;
+    }
+
+    private int previewHeight(Evolution evolution) {
+        List<PreviewLine> lines = previewLines(evolution);
+        return lines.isEmpty() ? 0 : lines.size() * 10 + 4;
     }
 
     private int evolutionContentHeight(Race race) {
@@ -891,6 +1036,12 @@ public class StatusScreen extends Screen {
                             graphics.fill(ex + 4, by, ex + 74, by + 14, over ? 0xFF6A8A4A : 0xFF3A5A2A);
                             graphics.renderOutline(ex + 4, by, 70, 14, 0xFFA0E080);
                             graphics.drawCenteredString(font, Component.literal("進化する"), ex + 39, by + 3, 0xFFFFFF);
+                            // 進化先の姿の中身（進化する前に分かるように）
+                            int py = by + 18;
+                            for (PreviewLine line : previewLines(evolution)) {
+                                graphics.drawString(font, line.text(), ex + line.indent(), py, line.color());
+                                py += 10;
+                            }
                         }
                     }
                 }
@@ -907,7 +1058,7 @@ public class StatusScreen extends Screen {
             }
             ey = areaTop + areaH + 2;
             if (expandedEvolution == null) {
-                graphics.drawString(font, Component.literal("押すと条件が開く").withStyle(net.minecraft.ChatFormatting.ITALIC), ex, ey, 0x707070);
+                graphics.drawString(font, Component.literal("押すと条件と、進化先の中身が開く").withStyle(net.minecraft.ChatFormatting.ITALIC), ex, ey, 0x707070);
                 ey += 10;
             }
         }

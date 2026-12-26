@@ -230,7 +230,7 @@ public final class SkillActions {
      * - 詠唱していなくてストックがあれば、ストックした魔法を即座に発動する
      */
     public static void stockKey(ServerPlayer player) {
-        if (!has(player, Skills.SPELL_STOCK)) {
+        if (!has(player, Skills.SPELL_STOCK) && !io.github.seel110.gift.Gifts.has(player, "storemana")) {
             return;
         }
         Casting casting = CASTING.get(player.getUUID());

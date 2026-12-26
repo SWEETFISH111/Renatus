@@ -165,7 +165,8 @@
       "y": -6,
       "attributes": {
         "renatus:max_mana": 5
-      }
+      },
+      "skill": "renatus:overcharge"
     },
     "heaven_fall": {
       "requires": [

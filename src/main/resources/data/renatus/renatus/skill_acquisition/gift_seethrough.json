@@ -1,0 +1,15 @@
+{
+  "skill": "renatus:gift_seethrough",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "peek_targets",
+      "min": 30
+    },
+    {
+      "type": "counter",
+      "key": "peek_seconds",
+      "min": 600
+    }
+  ]
+}

@@ -472,7 +472,7 @@
   "job.renatus.mage.node.seeping": "Seeping Residue",
   "job.renatus.mage.node.seeping.desc": "[Annihilation] Residue lasts longer and harms more",
   "job.renatus.mage.node.flowing_mana": "Brimming Mana",
-  "job.renatus.mage.node.flowing_mana.desc": "[Annihilation] Cheaper, faster annihilation spells",
+  "job.renatus.mage.node.flowing_mana.desc": "[Annihilation] Annihilation spells cost less mana and cast a bit faster. Learn the skill Overcharge (keep holding after the cast to pour in mana and keep raising power; too much and it misfires).",
   "job.renatus.mage.node.heaven_fall": "Heavenfall",
   "job.renatus.mage.node.heaven_fall.desc": "[Annihilation finisher] Detonate all of your Residue on the ground nearby.",
   "job.renatus.mage.node.blade_imbue": "Blade Imbue",
@@ -2484,5 +2484,9 @@
   "variant.renatus.core_blaze": "Searing Core",
   "variant.renatus.conflagration": "Conflagration",
   "variant.renatus.blackbone_swordsman": "Blackbone Swordsman",
-  "variant.renatus.blackbone_executioner": "Blackbone Executioner"
+  "variant.renatus.blackbone_executioner": "Blackbone Executioner",
+  "skill.renatus.gift_storemana": "Gift of Stored Mana",
+  "skill.renatus.gift_storemana.desc": "Awakened by casting countless spells. Keep one finished spell in reserve and release it instantly with the stock key.",
+  "skill.renatus.gift_seethrough": "Gift of Seeing Through",
+  "skill.renatus.gift_seethrough.desc": "Awakened by watching many creatures closely. Sneak and gaze at a target for 2s to see through its strength. Targets with a higher soul rank repel it."
 }

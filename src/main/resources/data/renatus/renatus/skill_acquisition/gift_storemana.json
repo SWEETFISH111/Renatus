@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_storemana",
+  "requirements": [
+    {
+      "type": "counter",
+      "key": "casts",
+      "min": 300
+    },
+    {
+      "type": "level",
+      "min": 10
+    }
+  ]
+}
