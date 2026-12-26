@@ -424,11 +424,67 @@ public final class CurserEvents {
         }
     }
 
-    /** 呪具が壊れたら、差し出した最大HPが本人に戻る（本人が持っていたときだけ。簡易版） */
+    /**
+     * 呪具がこの世から消えたら、差し出した最大HPを持ち主に返す（2026-12-27）。
+     * 誰が持っていても、耐久で壊れたら返る。落ちた呪具が燃える・溶岩・奈落・サボテン・爆発・時間で消えたときも返る。
+     * 持ち主がいなければ帳簿に残して、次に来たときに返す
+     */
+    static void toolVanished(net.minecraft.server.MinecraftServer server, ItemStack stack) {
+        if (server == null) {
+            return;
+        }
+        tool(stack).filter(t -> t.hp() > 0).ifPresent(t -> {
+            ServerPlayer owner = server.getPlayerList().getPlayer(t.owner());
+            if (owner != null) {
+                addSacrifice(owner, -t.hp());
+                owner.displayClientMessage(Component.literal("呪具が失われた。差し出した体が戻ってくる（最大HP+" + t.hp() + "）").withStyle(ChatFormatting.GRAY), false);
+            } else {
+                CurseLedger.get(server).addRefund(t.owner(), t.hp());
+            }
+        });
+    }
+
     @SubscribeEvent
     public static void onBreak(PlayerDestroyItemEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            tool(event.getOriginal()).filter(t -> t.owner().equals(player.getUUID())).ifPresent(t -> addSacrifice(player, -t.hp()));
+            toolVanished(player.server, event.getOriginal());
+        }
+    }
+
+    /** 落ちている呪具が消えた（拾われた・ホッパーに吸われたときは中身が空なので数えない。チャンクの読み込み外しも数えない） */
+    @SubscribeEvent
+    public static void onItemGone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item) || !(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        var reason = item.getRemovalReason();
+        if (reason == null || !reason.shouldDestroy()) {
+            return;
+        }
+        ItemStack stack = item.getItem();
+        if (!stack.isEmpty()) {
+            toolVanished(level.getServer(), stack);
+        }
+    }
+
+    /** 来たとき：いないあいだに消えた呪具の分を返す。「すべて解く」で解かれた呪いを解く */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        CurseLedger ledger = CurseLedger.get(player.server);
+        int hp = ledger.takeRefund(player.getUUID());
+        if (hp > 0) {
+            addSacrifice(player, -hp);
+            player.displayClientMessage(Component.literal("失われた呪具に差し出していた体が戻ってきた（最大HP+" + hp + "）").withStyle(ChatFormatting.GRAY), false);
+        }
+        int lifted = 0;
+        for (UUID caster : ledger.takeReleases(player.getUUID())) {
+            lifted += CurseMarks.releaseFrom(player, caster);
+        }
+        if (lifted > 0) {
+            player.displayClientMessage(Component.literal("あなたにかかっていた呪いが、術者の手で解かれていた").withStyle(ChatFormatting.GRAY), false);
         }
     }
 

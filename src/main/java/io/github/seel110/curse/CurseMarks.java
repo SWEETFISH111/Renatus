@@ -150,6 +150,9 @@ public final class CurseMarks {
                 }
                 if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
                     io.github.seel110.resistance.AttackGrowth.use(sp, ResistanceType.CURSE, 5 + power);
+                    if (target instanceof net.minecraft.server.level.ServerPlayer tp) {
+                        CurseLedger.get(sp.server).noteCursed(sp.getUUID(), tp.getUUID());
+                    }
                 }
                 return stacks;
             }
@@ -158,6 +161,9 @@ public final class CurseMarks {
         // 呪いを刻むと、呪いの攻撃点が伸びに近づく（相手の呪い耐性で弾かれたものは数えない：ここまで来たら刻めている）
         if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
             io.github.seel110.resistance.AttackGrowth.use(sp, ResistanceType.CURSE, 5 + power);
+                    if (target instanceof net.minecraft.server.level.ServerPlayer tp) {
+                        CurseLedger.get(sp.server).noteCursed(sp.getUUID(), tp.getUUID());
+                    }
         }
         set(target, list);
         if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
@@ -273,6 +279,20 @@ public final class CurseMarks {
         });
         set(target, list);
         gone.forEach(m -> backlash(target, m));
+        return before - list.size();
+    }
+
+    /**
+     * 術者が自分の呪いを解く（呪術師の「呪い解き」。反動はない。2026-12-27）
+     * @return 消した種類の数
+     */
+    public static int releaseFrom(LivingEntity target, UUID caster) {
+        List<Mark> list = new ArrayList<>(marks(target));
+        int before = list.size();
+        list.removeIf(m -> m.caster().filter(caster::equals).isPresent());
+        if (list.size() != before) {
+            set(target, list);
+        }
         return before - list.size();
     }
 

@@ -41,6 +41,7 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * 呪詛師（戦闘職）の技能（design/renatus-curser.md）。数値はたたき台。
@@ -896,6 +897,53 @@ public final class CurserSkills {
                 player.displayClientMessage(Component.literal("呪いが噛み返した――器が軋む").withStyle(ChatFormatting.DARK_RED), true);
                 return false;
             }
+            return true;
+        }
+    });
+
+    /**
+     * 呪い解き（2026-12-27）：見ている相手（いなければ自分）にかけた、自分の呪いをすべて解く。反動はない。
+     * しゃがんで使うと、世界じゅうの自分の呪いをすべて解く（いまいない人も、次に来たときに解ける）
+     */
+    public static final Skill CURSE_RELEASE = Skills.registerSkill(new Skill(Skills.id("curse_release"), 2, 20, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            UUID me = player.getUUID();
+            if (player.isShiftKeyDown()) {
+                int total = 0;
+                int beings = 0;
+                for (ServerLevel level : player.server.getAllLevels()) {
+                    for (net.minecraft.world.entity.Entity e : level.getAllEntities()) {
+                        if (e instanceof LivingEntity living) {
+                            int n = CurseMarks.releaseFrom(living, me);
+                            if (n > 0) {
+                                total += n;
+                                beings++;
+                            }
+                        }
+                    }
+                }
+                CurseLedger ledger = CurseLedger.get(player.server);
+                int later = 0;
+                for (UUID target : ledger.takeCursed(me)) {
+                    if (player.server.getPlayerList().getPlayer(target) == null) {
+                        ledger.addRelease(target, me);
+                        later++;
+                    }
+                }
+                String tail = later > 0 ? "（いまいない" + later + "人は、次に来たときに解ける）" : "";
+                player.displayClientMessage(Component.literal(beings == 0 && later == 0 ? "解くべき自分の呪いはない"
+                        : "自分の呪いをすべて解いた：" + beings + "体・" + total + "種" + tail).withStyle(ChatFormatting.GRAY), false);
+                return beings > 0 || later > 0;
+            }
+            LivingEntity target = Skills.lookedAt(player, 8).orElse(player);
+            int n = CurseMarks.releaseFrom(target, me);
+            if (n == 0) {
+                player.displayClientMessage(Component.literal("この相手に、自分の呪いはかかっていない").withStyle(ChatFormatting.GRAY), true);
+                return false;
+            }
+            player.serverLevel().sendParticles(ParticleTypes.SMOKE, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
+            player.displayClientMessage(Component.literal("自分の呪いを解いた（" + n + "種）").withStyle(ChatFormatting.GRAY), true);
             return true;
         }
     });
