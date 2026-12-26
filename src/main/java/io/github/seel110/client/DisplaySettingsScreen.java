@@ -68,7 +68,33 @@ public class DisplaySettingsScreen extends Screen {
         rows.add(new Row(null, Component.literal("動きの上限（素の速さ 〜 今出せるいちばんの速さ）"), y, HEADER));
         y += HEADER;
         for (StatLimits.Stat stat : StatLimits.Stat.values()) {
-            rows.add(new Row(addRenderableWidget(new LimitSlider(x, 0, 300, 20, stat)), null, y, ROW_SLIDER));
+            LimitSlider slider = new LimitSlider(x, 0, 236, 20, stat);
+            rows.add(new Row(addRenderableWidget(slider), null, y, ROW_SLIDER));
+            // 横の数字の窓：素の速さの何倍で固定するか（空なら固定しない。いちばんの速さを超えたら、いちばんで止まる）
+            net.minecraft.client.gui.components.EditBox box = new net.minecraft.client.gui.components.EditBox(font, x + 240, 0, 60, 20, Component.literal("固定"));
+            box.setMaxLength(6);
+            box.setHint(Component.literal("固定×").withColor(0x707070));
+            double fixedNow = StatLimits.fixed(minecraft.player, stat);
+            box.setValue(fixedNow >= 1 ? trim(fixedNow) : "");
+            box.setFilter(t -> t.matches("[0-9]*(\\.[0-9]*)?"));
+            box.setResponder(t -> {
+                double v;
+                try {
+                    v = t.isEmpty() ? 0 : Double.parseDouble(t);
+                } catch (NumberFormatException e) {
+                    return;
+                }
+                double send = v >= 1 ? v : 0;
+                PacketDistributor.sendToServer(new StatLimits.SetLimit(StatLimits.fixedKey(stat), send));
+                java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
+                map.put(StatLimits.fixedKey(stat), send);
+                minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
+                slider.refresh();
+            });
+            box.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                    "素の速さの何倍で固定するか（1以上）。空にすると固定をやめて、つまみの割合に戻る。今出せるいちばんを超えたら、いちばんで止まる")));
+            slider.box = box;
+            rows.add(new Row(addRenderableWidget(box), null, y, 0));
             y += ROW_SLIDER;
         }
         y += 8;
@@ -222,11 +248,20 @@ public class DisplaySettingsScreen extends Screen {
         return false;
     }
 
+    private static String trim(double v) {
+        return v == Math.floor(v) ? String.valueOf((long) v) : String.format("%.2f", v);
+    }
+
     /** 能力の上限のつまみ（5%きざみ） */
     private class LimitSlider extends AbstractSliderButton {
 
         private final StatLimits.Stat stat;
         private double sent;
+        net.minecraft.client.gui.components.EditBox box;
+
+        void refresh() {
+            updateMessage();
+        }
 
         LimitSlider(int x, int y, int w, int h, StatLimits.Stat stat) {
             super(x, y, w, h, Component.empty(), StatLimits.fraction(minecraft.player, stat));
@@ -248,14 +283,19 @@ public class DisplaySettingsScreen extends Screen {
             }
             double plain = StatLimits.plainValue(instance, stat);
             double max = StatLimits.maxValue(instance, stat);
-            double now = StatLimits.limitedValue(instance, stat, stepped());
+            double fixed = StatLimits.fixed(minecraft.player, stat);
+            double now = fixed >= 1 ? StatLimits.targetValue(minecraft.player, instance, stat) : StatLimits.limitedValue(instance, stat, stepped());
             String text = plain <= 0 ? stat.label
-                    : String.format("%s：×%.2f（素 ×1.00 〜 いちばん ×%.2f）", stat.label, now / plain, max / plain);
+                    : String.format("%s：%s×%.2f（いちばん ×%.2f）", stat.label, fixed >= 1 ? "固定 " : "", now / plain, max / plain);
             setMessage(Component.literal(text));
         }
 
         @Override
         protected void applyValue() {
+            // つまみを動かしたら、固定をやめてつまみに戻す
+            if (box != null && !box.getValue().isEmpty()) {
+                box.setValue("");
+            }
             double v = stepped();
             if (Math.abs(v - sent) > 1e-6) {
                 sent = v;

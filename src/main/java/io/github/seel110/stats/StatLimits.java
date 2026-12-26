@@ -210,6 +210,39 @@ public final class StatLimits {
         return compute(instance, m -> !m.id().equals(stat.modifierId()));
     }
 
+    /**
+     * 速さの固定（2026-12-27 ちびちゃん）：素の速さの何倍で止めるか。0＝固定しない（つまみの割合を使う）。
+     * 素より下にはならない（遅くする力はそのまま）。今出せるいちばんの速さを超えたら、いちばんで止まる
+     */
+    public static String fixedKey(Stat stat) {
+        return "fixed." + stat.key;
+    }
+
+    public static double fixed(Player player, Stat stat) {
+        Double value = player.getData(RenatusAttachments.LIMITS).get(fixedKey(stat));
+        return value == null || !Double.isFinite(value) || value < 1 ? 0 : Math.min(FIXED_MAX, value);
+    }
+
+    /** 固定できる倍率の上限（入力の守り） */
+    public static final double FIXED_MAX = 100;
+
+    static void setFixed(Player player, Stat stat, double value) {
+        Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+        map.put(fixedKey(stat), !Double.isFinite(value) || value < 1 ? 0.0 : Math.min(FIXED_MAX, value));
+        player.setData(RenatusAttachments.LIMITS, map);
+    }
+
+    /** 今の決め方（固定か、つまみの割合か）で出る値 */
+    public static double targetValue(Player player, AttributeInstance instance, Stat stat) {
+        double mult = fixed(player, stat);
+        if (mult >= 1) {
+            double plain = plainValue(instance, stat);
+            double max = maxValue(instance, stat);
+            return max <= plain ? max : Math.max(plain, Math.min(max, plain * mult));
+        }
+        return limitedValue(instance, stat, fraction(player, stat));
+    }
+
     /** 選んだ割合のときの値 */
     public static double limitedValue(AttributeInstance instance, Stat stat, double fraction) {
         double plain = plainValue(instance, stat);
@@ -224,7 +257,7 @@ public final class StatLimits {
             return;
         }
         double max = maxValue(instance, stat);
-        double target = limitedValue(instance, stat, fraction(player, stat));
+        double target = targetValue(player, instance, stat);
         // 全体への倍率で縮める：ダッシュなどの倍率がかかっても、比率は同じまま
         double amount = max > 1e-9 && target < max - 1e-9 ? target / max - 1 : 0;
         AttributeModifier current = instance.getModifier(stat.modifierId());
@@ -275,6 +308,7 @@ public final class StatLimits {
     static void sync(ServerPlayer player) {
         for (Stat stat : Stat.values()) {
             PacketDistributor.sendToPlayer(player, new Sync(stat.key, fraction(player, stat)));
+            PacketDistributor.sendToPlayer(player, new Sync(fixedKey(stat), fixed(player, stat)));
         }
         PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
         for (String key : PEEK_HIDE.keySet()) {
@@ -310,6 +344,15 @@ public final class StatLimits {
                     PacketDistributor.sendToPlayer(player, new Sync(payload.key(), hides(player, payload.key()) ? 1.0 : 0.0));
                     return;
                 }
+                if (payload.key().startsWith("fixed.") && context.player() instanceof ServerPlayer player) {
+                    Stat fs = Stat.byKey(payload.key().substring(6));
+                    if (fs != null) {
+                        setFixed(player, fs, payload.fraction());
+                        apply(player, fs);
+                        PacketDistributor.sendToPlayer(player, new Sync(fixedKey(fs), fixed(player, fs)));
+                    }
+                    return;
+                }
                 Stat stat = Stat.byKey(payload.key());
                 if (stat != null && context.player() instanceof ServerPlayer player && Double.isFinite(payload.fraction())) {
                     setFraction(player, stat, payload.fraction());
@@ -335,6 +378,13 @@ public final class StatLimits {
             context.enqueueWork(() -> {
                 if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key())) && context.player() != null) {
                     setToggle(context.player(), payload.key(), payload.fraction() > 0.5);
+                    return;
+                }
+                if (payload.key().startsWith("fixed.") && context.player() != null) {
+                    Stat fs = Stat.byKey(payload.key().substring(6));
+                    if (fs != null) {
+                        setFixed(context.player(), fs, payload.fraction());
+                    }
                     return;
                 }
                 Stat stat = Stat.byKey(payload.key());
