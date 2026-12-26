@@ -90,6 +90,8 @@ public final class Dances {
     static final double DRAIN_HEAT = 4.0;
     static final double SWITCH_COST = 5.0;
     static final double JUMP_HEAT = 3.0;
+    /** 舞っているあいだ、1tickごとにひとりでに溜まる熱気（仮） */
+    static final double PASSIVE_HEAT = 0.1;
     static final double HIT_HEAT = 2.0;
     static final Map<UUID, State> STATES = new HashMap<>();
     static final Map<UUID, Invite> INVITED = new HashMap<>();
@@ -256,11 +258,11 @@ public final class Dances {
             s.danceTicks++;
             DanceFx.trail(player, s.dance, s.heat, s.danceTicks);
             double moved = player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance();
+            // 舞っているあいだは、熱気がひとりでに溜まり続ける（毎秒2。2026-12-26 ちびちゃん）。動く・跳ぶ・殴るとさらに溜まる
+            double bouncy = Perks.dancer(player, "bouncy_step") ? 1.5 : 1;
+            addHeat(player, PASSIVE_HEAT * bouncy);
             if (moved > 0.08) {
-                addHeat(player, 0.3 * (Perks.dancer(player, "bouncy_step") ? 1.5 : 1));
-            } else if (!stage && player.serverLevel().getGameTime() - s.lastBeat > 40) {
-                // 跳ぶ・殴るをしていれば、2秒は冷めない（戦いながらでも熱気を保てる。2026-12-26）
-                addHeat(player, -0.2 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
+                addHeat(player, 0.3 * bouncy);
             }
             if (player.tickCount % 20 == 0) {
                 // 舞いの魔素：熱気が高いほど多く使う（熱気0で毎秒2、100で毎秒6。仮。2026-12-26 ちびちゃん）
