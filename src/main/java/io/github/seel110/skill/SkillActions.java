@@ -150,6 +150,11 @@ public final class SkillActions {
         if (io.github.seel110.curse.CurserEvents.blocks(player, skill.get())) {
             return;
         }
+        // 使い魔の目のあいだは、魔法だけ（使い魔から放つ）
+        if (!io.github.seel110.race.FamiliarControl.allows(player, skill.get())) {
+            player.displayClientMessage(Component.literal("使い魔の目のあいだは、魔法だけ放てる"), true);
+            return;
+        }
         if (remainingCooldown(player, skillId.get()) > 0) {
             return;
         }
@@ -195,7 +200,7 @@ public final class SkillActions {
                 player.displayClientMessage(Component.literal("魔素が足りません"), true);
                 return;
             }
-            if (charging.skill().release(player, held)) {
+            if (io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> charging.skill().release(player, held))) {
                 startCooldown(player, charging.skill());
                 if (io.github.seel110.job.PathLocks.isDormantSkill(player, charging.skill().id())) {
                     backlash(player, charging.skill(), 1.0);
@@ -296,7 +301,8 @@ public final class SkillActions {
         boolean activated;
         try {
             // 技能で付けた効果・癒しは、使った人の貢献（相手を弱らせた・仲間を支えた）
-            activated = io.github.seel110.growth.Contribution.callAs(player, () -> skill.activate(player));
+            activated = io.github.seel110.growth.Contribution.callAs(player,
+                    () -> io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> skill.activate(player)));
         } finally {
             CURRENT_MULTIPLIER.remove(player.getUUID());
         }

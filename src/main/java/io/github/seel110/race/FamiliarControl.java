@@ -29,7 +29,8 @@ import java.util.UUID;
  * 使い魔の目（2026-12-25 作り直し）：魔女の目を使い魔に移し、使い魔を直接動かす。
  * - 見る目はクライアントだけで使い魔へ移す（サーバーの setCamera は本人の体を動かしてしまうので使わない）
  * - 魔女の体はその場に残り、動かない（クライアントで移動の入力を止める）。無防備
- * - 黒猫は歩いて跳ぶ、カラス・フクロウは飛ぶ（跳ぶで上へ、しゃがむで下へ）。偵察だけで、使い魔は攻撃しない
+ * - 黒猫は歩いて跳ぶ、カラス・フクロウは飛ぶ（跳ぶで上へ、しゃがむで下へ）。使い魔は殴らない
+ * - 魔法だけは放てる。使い魔の目の位置から、使い魔の向きへ（fromFamiliar）。魔法でない技能・殴る・使うはできない
  * - 戻るとき：自分がダメージを受けた・使い魔が倒れた・64ブロックより離れた・もう一度使った・魔素が尽きた・
  *   ログアウト・別の世界へ・死んだ
  * - 魔素：1秒に2（仮）。使い魔のまわりの敵が光るのはそのまま（1秒ごと）
@@ -229,6 +230,66 @@ public final class FamiliarControl {
     public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             stop(player, null);
+        }
+    }
+
+    // =====================================================================
+    // 使い魔から魔法を放つ（2026-12-26 ちびちゃん：使い魔は魔法だけ放てる）
+    // =====================================================================
+
+    /** 使い魔から放っているあいだの、元の体の位置と向き（技能の目の位置・向きを使い魔に移す） */
+    private static final Map<UUID, Entity> ORIGIN = new HashMap<>();
+
+    /** 使い魔の目のあいだに使える技能か：魔法だけ（使い魔の目そのものは、戻るために使える） */
+    public static boolean allows(ServerPlayer player, io.github.seel110.skill.Skill skill) {
+        return !controlling(player) || skill.isMagical() || skill == RaceSkills.FAMILIAR_SIGHT;
+    }
+
+    /** いま使い魔から放っている途中か（ねらいの判定で、自分の使い魔を外すため） */
+    public static Entity originFamiliar(ServerPlayer player) {
+        return ORIGIN.get(player.getUUID());
+    }
+
+    /**
+     * 使い魔の目のあいだは、魔法を使い魔から放つ。
+     * 技能の中身は使い手の目の位置・向き（getEyePosition・getLookAngle・position・lookedAt）を見て放つので、
+     * 放つあいだだけ魔女の体を使い魔の目の位置へ置き、向きを使い魔の向きにそろえ、すぐ元に戻す（同じtickの中。見た目は動かない）。
+     * 魔素・再使用・貢献は魔女のもの
+     */
+    public static <T> T fromFamiliar(ServerPlayer player, java.util.function.Supplier<T> action) {
+        Session s = SESSIONS.get(player.getUUID());
+        if (s == null || ORIGIN.containsKey(player.getUUID())) {
+            return action.get();
+        }
+        Entity e = player.serverLevel().getEntity(s.familiar);
+        if (!(e instanceof Mob mob) || !mob.isAlive()) {
+            return action.get();
+        }
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+        float yRot = player.getYRot();
+        float xRot = player.getXRot();
+        float head = player.getYHeadRot();
+        float body = player.yBodyRot;
+        // 使い魔の目より少し前から放つ（自分の使い魔に当たらないように）
+        Vec3 look = Vec3.directionFromRotation(s.pitch, s.yaw);
+        Vec3 eye = mob.getEyePosition().add(look.scale(mob.getBbWidth() * 0.5 + 0.35));
+        ORIGIN.put(player.getUUID(), mob);
+        try {
+            player.setYRot(s.yaw);
+            player.setXRot(s.pitch);
+            player.setYHeadRot(s.yaw);
+            player.yBodyRot = s.yaw;
+            player.setPos(eye.x, eye.y - player.getEyeHeight(), eye.z);
+            return action.get();
+        } finally {
+            player.setPos(x, y, z);
+            player.setYRot(yRot);
+            player.setXRot(xRot);
+            player.setYHeadRot(head);
+            player.yBodyRot = body;
+            ORIGIN.remove(player.getUUID());
         }
     }
 

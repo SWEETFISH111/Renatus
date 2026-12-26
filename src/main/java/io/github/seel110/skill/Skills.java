@@ -307,7 +307,7 @@ public final class Skills {
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;
         for (LivingEntity entity : player.serverLevel().getEntitiesOfClass(LivingEntity.class, search,
-                e -> e != player && e.isAlive())) {
+                e -> e != player && e.isAlive() && e != io.github.seel110.race.FamiliarControl.originFamiliar(player))) {
             Optional<Vec3> hit = entity.getBoundingBox().inflate(0.3).clip(eye, end);
             if (hit.isPresent() && eye.distanceToSqr(hit.get()) < bestDistance) {
                 best = entity;
