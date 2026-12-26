@@ -136,23 +136,35 @@ public final class Seethrough {
             // 相手がプレイヤーなら、チャットで受け入れてもらえば見られる（仲間どうしで見せ合えるように。2026-12-27 ちびちゃん）
             if (t instanceof ServerPlayer other) {
                 player.displayClientMessage(Component.literal("《見透》相手の魂のほうが重い――見せてもらえるか尋ねた").withStyle(ChatFormatting.DARK_PURPLE), true);
-                io.github.seel110.medicine.Treatments.withConsent(player, other, Component.literal("見透（あなたの力を見る）"), viewer -> show(viewer, other));
+                io.github.seel110.medicine.Treatments.withConsent(player, other, Component.literal("見透（あなたの力を見る）。設定で隠す項目を選べます"),
+                        viewer -> show(viewer, other, true));
                 return false;
             }
             player.displayClientMessage(Component.literal("《見透》はじかれた――相手の魂のほうが重い").withStyle(ChatFormatting.DARK_PURPLE), true);
             return false;
         }
-        show(player, t);
+        show(player, t, false);
         return true;
     }
 
     /** 見透かした中身を、チャットに出す */
-    private static void show(ServerPlayer player, LivingEntity t) {
+    private static final Component HIDDEN = Component.literal("（隠されている）").withStyle(ChatFormatting.DARK_GRAY);
+
+    /** 受け入れて見せてもらったときだけ、相手が隠すと決めた項目を伏せる */
+    private static boolean hidden(LivingEntity t, boolean consented, String key) {
+        return consented && t instanceof ServerPlayer p && io.github.seel110.stats.StatLimits.hides(p, key);
+    }
+
+    private static void show(ServerPlayer player, LivingEntity t, boolean consented) {
         player.sendSystemMessage(Component.literal("《見透》").withStyle(ChatFormatting.LIGHT_PURPLE).append(t.getDisplayName()));
         if (t instanceof ServerPlayer other) {
-            other.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).body().race().ifPresent(id ->
-                    line(player, Component.literal("姿：").append(Component.translatable("race." + id.getNamespace() + "." + id.getPath()))
-                            .append("　レベル " + Growth.level(other))));
+            if (hidden(t, consented, "hide.form")) {
+                line(player, Component.literal("姿とレベル：").append(HIDDEN));
+            } else {
+                other.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).body().race().ifPresent(id ->
+                        line(player, Component.literal("姿：").append(Component.translatable("race." + id.getNamespace() + "." + id.getPath()))
+                                .append("　レベル " + Growth.level(other))));
+            }
         } else {
             MutableComponent kind = Component.literal("種類：").append(t.getType().getDescription());
             MobVariants.idOf(t).ifPresent(id -> kind.append("（").append(Component.translatable("variant." + id.getNamespace() + "." + id.getPath())).append("）"));
@@ -160,8 +172,21 @@ public final class Seethrough {
             line(player, kind);
             line(player, Component.literal("強さ：" + strengthLabel(MobVariants.vigor(t))));
         }
-        line(player, Component.literal(String.format("体力 %.1f / %.1f　攻撃 %s　守り %s",
-                t.getHealth(), t.getMaxHealth(), value(t, Attributes.ATTACK_DAMAGE), value(t, Attributes.ARMOR))));
+        MutableComponent stats = Component.literal("体力 ");
+        stats.append(hidden(t, consented, "hide.health") ? HIDDEN : Component.literal(String.format("%.1f / %.1f", t.getHealth(), t.getMaxHealth())));
+        stats.append("　攻撃と守り ");
+        stats.append(hidden(t, consented, "hide.combat") ? HIDDEN
+                : Component.literal(value(t, Attributes.ATTACK_DAMAGE) + " / " + value(t, Attributes.ARMOR)));
+        line(player, stats);
+        if (hidden(t, consented, "hide.resist")) {
+            line(player, Component.literal("耐性：").append(HIDDEN));
+        } else {
+            showResistances(player, t);
+        }
+        line(player, Component.literal("魂の格 ").append(hidden(t, consented, "hide.rank") ? HIDDEN : Component.literal(String.valueOf(rankOf(t)))));
+    }
+
+    private static void showResistances(ServerPlayer player, LivingEntity t) {
         MutableComponent res = Component.literal("耐性：");
         boolean any = false;
         for (ResistanceType type : ResistanceType.values()) {
@@ -179,7 +204,6 @@ public final class Seethrough {
             res.append("とくになし");
         }
         line(player, res);
-        line(player, Component.literal("魂の格 " + rankOf(t)));
     }
 
     private static void line(ServerPlayer player, Component text) {

@@ -101,6 +101,21 @@ public final class StatLimits {
         return value == null || value > 0.5;
     }
 
+    /** 見透で隠す項目（キー → 画面の名前）。1＝隠す。初期は何も隠さない（2026-12-27 ちびちゃん） */
+    public static final java.util.LinkedHashMap<String, String> PEEK_HIDE = new java.util.LinkedHashMap<>();
+    static {
+        PEEK_HIDE.put("hide.form", "姿とレベル");
+        PEEK_HIDE.put("hide.health", "体力");
+        PEEK_HIDE.put("hide.combat", "攻撃と守り");
+        PEEK_HIDE.put("hide.resist", "耐性");
+        PEEK_HIDE.put("hide.rank", "魂の格");
+    }
+
+    public static boolean hides(Player player, String key) {
+        Double value = player.getData(RenatusAttachments.LIMITS).get(key);
+        return value != null && value > 0.5;
+    }
+
     static void setToggle(Player player, String key, boolean on) {
         Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
         map.put(key, on ? 1.0 : 0.0);
@@ -213,6 +228,9 @@ public final class StatLimits {
             PacketDistributor.sendToPlayer(player, new Sync(stat.key, fraction(player, stat)));
         }
         PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
+        for (String key : PEEK_HIDE.keySet()) {
+            PacketDistributor.sendToPlayer(player, new Sync(key, hides(player, key) ? 1.0 : 0.0));
+        }
     }
 
     // ===== パケット =====
@@ -238,6 +256,11 @@ public final class StatLimits {
                     PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
                     return;
                 }
+                if (PEEK_HIDE.containsKey(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    setToggle(player, payload.key(), payload.fraction() > 0.5);
+                    PacketDistributor.sendToPlayer(player, new Sync(payload.key(), hides(player, payload.key()) ? 1.0 : 0.0));
+                    return;
+                }
                 Stat stat = Stat.byKey(payload.key());
                 if (stat != null && context.player() instanceof ServerPlayer player && Double.isFinite(payload.fraction())) {
                     setFraction(player, stat, payload.fraction());
@@ -261,8 +284,8 @@ public final class StatLimits {
 
         static void handle(Sync payload, IPayloadContext context) {
             context.enqueueWork(() -> {
-                if (GHOST_SLOW_FALL.equals(payload.key()) && context.player() != null) {
-                    setToggle(context.player(), GHOST_SLOW_FALL, payload.fraction() > 0.5);
+                if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key())) && context.player() != null) {
+                    setToggle(context.player(), payload.key(), payload.fraction() > 0.5);
                     return;
                 }
                 Stat stat = Stat.byKey(payload.key());
