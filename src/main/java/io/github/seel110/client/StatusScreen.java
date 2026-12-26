@@ -205,15 +205,12 @@ public class StatusScreen extends Screen {
     /** 開いた行の中身の行数（見せる条件＋伏せた「？」） */
     private int requirementLines(Evolution evolution, io.github.seel110.race.Evo.View view) {
         int lines = 0;
-        boolean hidden = false;
         for (Requirement requirement : evolution.requirements()) {
-            if (view == io.github.seel110.race.Evo.View.READY || requirement.test(minecraft.player)) {
+            if (view == io.github.seel110.race.Evo.View.READY || requirement.test(minecraft.player) || requirement.hint() != null) {
                 lines++;
-            } else {
-                hidden = true;
             }
         }
-        return lines + (hidden ? 1 : 0);
+        return lines;
     }
 
     /** 行の高さ（開いていれば条件と「進化する」のぶん伸びる） */
@@ -882,7 +879,6 @@ public class StatusScreen extends Screen {
                             known ? 0x7FD34E : 0xA0A0A0);
                     if (expanded) {
                         int ly = ry + EVO_ROW;
-                        boolean hidden = false;
                         for (Requirement requirement : evolution.requirements()) {
                             boolean ok = requirement.test(minecraft.player);
                             if (ok) {
@@ -891,12 +887,11 @@ public class StatusScreen extends Screen {
                             } else if (known) {
                                 graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()), ex, ly, 0xD06060);
                                 ly += 11;
-                            } else {
-                                hidden = true;
+                            } else if (requirement.hint() != null) {
+                                // 数は分からないが、何をすればいいかは分かる
+                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.hint()), ex, ly, 0x9A9AB0);
+                                ly += 11;
                             }
-                        }
-                        if (hidden) {
-                            graphics.drawString(font, Component.literal("  ？ ……"), ex, ly, 0x808080);
                         }
                         if (known) {
                             // 「進化する」（行といっしょに動く）

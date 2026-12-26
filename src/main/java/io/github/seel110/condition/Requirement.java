@@ -131,6 +131,29 @@ public record Requirement(Type type,
         };
     }
 
+    /**
+     * まだ満たしていない条件の「ぼんやりした手がかり」。数は出さず、何をすればいいかだけ分かる（2026-12-26 ちびちゃん）。
+     * 出さないほうがいいもの（体の選び）は null
+     */
+    public Component hint() {
+        return switch (type) {
+            case LEVEL -> Component.literal("もっと育つ（レベルを上げる）");
+            case RANK -> Component.literal("魂の格を上げる");
+            case REINCARNATIONS -> Component.literal("転生を重ねる");
+            case SKILL -> Component.literal("ある技能を身につける");
+            case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder)
+                    .map(holder -> (Component) Component.translatable(holder.value().getDescriptionId()).copy().append("を伸ばす"))
+                    .orElse(Component.literal("体を鍛える"));
+            case JOB_NODES -> Component.literal("職業「").append(job.map(id ->
+                    (Component) Component.translatable("job." + id.getNamespace() + "." + id.getPath()))
+                    .orElse(Component.literal("?"))).append("」を深める");
+            case COUNTER -> Component.literal("「").append(Component.translatable("counter.renatus." + key.orElse("?"))).append("」がまだ足りない");
+            case STAT -> Component.literal("「").append(Component.translatable("stat." + key.orElse("?").replace(':', '.'))).append("」がまだ足りない");
+            case JOBS_LEARNED -> Component.literal("いろいろな職業を学ぶ");
+            case BODY_META -> null;
+        };
+    }
+
     public static boolean testAll(List<Requirement> requirements, LivingEntity entity) {
         return requirements.stream().allMatch(r -> r.test(entity));
     }
