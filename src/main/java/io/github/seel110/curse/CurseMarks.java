@@ -283,7 +283,7 @@ public final class CurseMarks {
     }
 
     /**
-     * 術者が自分の呪いを解く（呪術師の「呪い解き」。反動はない。2026-12-27）
+     * 術者が自分の呪いを解く（呪術師の「恩赦」。反動はない。2026-12-27）
      * @return 消した種類の数
      */
     public static int releaseFrom(LivingEntity target, UUID caster) {

@@ -917,7 +917,7 @@ public final class CurserSkills {
     });
 
     /**
-     * 呪い解き（2026-12-27）：見ている相手（いなければ自分）にかけた、自分の呪いをすべて解く。反動はない。
+     * 恩赦（2026-12-27）：見ている相手（いなければ自分）にかけた、自分の呪いをすべて解く。反動はない。
      * しゃがんで使うと、世界じゅうの自分の呪いをすべて解く（いまいない人も、次に来たときに解ける）
      */
     public static final Skill CURSE_RELEASE = Skills.registerSkill(new Skill(Skills.id("curse_release"), 2, 20, false) {
