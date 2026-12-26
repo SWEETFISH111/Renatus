@@ -1,0 +1,27 @@
+{
+  "base": "minecraft:blaze",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "fire": 2,
+    "wind": 1,
+    "water": -2
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "fire_aura",
+    "fire_bolt"
+  ],
+  "path": "grotesque",
+  "tier": 2,
+  "parent": "renatus:inferno_blaze",
+  "attack_points": {
+    "fire": 2
+  }
+}

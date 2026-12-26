@@ -153,7 +153,9 @@ public final class MobVariants {
                 rollVigor(mob, d, b);
             }
         }
-        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
+        // 上位種になるのは、自然に湧く・世界の生成・巡回の群れ・襲撃・構造物（館の斧兵など）の個体
+        if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION && type != MobSpawnType.PATROL
+                && type != MobSpawnType.EVENT && type != MobSpawnType.STRUCTURE) {
             return;
         }
         var registry = mob.registryAccess().registry(RenatusRegistries.MOB_VARIANT);
@@ -194,9 +196,57 @@ public final class MobVariants {
         }
     }
 
-    /** その場所での上位種の重み（今は JSON の chance そのまま。あとでバイオームの偏りなどを足す口） */
+    /** その場所での上位種の重み：JSON の chance × 段の湧きやすさ（距離） × バイオームの偏り */
     static double weight(MobVariant variant, Mob mob) {
-        return variant.chance();
+        if (!(mob.level() instanceof ServerLevel level)) {
+            return variant.chance();
+        }
+        double d = Danger.distance(level, mob.blockPosition());
+        return variant.chance() * Danger.tierFactor(variant.tier(), d) * biomeWeight(variant, level, mob.blockPosition());
+    }
+
+    static double biomeWeight(MobVariant variant, ServerLevel level, net.minecraft.core.BlockPos pos) {
+        if (variant.biomes().isEmpty()) {
+            return 1.0;
+        }
+        var biome = level.getBiome(pos);
+        double w = 1.0;
+        for (Map.Entry<String, Double> e : variant.biomes().entrySet()) {
+            String key = e.getKey();
+            boolean match;
+            if (key.startsWith("#")) {
+                ResourceLocation tag = ResourceLocation.tryParse(key.substring(1));
+                match = tag != null && biome.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME, tag));
+            } else {
+                ResourceLocation id = ResourceLocation.tryParse(key);
+                match = id != null && biome.is(id);
+            }
+            if (match) {
+                w *= e.getValue();
+            }
+        }
+        return w;
+    }
+
+    /** 系統で一つ先の上位種（強いた進化）。上位種でなければ1段目、すでに最後の段なら空 */
+    public static Optional<Map.Entry<ResourceLocation, MobVariant>> nextInLine(Mob mob) {
+        var registry = mob.registryAccess().registry(RenatusRegistries.MOB_VARIANT);
+        if (registry.isEmpty()) {
+            return Optional.empty();
+        }
+        ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        Optional<ResourceLocation> current = idOf(mob);
+        for (var entry : registry.get().entrySet()) {
+            MobVariant v = entry.getValue();
+            if (!v.base().equals(typeId)) {
+                continue;
+            }
+            boolean fits = current.isPresent() ? v.parent().map(current.get()::equals).orElse(false) : v.tier() == 1;
+            if (fits) {
+                return Optional.of(Map.entry(entry.getKey().location(), v));
+            }
+        }
+        return Optional.empty();
     }
 
     private static final List<Mob> PENDING = new ArrayList<>();
@@ -261,7 +311,12 @@ public final class MobVariants {
             return;
         }
         if (PENDING.remove(mob)) {
-            idOf(mob).ifPresent(id -> of(mob).ifPresent(variant -> become(mob, id, variant)));
+            // ユニークとして出された個体は上位種にしない（ユニークは EVENT で出すので、ここで外す）
+            if (io.github.seel110.unique.Uniques.isUnique(mob)) {
+                mob.setData(VARIANT, "");
+            } else {
+                idOf(mob).ifPresent(id -> of(mob).ifPresent(variant -> become(mob, id, variant)));
+            }
         }
         if ((mob.tickCount + mob.getId()) % 20 != 0 || mob.getData(VARIANT).isEmpty() || !mob.isAlive()) {
             return;
@@ -320,10 +375,213 @@ public final class MobVariants {
                         }
                     }
                 }
+                case "charge" -> {
+                    // 突進：離れた相手へ一気に詰める
+                    if (target != null && mob.onGround() && mob.distanceTo(target) > 4 && mob.distanceTo(target) < 12
+                            && mob.getRandom().nextFloat() < 0.15f) {
+                        Vec3 d = target.position().subtract(mob.position()).normalize();
+                        mob.setDeltaMovement(d.x * 1.4, 0.25, d.z * 1.4);
+                        level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY() + 0.2, mob.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
+                        level.playSound(null, mob.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 0.5f, 1.6f);
+                    }
+                }
+                case "blink" -> {
+                    // 影渡り：相手のそばへ跳ぶ
+                    if (target != null && mob.distanceTo(target) > 6 && mob.distanceTo(target) < 24 && mob.getRandom().nextFloat() < 0.2f) {
+                        double a = mob.getRandom().nextDouble() * Math.PI * 2;
+                        if (mob.randomTeleport(target.getX() + Math.cos(a) * 2, target.getY(), target.getZ() + Math.sin(a) * 2, true)) {
+                            level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.6f, 0.8f);
+                        }
+                    }
+                }
+                case "spit" -> {
+                    // 毒を吐く：少し離れた相手に毒
+                    if (target != null && mob.distanceTo(target) > 3 && mob.distanceTo(target) < 12 && mob.hasLineOfSight(target)
+                            && (mob.tickCount + mob.getId()) % 80 < 20) {
+                        line(level, mob, target, ParticleTypes.ITEM_SLIME);
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0));
+                        if (mob.getRandom().nextFloat() < 0.3f) {
+                            Ailments.inflict(target, ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "toxin"));
+                        }
+                        level.playSound(null, mob.blockPosition(), SoundEvents.LLAMA_SPIT, SoundSource.HOSTILE, 0.8f, 0.7f);
+                    }
+                }
+                case "web_shot" -> {
+                    // 糸を放つ：相手の足もとに蜘蛛の巣（10秒で消える）
+                    if (target != null && mob.distanceTo(target) < 12 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 100 < 20
+                            && mob.getRandom().nextFloat() < 0.5f) {
+                        net.minecraft.core.BlockPos at = target.blockPosition();
+                        if (level.getBlockState(at).isAir()) {
+                            level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState());
+                            io.github.seel110.skill.Scheduler.later(200, () -> {
+                                if (level.getBlockState(at).is(net.minecraft.world.level.block.Blocks.COBWEB)) {
+                                    level.removeBlock(at, false);
+                                }
+                            });
+                            line(level, mob, target, ParticleTypes.WHITE_ASH);
+                        }
+                    }
+                }
+                case "frost_nova" -> {
+                    // 凍てつく息：まわりを凍えさせる
+                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 120 < 20) {
+                        level.sendParticles(ParticleTypes.SNOWFLAKE, mob.getX(), mob.getY() + 1, mob.getZ(), 40, 2, 0.5, 2, 0.05);
+                        level.playSound(null, mob.blockPosition(), SoundEvents.POWDER_SNOW_STEP, SoundSource.HOSTILE, 1f, 0.6f);
+                        for (LivingEntity e : foes(mob, 4)) {
+                            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+                            e.hurt(level.damageSources().freeze(), 3.0f);
+                        }
+                    }
+                }
+                case "fire_aura" -> {
+                    // 炎をまとう：そばにいるものを焼く
+                    level.sendParticles(ParticleTypes.FLAME, mob.getX(), mob.getY() + 0.6, mob.getZ(), 4, 0.5, 0.4, 0.5, 0.01);
+                    for (LivingEntity e : foes(mob, 2.5)) {
+                        e.igniteForSeconds(3);
+                    }
+                }
+                case "fire_bolt" -> {
+                    // 火の玉を続けて撃つ
+                    if (target != null && mob.distanceTo(target) < 16 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 60 < 20) {
+                        Vec3 d = target.getEyePosition().subtract(mob.getEyePosition()).normalize();
+                        var ball = new net.minecraft.world.entity.projectile.SmallFireball(level, mob, d);
+                        ball.setPos(mob.getX() + d.x, mob.getEyeY() - 0.2, mob.getZ() + d.z);
+                        level.addFreshEntity(ball);
+                        level.playSound(null, mob.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 0.7f, 0.8f);
+                    }
+                }
+                case "wither_aura" -> {
+                    // 黒い瘴気：そばにいるものを萎れさせる
+                    if ((mob.tickCount + mob.getId()) % 40 < 20) {
+                        level.sendParticles(ParticleTypes.SMOKE, mob.getX(), mob.getY() + 1, mob.getZ(), 8, 0.6, 0.6, 0.6, 0.01);
+                        for (LivingEntity e : foes(mob, 3)) {
+                            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 60, 0));
+                        }
+                    }
+                }
+                case "rally" -> {
+                    // 号令：まわりのモンスターを奮い立たせる
+                    if (target != null && (mob.tickCount + mob.getId()) % 100 < 20) {
+                        for (Mob ally : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(10),
+                                m -> m != mob && m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive())) {
+                            ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 120, 0));
+                            ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 120, 0));
+                            if (ally.getTarget() == null) {
+                                ally.setTarget(target);
+                            }
+                        }
+                        level.playSound(null, mob.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.4f, 1.2f);
+                    }
+                }
+                case "berserk" -> {
+                    // 猛り：傷つくほど荒れ狂う
+                    if (mob.getHealth() < mob.getMaxHealth() * 0.5f) {
+                        mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 40, 1));
+                        mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 40, 0));
+                        level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY() + mob.getBbHeight(), mob.getZ(), 1, 0.2, 0.2, 0.2, 0);
+                    }
+                }
+                case "heal_allies" -> {
+                    // 癒しの術：まわりのモンスターを治す
+                    if ((mob.tickCount + mob.getId()) % 100 < 20) {
+                        for (Mob ally : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(8),
+                                m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive() && m.getHealth() < m.getMaxHealth())) {
+                            ally.heal(4.0f);
+                            level.sendParticles(ParticleTypes.HEART, ally.getX(), ally.getY() + ally.getBbHeight(), ally.getZ(), 1, 0.2, 0.2, 0.2, 0);
+                        }
+                    }
+                }
+                case "curse_bolt" -> {
+                    // 呪いを飛ばす：弱らせ、足を鈍らせる
+                    if (target != null && mob.distanceTo(target) < 14 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 100 < 20) {
+                        line(level, mob, target, ParticleTypes.SCULK_SOUL);
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 120, 0));
+                        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                        level.playSound(null, target.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 0.6f, 0.6f);
+                    }
+                }
+                case "pull" -> {
+                    // 引き寄せ：離れた相手を手もとへ引く（水の中ではいっそう強い）
+                    if (target != null && mob.distanceTo(target) > 3 && mob.distanceTo(target) < 12 && (mob.tickCount + mob.getId()) % 100 < 20) {
+                        Vec3 d = mob.position().subtract(target.position()).normalize();
+                        double k = target.isInWater() ? 1.0 : 0.6;
+                        target.setDeltaMovement(target.getDeltaMovement().add(d.x * k, 0.15, d.z * k));
+                        target.hurtMarked = true;
+                        line(level, mob, target, ParticleTypes.BUBBLE);
+                        level.playSound(null, mob.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.HOSTILE, 0.6f, 0.8f);
+                    }
+                }
+                case "sandstorm" -> {
+                    // 砂嵐：まわりに砂を巻き上げ、足を鈍らせて削る
+                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 60 < 20) {
+                        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+                                net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), mob.getX(), mob.getY() + 1, mob.getZ(), 40, 2, 0.8, 2, 0.1);
+                        for (LivingEntity e : foes(mob, 4)) {
+                            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+                            e.hurt(level.damageSources().mobAttack(mob), 2.0f);
+                        }
+                    }
+                }
                 default -> {
                 }
             }
         }
+    }
+
+    /** 能力の的：プレイヤー（クリエイティブを除く）、自分が狙っている相手、自分を狙っている相手 */
+    static List<LivingEntity> foes(Mob mob, double radius) {
+        return mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(radius), e -> {
+            if (e == mob || !e.isAlive() || e.distanceTo(mob) > radius + 0.5) {
+                return false;
+            }
+            if (e instanceof net.minecraft.world.entity.player.Player p) {
+                return !p.isCreative() && !p.isSpectator();
+            }
+            return e == mob.getTarget() || (e instanceof Mob m && m.getTarget() == mob);
+        });
+    }
+
+    private static void line(ServerLevel level, Mob from, LivingEntity to, net.minecraft.core.particles.ParticleOptions particle) {
+        Vec3 a = from.getEyePosition();
+        Vec3 b = to.position().add(0, to.getBbHeight() * 0.5, 0);
+        for (int i = 1; i <= 8; i++) {
+            Vec3 p = a.lerp(b, i / 8.0);
+            level.sendParticles(particle, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
+        }
+    }
+
+    private static boolean hasAbility(LivingEntity mob, String ability) {
+        return !mob.getData(VARIANT).isEmpty() && of(mob).map(v -> v.abilities().contains(ability)).orElse(false);
+    }
+
+    /** 盾の構え：飛び道具のダメージが半分 */
+    @SubscribeEvent
+    public static void onIncoming(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide() && event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+                && hasAbility(mob, "shield_wall")) {
+            event.setAmount(event.getAmount() * 0.5f);
+        }
+    }
+
+    /** 胞子を撒いて果てる：倒れると、毒の胞子の雲を残す */
+    @SubscribeEvent
+    public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || !hasAbility(mob, "death_burst")) {
+            return;
+        }
+        var cloud = new net.minecraft.world.entity.AreaEffectCloud(level, mob.getX(), mob.getY(), mob.getZ());
+        cloud.setRadius(3.0f);
+        cloud.setDuration(120);
+        cloud.setRadiusPerTick(-0.01f);
+        cloud.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 100, 0));
+        cloud.setParticle(ParticleTypes.SPORE_BLOSSOM_AIR);
+        level.addFreshEntity(cloud);
+        for (LivingEntity e : foes(mob, 3)) {
+            if (mob.getRandom().nextFloat() < 0.5f) {
+                Ailments.inflict(e, ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "wound_infection"));
+            }
+        }
+        level.playSound(null, mob.blockPosition(), SoundEvents.SPORE_BLOSSOM_BREAK, SoundSource.HOSTILE, 1f, 0.6f);
     }
 
     private static int countMinions(Mob leader) {
@@ -343,5 +601,16 @@ public final class MobVariants {
                 Ailments.inflict(event.getEntity(), source.ailment(), source.difficulty());
             }
         });
+        // 凍える手：当てた相手の足を鈍らせ、ときどき凍傷に
+        if (hasAbility(attacker, "chill")) {
+            event.getEntity().addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            if (attacker.getRandom().nextFloat() < 0.25f) {
+                Ailments.inflict(event.getEntity(), ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "frostbite"));
+            }
+        }
+        // 命を啜る：当てたダメージの半分だけ治る
+        if (hasAbility(attacker, "life_drain")) {
+            attacker.heal(event.getNewDamage() * 0.5f);
+        }
     }
 }

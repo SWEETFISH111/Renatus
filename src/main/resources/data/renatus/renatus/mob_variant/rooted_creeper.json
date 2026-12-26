@@ -1,18 +1,20 @@
 {
   "base": "minecraft:creeper",
-  "chance": 0.03,
-  "scale": 1.2,
+  "chance": 0.04,
+  "scale": 1.1,
   "attributes": {
-    "minecraft:generic.movement_speed": -0.07,
-    "minecraft:generic.max_health": 14
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 2
   },
   "resistances": {
-    "fire": -1,
-    "physical": 1
+    "physical": 1,
+    "fire": -1
   },
-  "ep_multiplier": 4,
+  "ep_multiplier": 3,
   "abilities": [
     "root_burst"
   ],
-  "path": "grotesque"
+  "path": "grotesque",
+  "tier": 1
 }

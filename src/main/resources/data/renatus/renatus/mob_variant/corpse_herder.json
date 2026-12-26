@@ -1,20 +1,37 @@
 {
   "base": "minecraft:zombie",
-  "chance": 0.01,
-  "scale": 1.1,
+  "chance": 0.025,
+  "scale": 1.4,
   "attributes": {
-    "minecraft:generic.max_health": 20,
-    "minecraft:generic.attack_damage": 2
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
   },
   "resistances": {
-    "spirit": 2
+    "spirit": 3,
+    "physical": 2,
+    "holy": -1
   },
-  "ep_multiplier": 6,
+  "ep_multiplier": 12,
   "abilities": [
-    "summon"
+    "summon",
+    "regen",
+    "rally"
   ],
   "path": "mimic",
+  "tier": 3,
+  "parent": "renatus:ghoul",
   "equipment": {
-    "head": "minecraft:chainmail_helmet"
+    "head": "minecraft:chainmail_helmet",
+    "chest": "minecraft:chainmail_chestplate",
+    "mainhand": "minecraft:iron_axe"
+  },
+  "biomes": {
+    "minecraft:dark_forest": 2.0
+  },
+  "attack_points": {
+    "spirit": 3
   }
 }

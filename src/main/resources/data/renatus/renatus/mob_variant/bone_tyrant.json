@@ -1,0 +1,38 @@
+{
+  "base": "minecraft:skeleton",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "physical": 4,
+    "pain": 3,
+    "spirit": 2,
+    "dark": 1,
+    "holy": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "charge",
+    "shield_wall",
+    "rally",
+    "berserk"
+  ],
+  "path": "mimic",
+  "tier": 4,
+  "parent": "renatus:bone_general",
+  "equipment": {
+    "mainhand": "minecraft:netherite_sword",
+    "offhand": "minecraft:shield",
+    "chest": "minecraft:netherite_chestplate",
+    "head": "minecraft:netherite_helmet"
+  },
+  "attack_points": {
+    "physical": 4
+  }
+}

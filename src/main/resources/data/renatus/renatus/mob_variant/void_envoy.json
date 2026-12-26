@@ -1,0 +1,30 @@
+{
+  "base": "minecraft:enderman",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "space": 3,
+    "spirit": 2,
+    "dark": 1,
+    "water": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "blink",
+    "life_drain",
+    "curse_bolt"
+  ],
+  "path": "grotesque",
+  "tier": 3,
+  "parent": "renatus:hollow_one",
+  "attack_points": {
+    "space": 3
+  }
+}

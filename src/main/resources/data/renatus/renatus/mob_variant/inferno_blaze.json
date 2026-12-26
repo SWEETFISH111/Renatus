@@ -1,0 +1,20 @@
+{
+  "base": "minecraft:blaze",
+  "chance": 0.04,
+  "scale": 1.1,
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 2
+  },
+  "resistances": {
+    "fire": 1,
+    "water": -2
+  },
+  "ep_multiplier": 3,
+  "abilities": [
+    "fire_aura"
+  ],
+  "path": "grotesque",
+  "tier": 1
+}

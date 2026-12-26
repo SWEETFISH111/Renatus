@@ -1,0 +1,27 @@
+{
+  "base": "minecraft:enderman",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "space": 2,
+    "spirit": 1,
+    "water": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "blink",
+    "life_drain"
+  ],
+  "path": "grotesque",
+  "tier": 2,
+  "parent": "renatus:shadow_walker",
+  "attack_points": {
+    "space": 2
+  }
+}

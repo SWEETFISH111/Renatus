@@ -1,0 +1,41 @@
+{
+  "base": "minecraft:spider",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "poison": 4,
+    "physical": 3,
+    "pain": 2,
+    "dark": 1,
+    "fire": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "leap",
+    "web_shot",
+    "spit",
+    "life_drain"
+  ],
+  "path": "grotesque",
+  "tier": 4,
+  "parent": "renatus:great_spider",
+  "on_hit": {
+    "ailment": "renatus:toxin",
+    "chance": 0.8,
+    "difficulty": 3
+  },
+  "biomes": {
+    "minecraft:deep_dark": 3.0,
+    "minecraft:dripstone_caves": 2.0
+  },
+  "attack_points": {
+    "poison": 4
+  }
+}

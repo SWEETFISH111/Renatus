@@ -1,0 +1,39 @@
+{
+  "base": "minecraft:husk",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "fire": 4,
+    "earth": 3,
+    "spirit": 2,
+    "physical": 1,
+    "water": -1,
+    "holy": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "sandstorm",
+    "summon",
+    "shield_wall",
+    "curse_bolt"
+  ],
+  "path": "mimic",
+  "tier": 4,
+  "parent": "renatus:mummy",
+  "equipment": {
+    "head": "minecraft:golden_helmet",
+    "chest": "minecraft:golden_chestplate",
+    "mainhand": "minecraft:golden_axe",
+    "offhand": "minecraft:shield"
+  },
+  "attack_points": {
+    "fire": 4
+  }
+}

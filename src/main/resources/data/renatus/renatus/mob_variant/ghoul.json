@@ -3,21 +3,34 @@
   "chance": 0.03,
   "scale": 1.25,
   "attributes": {
-    "minecraft:generic.attack_damage": 3,
-    "minecraft:generic.max_health": 16
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
   },
   "resistances": {
-    "physical": 1,
-    "pain": 1
+    "physical": 2,
+    "pain": 1,
+    "holy": -1
   },
-  "ep_multiplier": 4,
+  "ep_multiplier": 6,
   "abilities": [
-    "regen"
+    "regen",
+    "leap"
   ],
   "path": "grotesque",
+  "tier": 2,
+  "parent": "renatus:shibito",
   "on_hit": {
     "ailment": "renatus:wound_infection",
     "chance": 0.4,
     "difficulty": 2
+  },
+  "biomes": {
+    "minecraft:swamp": 2.0,
+    "minecraft:dark_forest": 2.0
+  },
+  "attack_points": {
+    "physical": 2
   }
 }

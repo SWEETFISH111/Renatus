@@ -1,0 +1,37 @@
+{
+  "base": "minecraft:zombie",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "spirit": 4,
+    "physical": 3,
+    "dark": 2,
+    "holy": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "summon",
+    "regen",
+    "rally",
+    "berserk",
+    "life_drain"
+  ],
+  "path": "mimic",
+  "tier": 4,
+  "parent": "renatus:corpse_herder",
+  "equipment": {
+    "head": "minecraft:golden_helmet",
+    "chest": "minecraft:netherite_chestplate",
+    "mainhand": "minecraft:netherite_sword"
+  },
+  "attack_points": {
+    "spirit": 4
+  }
+}

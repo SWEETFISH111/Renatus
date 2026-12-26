@@ -1,0 +1,35 @@
+{
+  "base": "minecraft:stray",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "water": 3,
+    "wind": 2,
+    "spirit": 1,
+    "fire": -1,
+    "holy": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "chill",
+    "frost_nova",
+    "blink"
+  ],
+  "path": "grotesque",
+  "tier": 3,
+  "parent": "renatus:ice_hunter",
+  "biomes": {
+    "minecraft:ice_spikes": 2.0,
+    "minecraft:frozen_peaks": 2.0
+  },
+  "attack_points": {
+    "water": 3
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "base": "minecraft:creeper",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "physical": 4,
+    "poison": 3,
+    "earth": 2,
+    "water": 1,
+    "fire": -2
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "root_burst",
+    "death_burst",
+    "regen",
+    "summon"
+  ],
+  "path": "grotesque",
+  "tier": 4,
+  "parent": "renatus:young_blasttree",
+  "biomes": {
+    "#minecraft:is_forest": 1.5,
+    "#minecraft:is_jungle": 1.5
+  },
+  "attack_points": {
+    "physical": 4
+  }
+}

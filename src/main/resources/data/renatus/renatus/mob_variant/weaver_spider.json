@@ -1,0 +1,37 @@
+{
+  "base": "minecraft:spider",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "poison": 2,
+    "physical": 1,
+    "fire": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "leap",
+    "web_shot",
+    "spit"
+  ],
+  "path": "grotesque",
+  "tier": 2,
+  "parent": "renatus:venom_spider",
+  "on_hit": {
+    "ailment": "renatus:toxin",
+    "chance": 0.6,
+    "difficulty": 2
+  },
+  "biomes": {
+    "#minecraft:is_jungle": 2.0,
+    "minecraft:dark_forest": 1.5
+  },
+  "attack_points": {
+    "poison": 2
+  }
+}

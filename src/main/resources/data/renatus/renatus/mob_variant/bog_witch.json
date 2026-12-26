@@ -1,0 +1,23 @@
+{
+  "base": "minecraft:witch",
+  "chance": 0.04,
+  "scale": 1.1,
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 2
+  },
+  "resistances": {
+    "poison": 1
+  },
+  "ep_multiplier": 3,
+  "abilities": [
+    "heal_allies"
+  ],
+  "path": "mimic",
+  "tier": 1,
+  "biomes": {
+    "minecraft:swamp": 2.0,
+    "minecraft:mangrove_swamp": 2.0
+  }
+}

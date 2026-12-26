@@ -1,0 +1,23 @@
+{
+  "base": "minecraft:vindicator",
+  "chance": 0.04,
+  "scale": 1.1,
+  "attributes": {
+    "minecraft:generic.max_health": 10,
+    "minecraft:generic.attack_damage": 2,
+    "minecraft:generic.armor": 2
+  },
+  "resistances": {
+    "physical": 1
+  },
+  "ep_multiplier": 3,
+  "abilities": [
+    "berserk"
+  ],
+  "path": "mimic",
+  "tier": 1,
+  "equipment": {
+    "mainhand": "minecraft:iron_axe",
+    "chest": "minecraft:leather_chestplate"
+  }
+}

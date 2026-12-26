@@ -1,0 +1,40 @@
+{
+  "base": "minecraft:stray",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "water": 4,
+    "wind": 3,
+    "spirit": 2,
+    "physical": 1,
+    "fire": -1,
+    "holy": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "chill",
+    "frost_nova",
+    "blink",
+    "summon"
+  ],
+  "path": "grotesque",
+  "tier": 4,
+  "parent": "renatus:blizzard_wraith",
+  "equipment": {
+    "head": "minecraft:diamond_helmet"
+  },
+  "biomes": {
+    "minecraft:ice_spikes": 2.0,
+    "minecraft:frozen_peaks": 2.0
+  },
+  "attack_points": {
+    "water": 4
+  }
+}

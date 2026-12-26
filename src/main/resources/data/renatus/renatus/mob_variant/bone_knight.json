@@ -1,0 +1,37 @@
+{
+  "base": "minecraft:skeleton",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "physical": 2,
+    "pain": 1,
+    "holy": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "charge",
+    "shield_wall"
+  ],
+  "path": "mimic",
+  "tier": 2,
+  "parent": "renatus:skeleton_warrior",
+  "equipment": {
+    "mainhand": "minecraft:iron_sword",
+    "offhand": "minecraft:shield",
+    "chest": "minecraft:iron_chestplate",
+    "head": "minecraft:iron_helmet"
+  },
+  "biomes": {
+    "#minecraft:is_forest": 1.5,
+    "minecraft:plains": 1.5
+  },
+  "attack_points": {
+    "physical": 2
+  }
+}

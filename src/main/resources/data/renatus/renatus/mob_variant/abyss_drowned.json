@@ -1,0 +1,33 @@
+{
+  "base": "minecraft:drowned",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "water": 3,
+    "dark": 2,
+    "physical": 1,
+    "lightning": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "pull",
+    "life_drain",
+    "regen"
+  ],
+  "path": "grotesque",
+  "tier": 3,
+  "parent": "renatus:tide_caller",
+  "biomes": {
+    "#minecraft:is_deep_ocean": 3.0
+  },
+  "attack_points": {
+    "water": 3
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "base": "minecraft:drowned",
+  "chance": 0.02,
+  "scale": 1.6,
+  "attributes": {
+    "minecraft:generic.max_health": 130,
+    "minecraft:generic.attack_damage": 11,
+    "minecraft:generic.armor": 12,
+    "minecraft:generic.armor_toughness": 4,
+    "minecraft:generic.knockback_resistance": 0.7
+  },
+  "resistances": {
+    "water": 4,
+    "dark": 3,
+    "physical": 2,
+    "spirit": 1,
+    "lightning": -1
+  },
+  "ep_multiplier": 25,
+  "abilities": [
+    "pull",
+    "summon",
+    "charge",
+    "life_drain"
+  ],
+  "path": "mimic",
+  "tier": 4,
+  "parent": "renatus:abyss_drowned",
+  "equipment": {
+    "mainhand": "minecraft:trident",
+    "head": "minecraft:turtle_helmet"
+  },
+  "biomes": {
+    "#minecraft:is_deep_ocean": 3.0
+  },
+  "attack_points": {
+    "water": 4
+  }
+}

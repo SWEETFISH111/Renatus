@@ -1,0 +1,35 @@
+{
+  "base": "minecraft:witch",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "poison": 3,
+    "spirit": 2,
+    "demonic": 1,
+    "holy": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "heal_allies",
+    "curse_bolt",
+    "blink",
+    "summon"
+  ],
+  "path": "mimic",
+  "tier": 3,
+  "parent": "renatus:mire_witch",
+  "biomes": {
+    "minecraft:swamp": 2.0,
+    "minecraft:mangrove_swamp": 2.0
+  },
+  "attack_points": {
+    "poison": 3
+  }
+}

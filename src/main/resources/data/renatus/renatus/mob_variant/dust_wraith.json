@@ -1,0 +1,26 @@
+{
+  "base": "minecraft:husk",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "fire": 2,
+    "earth": 1,
+    "water": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "sandstorm"
+  ],
+  "path": "grotesque",
+  "tier": 2,
+  "parent": "renatus:parched",
+  "attack_points": {
+    "fire": 2
+  }
+}

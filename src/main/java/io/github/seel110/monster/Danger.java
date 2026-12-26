@@ -45,9 +45,54 @@ public final class Danger {
         return Math.log(1 + Math.max(0, d - 300) / 1000.0);
     }
 
-    /** バイオームごとの危険度（今はどこでも1.0。あとでバイオームの偏りを入れる） */
+    /**
+     * バイオームごとの危険度（底上げと倍率の伸び分に掛ける。仮）。
+     * ディープダーク1.6、エンド1.3、荒野1.3、山1.25、暗い森1.2、ネザー1.2、ジャングル1.15、沼1.1、ほかは1.0
+     */
     public static double biomeFactor(ServerLevel level, BlockPos pos) {
+        var biome = level.getBiome(pos);
+        if (biome.is(net.minecraft.world.level.biome.Biomes.DEEP_DARK)) {
+            return 1.6;
+        }
+        if (level.dimension() == Level.END) {
+            return 1.3;
+        }
+        if (biome.is(net.minecraft.tags.BiomeTags.IS_BADLANDS)) {
+            return 1.3;
+        }
+        if (biome.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN)) {
+            return 1.25;
+        }
+        if (biome.is(net.minecraft.world.level.biome.Biomes.DARK_FOREST)) {
+            return 1.2;
+        }
+        if (level.dimension() == Level.NETHER) {
+            return 1.2;
+        }
+        if (biome.is(net.minecraft.tags.BiomeTags.IS_JUNGLE)) {
+            return 1.15;
+        }
+        if (biome.is(net.minecraft.world.level.biome.Biomes.SWAMP) || biome.is(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP)) {
+            return 1.1;
+        }
         return 1.0;
+    }
+
+    private static double ramp(double d, double start, double span) {
+        return Math.max(0, Math.min(1, (d - start) / span));
+    }
+
+    /**
+     * 上位種の段ごとの湧きやすさ（仮）。1段目はどこでも（遠くでは少し減って深い段に譲る）、
+     * 2段目は800から（2300で満）、3段目は2500から（5000で満）、4段目は6000から（10000で満）
+     */
+    public static double tierFactor(int tier, double d) {
+        return switch (tier) {
+            case 1 -> 1.0 - 0.5 * ramp(d, 3000, 5000);
+            case 2 -> ramp(d, 800, 1500);
+            case 3 -> ramp(d, 2500, 2500);
+            default -> ramp(d, 6000, 4000);
+        };
     }
 
     /** 個体差の平均の底上げ */

@@ -1,0 +1,32 @@
+{
+  "base": "minecraft:stray",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "water": 2,
+    "wind": 1,
+    "fire": -1,
+    "holy": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "chill",
+    "frost_nova"
+  ],
+  "path": "mimic",
+  "tier": 2,
+  "parent": "renatus:frost_archer",
+  "equipment": {
+    "chest": "minecraft:leather_chestplate",
+    "head": "minecraft:leather_helmet"
+  },
+  "attack_points": {
+    "water": 2
+  }
+}

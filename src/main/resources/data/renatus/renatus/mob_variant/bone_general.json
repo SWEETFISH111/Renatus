@@ -1,0 +1,37 @@
+{
+  "base": "minecraft:skeleton",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "physical": 3,
+    "pain": 2,
+    "spirit": 1,
+    "holy": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "charge",
+    "shield_wall",
+    "rally",
+    "summon"
+  ],
+  "path": "mimic",
+  "tier": 3,
+  "parent": "renatus:bone_knight",
+  "equipment": {
+    "mainhand": "minecraft:diamond_sword",
+    "offhand": "minecraft:shield",
+    "chest": "minecraft:diamond_chestplate",
+    "head": "minecraft:iron_helmet"
+  },
+  "attack_points": {
+    "physical": 3
+  }
+}

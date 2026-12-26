@@ -1,0 +1,36 @@
+{
+  "base": "minecraft:wither_skeleton",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "physical": 2,
+    "fire": 1,
+    "dark": 1,
+    "holy": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "wither_aura",
+    "charge",
+    "berserk"
+  ],
+  "path": "mimic",
+  "tier": 2,
+  "parent": "renatus:blackbone_swordsman",
+  "equipment": {
+    "mainhand": "minecraft:netherite_axe",
+    "chest": "minecraft:netherite_chestplate"
+  },
+  "biomes": {
+    "minecraft:soul_sand_valley": 1.5
+  },
+  "attack_points": {
+    "physical": 2
+  }
+}

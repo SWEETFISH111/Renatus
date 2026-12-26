@@ -1,0 +1,36 @@
+{
+  "base": "minecraft:spider",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "poison": 3,
+    "physical": 2,
+    "pain": 1,
+    "fire": -1
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "leap",
+    "web_shot",
+    "spit",
+    "summon"
+  ],
+  "path": "grotesque",
+  "tier": 3,
+  "parent": "renatus:weaver_spider",
+  "on_hit": {
+    "ailment": "renatus:toxin",
+    "chance": 0.7,
+    "difficulty": 3
+  },
+  "attack_points": {
+    "poison": 3
+  }
+}

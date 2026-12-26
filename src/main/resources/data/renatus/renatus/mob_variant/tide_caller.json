@@ -1,0 +1,30 @@
+{
+  "base": "minecraft:drowned",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "water": 2,
+    "spirit": 1,
+    "lightning": -1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "pull",
+    "summon"
+  ],
+  "path": "mimic",
+  "tier": 2,
+  "parent": "renatus:tide_corpse",
+  "equipment": {
+    "mainhand": "minecraft:trident"
+  },
+  "attack_points": {
+    "water": 2
+  }
+}

@@ -313,18 +313,13 @@ public final class Possession {
     /** 強いた進化：モブを一段上の姿（上位種）へ。なければ、大きく強くする */
     private static boolean forceEvolve(ServerPlayer player, Mob mob) {
         mob.getPersistentData().putBoolean("renatus_forced", true);
-        ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
-        var registry = mob.registryAccess().registry(RenatusRegistries.MOB_VARIANT);
-        if (MobVariants.idOf(mob).isEmpty() && registry.isPresent()) {
-            for (var entry : registry.get().entrySet()) {
-                MobVariant variant = entry.getValue();
-                if (variant.base().equals(typeId)) {
-                    MobVariants.become(mob, entry.getKey().location(), variant);
-                    mob.setHealth(mob.getMaxHealth());
-                    player.displayClientMessage(Component.literal("《体を、無理やり先へ進めた》").withStyle(ChatFormatting.DARK_RED), false);
-                    return true;
-                }
-            }
+        // 上位種の系統で一つ先へ（上位種でなければ1段目へ）
+        var next = MobVariants.nextInLine(mob);
+        if (next.isPresent()) {
+            MobVariants.become(mob, next.get().getKey(), next.get().getValue());
+            mob.setHealth(mob.getMaxHealth());
+            player.displayClientMessage(Component.literal("《体を、無理やり先へ進めた》").withStyle(ChatFormatting.DARK_RED), false);
+            return true;
         }
         AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
         if (scale != null) {

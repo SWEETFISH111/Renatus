@@ -1,0 +1,31 @@
+{
+  "base": "minecraft:witch",
+  "chance": 0.03,
+  "scale": 1.25,
+  "attributes": {
+    "minecraft:generic.max_health": 28,
+    "minecraft:generic.attack_damage": 4,
+    "minecraft:generic.armor": 5,
+    "minecraft:generic.knockback_resistance": 0.2
+  },
+  "resistances": {
+    "poison": 2,
+    "spirit": 1
+  },
+  "ep_multiplier": 6,
+  "abilities": [
+    "heal_allies",
+    "curse_bolt",
+    "spit"
+  ],
+  "path": "mimic",
+  "tier": 2,
+  "parent": "renatus:bog_witch",
+  "biomes": {
+    "minecraft:swamp": 2.0,
+    "minecraft:mangrove_swamp": 2.0
+  },
+  "attack_points": {
+    "poison": 2
+  }
+}

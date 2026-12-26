@@ -1,0 +1,33 @@
+{
+  "base": "minecraft:creeper",
+  "chance": 0.025,
+  "scale": 1.4,
+  "attributes": {
+    "minecraft:generic.max_health": 60,
+    "minecraft:generic.attack_damage": 7,
+    "minecraft:generic.armor": 8,
+    "minecraft:generic.armor_toughness": 2,
+    "minecraft:generic.knockback_resistance": 0.4
+  },
+  "resistances": {
+    "physical": 3,
+    "poison": 2,
+    "earth": 1,
+    "fire": -2
+  },
+  "ep_multiplier": 12,
+  "abilities": [
+    "root_burst",
+    "death_burst",
+    "regen"
+  ],
+  "path": "grotesque",
+  "tier": 3,
+  "parent": "renatus:spore_creeper",
+  "biomes": {
+    "#minecraft:is_forest": 1.5
+  },
+  "attack_points": {
+    "physical": 3
+  }
+}
