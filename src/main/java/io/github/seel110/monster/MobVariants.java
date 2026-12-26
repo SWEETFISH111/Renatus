@@ -74,22 +74,38 @@ public final class MobVariants {
 
     /**
      * 個体差を決めて体に当てる（仮の数値）。
-     * ふつうは 0.75〜1.4 のあいだにばらつき（真ん中が多い）、4％で 1.5〜2.0 の「強い個体」。
-     * 体力×v、攻撃×(1+(v−1)×0.8)、速さ×(1+(v−1)×0.15)、大きさ×(1+(v−1)×0.25)（見た目で少し分かる）
+     * スポーン地点の近くでは 0.75〜1.4 のあいだにばらつき（真ん中が多い）、4％で 1.5〜2.0 の「強い個体」。遠いほど強い方へ偏る（Danger）。
+     * 体力×v、攻撃×(1+(v−1)×0.8)、速さ×(1+(v−1)×0.15、+40%まで)、大きさ×(1+(v−1)×0.25、+60%まで)
      */
     public static void rollVigor(Mob mob) {
+        rollVigor(mob, 0);
+    }
+
+    /**
+     * 個体差を決める。distance はスポーン地点からの距離（遠いほど強い方へ偏る。Danger を参照）。
+     * 距離を入れないもの（スポナー・卵・繁殖など）は 0 で呼ぶ
+     */
+    public static void rollVigor(Mob mob, double distance) {
+        rollVigor(mob, distance, 1.0);
+    }
+
+    /** biome：バイオームごとの危険度（Danger.biomeFactor）。底上げに掛ける */
+    public static void rollVigor(Mob mob, double distance, double biome) {
         if (mob.getData(VIGOR) > 0) {
             return;
         }
         var random = mob.getRandom();
-        double v = random.nextFloat() < 0.04f
-                ? 1.5 + random.nextDouble() * 0.5
-                : net.minecraft.util.Mth.clamp(1.0 + random.nextGaussian() * 0.15, 0.75, 1.4);
+        double shift = Danger.vigorShift(distance) * biome;
+        double v = random.nextDouble() < Danger.strongChance(distance)
+                ? 1.5 + random.nextDouble() * 0.5 + shift
+                : net.minecraft.util.Mth.clamp(1.0 + random.nextGaussian() * 0.15 + shift, 0.75, 1.4 + shift);
+        v = Math.min(Danger.VIGOR_CAP, v);
         mob.setData(VIGOR, v);
         vigorMod(mob, Attributes.MAX_HEALTH, v - 1.0);
         vigorMod(mob, Attributes.ATTACK_DAMAGE, (v - 1.0) * 0.8);
-        vigorMod(mob, Attributes.MOVEMENT_SPEED, (v - 1.0) * 0.15);
-        vigorMod(mob, Attributes.SCALE, (v - 1.0) * 0.25);
+        // 速さと大きさは、強すぎる個体でも行き過ぎないように頭打ち（速さ+40%・大きさ+60%まで）
+        vigorMod(mob, Attributes.MOVEMENT_SPEED, Math.min(0.40, (v - 1.0) * 0.15));
+        vigorMod(mob, Attributes.SCALE, Math.min(0.60, (v - 1.0) * 0.25));
         mob.setHealth(mob.getMaxHealth());
     }
 
@@ -130,7 +146,11 @@ public final class MobVariants {
                     && !(mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon)
                     && !(mob instanceof net.minecraft.world.entity.monster.warden.Warden)
                     && !(mob instanceof net.minecraft.world.entity.monster.ElderGuardian)) {
-                rollVigor(mob);
+                // 遠いほど強い方へ偏るのは、自然に湧く・世界の生成・巡回の群れだけ（スポナー・卵・繁殖などはふつう）
+                boolean far = type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.PATROL;
+                double d = far && mob.level() instanceof ServerLevel sl ? Danger.distance(sl, mob.blockPosition()) : 0;
+                double b = far && mob.level() instanceof ServerLevel sl2 ? Danger.biomeFactor(sl2, mob.blockPosition()) : 1.0;
+                rollVigor(mob, d, b);
             }
         }
         if (type != MobSpawnType.NATURAL && type != MobSpawnType.CHUNK_GENERATION) {
@@ -141,9 +161,30 @@ public final class MobVariants {
             return;
         }
         ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+        // 遠いほど上位種が多い。一つの元のモブが上位種になる確率の合計は40%まで
+        double mult = 1.0;
+        if (mob.level() instanceof ServerLevel sl) {
+            mult = 1 + (Danger.variantMultiplier(Danger.distance(sl, mob.blockPosition())) - 1) * Danger.biomeFactor(sl, mob.blockPosition());
+        }
+        double total = 0;
+        for (var entry : registry.get().entrySet()) {
+            if (entry.getValue().base().equals(typeId)) {
+                total += weight(entry.getValue(), mob);
+            }
+        }
+        if (total * mult > Danger.VARIANT_TOTAL_CAP && total > 0) {
+            mult = Danger.VARIANT_TOTAL_CAP / total;
+        }
+        // 一回の抽選で選ぶ（前は上から順に判定していたので、下の上位種ほど出にくかった）
+        double roll = mob.getRandom().nextDouble();
+        double acc = 0;
         for (var entry : registry.get().entrySet()) {
             MobVariant variant = entry.getValue();
-            if (variant.base().equals(typeId) && mob.getRandom().nextFloat() < variant.chance()) {
+            if (!variant.base().equals(typeId)) {
+                continue;
+            }
+            acc += weight(variant, mob) * mult;
+            if (roll < acc) {
                 // finalizeSpawn のあとで装備が上書きされないよう、次のtickで当てる
                 ResourceLocation id = entry.getKey().location();
                 mob.setData(VARIANT, id.toString());
@@ -151,6 +192,11 @@ public final class MobVariants {
                 return;
             }
         }
+    }
+
+    /** その場所での上位種の重み（今は JSON の chance そのまま。あとでバイオームの偏りなどを足す口） */
+    static double weight(MobVariant variant, Mob mob) {
+        return variant.chance();
     }
 
     private static final List<Mob> PENDING = new ArrayList<>();

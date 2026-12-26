@@ -49,6 +49,11 @@ public record BodyData(Optional<ResourceLocation> race,
         return new BodyData(Optional.of(newRace), ep, currentMana, allocated, pathTypes, cracks, java.util.List.of(newRace + "@-1"));
     }
 
+    /** かつての姿として生まれ直した：記録はその姿から（"~" はかつての姿から生まれ直した印） */
+    public BodyData withRaceReborn(ResourceLocation newRace) {
+        return new BodyData(Optional.of(newRace), ep, currentMana, allocated, pathTypes, cracks, java.util.List.of("~" + newRace + "@-1"));
+    }
+
     /** 古いセーブの種族IDを移すとき：記録の中の古いIDも置き換える */
     public BodyData renamedRace(ResourceLocation oldRace, ResourceLocation newRace) {
         java.util.List<String> h = new java.util.ArrayList<>();

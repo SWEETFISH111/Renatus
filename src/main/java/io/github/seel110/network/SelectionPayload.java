@@ -49,9 +49,12 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         if (profile.body().race().isPresent()) {
             return;
         }
-        boolean selectable = player.registryAccess().registryOrThrow(RenatusRegistries.RACE)
-                .getOptional(payload.race()).map(race -> race.selectable()).orElse(false);
-        if (!selectable) {
+        var raceRegistry = player.registryAccess().registryOrThrow(RenatusRegistries.RACE);
+        boolean selectable = raceRegistry.getOptional(payload.race()).map(race -> race.selectable()).orElse(false);
+        // かつての姿：魂が覚えている姿なら、その姿のLv1から生まれ直せる
+        boolean pastForm = !selectable && raceRegistry.containsKey(payload.race())
+                && io.github.seel110.race.PastForms.has(profile.soul(), payload.race());
+        if (!selectable && !pastForm) {
             player.sendSystemMessage(Component.literal("[Renatus] その種族は選べません"));
             return;
         }
@@ -70,7 +73,9 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         // 新しい人生：進化まわりの肉体のデータを空にする
         player.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, io.github.seel110.race.EvoBody.EMPTY);
         Profiles.update(player, p -> {
-            PlayerProfile updated = p.withBody(p.body().withRace(payload.race()));
+            PlayerProfile updated = p.withBody(pastForm
+                    ? p.body().withRaceReborn(payload.race()).withEp(io.github.seel110.growth.EpLevels.required(1))
+                    : p.body().withRace(payload.race()));
             if (needsJob) {
                 updated = updated.withSoul(updated.soul().withJob(payload.job().get()));
             }
@@ -78,6 +83,12 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         });
         // 生まれたときの姿の技能と、選ぶもの（獣の血・使い魔など）
         io.github.seel110.race.RaceMechanics.onBorn(player, payload.race());
+        if (pastForm) {
+            // 系統（同族の判定など）は、その姿の系統の始まりの種族
+            ResourceLocation root = io.github.seel110.race.PastForms.root(raceRegistry, payload.race());
+            io.github.seel110.race.Evo.update(player, b -> b.withMeta("family", root.getPath()));
+            player.sendSystemMessage(Component.literal("《かつての姿で、生まれ直した》").withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);
     }

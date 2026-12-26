@@ -86,19 +86,45 @@ public class SelectionScreen extends Screen {
         return sortedIds(races()).stream().filter(id -> races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(false)).toList();
     }
 
+    /** かつての姿（魂が覚えている、ふつうには選べない姿） */
+    private List<ResourceLocation> pastForms() {
+        if (minecraft == null || minecraft.player == null) {
+            return List.of();
+        }
+        var soul = minecraft.player.getData(RenatusAttachments.PROFILE).soul();
+        return io.github.seel110.race.PastForms.forms(soul, races()).stream()
+                .filter(id -> !races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(true)).toList();
+    }
+
+    /** 左の一覧：ふつうの種族のあとに、かつての姿 */
+    private List<ResourceLocation> raceChoices() {
+        List<ResourceLocation> all = new ArrayList<>(selectableRaces());
+        all.addAll(pastForms());
+        return all;
+    }
+
+    private boolean isPast(ResourceLocation id) {
+        return id != null && !races().flatMap(reg -> reg.getOptional(id)).map(Race::selectable).orElse(true);
+    }
+
     private List<ResourceLocation> selectableJobs() {
         return sortedIds(jobs()).stream().filter(id -> jobs().flatMap(reg -> reg.getOptional(id)).map(job -> job.selectable() && !job.isProduction()).orElse(false)).toList();
     }
 
     @Override
     protected void init() {
-        List<ResourceLocation> raceIds = selectableRaces();
+        List<ResourceLocation> raceIds = raceChoices();
         raceScroll = Math.max(0, Math.min(raceScroll, raceIds.size() - visibleRows()));
         int y = TOP;
         for (int i = raceScroll; i < Math.min(raceIds.size(), raceScroll + visibleRows()); i++) {
             ResourceLocation id = raceIds.get(i);
             boolean selected = id.equals(selectedRace);
-            addRenderableWidget(Button.builder(label("race", id, selected), b -> {
+            Component text = label("race", id, selected);
+            if (isPast(id)) {
+                int color = races().flatMap(reg -> reg.getOptional(id)).map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
+                text = Component.literal("◇ ").append(text).withColor(color & 0xFFFFFF);
+            }
+            addRenderableWidget(Button.builder(text, b -> {
                 selectedRace = id;
                 showingJob = false;
                 rebuildWidgets();
@@ -132,7 +158,7 @@ public class SelectionScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int step = (int) -Math.signum(scrollY);
         if (mouseX < centerX()) {
-            int max = Math.max(0, selectableRaces().size() - visibleRows());
+            int max = Math.max(0, raceChoices().size() - visibleRows());
             raceScroll = Math.max(0, Math.min(max, raceScroll + step));
         } else if (needsJob()) {
             int max = Math.max(0, selectableJobs().size() - visibleRows());
@@ -169,13 +195,13 @@ public class SelectionScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        drawScrollMarks(graphics, raceColumnX(), raceScroll, selectableRaces().size());
+        drawScrollMarks(graphics, raceColumnX(), raceScroll, raceChoices().size());
         if (needsJob()) {
             drawScrollMarks(graphics, jobColumnX(), jobScroll, selectableJobs().size());
         }
         graphics.drawCenteredString(font, Component.literal(needsJob()
                 ? "種族と職業を選んでください" : "新しい肉体（種族）を選んでください"), centerX(), 16, 0xFFFFFF);
-        graphics.drawString(font, Component.literal("種族"), raceColumnX(), TOP - 12, 0xFFD080);
+        graphics.drawString(font, Component.literal(pastForms().isEmpty() ? "種族" : "種族（◇＝かつての姿）"), raceColumnX(), TOP - 12, 0xFFD080);
         if (needsJob()) {
             graphics.drawString(font, Component.literal("職業"), jobColumnX(), TOP - 12, 0xFFD080);
         }
@@ -200,6 +226,11 @@ public class SelectionScreen extends Screen {
         } else if (selectedRace != null) {
             races().flatMap(reg -> reg.getOptional(selectedRace)).ifPresent(race -> {
                 lines.add(Component.translatable("race." + selectedRace.getNamespace() + "." + selectedRace.getPath()));
+                if (isPast(selectedRace)) {
+                    lines.add(Component.literal("かつての姿（" + Math.max(1, race.depth()) + "段目）").withColor(io.github.seel110.race.Evo.color(race.tendency()) & 0xFFFFFF));
+                    lines.add(Component.literal("この姿のLv1から生まれ直す。").withColor(0xC0A0FF));
+                    lines.add(Component.literal("前の体で伸ばした分は持ち越さない").withColor(0xA0A0A0));
+                }
                 race.attributes().forEach((attribute, amount) -> lines.add(Component.translatable(
                         attribute.value().getDescriptionId()).append(Component.literal(" " + signed(amount)))));
                 race.resistances().forEach((type, tier) -> lines.add(Component.translatable(

@@ -752,7 +752,8 @@ public class StatusScreen extends Screen {
         for (int i = 0; i < history.size(); i++) {
             String entry = history.get(i);
             boolean unknownBefore = entry.startsWith("?");
-            String body = unknownBefore ? entry.substring(1) : entry;
+            boolean reborn = entry.startsWith("~");
+            String body = unknownBefore || reborn ? entry.substring(1) : entry;
             int at = body.lastIndexOf('@');
             String rid = at < 0 ? body : body.substring(0, at);
             int reached = -1;
@@ -768,6 +769,11 @@ public class StatusScreen extends Screen {
             ResourceLocation id = ResourceLocation.tryParse(rid);
             if (id == null) {
                 continue;
+            }
+            if (reborn) {
+                graphics.drawString(font, Component.literal("（").append(Component.translatable("race." + id.getNamespace() + "." + id.getPath()))
+                        .append("として、かつての姿から生まれ直した）").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0xC0A0FF);
+                y += 10;
             }
             int color = io.github.seel110.race.Evo.race(minecraft.player, id).map(r -> io.github.seel110.race.Evo.color(r.tendency())).orElse(0xFFF0F0F0);
             graphics.fill(x, y, x + 3, y + 9, color);

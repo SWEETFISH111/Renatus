@@ -100,6 +100,11 @@ public final class Evolutions {
                 60, 0.6, 1.0, 0.6, 0.3);
         level2.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.6f);
 
+        // かつての姿として覚える（強いた進化は覚えない）
+        if (!forced) {
+            PastForms.record(player, targetId);
+        }
+
         // 3. 道の終点なら、到達の印
         if (!forced && Evo.grantMark(player, target)) {
             player.sendSystemMessage(Component.literal("《この道の果てにたどり着いた。魂に到達の印が刻まれた》").withStyle(ChatFormatting.LIGHT_PURPLE));

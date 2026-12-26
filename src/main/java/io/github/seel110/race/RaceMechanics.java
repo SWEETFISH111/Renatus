@@ -206,6 +206,7 @@ public final class RaceMechanics {
             return p.withSoul(soul);
         });
         Evo.update(player, b -> b.withMeta("family", raceId.getPath()));
+        PastForms.record(player, raceId);
         race(player).ifPresent(race -> {
             Profiles.update(player, p -> {
                 var updated = p;
@@ -1371,6 +1372,8 @@ public final class RaceMechanics {
                 if (Evo.body(player).meta("family").isEmpty()) {
                     Evo.update(player, b -> b.withMeta("family", id.getPath()));
                 }
+                // かつての姿：古いセーブは、この人生の記録と今の姿から覚えさせる
+                PastForms.seed(player);
             });
         }
     }
