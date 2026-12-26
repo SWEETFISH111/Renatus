@@ -66,6 +66,15 @@ public final class PriestEvents {
         return tier + (int) (e.getMaxHealth() / 20);
     }
 
+    private static boolean AURA_HIT = false;
+
+    @SubscribeEvent
+    public static void onKnockback(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent event) {
+        if (AURA_HIT) {
+            event.setCanceled(true);
+        }
+    }
+
     /** オーラの1秒ぶんの働き（テストからも呼ぶ） */
     public static void pulseAura(ServerPlayer priest) {
         int strength = auraStrength(priest);
@@ -84,7 +93,13 @@ public final class PriestEvents {
                 level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + e.getBbHeight(), e.getZ(), 3, 0.2, 0.2, 0.2, 0.01);
             } else if (diff >= 1) {
                 e.invulnerableTime = 0;
-                e.hurt(PriestSkills.holy(priest), diff);
+                // オーラのダメージでは吹き飛ばさない（2026-12-26 ちびちゃん）
+                AURA_HIT = true;
+                try {
+                    e.hurt(PriestSkills.holy(priest), diff);
+                } finally {
+                    AURA_HIT = false;
+                }
                 level.sendParticles(ParticleTypes.WAX_OFF, e.getX(), e.getY() + 1, e.getZ(), 4, 0.3, 0.4, 0.3, 0.02);
             }
         }

@@ -48,10 +48,10 @@ public final class StatDetails {
         if (target.isEmpty()) {
             return line;
         }
-        int spent = player.getData(RenatusAttachments.PROFILE).body().allocated().getOrDefault(id, 0);
+        int spent = io.github.seel110.growth.Trained.allocated(player.getData(RenatusAttachments.PROFILE).soul(), id);
         List<Component> tip = new ArrayList<>(line.tooltip());
         tip.add(Component.literal("― 振り分け ―").withStyle(net.minecraft.ChatFormatting.GOLD));
-        double effect = io.github.seel110.growth.Allocation.effect(target.get(), spent);
+        double effect = io.github.seel110.growth.Trained.allocatedEffect(player.getData(RenatusAttachments.PROFILE).soul(), id);
         tip.add(Component.literal("振った分：+" + trimNum(effect) + "（" + spent + "ポイント）").withStyle(net.minecraft.ChatFormatting.GRAY));
         String blocked = io.github.seel110.growth.Allocation.blocked(player, target.get(), spent);
         int cost = io.github.seel110.growth.Allocation.nextCost(target.get(), spent);
@@ -81,7 +81,7 @@ public final class StatDetails {
         if (target.isEmpty()) {
             return -1;
         }
-        int spent = player.getData(RenatusAttachments.PROFILE).body().allocated().getOrDefault(id, 0);
+        int spent = io.github.seel110.growth.Trained.allocated(player.getData(RenatusAttachments.PROFILE).soul(), id);
         if (io.github.seel110.growth.Allocation.blocked(player, target.get(), spent) != null) {
             return -1;
         }
@@ -281,7 +281,10 @@ public final class StatDetails {
             return "職業のボーナス";
         }
         if (path.equals("growth")) {
-            return "振り分け";
+            return "到達の印";
+        }
+        if (path.equals("trained")) {
+            return "鍛えた力";
         }
         if (path.equals("exposure")) {
             return "浴びて伸びた";

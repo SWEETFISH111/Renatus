@@ -342,9 +342,6 @@ public class RenatusCommands {
 
                 .then(Commands.literal("reincarnate")
                         .executes(ctx -> {
-                            if (ctx.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer self) {
-                                io.github.seel110.race.PastForms.snapshotGrowth(self);
-                            }
                             int result = edit(ctx.getSource(), PlayerProfile::reincarnate,
                                     "転生しました（肉体リセット・魂は継続）");
                             RenatusNetwork.openSelection(ctx.getSource().getPlayerOrException());

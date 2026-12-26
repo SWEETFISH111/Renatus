@@ -195,6 +195,8 @@ public final class RaceMechanics {
     public static void onBorn(ServerPlayer player, ResourceLocation raceId) {
         // 初めて生まれた魂：どの職業にも振れる技能ポイント（魂ひとつにつき一度）
         io.github.seel110.job.JobTree.grantFreePoints(player);
+        // 鍛えた力：新しく生まれた体には、古いセーブから移すものはない
+        io.github.seel110.growth.Trained.markMigrated(player);
         // このいのちの記録をゼロに戻す
         Profiles.update(player, p -> {
             var soul = p.soul();
@@ -1374,6 +1376,9 @@ public final class RaceMechanics {
                 }
                 // かつての姿：古いセーブは、この人生の記録と今の姿から覚えさせる
                 PastForms.seed(player);
+                // 鍛えた力：古いセーブの体の伸び・振り分けを、一度だけ魂へ移す
+                io.github.seel110.growth.Trained.migrate(player);
+                io.github.seel110.stats.RenatusStats.apply(player);
             });
         }
     }

@@ -66,16 +66,12 @@ public final class Evolutions {
      * 姿を変える（進化・強いた進化）。forced のときは印を刻まない。
      */
     public static void becomeForm(ServerPlayer player, Race current, ResourceLocation targetId, Race target, boolean forced) {
-        // 1. 今の姿で伸びた分を持ち越しに移す
+        // 1. 今の姿で伸びた分は、レベルが上がるたびに魂の「鍛えた力」へ刻んである（growth/Trained）。念のためここでも刻む。
+        //    強いた進化（借りた体）は、亡霊自身の魂には刻まない
         int level = Growth.level(player);
         if (!forced) {
-            Profiles.get(player).body().race().ifPresent(id -> PastForms.recordLevel(player, id, level));
+            Profiles.get(player).body().race().ifPresent(id -> io.github.seel110.growth.Trained.bank(player, id, level));
         }
-        Map<ResourceLocation, Double> carry = new HashMap<>();
-        current.growth().forEach((attribute, perLevel) -> key(attribute).ifPresent(id -> carry.merge(id, perLevel * level, Double::sum)));
-        io.github.seel110.growth.Allocation.bonuses(player).forEach((attribute, amount) ->
-                attribute.unwrapKey().ifPresent(k -> carry.merge(k.location(), amount, Double::sum)));
-        Evo.update(player, b -> b.withCarried(carry));
 
         // 2. 姿を変え、レベルをLv1に戻す（EPは0から）
         Profiles.update(player, p -> {
@@ -118,7 +114,6 @@ public final class Evolutions {
         if (Profiles.get(player).body().race().isEmpty()) {
             return;
         }
-        io.github.seel110.race.PastForms.snapshotGrowth(player);
         Profiles.update(player, io.github.seel110.profile.PlayerProfile::reincarnate);
         player.setData(io.github.seel110.profile.RenatusAttachments.EVO_BODY, EvoBody.EMPTY);
         RenatusStats.apply(player);

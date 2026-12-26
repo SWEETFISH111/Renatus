@@ -104,6 +104,11 @@ public record BodyData(Optional<ResourceLocation> race,
     }
 
     /** この人生で、その軸の型を決める */
+    /** 振り分けを空にする（0.7.9から振り分けは魂の「鍛えた力」に持つ） */
+    public BodyData withoutAllocation() {
+        return new BodyData(race, ep, currentMana, Map.of(), pathTypes, cracks, history);
+    }
+
     public BodyData withPathType(ResourceLocation axis, String side) {
         Map<ResourceLocation, String> map = new HashMap<>(pathTypes);
         map.put(axis, side);

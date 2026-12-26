@@ -36,7 +36,7 @@ public final class PastForms {
         Profiles.update(entity, p -> p.withSoul(p.soul().withCounter(key, 1)));
     }
 
-    private static final String LEVEL_PREFIX = "formlv.";
+    public static final String LEVEL_PREFIX = "formlv.";
 
     /** その姿で届いたいちばん高いレベルを覚える（かつての姿に生まれ直すと、そこから始まる。2026-12-26 ちびちゃん） */
     public static void recordLevel(LivingEntity entity, ResourceLocation raceId, int level) {
@@ -50,52 +50,6 @@ public final class PastForms {
     /** その姿で届いたいちばん高いレベル（覚えていなければ1） */
     public static int level(SoulData soul, ResourceLocation raceId) {
         return Math.max(1, (int) soul.counter(LEVEL_PREFIX + raceId));
-    }
-
-    private static final String SNAP_PREFIX = "carrysnap.";
-
-    /**
-     * 転生の直前に、今の体で伸びた分を魂に写しておく（かつての姿へ生まれ直したときだけ、新しい体に引き継ぐ）。
-     * 2026-12-26 いったんの仕様：振り分けた分の積み重ねは今度考える
-     */
-    public static void snapshotGrowth(LivingEntity entity) {
-        var growth = io.github.seel110.growth.Growth.bodyGrowth(entity);
-        Profiles.update(entity, p -> {
-            var soul = p.soul();
-            for (String key : List.copyOf(soul.counters().keySet())) {
-                if (key.startsWith(SNAP_PREFIX)) {
-                    soul = soul.withCounter(key, 0);
-                }
-            }
-            for (var e : growth.entrySet()) {
-                soul = soul.withCounter(SNAP_PREFIX + e.getKey(), e.getValue());
-            }
-            return p.withSoul(soul);
-        });
-    }
-
-    /** 写しておいた伸びを取り出して消す */
-    public static java.util.Map<ResourceLocation, Double> takeSnapshot(LivingEntity entity) {
-        java.util.Map<ResourceLocation, Double> out = new java.util.HashMap<>();
-        var soul = Profiles.get(entity).soul();
-        for (var e : soul.counters().entrySet()) {
-            if (e.getKey().startsWith(SNAP_PREFIX) && e.getValue() != 0) {
-                ResourceLocation id = ResourceLocation.tryParse(e.getKey().substring(SNAP_PREFIX.length()));
-                if (id != null) {
-                    out.put(id, e.getValue());
-                }
-            }
-        }
-        Profiles.update(entity, p -> {
-            var s = p.soul();
-            for (String key : List.copyOf(s.counters().keySet())) {
-                if (key.startsWith(SNAP_PREFIX)) {
-                    s = s.withCounter(key, 0);
-                }
-            }
-            return p.withSoul(s);
-        });
-        return out;
     }
 
     public static boolean has(SoulData soul, ResourceLocation raceId) {
@@ -127,18 +81,9 @@ public final class PastForms {
             ResourceLocation id = ResourceLocation.tryParse(at < 0 ? b : b.substring(0, at));
             if (id != null && Evo.race(entity, id).isPresent()) {
                 record(entity, id);
-                if (at >= 0) {
-                    try {
-                        recordLevel(entity, id, Integer.parseInt(b.substring(at + 1)));
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
             }
         }
-        body.race().ifPresent(id -> {
-            record(entity, id);
-            recordLevel(entity, id, io.github.seel110.growth.Growth.level(entity));
-        });
+        body.race().ifPresent(id -> record(entity, id));
     }
 
     /** その姿の系統の始まり（選べる1段目の種族）。見つからなければ自分 */

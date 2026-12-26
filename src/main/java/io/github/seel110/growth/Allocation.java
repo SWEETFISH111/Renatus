@@ -23,7 +23,7 @@ import java.util.Optional;
  * 振り分けポイントの使い道（2026-12-26 ちびちゃん：振れるところが少なすぎる。耐性や攻撃点にも大量のポイントで振れるように）。
  * design/renatus-allocation.md。数値はすべて仮。
  *
- * - 振ったポイントは BodyData.allocated に「Attribute の ID → 使ったポイントの合計」で持つ（今までと同じ形）
+ * - 振ったポイントと伸びは魂の「鍛えた力」に持つ（growth/Trained。転生しても消えない。0.7.9から）
  * - CONTINUOUS（ふつうの数値）：cost ポイントごとに step 上がる。cap を超えては振れない（0 なら上限なし）
  * - TIER（耐性・攻撃点）：n 段目（0始まり）は cost + growth×n ポイントで +1 段。今の壁の高さを超えては振れない
  * - 種族の JSON の allocatable は上書き：値が正ならその種族での1回の上がり幅（step）、0 以下ならその種族では振れない
@@ -182,14 +182,6 @@ public final class Allocation {
         return null;
     }
 
-    /** この人の振った分の効き目（Attribute → 上がる量） */
-    public static Map<Holder<Attribute>, Double> bonuses(LivingEntity entity) {
-        Map<Holder<Attribute>, Double> out = new java.util.HashMap<>();
-        Profiles.get(entity).body().allocated().forEach((attributeId, points) ->
-                target(entity, attributeId).ifPresent(t -> BuiltInRegistries.ATTRIBUTE.getHolder(attributeId)
-                        .ifPresent(holder -> out.merge(holder, effect(t, points), Double::sum))));
-        return out;
-    }
 
     /** 振れるすべての Attribute（付け直すときに外す対象） */
     public static List<Holder<Attribute>> attributes() {

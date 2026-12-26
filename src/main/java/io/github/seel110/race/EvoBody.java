@@ -52,6 +52,11 @@ public record EvoBody(Map<ResourceLocation, Double> carried, Map<String, String>
         return withNum(key, num(key) + amount);
     }
 
+    /** 持ち越しを空にする（0.7.9から伸びは魂の「鍛えた力」に持つ） */
+    public EvoBody withoutCarried() {
+        return new EvoBody(Map.of(), meta, nums);
+    }
+
     public EvoBody withCarried(Map<ResourceLocation, Double> add) {
         Map<ResourceLocation, Double> m = new HashMap<>(carried);
         add.forEach((k, v) -> m.merge(k, v, Double::sum));

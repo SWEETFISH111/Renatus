@@ -69,30 +69,27 @@ public final class Growth {
         return race.map(r -> Math.min(level, r.cap())).orElse(level);
     }
 
-    /** 今の種族とレベルで、振り分けに使える残りポイント */
+    /** 振り分けに使える残りポイント（魂に貯まる。転生しても残る。到達の印の分を足す） */
     public static int freePoints(LivingEntity entity) {
         Optional<Race> race = RaceStats.getRace(entity);
         if (race.isEmpty()) {
             return 0;
         }
-        BodyData body = Profiles.get(entity).body();
         // 到達の印：最初から振り分けポイントを少し持っている（印1つにつき1）
         int fromMarks = race.get().freePointsPerLevel() > 0 ? (int) Math.floor(io.github.seel110.race.Evo.marks(entity)) : 0;
-        return Math.max(0, level(entity) * race.get().freePointsPerLevel() + fromMarks - body.spentPoints());
+        return Math.max(0, Trained.unspent(Profiles.get(entity).soul()) + fromMarks);
     }
 
     /**
-     * 成長によるステータスの加算値の合計：種族の growth × レベル ＋ 振ったポイント × 1ポイントあたりの上がり幅。
-     * stats.RenatusStats が専用のmodifierとして付ける。
+     * 体の側の成長：到達の印の分だけ（レベルの伸び・振り分け・持ち越しは魂の「鍛えた力」へ移した。growth/Trained）。
+     * stats.RenatusStats が専用のmodifierとして付ける
      */
     public static Map<Holder<Attribute>, Double> bonuses(LivingEntity entity) {
         Map<Holder<Attribute>, Double> result = new HashMap<>();
-        Optional<Race> race = RaceStats.getRace(entity);
-        if (race.isEmpty()) {
+        if (RaceStats.getRace(entity).isEmpty()) {
             return result;
         }
-        int level = level(entity);
-        // 前の姿までに伸びた分（進化しても持ち越す）
+        // 古いセーブの持ち越し（移す前に残っていた分。移したあとは空）
         io.github.seel110.race.Evo.body(entity).carried().forEach((id, amount) ->
                 BuiltInRegistries.ATTRIBUTE.getHolder(id).ifPresent(attribute -> result.merge(attribute, amount, Double::sum)));
         // 到達の印：生まれたときのステータスが少し高い（印1つにつき 最大HP+1・最大魔素+2）
@@ -101,29 +98,7 @@ public final class Growth {
             result.merge(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, marks, Double::sum);
             result.merge(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(io.github.seel110.RenatusAttributes.MAX_MANA.get()), marks * 2, Double::sum);
         }
-        race.get().growth().forEach((attribute, perLevel) -> result.merge(attribute, perLevel * level, Double::sum));
-        // 振り分けた分（growth/Allocation の表で計算する）
-        Allocation.bonuses(entity).forEach((attribute, amount) -> result.merge(attribute, amount, Double::sum));
         return result;
-    }
-
-    /**
-     * 今の体で伸びた分（持ち越し＋種族の growth×レベル＋振り分け）。到達の印の分は入れない。
-     * かつての姿へ生まれ直すとき、新しい体に引き継ぐ（2026-12-26 いったんの仕様）
-     */
-    public static Map<ResourceLocation, Double> bodyGrowth(LivingEntity entity) {
-        Map<ResourceLocation, Double> out = new HashMap<>();
-        Optional<Race> race = RaceStats.getRace(entity);
-        if (race.isEmpty()) {
-            return out;
-        }
-        int level = level(entity);
-        io.github.seel110.race.Evo.body(entity).carried().forEach((id, amount) -> out.merge(id, amount, Double::sum));
-        race.get().growth().forEach((attribute, perLevel) ->
-                attribute.unwrapKey().ifPresent(k -> out.merge(k.location(), perLevel * level, Double::sum)));
-        Allocation.bonuses(entity).forEach((attribute, amount) ->
-                attribute.unwrapKey().ifPresent(k -> out.merge(k.location(), amount, Double::sum)));
-        return out;
     }
 
     /** EPを加える。レベルが上がったらステータスを付け直し、本人に知らせる */
@@ -148,7 +123,7 @@ public final class Growth {
         Profiles.update(entity, p -> p.withBody(p.body().withEp(Math.min(capEp, p.body().ep() + gained))));
         int after = level(entity);
         if (after > before) {
-            Profiles.get(entity).body().race().ifPresent(id -> io.github.seel110.race.PastForms.recordLevel(entity, id, after));
+            Profiles.get(entity).body().race().ifPresent(id -> Trained.bank(entity, id, after));
         }
         if (entity instanceof ServerPlayer player) {
             if (after > before) {
@@ -176,12 +151,14 @@ public final class Growth {
         }
         boolean any = false;
         for (int i = 0; i < times; i++) {
-            int spent = Profiles.get(entity).body().allocated().getOrDefault(attributeId, 0);
+            int spent = Trained.allocated(Profiles.get(entity).soul(), attributeId);
             int cost = Allocation.nextCost(target.get(), spent);
             if (freePoints(entity) < cost || Allocation.blocked(entity, target.get(), spent) != null) {
                 break;
             }
-            Profiles.update(entity, p -> p.withBody(p.body().withAllocated(attributeId, cost)));
+            // 振った分は、その場で魂の「鍛えた力」に刻む（転生しても消えない）
+            double effect = Allocation.effect(target.get(), spent + cost) - Allocation.effect(target.get(), spent);
+            Trained.addAllocation(entity, attributeId, cost, effect);
             any = true;
         }
         return any;

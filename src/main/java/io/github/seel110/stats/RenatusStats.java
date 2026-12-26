@@ -36,6 +36,8 @@ public final class RenatusStats {
     public static final ResourceLocation RACE_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "race");
     public static final ResourceLocation JOB_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "job");
     public static final ResourceLocation GROWTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "growth");
+    /** 鍛えた力（魂に残る。growth/Trained） */
+    public static final ResourceLocation TRAINED_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "trained");
 
     private RenatusStats() {
     }
@@ -61,6 +63,7 @@ public final class RenatusStats {
                 instance.removeModifier(RACE_MODIFIER);
                 instance.removeModifier(JOB_MODIFIER);
                 instance.removeModifier(GROWTH_MODIFIER);
+                instance.removeModifier(TRAINED_MODIFIER);
             }
         }
 
@@ -68,6 +71,10 @@ public final class RenatusStats {
         RaceStats.getRace(entity).ifPresent(race -> addAll(entity, RACE_MODIFIER, race.attributes(), race.resistances()));
         applyLearnedNodes(entity);
         addAll(entity, GROWTH_MODIFIER, Growth.bonuses(entity), Map.of());
+        // 鍛えた力（レベルの伸び・振り分け。転生しても消えない。耐性と攻撃点はダメージの計算で今の壁まで）
+        if (RaceStats.getRace(entity).isPresent()) {
+            addAll(entity, TRAINED_MODIFIER, io.github.seel110.growth.Trained.bonuses(Profiles.get(entity).soul()), Map.of());
+        }
         // 浴びて身につけた耐性（魂に残る）
         io.github.seel110.resistance.Exposure.apply(entity);
         // 不調（負傷・病気など）によるステータスの低下
