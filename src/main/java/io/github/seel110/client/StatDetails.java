@@ -28,9 +28,18 @@ import java.util.Map;
 public final class StatDetails {
 
     /** 一行。header なら見出し */
-    public record Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc) {
+    public record Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc, String privacy) {
         public Line(boolean header, Component label, Component value, List<Component> tooltip) {
-            this(header, label, value, tooltip, null);
+            this(header, label, value, tooltip, null, null);
+        }
+
+        public Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc) {
+            this(header, label, value, tooltip, alloc, null);
+        }
+
+        /** 見透で秘匿できる行にする（右クリックで切り替え） */
+        Line privacy(String key) {
+            return new Line(header, label, value, tooltip, alloc, key);
         }
 
         static Line header(String text) {
@@ -101,9 +110,12 @@ public final class StatDetails {
         lines.add(Line.header("振り分けポイント：" + free + "　（行の「＋」で振る・シフトで5回）"));
         lines.add(Line.header("基本"));
         attr(lines, player, Attributes.MAX_HEALTH, "最大体力", 1);
+        markLast(lines, "hide.health");
         attr(lines, player, Attributes.ATTACK_DAMAGE, "攻撃力", 2);
+        markLast(lines, "hide.attack");
         attr(lines, player, Attributes.ATTACK_SPEED, "攻撃の速さ", 2);
         attr(lines, player, Attributes.ARMOR, "守り（防具）", 1);
+        markLast(lines, "hide.armor");
         attr(lines, player, Attributes.ARMOR_TOUGHNESS, "防具の強さ", 1);
         attr(lines, player, Attributes.MOVEMENT_SPEED, "移動の速さ", 3);
         attr(lines, player, Attributes.JUMP_STRENGTH, "跳ぶ力", 2);
@@ -162,7 +174,8 @@ public final class StatDetails {
                 value.append("　（壁で止まっている）");
             }
             lines.add(withAlloc(player, new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
-                    Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute()));
+                    Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute())
+                    .privacy(io.github.seel110.stats.StatLimits.resistKey(type)));
         }
 
         lines.add(Line.header("攻撃点"));
@@ -198,6 +211,13 @@ public final class StatDetails {
             return "竜装";
         }
         return "壁を越える防具";
+    }
+
+    /** 直前に足した行を、見透で秘匿できる行にする */
+    private static void markLast(List<Line> lines, String key) {
+        if (!lines.isEmpty() && !lines.get(lines.size() - 1).header()) {
+            lines.set(lines.size() - 1, lines.get(lines.size() - 1).privacy(key));
+        }
     }
 
     private static void attr(List<Line> lines, Player player, Holder<Attribute> attribute, String label, int decimals) {

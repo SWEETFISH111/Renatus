@@ -88,23 +88,6 @@ public class DisplaySettingsScreen extends Screen {
         rows.add(new Row(addRenderableWidget(ghostFall), null, y, ROW_BUTTON));
         y += ROW_BUTTON;
         y += 8;
-        rows.add(new Row(null, Component.literal("見透で隠す（受け入れて見せるときだけ。魂の格で押し通されたときは隠せない）"), y, HEADER));
-        y += HEADER;
-        for (var entry : StatLimits.PEEK_HIDE.entrySet()) {
-            String key = entry.getKey();
-            String name = entry.getValue();
-            Button hide = Button.builder(hideLabel(key, name), b -> {
-                boolean on = !StatLimits.hides(minecraft.player, key);
-                PacketDistributor.sendToServer(new StatLimits.SetLimit(key, on ? 1.0 : 0.0));
-                java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
-                map.put(key, on ? 1.0 : 0.0);
-                minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
-                b.setMessage(hideLabel(key, name));
-            }).bounds(x, 0, 300, 18).build();
-            rows.add(new Row(addRenderableWidget(hide), null, y, ROW_BUTTON));
-            y += ROW_BUTTON;
-        }
-        y += 8;
         Button partySide = Button.builder(partySideLabel(), b -> {
             HudSettings.setPartyRight(!HudSettings.partyRight());
             b.setMessage(partySideLabel());
@@ -118,12 +101,6 @@ public class DisplaySettingsScreen extends Screen {
         // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
-    }
-
-    private Component hideLabel(String key, String name) {
-        boolean hidden = StatLimits.hides(minecraft.player, key);
-        return Component.literal(name + "：").append(hidden
-                ? Component.literal("隠す").withColor(0xD06060) : Component.literal("見せる").withColor(0x7FD34E));
     }
 
     private static Component partySideLabel() {

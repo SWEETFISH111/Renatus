@@ -136,7 +136,7 @@ public final class Seethrough {
             // 相手がプレイヤーなら、チャットで受け入れてもらえば見られる（仲間どうしで見せ合えるように。2026-12-27 ちびちゃん）
             if (t instanceof ServerPlayer other) {
                 player.displayClientMessage(Component.literal("《見透》相手の魂のほうが重い――見せてもらえるか尋ねた").withStyle(ChatFormatting.DARK_PURPLE), true);
-                io.github.seel110.medicine.Treatments.withConsent(player, other, Component.literal("見透（あなたの力を見る）。設定で隠す項目を選べます"),
+                io.github.seel110.medicine.Treatments.withConsent(player, other, Component.literal("見透（あなたの力を見る）。ステータス画面（J）で行を右クリックすると秘匿できます"),
                         viewer -> show(viewer, other, true));
                 return false;
             }
@@ -158,13 +158,15 @@ public final class Seethrough {
     private static void show(ServerPlayer player, LivingEntity t, boolean consented) {
         player.sendSystemMessage(Component.literal("《見透》").withStyle(ChatFormatting.LIGHT_PURPLE).append(t.getDisplayName()));
         if (t instanceof ServerPlayer other) {
+            MutableComponent form = Component.literal("姿：");
             if (hidden(t, consented, "hide.form")) {
-                line(player, Component.literal("姿とレベル：").append(HIDDEN));
+                form.append(HIDDEN);
             } else {
                 other.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).body().race().ifPresent(id ->
-                        line(player, Component.literal("姿：").append(Component.translatable("race." + id.getNamespace() + "." + id.getPath()))
-                                .append("　レベル " + Growth.level(other))));
+                        form.append(Component.translatable("race." + id.getNamespace() + "." + id.getPath())));
             }
+            form.append("　レベル ").append(hidden(t, consented, "hide.level") ? HIDDEN : Component.literal(String.valueOf(Growth.level(other))));
+            line(player, form);
         } else {
             MutableComponent kind = Component.literal("種類：").append(t.getType().getDescription());
             MobVariants.idOf(t).ifPresent(id -> kind.append("（").append(Component.translatable("variant." + id.getNamespace() + "." + id.getPath())).append("）"));
@@ -174,24 +176,27 @@ public final class Seethrough {
         }
         MutableComponent stats = Component.literal("体力 ");
         stats.append(hidden(t, consented, "hide.health") ? HIDDEN : Component.literal(String.format("%.1f / %.1f", t.getHealth(), t.getMaxHealth())));
-        stats.append("　攻撃と守り ");
-        stats.append(hidden(t, consented, "hide.combat") ? HIDDEN
-                : Component.literal(value(t, Attributes.ATTACK_DAMAGE) + " / " + value(t, Attributes.ARMOR)));
+        stats.append("　攻撃 ");
+        stats.append(hidden(t, consented, "hide.attack") ? HIDDEN : Component.literal(value(t, Attributes.ATTACK_DAMAGE)));
+        stats.append("　守り ");
+        stats.append(hidden(t, consented, "hide.armor") ? HIDDEN : Component.literal(value(t, Attributes.ARMOR)));
         line(player, stats);
-        if (hidden(t, consented, "hide.resist")) {
-            line(player, Component.literal("耐性：").append(HIDDEN));
-        } else {
-            showResistances(player, t);
-        }
+        showResistances(player, t, consented);
         line(player, Component.literal("魂の格 ").append(hidden(t, consented, "hide.rank") ? HIDDEN : Component.literal(String.valueOf(rankOf(t)))));
     }
 
-    private static void showResistances(ServerPlayer player, LivingEntity t) {
+    private static void showResistances(ServerPlayer player, LivingEntity t, boolean consented) {
         MutableComponent res = Component.literal("耐性：");
         boolean any = false;
         for (ResistanceType type : ResistanceType.values()) {
             AttributeInstance inst = t.getAttribute(RenatusAttributes.RESISTANCES.get(type));
             if (inst == null) {
+                continue;
+            }
+            // 秘匿された耐性は、値が0でも名前だけ出して伏せる（あるかないかも分からないように）
+            if (hidden(t, consented, io.github.seel110.stats.StatLimits.resistKey(type))) {
+                res.append(any ? "、" : "").append(Component.translatable("attribute.renatus." + type.attributeName())).append(" ").append(HIDDEN);
+                any = true;
                 continue;
             }
             int v = (int) Math.floor(inst.getValue());

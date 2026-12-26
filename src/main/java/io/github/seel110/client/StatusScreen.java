@@ -375,6 +375,9 @@ public class StatusScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1 && (tab == 0 || tab == 1) && askPrivacy(mouseX, mouseY)) {
+            return true;
+        }
         if (tab == 1 && button == 0 && mouseY >= detailTop && mouseY < detailBottom) {
             for (AllocButton b : allocButtons) {
                 if (mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h()) {
@@ -609,20 +612,29 @@ public class StatusScreen extends Screen {
         if (showBody && possessingNow()) {
             renderBodyView(graphics, x, y);
         } else {
-        graphics.drawString(font, Component.literal("種族：").append(Component.translatable(
-                "race." + raceId.get().getNamespace() + "." + raceId.get().getPath())), x, y, 0xFFFFFF);
+        privacyRows.clear();
+        Component raceLine = Component.literal("種族：").append(Component.translatable(
+                "race." + raceId.get().getNamespace() + "." + raceId.get().getPath()));
+        graphics.drawString(font, raceLine, x, y, 0xFFFFFF);
+        drawSecretMark(graphics, "hide.form", x + font.width(raceLine) + 3, y);
+        privacyRows.add(new PrivacyRow("hide.form", "種族と姿", x, y - 1, font.width(raceLine) + 14, 11));
         y += ROW;
         int rank = io.github.seel110.growth.Rank.of(minecraft.player);
         Component rankLine = Component.literal("魂の格 " + rank + String.format("　（成長速度 ×%.2f）",
                 io.github.seel110.growth.Rank.growthMultiplier(minecraft.player)));
         graphics.drawString(font, rankLine, x, y, 0xFFD080);
+        drawSecretMark(graphics, "hide.rank", x + font.width(rankLine) + 3, y);
+        privacyRows.add(new PrivacyRow("hide.rank", "魂の格", x, y - 1, font.width(rankLine) + 14, 11));
         rankHover = mouseX >= x && mouseX < x + font.width(rankLine) && mouseY >= y - 1 && mouseY < y + 9;
         y += ROW;
         int level = Growth.level(minecraft.player);
         long ep = profile().body().ep();
         long from = EpLevels.required(level);
         long to = EpLevels.required(level + 1);
-        graphics.drawString(font, Component.translatable("growth.renatus.level_line", level, ep, to), x, y, 0xFFFFFF);
+        Component levelLine = Component.translatable("growth.renatus.level_line", level, ep, to);
+        graphics.drawString(font, levelLine, x, y, 0xFFFFFF);
+        drawSecretMark(graphics, "hide.level", x + font.width(levelLine) + 3, y);
+        privacyRows.add(new PrivacyRow("hide.level", "レベル", x, y - 1, font.width(levelLine) + 14, 11));
         y += ROW;
         // EPのバー
         int barWidth = 166;
@@ -781,7 +793,10 @@ public class StatusScreen extends Screen {
         ailScroll = ailArea.clamp(ailScroll);
         ailArea.bar(graphics, ailScroll);
         if (rankHover) {
-            graphics.renderComponentTooltip(font, rankBreakdown(), mouseX, mouseY);
+            List<Component> tip = new java.util.ArrayList<>(rankBreakdown());
+            tip.add(Component.literal(peekHidden("hide.rank") ? "秘匿している（右クリックでやめる）" : "右クリックで見透から秘匿")
+                    .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+            graphics.renderComponentTooltip(font, tip, mouseX, mouseY);
         }
     }
 
@@ -1138,12 +1153,53 @@ public class StatusScreen extends Screen {
     private record AllocButton(ResourceLocation id, int x, int y, int w, int h) {
     }
 
+    /** 見透で秘匿できる行（右クリックで切り替え） */
+    private record PrivacyRow(String key, String name, int x, int y, int w, int h) {
+    }
+
+    private final java.util.List<PrivacyRow> privacyRows = new java.util.ArrayList<>();
+
+    private boolean peekHidden(String key) {
+        return io.github.seel110.stats.StatLimits.hides(minecraft.player, key);
+    }
+
+    /** 秘匿の印「秘」を描く。描いた幅を返す */
+    private int drawSecretMark(GuiGraphics graphics, String key, int x, int y) {
+        if (!peekHidden(key)) {
+            return 0;
+        }
+        graphics.drawString(font, Component.literal("秘"), x, y, 0xC070FF);
+        return font.width("秘") + 2;
+    }
+
+    /** 右クリック：秘匿するか・やめるかを尋ねる */
+    private boolean askPrivacy(double mouseX, double mouseY) {
+        for (PrivacyRow row : privacyRows) {
+            if (mouseX >= row.x() && mouseX < row.x() + row.w() && mouseY >= row.y() && mouseY < row.y() + row.h()) {
+                boolean hidden = peekHidden(row.key());
+                Component title = Component.literal(hidden ? "秘匿をやめますか？" : "このステータスを秘匿しますか？（格上には覗かれます）");
+                Component message = Component.literal("「" + row.name() + "」を、見透で見せてあげるときに"
+                        + (hidden ? "見せるように戻します" : "「（隠されている）」と伏せます"));
+                StatusScreen self = this;
+                minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+                    if (yes) {
+                        io.github.seel110.stats.StatLimits.togglePeekHide(minecraft.player, row.key());
+                    }
+                    minecraft.setScreen(self);
+                }, title, message, Component.literal(hidden ? "秘匿をやめる" : "秘匿する"), Component.literal("やめる")));
+                return true;
+            }
+        }
+        return false;
+    }
+
     private final java.util.List<AllocButton> allocButtons = new java.util.ArrayList<>();
     private int detailTop;
     private int detailBottom;
 
     private void renderDetails(GuiGraphics graphics, int mouseX, int mouseY) {
         allocButtons.clear();
+        privacyRows.clear();
         List<StatDetails.Line> lines = StatDetails.lines(minecraft.player);
         int x = Math.max(8, width / 2 - 170);
         int w = Math.min(340, width - 16);
@@ -1165,11 +1221,22 @@ public class StatusScreen extends Screen {
             boolean over = mouseX >= x && mouseX < x + w && mouseY >= y - 1 && mouseY < y + 10 && mouseY >= top && mouseY < bottom;
             if (over) {
                 graphics.fill(x - 1, y - 1, x + w, y + 10, 0x30FFFFFF);
-                if (!line.tooltip().isEmpty()) {
-                    hover = line.tooltip();
+                if (!line.tooltip().isEmpty() || line.privacy() != null) {
+                    List<Component> tip = new java.util.ArrayList<>(line.tooltip());
+                    if (line.privacy() != null) {
+                        tip.add(Component.literal(peekHidden(line.privacy()) ? "秘匿している（右クリックでやめる）" : "右クリックで見透から秘匿")
+                                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                    }
+                    hover = tip;
                 }
             }
             graphics.drawString(font, line.label(), x + 4, y, 0xE0E0E0);
+            if (line.privacy() != null) {
+                drawSecretMark(graphics, line.privacy(), x + 6 + font.width(line.label()), y);
+                if (y >= top && y + 10 <= bottom) {
+                    privacyRows.add(new PrivacyRow(line.privacy(), line.label().getString(), x, y - 1, w - (line.alloc() != null ? 34 : 0), 11));
+                }
+            }
             int valueRight = x + w;
             if (line.alloc() != null) {
                 // 振り分けの「＋」と、次の一回に要るポイント

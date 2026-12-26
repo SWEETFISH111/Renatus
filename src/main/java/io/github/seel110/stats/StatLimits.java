@@ -101,19 +101,67 @@ public final class StatLimits {
         return value == null || value > 0.5;
     }
 
-    /** 見透で隠す項目（キー → 画面の名前）。1＝隠す。初期は何も隠さない（2026-12-27 ちびちゃん） */
+    /**
+     * 見透で秘匿する項目（キー → 名前）。1＝秘匿。初期は何も秘匿しない（2026-12-27 ちびちゃん）。
+     * ステータス画面（J）で行を右クリックして、一つずつ決める。耐性は一つずつ
+     */
     public static final java.util.LinkedHashMap<String, String> PEEK_HIDE = new java.util.LinkedHashMap<>();
     static {
-        PEEK_HIDE.put("hide.form", "姿とレベル");
+        PEEK_HIDE.put("hide.form", "種族と姿");
+        PEEK_HIDE.put("hide.level", "レベル");
         PEEK_HIDE.put("hide.health", "体力");
-        PEEK_HIDE.put("hide.combat", "攻撃と守り");
-        PEEK_HIDE.put("hide.resist", "耐性");
+        PEEK_HIDE.put("hide.attack", "攻撃力");
+        PEEK_HIDE.put("hide.armor", "守り");
         PEEK_HIDE.put("hide.rank", "魂の格");
+        for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
+            PEEK_HIDE.put(resistKey(type), type.id());
+        }
+    }
+
+    public static String resistKey(io.github.seel110.resistance.ResistanceType type) {
+        return "hide.res." + type.id();
+    }
+
+    /** 0.9.7 の大まかな項目（攻撃と守り・耐性）を、行ごとの項目に移す */
+    static void migratePeekHide(Player player) {
+        Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+        boolean changed = false;
+        Double combat = map.remove("hide.combat");
+        if (combat != null) {
+            changed = true;
+            if (combat > 0.5) {
+                map.put("hide.attack", 1.0);
+                map.put("hide.armor", 1.0);
+            }
+        }
+        Double resist = map.remove("hide.resist");
+        if (resist != null) {
+            changed = true;
+            if (resist > 0.5) {
+                for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
+                    map.put(resistKey(type), 1.0);
+                }
+            }
+        }
+        if (map.containsKey("hide.form") && !map.containsKey("hide.level") && map.get("hide.form") > 0.5) {
+            map.put("hide.level", 1.0); // 前は「姿とレベル」でひとまとめだった
+            changed = true;
+        }
+        if (changed) {
+            player.setData(RenatusAttachments.LIMITS, map);
+        }
     }
 
     public static boolean hides(Player player, String key) {
         Double value = player.getData(RenatusAttachments.LIMITS).get(key);
         return value != null && value > 0.5;
+    }
+
+    /** クライアント：秘匿を切り替える（サーバーへ送り、手元にもすぐ反映） */
+    public static void togglePeekHide(Player player, String key) {
+        boolean on = !hides(player, key);
+        PacketDistributor.sendToServer(new SetLimit(key, on ? 1.0 : 0.0));
+        setToggle(player, key, on);
     }
 
     static void setToggle(Player player, String key, boolean on) {
@@ -205,6 +253,7 @@ public final class StatLimits {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            migratePeekHide(player);
             sync(player);
         }
     }
