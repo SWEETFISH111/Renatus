@@ -376,7 +376,103 @@ public final class CurserEvents {
         if (!tag.hasUUID("renatus_cursed_tool")) {
             return Optional.empty();
         }
-        return Optional.of(new Tool(tag.getUUID("renatus_cursed_tool"), tag.getInt("renatus_cursed_tool_hp")));
+        UUID owner = tag.getUUID("renatus_cursed_tool");
+        if (isStale(owner, tag.getInt("renatus_cursed_tool_gen"))) {
+            return Optional.empty();
+        }
+        return Optional.of(new Tool(owner, tag.getInt("renatus_cursed_tool_hp")));
+    }
+
+    /** 遠隔で壊された代の呪具か（サーバー側だけで分かる） */
+    private static boolean isStale(UUID owner, int gen) {
+        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        return server != null && gen < CurseLedger.get(server).toolGen(owner);
+    }
+
+    /** 遠隔で壊された呪具なら、その場で崩して true（差し出した分は壊したときに返してある） */
+    static boolean crumbleIfStale(ItemStack stack) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || stack.isEmpty()) {
+            return false;
+        }
+        CompoundTag tag = data.copyTag();
+        if (!tag.hasUUID("renatus_cursed_tool") || !isStale(tag.getUUID("renatus_cursed_tool"), tag.getInt("renatus_cursed_tool_gen"))) {
+            return false;
+        }
+        stack.setCount(0);
+        return true;
+    }
+
+    /**
+     * 呪具の遠隔破壊（2026-12-27）：自分の呪具をすべて、どこにあっても崩す。差し出した最大HPはすぐ全部戻る。
+     * 奪った人の手・箱の中・落ちているもの・いまいない人の持ち物も、次に目に触れたとき（持ち物を調べる・箱を開ける・読み込まれる）に崩れる
+     */
+    static int destroyAllTools(ServerPlayer owner) {
+        int hp = (int) Profiles.get(owner).soul().counter(TOOL_COUNTER);
+        CurseLedger.get(owner.server).bumpToolGen(owner.getUUID());
+        if (hp > 0) {
+            addSacrifice(owner, -hp);
+        }
+        // いま読み込まれているものは、すぐ崩す
+        for (ServerPlayer p : owner.server.getPlayerList().getPlayers()) {
+            sweepInventory(p);
+        }
+        for (ServerLevel level : owner.server.getAllLevels()) {
+            for (net.minecraft.world.entity.Entity e : level.getAllEntities()) {
+                sweepEntity(e);
+            }
+        }
+        return hp;
+    }
+
+    private static void sweepInventory(ServerPlayer p) {
+        var inv = p.getInventory();
+        boolean any = false;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (crumbleIfStale(inv.getItem(i))) {
+                inv.setItem(i, ItemStack.EMPTY);
+                any = true;
+            }
+        }
+        if (any) {
+            p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
+            p.displayClientMessage(Component.literal("手にしていた呪具が、黒い灰になって崩れた").withStyle(ChatFormatting.DARK_GRAY), false);
+            p.serverLevel().sendParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+        }
+    }
+
+    private static void sweepEntity(net.minecraft.world.entity.Entity e) {
+        if (e instanceof net.minecraft.world.entity.item.ItemEntity item) {
+            if (crumbleIfStale(item.getItem())) {
+                item.discard();
+            }
+        } else if (e instanceof LivingEntity living && !(e instanceof ServerPlayer)) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (crumbleIfStale(living.getItemBySlot(slot))) {
+                    living.setItemSlot(slot, ItemStack.EMPTY);
+                }
+            }
+        }
+    }
+
+    /** 読み込まれてきた落とし物・モブの持ち物 */
+    @SubscribeEvent
+    public static void onJoinSweep(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && !(event.getEntity() instanceof ServerPlayer)) {
+            sweepEntity(event.getEntity());
+        }
+    }
+
+    /** 箱などを開けたとき、中の崩れた呪具を消す */
+    @SubscribeEvent
+    public static void onOpenContainer(net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Open event) {
+        if (event.getEntity() instanceof ServerPlayer) {
+            for (net.minecraft.world.inventory.Slot slot : event.getContainer().slots) {
+                if (crumbleIfStale(slot.getItem())) {
+                    slot.set(ItemStack.EMPTY);
+                }
+            }
+        }
     }
 
     static void forgeTool(ServerPlayer player, ItemStack item, int hp) {
@@ -384,6 +480,7 @@ public final class CurserEvents {
         CustomData.update(DataComponents.CUSTOM_DATA, item, tag -> {
             tag.putUUID("renatus_cursed_tool", player.getUUID());
             tag.putInt("renatus_cursed_tool_hp", hp);
+            tag.putInt("renatus_cursed_tool_gen", CurseLedger.get(player.server).toolGen(player.getUUID()));
         });
         item.set(DataComponents.CUSTOM_NAME, Component.literal("呪具：").append(item.getItem().getName(item)).withStyle(ChatFormatting.DARK_RED));
         addSacrifice(player, hp - before);
@@ -496,6 +593,7 @@ public final class CurserEvents {
         if (player.tickCount % 100 == 0) {
             updateSacrifice(player);
         }
+        sweepInventory(player);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = player.getItemBySlot(slot);
             if (stack.isEmpty()) {

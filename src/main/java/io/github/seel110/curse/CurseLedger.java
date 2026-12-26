@@ -27,6 +27,8 @@ public class CurseLedger extends SavedData {
     final Map<UUID, Integer> refunds = new HashMap<>();
     /** 術者 → 呪印を刻んだプレイヤー */
     final Map<UUID, Set<UUID>> cursed = new HashMap<>();
+    /** 持ち主 → 呪具の代（遠隔で壊すたびに1上がる。古い代の呪具は崩れる） */
+    final Map<UUID, Integer> toolGen = new HashMap<>();
     /** プレイヤー → 次に来たときに解く術者 */
     final Map<UUID, Set<UUID>> releases = new HashMap<>();
 
@@ -47,6 +49,17 @@ public class CurseLedger extends SavedData {
             setDirty();
         }
         return hp == null ? 0 : hp;
+    }
+
+    int toolGen(UUID owner) {
+        return toolGen.getOrDefault(owner, 0);
+    }
+
+    int bumpToolGen(UUID owner) {
+        int g = toolGen(owner) + 1;
+        toolGen.put(owner, g);
+        setDirty();
+        return g;
     }
 
     void noteCursed(UUID caster, UUID target) {
@@ -79,6 +92,9 @@ public class CurseLedger extends SavedData {
         CompoundTag r = new CompoundTag();
         refunds.forEach((k, v) -> r.putInt(k.toString(), v));
         tag.put("refunds", r);
+        CompoundTag g = new CompoundTag();
+        toolGen.forEach((k, v) -> g.putInt(k.toString(), v));
+        tag.put("tool_gen", g);
         tag.put("cursed", saveSets(cursed));
         tag.put("releases", saveSets(releases));
         return tag;
@@ -109,6 +125,10 @@ public class CurseLedger extends SavedData {
         CompoundTag r = tag.getCompound("refunds");
         for (String key : r.getAllKeys()) {
             l.refunds.put(UUID.fromString(key), r.getInt(key));
+        }
+        CompoundTag g = tag.getCompound("tool_gen");
+        for (String key : g.getAllKeys()) {
+            l.toolGen.put(UUID.fromString(key), g.getInt(key));
         }
         loadSets(tag.getCompound("cursed"), l.cursed);
         loadSets(tag.getCompound("releases"), l.releases);

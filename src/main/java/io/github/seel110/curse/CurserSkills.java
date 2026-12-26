@@ -851,8 +851,23 @@ public final class CurserSkills {
         @Override
         public boolean start(ServerPlayer player) {
             ItemStack item = player.getOffhandItem();
+            // 反対の手を空けてしゃがんで使う（2回）：奪われた呪具も含めて、自分の呪具をすべて遠隔で壊す
+            if (item.isEmpty() && player.isShiftKeyDown()) {
+                long now = player.serverLevel().getGameTime();
+                Long armed = TOOL_BREAK_ARMED.get(player.getUUID());
+                if (armed == null || now - armed > 100) {
+                    TOOL_BREAK_ARMED.put(player.getUUID(), now);
+                    player.displayClientMessage(Component.literal("もう一度使うと、どこにあっても自分の呪具をすべて壊す（5秒以内）").withStyle(ChatFormatting.RED), true);
+                    return false;
+                }
+                TOOL_BREAK_ARMED.remove(player.getUUID());
+                int hp = CurserEvents.destroyAllTools(player);
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WITHER_HURT, SoundSource.PLAYERS, 0.5f, 1.4f);
+                player.displayClientMessage(Component.literal("呪具との縁を断った。すべての呪具が崩れていく" + (hp > 0 ? "（最大HP+" + hp + "）" : "")).withStyle(ChatFormatting.DARK_RED), false);
+                return false;
+            }
             if (item.isEmpty() || !item.isDamageableItem()) {
-                player.displayClientMessage(Component.literal("武器を反対の手に持つ"), true);
+                player.displayClientMessage(Component.literal("武器を反対の手に持つ（反対の手を空けてしゃがむと、呪具をすべて遠隔で壊す）"), true);
                 return false;
             }
             Optional<CurserEvents.Tool> tool = CurserEvents.tool(item);
@@ -947,6 +962,9 @@ public final class CurserSkills {
             return true;
         }
     });
+
+    /** 呪具の遠隔破壊：1回目を押した時刻（2回目で壊す） */
+    private static final java.util.Map<UUID, Long> TOOL_BREAK_ARMED = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** 呪具：ここまでは噛み返さずに差し出せる最大HP（仮） */
     static final int TOOL_SAFE = 12;
