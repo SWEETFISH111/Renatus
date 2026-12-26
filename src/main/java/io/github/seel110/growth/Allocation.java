@@ -50,21 +50,21 @@ public final class Allocation {
         map.put(id(attribute), new Target(id(attribute), Kind.CONTINUOUS, cost, step, cap, 0, Optional.empty(), false));
     }
 
-    /** 全種族に共通の表（順番は画面の並び順） */
+    /** 全種族に共通の表（順番は画面の並び順）。ふつうの数値は上限なし（2026-12-27 ちびちゃん。吹き飛ばされにくさだけ1まで）。耐性と攻撃点は壁まで */
     public static synchronized Map<ResourceLocation, Target> defaults() {
         if (defaults == null) {
             Map<ResourceLocation, Target> map = new LinkedHashMap<>();
             cont(map, Attributes.MAX_HEALTH, 1, 1.0, 0);
             cont(map, Attributes.ATTACK_DAMAGE, 1, 0.5, 0);
-            cont(map, Attributes.ATTACK_SPEED, 2, 0.05, 1.0);
-            cont(map, Attributes.ARMOR, 1, 0.5, 20);
-            cont(map, Attributes.ARMOR_TOUGHNESS, 2, 0.5, 8);
-            cont(map, Attributes.MOVEMENT_SPEED, 2, 0.002, 0.03);
-            cont(map, Attributes.KNOCKBACK_RESISTANCE, 2, 0.02, 0.4);
-            cont(map, Attributes.BLOCK_BREAK_SPEED, 2, 0.05, 1.0);
+            cont(map, Attributes.ATTACK_SPEED, 2, 0.05, 0);
+            cont(map, Attributes.ARMOR, 1, 0.5, 0);
+            cont(map, Attributes.ARMOR_TOUGHNESS, 2, 0.5, 0);
+            cont(map, Attributes.MOVEMENT_SPEED, 2, 0.002, 0);
+            cont(map, Attributes.KNOCKBACK_RESISTANCE, 2, 0.02, 1.0); // マイクラの仕組みで1（まったく吹き飛ばない）より上は意味がない
+            cont(map, Attributes.BLOCK_BREAK_SPEED, 2, 0.05, 0);
             cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MAX_MANA.get()), 1, 3.0, 0);
-            cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MANA_REGEN.get()), 2, 0.05, 2.0);
-            cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MAGIC_POWER.get()), 1, 0.03, 1.0);
+            cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MANA_REGEN.get()), 2, 0.05, 0);
+            cont(map, BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.MAGIC_POWER.get()), 1, 0.03, 0);
             for (ResistanceType type : ResistanceType.values()) {
                 ResourceLocation rid = id(BuiltInRegistries.ATTRIBUTE.wrapAsHolder(RenatusAttributes.RESISTANCES.get(type).get()));
                 map.put(rid, new Target(rid, Kind.TIER, 15, 1, 0, 10, Optional.of(type), false));
