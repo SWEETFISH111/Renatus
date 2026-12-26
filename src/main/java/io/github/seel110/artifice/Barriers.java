@@ -264,12 +264,28 @@ public final class Barriers {
         }
     }
 
-    /** 核を素手（か魔石）で右クリック：魔素を込める（誰でも）。しゃがんだ持ち主は結界を解く */
+    /**
+     * 核を素手（か魔石）で右クリック：魔素を込める（誰でも）。
+     * しゃがんで素手：魔石の枠を開く（持ち主と仲間だけ。2026-12-27）。結界を解くのは大結界の画面の［結界を解く］
+     */
     static void rightClickCore(ServerPlayer player, Formulae.Circle c) {
         ServerLevel level = player.serverLevel();
-        if (player.isShiftKeyDown() && player.getUUID().equals(c.owner) && player.getMainHandItem().isEmpty()) {
-            Formulae.remove(level, c);
-            say(player, "結界を解いた", ChatFormatting.GRAY);
+        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
+            if (!ally(c, player)) {
+                say(player, "魔石の枠を開けるのは、張った人と仲間だけ", ChatFormatting.GRAY);
+                return;
+            }
+            if (c.damage >= 2) {
+                say(player, "核が壊れている。張った人と同じくらいの腕の魔道具師にしか直せない", ChatFormatting.RED);
+                return;
+            }
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new BarrierStoneMenu(id, inv, c.stoneBox) {
+                @Override
+                public void removed(net.minecraft.world.entity.player.Player who) {
+                    super.removed(who);
+                    Formulae.Store.get(level).setDirty();
+                }
+            }, Component.literal("結界の魔石の枠（魔素が半分を切ると、ここから吸う）")));
             return;
         }
         if (c.damage >= 2) {
@@ -393,8 +409,12 @@ public final class Barriers {
     public static void menu(ServerPlayer player, Formulae.Circle c) {
         MutableComponent head = Component.literal("《結界》強さ" + strength(c) + "・魔素" + (int) c.mana + "/" + (int) c.maxMana
                 + "・1秒に" + String.format("%.1f", upkeep(c) * (c.steady ? 0.5 : 1.0)) + "使う・核" + (int) Math.ceil(c.coreHp) + "/" + (int) coreMax(c)
+                + "・枠の魔石" + BarrierStoneMenu.total(c.stoneBox)
                 + (c.damage == 1 ? "・割れている" : c.damage >= 2 ? "・核が壊れている" : c.mana <= 0 ? "・止まっている" : "")).withStyle(ChatFormatting.AQUA);
         player.sendSystemMessage(head);
+        player.sendSystemMessage(Component.literal("核に素手で右クリック：魔素を注ぐ　しゃがんで素手：魔石の枠を開く　").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("[結界を解く]").withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " dismiss")))));
         MutableComponent line = Component.literal("");
         for (Power p : Power.values()) {
             boolean on = c.powers.contains(p.id);
@@ -408,8 +428,24 @@ public final class Barriers {
     }
 
     public static boolean toggle(ServerPlayer player, UUID id, String power) {
-        Optional<Power> p = Power.byId(power);
         Formulae.Circle c = Formulae.all(player.serverLevel()).stream().filter(x -> x.id.equals(id)).findFirst().orElse(null);
+        // 結界を解く（持ち主だけ。2回押す。魔石の枠の中身は核の場所に落ちる）
+        if ((power.equals("dismiss") || power.equals("dismiss_confirm")) && c != null && c.type == Formulae.Type.BARRIER) {
+            if (!c.owner.equals(player.getUUID())) {
+                say(player, "結界を解けるのは張った人だけ", ChatFormatting.GRAY);
+                return false;
+            }
+            if (power.equals("dismiss")) {
+                player.sendSystemMessage(Component.literal("本当に結界を解く？ ").withStyle(ChatFormatting.RED)
+                        .append(Component.literal("[解く]").withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_RED)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " dismiss_confirm")))));
+                return true;
+            }
+            Formulae.remove(player.serverLevel(), c);
+            say(player, "結界を解いた（魔石の枠の中身は核の場所に落ちた）", ChatFormatting.GRAY);
+            return true;
+        }
+        Optional<Power> p = Power.byId(power);
         if (p.isEmpty() || c == null || c.type != Formulae.Type.BARRIER) {
             return false;
         }
@@ -726,6 +762,47 @@ public final class Barriers {
                 event.setAmount(event.getAmount() * 0.5f);
                 return;
             }
+        }
+    }
+
+    /**
+     * 防壁は、外から中へ撃ち込まれる魔法・技能も止める（2026-12-27）。飛び道具でないもの（照準の魔法・見つめる技能・呪言など）も、
+     * 撃った人が結界の外にいて、中の人に届くなら比べる：効く→止まる・弱まる→半分は止まる・効かない→結界が割れて通る
+     * @return 止まったら true
+     */
+    public static boolean wallBlocks(LivingEntity target, Entity from) {
+        if (from == null || from == target || !(target.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        for (Formulae.Circle c : covering(level, target.position(), Power.WALL)) {
+            if (inside(c, from.position()) || Formulae.allowed(c, from)) {
+                continue;
+            }
+            int lv = from instanceof LivingEntity le ? level(c, force(le)) : 0;
+            if (lv >= 2) {
+                shatter(level, c, from);
+                return false;
+            }
+            if (lv == 0 || level.random.nextBoolean()) {
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+                if (from instanceof ServerPlayer sp) {
+                    say(sp, "結界の防壁に阻まれた", ChatFormatting.GRAY);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 外から中の相手へのダメージ（飛び道具は wall() で止めるので、ここは飛び道具でないものだけ） */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    public static void onWallDamage(LivingIncomingDamageEvent event) {
+        Entity src = event.getSource().getEntity();
+        if (src == null || event.getSource().getDirectEntity() instanceof Projectile || event.getEntity().level().isClientSide()) {
+            return;
+        }
+        if (wallBlocks(event.getEntity(), src)) {
+            event.setCanceled(true);
         }
     }
 

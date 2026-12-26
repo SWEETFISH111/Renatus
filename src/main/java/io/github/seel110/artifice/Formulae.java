@@ -87,6 +87,8 @@ public final class Formulae {
         public double maxMana;
         public Optional<UUID> link = Optional.empty();
         public ItemStack stone = ItemStack.EMPTY;
+        /** 大結界の魔石の枠（2026-12-27）。魔素が減ると、ここの魔石から吸う */
+        public final net.minecraft.world.SimpleContainer stoneBox = new net.minecraft.world.SimpleContainer(BarrierStoneMenu.SIZE);
         public int passage;
         // ===== 大結界（2026-12-27 その2）=====
         /** 張っている力（Barriers.Power の id）。前のセーブは「侵入を阻む・防壁」 */
@@ -127,6 +129,16 @@ public final class Formulae {
                 tag.putInt("skill", skill);
                 tag.putInt("space", spaceDef);
                 tag.putInt("rank", rank);
+                net.minecraft.nbt.ListTag box = new net.minecraft.nbt.ListTag();
+                for (int i = 0; i < stoneBox.getContainerSize(); i++) {
+                    ItemStack st = stoneBox.getItem(i);
+                    if (!st.isEmpty()) {
+                        CompoundTag e = (CompoundTag) st.save(provider);
+                        e.putByte("slot", (byte) i);
+                        box.add(e);
+                    }
+                }
+                tag.put("stone_box", box);
             }
             return tag;
         }
@@ -152,6 +164,13 @@ public final class Formulae {
             }
             c.passage = tag.getInt("passage");
             if (c.type == Type.BARRIER) {
+                for (net.minecraft.nbt.Tag t : tag.getList("stone_box", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                    CompoundTag e = (CompoundTag) t;
+                    int slot = e.getByte("slot");
+                    if (slot >= 0 && slot < c.stoneBox.getContainerSize()) {
+                        c.stoneBox.setItem(slot, ItemStack.parse(provider, e).orElse(ItemStack.EMPTY));
+                    }
+                }
                 if (tag.contains("powers")) {
                     for (String id : tag.getString("powers").split(",")) {
                         if (!id.isBlank()) {
@@ -299,6 +318,13 @@ public final class Formulae {
                 other.link = Optional.empty();
             }
         }
+        for (int i = 0; i < c.stoneBox.getContainerSize(); i++) {
+            ItemStack st = c.stoneBox.removeItemNoUpdate(i);
+            if (!st.isEmpty()) {
+                Vec3 v = c.centerVec();
+                level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, v.x, v.y + 0.5, v.z, st));
+            }
+        }
         if (!c.stone.isEmpty()) {
             Vec3 v = c.centerVec();
             level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, v.x, v.y + 0.5, v.z, c.stone.copy()));
@@ -387,6 +413,15 @@ public final class Formulae {
             // 魔道具師のボーナス：描いた人が魔道具師に就いていて、この世界にいるあいだは減りが少ない
             if (drain > 0 && level.getServer().getPlayerList().getPlayer(c.owner) instanceof ServerPlayer owner) {
                 drain *= io.github.seel110.job.JobBonus.drainFactor(owner);
+            }
+            // 大結界：魔素が半分を切ったら、魔石の枠から満タンまで吸う
+            if (c.type == Type.BARRIER && c.damage == 0 && c.mana < c.maxMana * 0.5) {
+                int got = BarrierStoneMenu.draw(c.stoneBox, (int) Math.floor(c.maxMana - c.mana));
+                if (got > 0) {
+                    // 魔素が尽きて止まっていた結界は、これで動き出す。縁で割られた結界は割れたまま（起動し直すのは人の手）
+                    c.mana += got;
+                    store.setDirty();
+                }
             }
             if (drain > 0) {
                 c.mana -= drain;

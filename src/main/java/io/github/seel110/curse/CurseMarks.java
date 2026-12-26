@@ -97,6 +97,10 @@ public final class CurseMarks {
      * @return 刻んだあとの、その種類の重ねた数
      */
     public static int apply(LivingEntity target, String kind, LivingEntity caster, int power, int durationTicks, int maxStacks, boolean tenacious) {
+        // 結界の防壁：外から中の相手に刻もうとした呪いも止まる
+        if (caster != null && caster != target && io.github.seel110.artifice.Barriers.wallBlocks(target, caster)) {
+            return 0;
+        }
         // 騎士の揺るがぬ心：誓いを立てているあいだ、呪印を半分の確率で弾く
         if (caster != target && io.github.seel110.knight.KnightOaths.resistsCurse(target)) {
             return 0;
