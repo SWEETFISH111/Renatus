@@ -92,8 +92,7 @@ public final class Mana {
         double max = max(player);
         if (current > max) {
             set(player, max);
-        } else if (current < max && !io.github.seel110.dance.Dances.isDancing(player)) {
-            // 舞っているあいだは、魔素が自然に戻らない
+        } else if (current < max) {
             set(player, current + regen(player) * io.github.seel110.race.Beastfolk.regenFactor(player));
         }
     }
