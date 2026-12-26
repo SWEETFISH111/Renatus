@@ -65,6 +65,30 @@ public final class SkillPayloads {
         }
     }
 
+    /**
+     * 技能キーを押した・離した瞬間に、クライアントの画面で狙っていた相手（なければ -1）。
+     * 動きの速い相手でも、見えたとおりに当たるように使う（サーバーで確かめてから。Missiles.hitscan）
+     */
+    public record ClientAim(int entityId) implements CustomPacketPayload {
+
+        public static final Type<ClientAim> TYPE =
+                new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "client_aim"));
+
+        public static final StreamCodec<ByteBuf, ClientAim> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(ClientAim::new, ClientAim::entityId);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+
+        public static void handleOnServer(ClientAim payload, IPayloadContext context) {
+            if (context.player() instanceof ServerPlayer player) {
+                io.github.seel110.magic.Missiles.reportAim(player, payload.entityId());
+            }
+        }
+    }
+
     /** ストックキーを押した（魔法保存） */
     public record StockKey() implements CustomPacketPayload {
 

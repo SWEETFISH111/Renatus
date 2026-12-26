@@ -145,9 +145,11 @@ public final class RenatusKeys {
             boolean down = minecraft.player != null && minecraft.screen == null && SKILL_SLOTS[i].isDown();
             if (down && !SKILL_HELD[i]) {
                 SKILL_PRESSED[i] = SkillBarPages.absolute(i);
+                PacketDistributor.sendToServer(new SkillPayloads.ClientAim(ClientAimPicker.pick(minecraft)));
                 PacketDistributor.sendToServer(new SkillPayloads.UseSkill(SKILL_PRESSED[i]));
                 peekForSkill(minecraft, SKILL_PRESSED[i]);
             } else if (!down && SKILL_HELD[i] && minecraft.player != null) {
+                PacketDistributor.sendToServer(new SkillPayloads.ClientAim(ClientAimPicker.pick(minecraft)));
                 PacketDistributor.sendToServer(new SkillPayloads.ReleaseSkill(SKILL_PRESSED[i]));
             }
             SKILL_HELD[i] = down;

@@ -64,7 +64,41 @@ public final class Missiles {
     }
 
     /** 視線の先へ一瞬で届く（ヒットスキャン）。当たった相手（いなければ null） */
+    /** クライアントが技能キーの瞬間に狙っていた相手（id と、受け取った時刻） */
+    private static final java.util.Map<java.util.UUID, long[]> CLIENT_AIM = new java.util.HashMap<>();
+
+    public static void reportAim(ServerPlayer player, int entityId) {
+        CLIENT_AIM.put(player.getUUID(), new long[]{entityId, player.serverLevel().getGameTime()});
+    }
+
+    /**
+     * クライアントで見えていた相手を、サーバーで確かめて使う（動きの速い相手に、少し遅れて判定されて外れるのを防ぐ。2026-12-26）。
+     * 確かめること：最近の報告か・敵か・射程の中か・自分から見通せるか・今の視線の近くにいるか（相手の速さと遅れの分だけ甘く）
+     */
+    private static LivingEntity clientAimed(ServerPlayer caster, double range) {
+        long[] aim = CLIENT_AIM.get(caster.getUUID());
+        if (aim == null || aim[0] < 0 || caster.serverLevel().getGameTime() - aim[1] > 40) {
+            return null;
+        }
+        if (!(caster.serverLevel().getEntity((int) aim[0]) instanceof LivingEntity target) || !target.isAlive()
+                || !Targets.isEnemy(caster, target)) {
+            return null;
+        }
+        Vec3 from = caster.getEyePosition();
+        Vec3 center = target.getBoundingBox().getCenter();
+        if (from.distanceTo(center) > range + 2 || !caster.hasLineOfSight(target)) {
+            return null;
+        }
+        double slack = 1.0 + Math.min(4.0, target.getDeltaMovement().horizontalDistance() * 8 + 0.5);
+        Vec3 end = from.add(caster.getLookAngle().scale(range + 2));
+        return target.getBoundingBox().inflate(slack).clip(from, end).isPresent() ? target : null;
+    }
+
     public static LivingEntity hitscan(ServerPlayer caster, double range) {
+        LivingEntity aimed = clientAimed(caster, range);
+        if (aimed != null) {
+            return aimed;
+        }
         ServerLevel level = caster.serverLevel();
         Vec3 from = caster.getEyePosition();
         Vec3 to = from.add(caster.getLookAngle().scale(range));
