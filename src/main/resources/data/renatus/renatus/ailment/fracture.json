@@ -9,7 +9,7 @@
   "treatment": "splint",
   "attributes": {
     "minecraft:generic.movement_speed": -0.025,
-    "minecraft:generic.jump_strength": -0.12
+    "minecraft:generic.jump_strength": -0.03
   },
   "resistance": "physical"
 }
