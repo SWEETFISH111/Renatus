@@ -264,8 +264,20 @@ public final class Barriers {
         }
     }
 
+    private static final Map<UUID, Long> POUR_LAST = new HashMap<>();
+    private static final Map<UUID, Double> POUR_CARRY = new HashMap<>();
+
+    /** 核に素手で注ぐ速さ（1秒あたり）。魔素譲渡の効率と魔力が高いほど速い */
+    public static double pourRate(ServerPlayer player) {
+        var eff = player.getAttribute(io.github.seel110.RenatusAttributes.MANA_TRANSFER);
+        var mp = player.getAttribute(io.github.seel110.RenatusAttributes.MAGIC_POWER);
+        double e = eff == null ? 0.5 : eff.getValue();
+        double m = mp == null ? 0 : mp.getValue();
+        return 6.0 * (e / 0.5) * (0.75 + 0.25 * m);
+    }
+
     /**
-     * 核を素手（か魔石）で右クリック：魔素を込める（誰でも）。
+     * 核を素手（か魔石）で右クリック：魔素を込める（誰でも）。素手は長押しで注ぎ続ける。
      * しゃがんで素手：魔石の枠を開く（持ち主と仲間だけ。2026-12-27）。結界を解くのは大結界の画面の［結界を解く］
      */
     static void rightClickCore(ServerPlayer player, Formulae.Circle c) {
@@ -308,9 +320,17 @@ public final class Barriers {
             }
             Stones.set(hand, s.withMana(s.mana() - put));
         } else {
-            put = (int) Math.min(Math.min(20, Math.max(0, room)), Math.floor(Mana.current(player)));
-            if (put <= 0 && (c.damage == 0 || c.mana <= 0)) {
-                say(player, "魔素が足りません", ChatFormatting.GRAY);
+            // 素手は長押しで注ぎ続ける（2026-12-27）。速さ＝6×(魔素譲渡の効率÷0.5)×(0.75＋魔力×0.25) 毎秒（ふつうの人で6）
+            long now = level.getGameTime();
+            Long last = POUR_LAST.put(player.getUUID(), now);
+            long dt = last == null || now - last > 6 ? 4 : Math.max(1, now - last);
+            double carry = POUR_CARRY.getOrDefault(player.getUUID(), 0.0) + pourRate(player) * dt / 20.0;
+            put = (int) Math.min(Math.min(Math.floor(carry), Math.max(0, room)), Math.floor(Mana.current(player)));
+            POUR_CARRY.put(player.getUUID(), carry - Math.max(0, put));
+            if (put <= 0) {
+                if (Mana.current(player) < 1) {
+                    say(player, "魔素が足りません", ChatFormatting.GRAY);
+                }
                 return;
             }
             Mana.consume(player, put);
@@ -324,8 +344,11 @@ public final class Barriers {
         Formulae.Store.get(level).setDirty();
         Vec3 v = c.centerVec();
         level.sendParticles(Formulae.dust(Formulae.Type.BARRIER.color, 1.2f), v.x, v.y + 0.8, v.z, 16, 0.3, 0.4, 0.3, 0);
-        level.playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, restarted ? 0.7f : 1.2f);
-        say(player, (restarted ? "結界を起動し直した" : "結界に魔素を込めた") + "（" + (int) c.mana + "/" + (int) c.maxMana + "）", ChatFormatting.AQUA);
+        if (restarted || level.getGameTime() % 20 < 4) {
+            level.playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6f, restarted ? 0.7f : 1.2f);
+        }
+        say(player, (restarted ? "結界を起動し直した" : "結界に魔素を込めている") + "（" + (int) c.mana + "/" + (int) c.maxMana
+                + (Stones.is(hand) ? "" : "・1秒に" + String.format("%.1f", pourRate(player))) + "）", ChatFormatting.AQUA);
         if (restarted) {
             notify(level, c, "《結界》" + player.getName().getString() + "が結界を起動し直した", ChatFormatting.AQUA);
         }
