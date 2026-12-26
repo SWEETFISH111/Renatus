@@ -80,6 +80,11 @@ public class Renatus {
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public Renatus(IEventBus modEventBus, ModContainer modContainer) {
+        // 攻撃力と吹き飛ばされにくさは、バニラではクライアントに送られない。
+        // ステータス画面に正しい値を出すため、送るようにする（2026-12-26：振っても攻撃力の表示が増えなかった）
+        net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value().setSyncable(true);
+        net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK.value().setSyncable(true);
+        net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE.value().setSyncable(true);
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
 
