@@ -29,15 +29,21 @@ import java.util.UUID;
 public final class CurseMarks {
 
     /** 呪印1種類ぶん */
-    public record Mark(String kind, int stacks, int power, long expires, Optional<UUID> caster, boolean tenacious) {
+    public record Mark(String kind, int stacks, int power, long expires, Optional<UUID> caster, boolean tenacious, int casterRank) {
         public static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
                 Codec.INT.fieldOf("stacks").forGetter(Mark::stacks),
                 Codec.INT.fieldOf("power").forGetter(Mark::power),
                 Codec.LONG.fieldOf("expires").forGetter(Mark::expires),
                 UUIDUtil.CODEC.optionalFieldOf("caster").forGetter(Mark::caster),
-                Codec.BOOL.optionalFieldOf("tenacious", false).forGetter(Mark::tenacious)
+                Codec.BOOL.optionalFieldOf("tenacious", false).forGetter(Mark::tenacious),
+                Codec.INT.optionalFieldOf("caster_rank", -1).forGetter(Mark::casterRank)
         ).apply(i, Mark::new));
+
+        /** 術者の格を持たない呪印（呪物など） */
+        public Mark(String kind, int stacks, int power, long expires, Optional<UUID> caster, boolean tenacious) {
+            this(kind, stacks, power, expires, caster, tenacious, -1);
+        }
 
         /** 解くのに要る強さ */
         public int resistance() {
@@ -104,6 +110,7 @@ public final class CurseMarks {
                     * (io.github.seel110.gift.Gifts.has(target, "curseproof") ? 0.7 : 1.0)));
         }
         long now = target.level().getGameTime();
+        int casterRank = caster == null || caster == target ? -1 : io.github.seel110.gift.Seethrough.rankOf(caster);
         List<Mark> list = new ArrayList<>(marks(target));
         Optional<UUID> who = Optional.ofNullable(caster).map(LivingEntity::getUUID);
         int stacks = 1;
@@ -112,12 +119,12 @@ public final class CurseMarks {
             if (m.kind().equals(kind)) {
                 stacks = Math.min(maxStacks, m.stacks() + 1);
                 list.set(i, new Mark(kind, stacks, Math.max(power, m.power()), Math.max(m.expires(), now + durationTicks),
-                        who.or(m::caster), tenacious || m.tenacious()));
+                        who.or(m::caster), tenacious || m.tenacious(), Math.max(casterRank, m.casterRank())));
                 set(target, list);
                 return stacks;
             }
         }
-        list.add(new Mark(kind, 1, power, now + durationTicks, who, tenacious));
+        list.add(new Mark(kind, 1, power, now + durationTicks, who, tenacious, casterRank));
         set(target, list);
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
@@ -180,6 +187,26 @@ public final class CurseMarks {
         List<Mark> list = new ArrayList<>(marks(living));
         if (list.removeIf(m -> TIMED.contains(m.kind()) && m.expires() <= now)) {
             set(living, list);
+        }
+        // 呪われた側の魂の格が、術者を超えたら解ける（2026-12-27 ちびちゃん）
+        int mine = io.github.seel110.gift.Seethrough.rankOf(living);
+        boolean lifted = list.removeIf(m -> {
+            if (m.casterRank() < 0) {
+                return false;
+            }
+            int caster = m.casterRank();
+            if (m.caster().isPresent() && living.level() instanceof ServerLevel lvl
+                    && lvl.getEntity(m.caster().get()) instanceof LivingEntity c) {
+                caster = Math.max(caster, io.github.seel110.gift.Seethrough.rankOf(c));
+            }
+            return mine > caster;
+        });
+        if (lifted) {
+            set(living, list);
+            if (living instanceof net.minecraft.server.level.ServerPlayer p) {
+                p.sendSystemMessage(net.minecraft.network.chat.Component.literal("魂の格が術者を上回り、呪いが解けた")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
         }
         if (!list.isEmpty() && living.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SMOKE, living.getX(), living.getY() + living.getBbHeight() * 0.8, living.getZ(), 2, 0.2, 0.2, 0.2, 0.005);
