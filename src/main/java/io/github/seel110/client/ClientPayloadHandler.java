@@ -87,7 +87,7 @@ public final class ClientPayloadHandler {
     }
 
     public static void familiarControl(io.github.seel110.network.FamiliarPayloads.Control payload) {
-        FamiliarControlClient.control(payload.entity());
+        FamiliarControlClient.control(payload.entity(), payload.maxDistance(), payload.manaPerSecond());
     }
 
     public static void bodyStats(io.github.seel110.network.PossessionPayloads.BodyStats payload) {

@@ -45,6 +45,15 @@ public final class FamiliarControl {
     public static final double MANA_PER_SECOND = 2.0;
     /** 離れられる距離 */
     public static final double MAX_DISTANCE = 64.0;
+    /** これより先は外へ向かう動きが鈍る（限界の何割から） */
+    public static final double SLOW_FROM = 0.9;
+    /** 押し出されたり飛ばされたりして、限界をこれだけ越えたら目が戻る */
+    public static final double SNAP_MARGIN = 4.0;
+
+    /** その人の離れられる距離（技能やマスで伸びるならここで。今は一律） */
+    public static double maxDistance(ServerPlayer player) {
+        return MAX_DISTANCE;
+    }
 
     private static final class Session {
         final UUID familiar;
@@ -89,7 +98,7 @@ public final class FamiliarControl {
             tame.setOrderedToSit(false);
             tame.setInSittingPose(false);
         }
-        PacketDistributor.sendToPlayer(player, new FamiliarPayloads.Control(familiar.getId()));
+        PacketDistributor.sendToPlayer(player, new FamiliarPayloads.Control(familiar.getId(), (float) maxDistance(player), (float) MANA_PER_SECOND));
         player.displayClientMessage(Component.literal("使い魔の目に移った（もう一度で戻る）").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         return true;
     }
@@ -104,7 +113,7 @@ public final class FamiliarControl {
         if (e instanceof Mob mob) {
             mob.setNoAi(false);
         }
-        PacketDistributor.sendToPlayer(player, new FamiliarPayloads.Control(-1));
+        PacketDistributor.sendToPlayer(player, new FamiliarPayloads.Control(-1, 0, 0));
         if (why != null) {
             player.displayClientMessage(Component.literal(why).withStyle(ChatFormatting.GRAY), true);
         }
@@ -148,7 +157,8 @@ public final class FamiliarControl {
             stop(player, "使い魔の目が途切れた");
             return;
         }
-        if (mob.distanceToSqr(player) > MAX_DISTANCE * MAX_DISTANCE) {
+        double max = maxDistance(player);
+        if (mob.distanceToSqr(player) > (max + SNAP_MARGIN) * (max + SNAP_MARGIN)) {
             stop(player, "離れすぎて、目が戻った");
             return;
         }
@@ -159,11 +169,11 @@ public final class FamiliarControl {
             }
             Familiars.sight(player, 30);
         }
-        move(mob, s);
+        move(mob, s, player.position(), max);
     }
 
     /** 使い魔を動かす（AIを止めているので、自分で動かす） */
-    private static void move(Mob mob, Session s) {
+    private static void move(Mob mob, Session s, Vec3 body, double max) {
         boolean flier = mob instanceof Parrot;
         double speed = flier ? 0.32 : 0.24;
         float f = s.forward;
@@ -190,6 +200,11 @@ public final class FamiliarControl {
                 s.vy = s.jump ? 0.1 : Math.max(s.vy, -0.05);
             }
         }
+        // 限界に近づくと、外へ向かう動きが鈍る。限界では外へは進めない（急に戻されないように）
+        Vec3 next = limit(mob.position(), new Vec3(vx, s.vy, vz), body, max);
+        vx = next.x;
+        s.vy = next.y;
+        vz = next.z;
         mob.setYRot(s.yaw);
         mob.setYHeadRot(s.yaw);
         mob.setYBodyRot(s.yaw);
@@ -202,6 +217,22 @@ public final class FamiliarControl {
         // 歩く・羽ばたく見た目のため
         mob.setDeltaMovement(vx, s.vy, vz);
         mob.hasImpulse = true;
+    }
+
+    /** 体からの距離に合わせて、外へ向かう成分を弱める（中へ・横へはそのまま） */
+    static Vec3 limit(Vec3 pos, Vec3 motion, Vec3 body, double max) {
+        Vec3 out = pos.subtract(body);
+        double d = out.length();
+        if (d < max * SLOW_FROM || d < 1e-4) {
+            return motion;
+        }
+        Vec3 dir = out.scale(1 / d);
+        double radial = motion.dot(dir);
+        if (radial <= 0) {
+            return motion;
+        }
+        double room = Mth.clamp((max - d) / (max * (1 - SLOW_FROM)), 0, 1);
+        return motion.subtract(dir.scale(radial * (1 - room)));
     }
 
     /** 自分がダメージを受けたら戻る */

@@ -14,10 +14,11 @@ public final class FamiliarPayloads {
     }
 
     /** サーバー → 本人：この生き物の目で見る（-1 で自分の目に戻す） */
-    public record Control(int entity) implements CustomPacketPayload {
+    public record Control(int entity, float maxDistance, float manaPerSecond) implements CustomPacketPayload {
         public static final Type<Control> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "familiar_control"));
         public static final StreamCodec<ByteBuf, Control> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Control::entity, Control::new);
+                ByteBufCodecs.VAR_INT, Control::entity, ByteBufCodecs.FLOAT, Control::maxDistance,
+                ByteBufCodecs.FLOAT, Control::manaPerSecond, Control::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
