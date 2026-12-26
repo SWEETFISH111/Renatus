@@ -418,7 +418,7 @@ public final class SoulGifts {
         var soul = Profiles.get(entity).soul();
         return soul.counter("soul_lit_time." + def.id()) >= def.litDays() * 1200
                 && soul.counter(def.masteryCounter()) >= def.masteryMin()
-                && soul.rank() >= def.rank();
+                && io.github.seel110.growth.Rank.of(entity) >= def.rank();
     }
 
     private static void applyMods(LivingEntity entity, String prefix, Power power, boolean on) {

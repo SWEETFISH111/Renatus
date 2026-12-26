@@ -388,7 +388,7 @@ public class RenatusCommands {
                 + "（毎秒 +" + String.format("%.1f", Mana.regen(player)) + "）\n"
                 + "― 魂 ―\n"
                 + "  職業: " + p.soul().job().map(ResourceLocation::toString).orElse("（未選択）") + "\n"
-                + "  格: " + p.soul().rank() + "\n"
+                + "  格: " + io.github.seel110.growth.Rank.of(player) + "（討伐 " + p.soul().rank() + "）\n"
                 + "  転生回数: " + p.soul().reincarnations() + "\n"
                 + "  撃破済みボス: " + p.soul().defeatedBosses().size() + "体\n"
                 + "  熟練度: " + p.soul().job().map(id -> String.valueOf(p.soul().proficiencyIn(id))).orElse("-") + "\n"

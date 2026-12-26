@@ -125,7 +125,13 @@ public final class Growth {
         Optional<Race> race = RaceStats.getRace(entity);
         long capEp = race.map(r -> EpLevels.required(r.cap())).orElse(Long.MAX_VALUE);
         final long gained = amount;
+        long beforeEp = Profiles.get(entity).body().ep();
         Profiles.update(entity, p -> p.withBody(p.body().withEp(Math.min(capEp, p.body().ep() + gained))));
+        // 魂が受け取った糧の合計（歩みの格。姿の上限で止まった分は数えない）
+        long actually = Profiles.get(entity).body().ep() - beforeEp;
+        if (actually > 0) {
+            Profiles.update(entity, p -> p.withSoul(p.soul().withCounterAdded(Rank.LIFETIME_EP, actually)));
+        }
         int after = level(entity);
         if (after > before) {
             Profiles.get(entity).body().race().ifPresent(id -> Trained.bank(entity, id, after));

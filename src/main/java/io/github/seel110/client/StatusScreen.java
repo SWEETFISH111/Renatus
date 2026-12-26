@@ -581,6 +581,7 @@ public class StatusScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         skillArea = null;
         ailArea = null;
+        rankHover = false;
         graphics.drawCenteredString(font, title, width / 2, 14, 0xFFD080);
         if (minecraft.player.isSpectator()) {
             graphics.drawCenteredString(font, Component.literal("―― 色あせた、生前の記憶 ――"), width / 2, 26, 0x9090A0);
@@ -612,8 +613,10 @@ public class StatusScreen extends Screen {
                 "race." + raceId.get().getNamespace() + "." + raceId.get().getPath())), x, y, 0xFFFFFF);
         y += ROW;
         int rank = io.github.seel110.growth.Rank.of(minecraft.player);
-        graphics.drawString(font, Component.literal("魂の格 " + rank + String.format("　（成長速度 ×%.2f）",
-                io.github.seel110.growth.Rank.growthMultiplier(minecraft.player))), x, y, 0xFFD080);
+        Component rankLine = Component.literal("魂の格 " + rank + String.format("　（成長速度 ×%.2f）",
+                io.github.seel110.growth.Rank.growthMultiplier(minecraft.player)));
+        graphics.drawString(font, rankLine, x, y, 0xFFD080);
+        rankHover = mouseX >= x && mouseX < x + font.width(rankLine) && mouseY >= y - 1 && mouseY < y + 9;
         y += ROW;
         int level = Growth.level(minecraft.player);
         long ep = profile().body().ep();
@@ -777,6 +780,33 @@ public class StatusScreen extends Screen {
         ailArea = new Area(ex - 2, ailTop, ailW + 2, Math.max(10, ailBottom - ailTop), ey + ailScroll - ailTop);
         ailScroll = ailArea.clamp(ailScroll);
         ailArea.bar(graphics, ailScroll);
+        if (rankHover) {
+            graphics.renderComponentTooltip(font, rankBreakdown(), mouseX, mouseY);
+        }
+    }
+
+    private boolean rankHover;
+
+    /** 魂の格の内訳（討伐・印・歩み・竜） */
+    private List<Component> rankBreakdown() {
+        var p = minecraft.player;
+        List<Component> lines = new java.util.ArrayList<>();
+        lines.add(Component.literal("魂の格の内訳").withStyle(net.minecraft.ChatFormatting.GOLD));
+        lines.add(Component.literal("討伐 " + io.github.seel110.growth.Rank.bossRank(p) + "（ボス・ユニークを倒して）"));
+        double marks = io.github.seel110.race.Evo.marks(p);
+        int markRank = io.github.seel110.growth.Rank.markRank(p);
+        String markNext = markRank >= io.github.seel110.growth.Rank.MARK_RANK_MAX ? "（上限）"
+                : String.format("（印 %s / %d）", trim(marks), (markRank + 1) * io.github.seel110.growth.Rank.MARKS_PER_RANK);
+        lines.add(Component.literal("印 " + markRank + (io.github.seel110.growth.Rank.dragon(p) ? "（竜の格を含む）" : "") + markNext));
+        long next = io.github.seel110.growth.Rank.nextWalkThreshold(p);
+        String walkNext = next < 0 ? "（上限）" : String.format("（糧の合計 %,d / %,d）", (long) io.github.seel110.growth.Rank.lifetimeEp(p), next);
+        lines.add(Component.literal("歩み " + io.github.seel110.growth.Rank.walkRank(p) + walkNext));
+        int bonus = io.github.seel110.growth.Rank.markRank(p) + io.github.seel110.growth.Rank.walkRank(p);
+        if (bonus > io.github.seel110.growth.Rank.BONUS_CAP) {
+            lines.add(Component.literal("（印と歩みは合わせて" + io.github.seel110.growth.Rank.BONUS_CAP + "まで）").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        lines.add(Component.literal("格は、即死や鑑定などの理不尽な干渉をはじく").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        return lines;
     }
 
 

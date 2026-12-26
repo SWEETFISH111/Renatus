@@ -68,19 +68,103 @@ public final class Rank {
     }
 
     /**
-     * 実際に働く魂の格。竜人は生まれつき一つ高い（竜の格。design/renatus-race-dragonkin.md）。
-     * 魂に刻まれた格そのものは変えない（転生して別の種族になれば元に戻る）
+     * 実際に働く魂の格（討伐＋印＋歩み）。竜人は印の格に「印4つぶん」を持つ扱い（竜の格。design/renatus-race-dragonkin.md）。
+     * 魂に刻まれた討伐の格そのものは変えない（転生して別の種族になれば竜の分は消える）
      */
     public static int of(LivingEntity entity) {
-        int rank = Profiles.get(entity).soul().rank();
-        boolean dragon = io.github.seel110.race.RaceStats.getRace(entity).map(r -> r.has("dragon_rank")).orElse(false);
-        return rank + (dragon ? 1 : 0);
+        return soulRank(entity);
     }
 
-    /** 格による肉体の成長速度の倍率（EPの獲得に掛ける） */
+    /** 今の体が竜人の姿か（竜の格は印の格に含める。2026-12-27 ちびちゃん） */
+    public static boolean dragon(LivingEntity entity) {
+        return io.github.seel110.race.RaceStats.getRace(entity).map(r -> r.has("dragon_rank")).orElse(false);
+    }
+
+    // ===== 格の内訳（2026-12-27 ちびちゃん：design/renatus-soul-rank.md）=====
+    // 格 ＝ 討伐の格（ボス・ユニーク）＋ 印の格（到達の印。竜人は印4つぶんを持つ扱い）＋ 歩みの格（魂が受け取った糧の合計）
+
+    /** 印の格：到達の印4つで+1（晩成の印は2つぶん）。最大+2 */
+    public static final int MARKS_PER_RANK = 4;
+    public static final int MARK_RANK_MAX = 2;
+    /** 歩みの格：魂が受け取った糧の合計がこれを越えるごとに+1（仮） */
+    public static final long[] WALK_THRESHOLDS = {100_000L, 600_000L, 2_500_000L};
+    /** 印の格と歩みの格を合わせた上限 */
+    public static final int BONUS_CAP = 5;
+    /** 魂が受け取った糧の合計（転生しても減らない） */
+    public static final String LIFETIME_EP = "ep.lifetime";
+
+    /** 討伐の格（魂に刻まれた格） */
+    public static int bossRank(LivingEntity entity) {
+        return Profiles.get(entity).soul().rank();
+    }
+
+    /** 印の格。竜人の姿のあいだは、印4つぶん（+1）をもう持っている扱い（竜の格。上限の+2の中） */
+    public static int markRank(LivingEntity entity) {
+        int fromMarks = (int) Math.floor(io.github.seel110.race.Evo.marks(entity) / MARKS_PER_RANK);
+        if (dragon(entity)) {
+            fromMarks = Math.max(1, fromMarks);
+        }
+        return Math.min(MARK_RANK_MAX, fromMarks);
+    }
+
+    public static double lifetimeEp(LivingEntity entity) {
+        return Profiles.get(entity).soul().counter(LIFETIME_EP);
+    }
+
+    public static int walkRank(LivingEntity entity) {
+        double ep = lifetimeEp(entity);
+        int r = 0;
+        for (long t : WALK_THRESHOLDS) {
+            if (ep >= t) {
+                r++;
+            }
+        }
+        return r;
+    }
+
+    /** 次の歩みの格に要る糧の合計（もう最後なら -1） */
+    public static long nextWalkThreshold(LivingEntity entity) {
+        double ep = lifetimeEp(entity);
+        for (long t : WALK_THRESHOLDS) {
+            if (ep < t) {
+                return t;
+            }
+        }
+        return -1;
+    }
+
+    /** 魂の格（討伐＋印＋歩み。印と歩みは合わせて+5まで） */
+    public static int soulRank(LivingEntity entity) {
+        return bossRank(entity) + Math.min(BONUS_CAP, markRank(entity) + walkRank(entity));
+    }
+
+    /**
+     * 格による肉体の成長速度の倍率（糧の獲得に掛ける）。討伐・印・歩みを合わせた格で決める（竜人の印の分も入る）。
+     * 印と歩みは合わせて+5までなので、格5で×1.54ほど。ゆるやかな log なので暴れない
+     */
     public static double growthMultiplier(LivingEntity entity) {
-        int rank = Profiles.get(entity).soul().rank();
+        int rank = soulRank(entity);
         return 1.0 + GROWTH_FACTOR * Math.log1p(Math.max(0, rank));
+    }
+
+    /** 古いセーブ：今まで姿ごとに届いたレベル（formlv.*）から、受け取った糧の合計をおおよそ埋める（一度だけ） */
+    @SubscribeEvent
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        var soul = Profiles.get(player).soul();
+        if (soul.counter("ep.lifetime_seeded") > 0) {
+            return;
+        }
+        double sum = 0;
+        for (var e : soul.counters().entrySet()) {
+            if (e.getKey().startsWith("formlv.") && e.getValue() > 0) {
+                sum += EpLevels.required((int) Math.floor(e.getValue()));
+            }
+        }
+        final double seed = Math.max(sum, soul.counter(LIFETIME_EP));
+        Profiles.update(player, p -> p.withSoul(p.soul().withCounter(LIFETIME_EP, seed).withCounter("ep.lifetime_seeded", 1)));
     }
 
     private static Reward rewardOf(LivingEntity entity) {
