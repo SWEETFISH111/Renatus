@@ -25,6 +25,15 @@
       "x": 0,
       "y": 0
     },
+    "grudge_bolt": {
+      "requires": [
+        "curse_word"
+      ],
+      "cost": 1,
+      "x": 0,
+      "y": -1,
+      "skill": "renatus:grudge_bolt"
+    },
     "erosion": {
       "requires": [
         "curse_word"
@@ -56,6 +65,16 @@
       "x": 3,
       "y": -3,
       "skill": "renatus:miasma"
+    },
+    "curse_burst": {
+      "requires": [
+        "miasma"
+      ],
+      "cost": 2,
+      "group": "erosion",
+      "x": 4,
+      "y": -3,
+      "skill": "renatus:curse_burst"
     },
     "tenacity": {
       "requires": [

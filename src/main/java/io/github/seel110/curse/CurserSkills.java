@@ -313,6 +313,101 @@ public final class CurserSkills {
         }
     });
 
+    /**
+     * 怨念の弾（2026-12-27。呪詛師のふだんの攻撃）：見ている向きへ飛ぶ呪いの弾。当たると闇のダメージ（3＋1×呪いの強さ）と、蝕みの呪印を1つ。
+     * 弾速2ブロック/tick・32ブロック。魔素4・再使用1秒（仮）
+     */
+    public static final Skill GRUDGE_BOLT = Skills.registerSkill(new Skill(Skills.id("grudge_bolt"), 4, 20, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ServerLevel level = player.serverLevel();
+            float damage = 3 + cursePower(player);
+            net.minecraft.world.phys.Vec3[] pos = {player.getEyePosition().add(player.getLookAngle().scale(0.6))};
+            net.minecraft.world.phys.Vec3 velocity = player.getLookAngle().normalize().scale(2.0);
+            int[] age = {0};
+            io.github.seel110.skill.Scheduler.every(() -> {
+                if (!player.isAlive() || player.level() != level || age[0]++ > 16) {
+                    return false;
+                }
+                net.minecraft.world.phys.Vec3 from = pos[0];
+                net.minecraft.world.phys.Vec3 to = from.add(velocity);
+                var block = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+                net.minecraft.world.phys.Vec3 end = block.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? to : block.getLocation();
+                var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level, player, from, end,
+                        new net.minecraft.world.phys.AABB(from, end).inflate(0.6),
+                        e -> e instanceof LivingEntity living && io.github.seel110.combat.Targets.isEnemy(player, living));
+                for (int i = 0; i < 3; i++) {
+                    net.minecraft.world.phys.Vec3 q = from.add(end.subtract(from).scale(i / 3.0));
+                    level.sendParticles(ParticleTypes.SQUID_INK, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
+                }
+                level.sendParticles(ParticleTypes.SOUL, end.x, end.y, end.z, 1, 0.05, 0.05, 0.05, 0.01);
+                if (hit != null && hit.getEntity() instanceof LivingEntity target) {
+                    hurt(player, target, damage);
+                    curse(player, target, ERODE, 600, 5, false);
+                    ink(target, 8);
+                    return false;
+                }
+                if (block.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                    level.sendParticles(ParticleTypes.SQUID_INK, end.x, end.y, end.z, 6, 0.15, 0.15, 0.15, 0.05);
+                    return false;
+                }
+                pos[0] = to;
+                return true;
+            });
+            level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.7f, 0.8f);
+            return true;
+        }
+    });
+
+    /** 弾けさせるときの、呪印1つあたりの重み（蝕みがいちばん重い） */
+    static int burstWeight(String kind) {
+        return switch (kind) {
+            case ERODE -> 3;
+            case WORD, MIASMA, ROT, SOUL -> 2;
+            default -> 1;
+        };
+    }
+
+    /**
+     * 呪爆（2026-12-27）：見ている相手に「自分が刻んだ」呪印を全部使い、一気に弾けさせる。
+     * ダメージ＝(3＋Σ 重ね×重み)×(1＋0.25×呪いの強さ)、上限60（仮）。使った呪印は消える。魔素15・再使用8秒
+     */
+    public static final Skill CURSE_BURST = Skills.registerSkill(new Skill(Skills.id("curse_burst"), 15, 160, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            Optional<LivingEntity> target = aim(player, 16);
+            if (target.isEmpty()) {
+                return noTarget(player);
+            }
+            LivingEntity t = target.get();
+            int sum = 0;
+            List<CurseMarks.Mark> keep = new ArrayList<>();
+            for (CurseMarks.Mark m : CurseMarks.marks(t)) {
+                if (m.caster().map(player.getUUID()::equals).orElse(false)) {
+                    sum += m.stacks() * burstWeight(m.kind());
+                } else {
+                    keep.add(m);
+                }
+            }
+            if (sum <= 0) {
+                player.displayClientMessage(Component.literal("弾けさせる呪いがない（自分が刻んだ呪印が要る）"), true);
+                return false;
+            }
+            float damage = (float) Math.min(BURST_CAP, (3 + sum) * (1 + 0.25 * cursePower(player)));
+            CurseMarks.set(t, keep);
+            hurt(player, t, damage);
+            ServerLevel level = player.serverLevel();
+            level.sendParticles(ParticleTypes.SQUID_INK, t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ(), 40, 0.5, 0.6, 0.5, 0.15);
+            level.sendParticles(ParticleTypes.SCULK_SOUL, t.getX(), t.getY() + t.getBbHeight() * 0.5, t.getZ(), 12, 0.4, 0.5, 0.4, 0.05);
+            level.playSound(null, t.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.5f, 1.4f);
+            player.displayClientMessage(Component.literal(String.format("呪爆：%.1f", damage)).withStyle(ChatFormatting.DARK_PURPLE), true);
+            return true;
+        }
+    });
+
+    static final float BURST_CAP = 60f;
+
     // =====================================================================
     // 蝕み
     // =====================================================================

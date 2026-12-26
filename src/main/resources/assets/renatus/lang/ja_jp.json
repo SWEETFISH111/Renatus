@@ -737,7 +737,7 @@
   "job.renatus.curser.node.curse_word": "呪言",
   "job.renatus.curser.node.curse_word.desc": "【根本】見ている相手に呪いの言葉を投げ、呪印を1つ刻んで小さなダメージを与える。呪印は神官の解呪で消せる。最大魔素+10",
   "job.renatus.curser.node.erosion": "蝕みの呪い",
-  "job.renatus.curser.node.erosion.desc": "【蝕み】相手に呪印を刻む（解呪するまで残る）。重ねるほど受けるダメージが増え（+5%／重ね）、3つ重ねると力も大きく落ちる",
+  "job.renatus.curser.node.erosion.desc": "【蝕み】相手に呪印を刻む（解呪するまで残る）。重ねるほど受けるダメージが増え（+5%／重ね）、3つ重ねると力も大きく落ちる。蝕みの呪印は2秒ごとにじわじわ闇のダメージを与える（重ねるほど強い）",
   "job.renatus.curser.node.deep_grudge": "濃い怨念",
   "job.renatus.curser.node.deep_grudge.desc": "【蝕み】蝕みの呪いが長く続き（1.5倍）、もっと重ねられる（8つまで）",
   "job.renatus.curser.node.miasma": "瘴気",
@@ -2525,5 +2525,13 @@
   "skill.renatus.gift_storemana": "蓄魔の異能",
   "skill.renatus.gift_storemana.desc": "数えきれないほど魔法を唱えて目覚めた。詠唱を終えた魔法を一つ取っておき、魔法保存のキーですぐに放てる",
   "skill.renatus.gift_seethrough": "見透の異能",
-  "skill.renatus.gift_seethrough.desc": "多くの相手をじっと見つめてきて目覚めた。しゃがんで相手を2秒見つめると、その力を見透かせる。魂の格が自分より高い相手には、はじかれる"
+  "skill.renatus.gift_seethrough.desc": "多くの相手をじっと見つめてきて目覚めた。しゃがんで相手を2秒見つめると、その力を見透かせる。魂の格が自分より高い相手には、はじかれる",
+  "job.renatus.curser.node.grudge_bolt": "怨念の弾",
+  "job.renatus.curser.node.grudge_bolt.desc": "見ている向きへ呪いの弾を飛ばす（32ブロック）。当たると闇のダメージ（3＋呪いの強さ）と、蝕みの呪印を1つ刻む。呪詛師のふだんの攻撃",
+  "skill.renatus.grudge_bolt": "怨念の弾",
+  "skill.renatus.grudge_bolt.desc": "見ている向きへ呪いの弾を飛ばす。当たると闇のダメージと、蝕みの呪印を1つ",
+  "job.renatus.curser.node.curse_burst": "呪爆",
+  "job.renatus.curser.node.curse_burst.desc": "【蝕み】見ている相手に自分が刻んだ呪印を全部使い、一気に弾けさせる。重ねた数が多いほど強い（蝕みがいちばん重い）。使った呪印は消える",
+  "skill.renatus.curse_burst": "呪爆",
+  "skill.renatus.curse_burst.desc": "自分が刻んだ呪印を全部使って、一気に弾けさせる"
 }

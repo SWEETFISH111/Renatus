@@ -80,7 +80,7 @@ public final class CurseMarks {
         return !marks(entity).isEmpty();
     }
 
-    private static void set(LivingEntity entity, List<Mark> marks) {
+    static void set(LivingEntity entity, List<Mark> marks) {
         if (marks.isEmpty()) {
             entity.removeData(RenatusAttachments.CURSES);
         } else {
@@ -187,6 +187,27 @@ public final class CurseMarks {
         List<Mark> list = new ArrayList<>(marks(living));
         if (list.removeIf(m -> TIMED.contains(m.kind()) && m.expires() <= now)) {
             set(living, list);
+        }
+        // 蝕みのじわじわ（2026-12-27）：蝕みの呪印は、2秒ごとに 0.5×重ね×(1＋0.25×強さ) の闇のダメージ（1回6まで）。
+        // 術者が近くにいれば術者のダメージとして（とどめ・糧・貢献も術者に）、いなければただの魔法のダメージ
+        if (living.tickCount % 40 == 0) {
+            for (Mark m : list) {
+                if (!m.kind().equals(CurserSkills.ERODE) || m.caster().map(living.getUUID()::equals).orElse(false)) {
+                    continue;
+                }
+                float dmg = (float) Math.min(6.0, 0.5 * m.stacks() * (1 + 0.25 * m.power()));
+                LivingEntity caster = m.caster().isPresent() && living.level() instanceof ServerLevel lv
+                        && lv.getEntity(m.caster().get()) instanceof LivingEntity c && c.isAlive() ? c : null;
+                living.invulnerableTime = 0;
+                if (caster != null) {
+                    living.hurt(CurserSkills.dark(caster), dmg);
+                } else {
+                    living.hurt(living.damageSources().magic(), dmg);
+                }
+                if (!living.isAlive()) {
+                    return;
+                }
+            }
         }
         // 呪われた側の魂の格が、術者を超えたら解ける（2026-12-27 ちびちゃん）
         int mine = io.github.seel110.gift.Seethrough.rankOf(living);

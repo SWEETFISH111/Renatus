@@ -2488,5 +2488,13 @@
   "skill.renatus.gift_storemana": "Gift of Stored Mana",
   "skill.renatus.gift_storemana.desc": "Awakened by casting countless spells. Keep one finished spell in reserve and release it instantly with the stock key.",
   "skill.renatus.gift_seethrough": "Gift of Seeing Through",
-  "skill.renatus.gift_seethrough.desc": "Awakened by watching many creatures closely. Sneak and gaze at a target for 2s to see through its strength. Targets with a higher soul rank repel it."
+  "skill.renatus.gift_seethrough.desc": "Awakened by watching many creatures closely. Sneak and gaze at a target for 2s to see through its strength. Targets with a higher soul rank repel it.",
+  "job.renatus.curser.node.grudge_bolt": "Grudge Bolt",
+  "job.renatus.curser.node.grudge_bolt.desc": "Fire a cursed bolt where you look (32 blocks). Deals dark damage (3 + curse power) and adds 1 erosion mark. The curser's basic attack.",
+  "skill.renatus.grudge_bolt": "Grudge Bolt",
+  "skill.renatus.grudge_bolt.desc": "A cursed bolt: dark damage and 1 erosion mark.",
+  "job.renatus.curser.node.curse_burst": "Curse Burst",
+  "job.renatus.curser.node.curse_burst.desc": "[Erosion] Consume all curse marks you placed on the target for burst damage; more stacks, more damage (erosion weighs most). The marks are removed.",
+  "skill.renatus.curse_burst": "Curse Burst",
+  "skill.renatus.curse_burst.desc": "Consume all your curse marks on the target for burst damage."
 }
