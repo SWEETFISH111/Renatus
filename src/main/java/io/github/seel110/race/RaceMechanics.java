@@ -309,7 +309,7 @@ public final class RaceMechanics {
     // 毎秒：体の動きで変わるステータス
     // =====================================================================
 
-    private static final String[] STATS = {"attack", "armor", "speed", "attack_speed", "kb", "max_health", "magic", "mana_regen", "max_mana"};
+    private static final String[] STATS = {"attack", "armor", "speed", "attack_speed", "kb", "max_health", "magic", "mana_regen", "max_mana", "mining"};
 
     static Holder<Attribute> statHolder(String stat) {
         return switch (stat) {
@@ -325,6 +325,7 @@ public final class RaceMechanics {
             case "scale" -> Attributes.SCALE;
             case "jump" -> Attributes.JUMP_STRENGTH;
             case "fall" -> Attributes.SAFE_FALL_DISTANCE;
+            case "mining" -> Attributes.BLOCK_BREAK_SPEED;
             default -> {
                 if (stat.startsWith("atk.")) {
                     try {
@@ -460,6 +461,19 @@ public final class RaceMechanics {
         Holder<Attribute> h = statHolder(stat);
         if (h != null && amount != 0) {
             mods.merge(h, amount, Double::sum);
+        }
+    }
+
+    /** アンデッドが最後にダメージを受けた時刻（しゃがみの回復の待ち） */
+    static final String LAST_HURT = "renatus_last_hurt";
+    /** 日の下のアンデッド：攻撃が下がる量・掘る速さが落ちる割合（仮） */
+    static final double SUN_WEAKEN_ATTACK = 2.0;
+    static final double SUN_MINING_SLOW = 0.2;
+
+    @SubscribeEvent
+    public static void onUndeadHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0 && has(player, "undead_body")) {
+            player.getPersistentData().putLong(LAST_HURT, player.serverLevel().getGameTime());
         }
     }
 
@@ -658,17 +672,23 @@ public final class RaceMechanics {
         if (race.has("undead_body")) {
             player.getFoodData().setFoodLevel(17);
             player.getFoodData().setSaturation(0);
-            // 魔素で体を繕う：しゃがんでじっとしていると、魔素を使って少しずつ治る
-            if (player.isCrouching() && player.getHealth() < player.getMaxHealth() && Mana.consume(player, 3)) {
+            // 魔素で体を繕う：しゃがんでじっとしていると、魔素を使って少しずつ治る。
+            // ただし、しばらく（5秒）ダメージを受けていないときだけ（2026-12-26：戦いの最中に治り続けて強すぎた）
+            if (player.isCrouching() && player.getHealth() < player.getMaxHealth()
+                    && now - player.getPersistentData().getLong(LAST_HURT) >= 100 && Mana.consume(player, 3)) {
                 heal(player, 1.0f);
             }
         }
-        // 日の光に焼かれる
+        // 日の光に焼かれる（兜で防げる）。兜をかぶっていても、日の下では力が落ち、掘るのが少し遅くなる（2026-12-26）
         double sun = race.param("sun_burn", 0);
         if (sun > 0 && level.isDay() && !level.isRainingAt(player.blockPosition()) && level.canSeeSky(player.blockPosition().above())
-                && !RaceZones.inZone(player, "moon") && player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-            player.igniteForSeconds((float) (2 * sun));
-            dmg[0] *= 1 + 0.1 * sun;
+                && !RaceZones.inZone(player, "moon")) {
+            add(mods, "attack", -SUN_WEAKEN_ATTACK);
+            add(mods, "mining", -SUN_MINING_SLOW);
+            if (player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                player.igniteForSeconds((float) (2 * sun));
+                dmg[0] *= 1 + 0.1 * sun;
+            }
         }
         // 生気を吸う
         if (race.has("drain_aura")) {
