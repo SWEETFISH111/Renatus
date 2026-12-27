@@ -15,6 +15,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class EpCurveMigration {
 
     private static final String FLAG = "migrated.ep_curve_1026";
+    /** 1.0.27：重さをゆるめた（1.12 → 1.0534） */
+    private static final String FLAG2 = "migrated.ep_curve_1027";
 
     private EpCurveMigration() {
     }
@@ -25,15 +27,28 @@ public final class EpCurveMigration {
             return;
         }
         var profile = Profiles.get(player);
-        if (profile.soul().counter(FLAG) > 0) {
+        if (profile.soul().counter(FLAG2) > 0) {
             return;
         }
         long ep = profile.body().ep();
-        long fixed = migrate(ep);
-        Profiles.update(player, p -> p.withBody(p.body().withEp(fixed)).withSoul(p.soul().withCounter(FLAG, 1)));
+        // 1.0.26 の重い式で移し替え済みの人は、その式から。まだの人は1.0.25までの式から
+        long fixed = profile.soul().counter(FLAG) > 0 ? migrateFrom1026(ep) : migrate(ep);
+        Profiles.update(player, p -> p.withBody(p.body().withEp(fixed)).withSoul(p.soul().withCounter(FLAG, 1).withCounter(FLAG2, 1)));
         if (fixed != ep) {
             Renatus.LOGGER.info("[Renatus] EP curve migration for {}: {} -> {} (Lv{})", player.getName().getString(), ep, fixed, EpLevels.levelOf(fixed));
         }
+    }
+
+    /** 1.0.26 の式でのEPを、今の式で同じレベル・同じ進み具合になるEPにする */
+    public static long migrateFrom1026(long ep) {
+        int lv = EpLevels.levelOf1026(ep);
+        if (lv < EpLevels.HEAVY_FROM) {
+            return ep;
+        }
+        long a = EpLevels.required1026(lv), b = EpLevels.required1026(lv + 1);
+        double frac = b > a ? (ep - a) / (double) (b - a) : 0;
+        long na = EpLevels.required(lv), nb = EpLevels.required(lv + 1);
+        return na + (long) Math.floor(frac * (nb - na));
     }
 
     /** 前の式でのEPを、新しい式で同じレベル・同じ進み具合になるEPにする */

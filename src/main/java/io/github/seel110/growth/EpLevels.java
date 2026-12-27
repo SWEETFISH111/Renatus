@@ -13,9 +13,14 @@ public final class EpLevels {
     private EpLevels() {
     }
 
-    /** Lv50より上は、1つ上がるごとに要る量が前の式の 1.12^(n−50) 倍に重くなる（2026-12-27 ちびちゃん：50以降をかなり重く） */
+    /**
+     * Lv50より上は、1つ上がるごとに要る量が前の式の RATE^(n−50) 倍に重くなる（2026-12-27 ちびちゃん：50以降をかなり重く）。
+     * 1.0.26 は 1.12（Lv100で約130万）→ 1.0.27 で 1.0534（Lv100で約12万＝1.0.26のLv80くらい）にゆるめた
+     */
     public static final int HEAVY_FROM = 50;
-    public static final double HEAVY_RATE = 1.12;
+    public static final double HEAVY_RATE = 1.0534;
+    /** 1.0.26 の重さ（移し替えに使う） */
+    public static final double RATE_1026 = 1.12;
 
     private static final int CACHE = 2000;
     private static final long[] REQ = new long[CACHE + 1];
@@ -30,6 +35,29 @@ public final class EpLevels {
                 REQ[n] = v >= Long.MAX_VALUE / 4 ? Long.MAX_VALUE / 4 : (long) Math.floor(v);
             }
         }
+    }
+
+    /** 1.0.26 の式での累計EP（移し替えに使う） */
+    public static long required1026(int level) {
+        if (level <= HEAVY_FROM) {
+            return oldRequired(level);
+        }
+        double v = oldRequired(HEAVY_FROM);
+        for (int n = HEAVY_FROM + 1; n <= level; n++) {
+            v += (oldRequired(n) - oldRequired(n - 1)) * Math.pow(RATE_1026, n - HEAVY_FROM);
+            if (v >= Long.MAX_VALUE / 4) {
+                return Long.MAX_VALUE / 4;
+            }
+        }
+        return (long) Math.floor(v);
+    }
+
+    public static int levelOf1026(long ep) {
+        int level = oldLevelOf(Math.min(ep, oldRequired(HEAVY_FROM)));
+        while (level < 2000 && required1026(level + 1) <= ep) {
+            level++;
+        }
+        return level;
     }
 
     /** 前の式（1.0.25まで）：BASE × n^1.6 */
