@@ -1,0 +1,27 @@
+{
+  "_comment": "世界の冠（design/renatus-crowns.md）。中身はこれから一緒に決める。いまは試し用の隠し冠だけ（自然には目覚めない）",
+  "crowns": [
+    {
+      "id": "trial",
+      "name": "試しの冠",
+      "description": "冠の仕組みを確かめるための、名もない冠。体力の上限が少し上がる",
+      "flavor": "まだ何者のものでもない冠。世界はこれから、誰の頭上に載せるかを決める。",
+      "kind": "achievement",
+      "hidden": true,
+      "copy_multiplier": 0.6,
+      "condition": { "type": "counter", "key": "wcrown_trial.points", "min": 1 },
+      "attributes": [ { "attribute": "minecraft:generic.max_health", "amount": 10, "operation": "add_value" } ],
+      "high": { "days": 20, "use_key": "wcrown_trial.points", "use_min": 100, "name": "試しの王冠", "description": "試しの冠が一段上に変わった姿",
+                "attributes": [ { "attribute": "minecraft:generic.max_health", "amount": 10, "operation": "add_value" } ] }
+    },
+    {
+      "id": "trial_record",
+      "name": "試しの記録の冠",
+      "description": "冠の仕組み（記録で移る冠）を確かめるための、名もない冠",
+      "flavor": "数えられたものだけが、この冠を手にする。",
+      "kind": "record",
+      "hidden": true,
+      "record": { "tracker": "soul_counter", "key": "wcrown_trial.record", "min": 10 }
+    }
+  ]
+}

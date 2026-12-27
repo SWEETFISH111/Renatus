@@ -156,7 +156,9 @@ public final class SkillEvents {
     /** 異能・冠を目覚めさせる。異能は内側から湧く力なので、内なる声で知らせる（転スラの「世界の声」の言い方はやめた） */
     public static void grant(ServerPlayer player, Skill skill) {
         Profiles.update(player, p -> p.withSkill(skill.id()));
-        Component name = (io.github.seel110.gift.SoulGifts.isSoulTier(skill)
+        Component name = (io.github.seel110.crown.WorldCrownDefs.isCrownSkill(skill.id())
+                ? io.github.seel110.crown.WorldCrownDefs.name(skill.id()).copy()
+                : io.github.seel110.gift.SoulGifts.isSoulTier(skill)
                 ? io.github.seel110.gift.SoulGifts.name(skill.id()).copy()
                 : Component.translatable("skill." + skill.id().getNamespace() + "." + skill.id().getPath()))
                 .withColor(skill.rarity().color);
@@ -167,6 +169,7 @@ public final class SkillEvents {
             case SOUL_GIFT -> "誰にも与えられず、自らの魂で掴んだ――";
             case ROOT_GIFT -> "魂の異能が、根源へと至った――";
             case TECHNIQUE -> "新たな技能を身につけた――";
+            case CROWN_COPY -> "世界にただ一つの冠の、写しが宿った――";
         };
         player.sendSystemMessage(Component.literal(lead).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY).append(name));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f,

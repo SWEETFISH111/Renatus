@@ -203,7 +203,7 @@ public final class SoulGifts {
         return List.copyOf(out);
     }
 
-    private static Power power(JsonObject o) {
+    public static Power power(JsonObject o) {
         List<ResistanceType> walls = new ArrayList<>();
         if (o.has("walls")) {
             o.getAsJsonArray("walls").forEach(e -> type(e.getAsString()).ifPresent(walls::add));

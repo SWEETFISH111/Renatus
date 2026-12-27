@@ -254,6 +254,11 @@ public final class Seethrough {
         if (soulLine != null) {
             line(player, soulLine);
         }
+        // 世界の冠と写し（2026-12-28）
+        Component crownLine = io.github.seel110.crown.WorldCrowns.seethroughLine(t);
+        if (crownLine != null) {
+            line(player, hidden(t, consented, "hide.crowns") ? Component.literal("冠：").append(HIDDEN) : crownLine);
+        }
     }
 
     private static void line(ServerPlayer player, Component text) {

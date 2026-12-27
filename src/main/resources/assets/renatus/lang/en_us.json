@@ -3160,5 +3160,6 @@
   "death.attack.renatus.proxy": "%1$s fell taking a wound for an ally",
   "death.attack.renatus.proxy.player": "%1$s fell shielding an ally from %2$s",
   "skill.renatus.soulgift_two_as_one": "Two as One",
-  "skill.renatus.soulgift_two_as_one.desc": "You and your horse share one soul. If either falls while the other lives, it rises at the other's side (each once per in-game day; not if both fall together)"
+  "skill.renatus.soulgift_two_as_one.desc": "You and your horse share one soul. If either falls while the other lives, it rises at the other's side (each once per in-game day; not if both fall together)",
+  "key.renatus.open_codex": "Open Codex"
 }

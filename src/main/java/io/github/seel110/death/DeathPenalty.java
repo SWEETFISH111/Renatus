@@ -141,6 +141,7 @@ public final class DeathPenalty {
             case SOUL_LOSS -> {
                 DeathRules.setState(player, state.withSoulLost(true));
                 io.github.seel110.gift.Crowns.onSoulLost(player);
+                io.github.seel110.crown.WorldCrowns.onSoulLost(player);
                 // 書き残した知識だけは死を越えられる
                 ItemEntity notebook = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(),
                         NotebookRecordItem.create(Knowledges.get(player), player.getDisplayName()));
@@ -211,6 +212,7 @@ public final class DeathPenalty {
             player.sendSystemMessage(Component.literal("《もう宿れる姿がない。魂がほどけていく……》").withStyle(ChatFormatting.DARK_RED));
             DeathRules.setState(player, state.withSoulLost(true));
             io.github.seel110.gift.Crowns.onSoulLost(player);
+                io.github.seel110.crown.WorldCrowns.onSoulLost(player);
             ItemEntity notebook = new ItemEntity(player.serverLevel(), player.getX(), player.getY() + 0.5, player.getZ(),
                     NotebookRecordItem.create(Knowledges.get(player), player.getDisplayName()));
             notebook.setUnlimitedLifetime();

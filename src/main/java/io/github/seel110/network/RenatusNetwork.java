@@ -25,6 +25,14 @@ public final class RenatusNetwork {
                 ProfileSyncPayload::handleOnClient);
         registrar.playToClient(io.github.seel110.gift.SoulMarks.Inscriptions.TYPE, io.github.seel110.gift.SoulMarks.Inscriptions.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> io.github.seel110.gift.SoulMarks.Inscriptions.handle(payload)));
+        registrar.playToClient(io.github.seel110.crown.WorldCrowns.Sync.TYPE, io.github.seel110.crown.WorldCrowns.Sync.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> io.github.seel110.crown.WorldCrowns.Sync.handle(payload)));
+        registrar.playToServer(io.github.seel110.crown.WorldCrowns.Request.TYPE, io.github.seel110.crown.WorldCrowns.Request.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        io.github.seel110.crown.WorldCrowns.sync(sp);
+                    }
+                }));
         registrar.playToClient(io.github.seel110.gift.Titles.Shown.TYPE, io.github.seel110.gift.Titles.Shown.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.titleShown(payload)));
         registrar.playToClient(HunterPayloads.Preview.TYPE, HunterPayloads.Preview.STREAM_CODEC,

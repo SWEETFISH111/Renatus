@@ -55,6 +55,9 @@ public final class RenatusKeys {
     public static final KeyMapping TOGGLE_RESTRAINT = new KeyMapping(
             "key.renatus.toggle_restraint", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, CATEGORY);
 
+    /** 図鑑（2026-12-28。初めはどのキーにもつけない） */
+    public static final KeyMapping OPEN_CODEX = new KeyMapping(
+            "key.renatus.open_codex", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, CATEGORY);
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
@@ -95,6 +98,7 @@ public final class RenatusKeys {
         event.register(ELEMENT_RING);
         event.register(INFO);
         event.register(TOGGLE_RESTRAINT);
+        event.register(OPEN_CODEX);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
         }
@@ -141,6 +145,11 @@ public final class RenatusKeys {
             if (minecraft.player != null && minecraft.screen == null) {
                 boolean next = !io.github.seel110.stats.Restraint.on(minecraft.player);
                 PacketDistributor.sendToServer(new io.github.seel110.stats.StatLimits.SetLimit(io.github.seel110.stats.Restraint.ON, next ? 1.0 : 0.0));
+            }
+        }
+        while (OPEN_CODEX.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                minecraft.setScreen(new CodexScreen(null));
             }
         }
         while (STOCK.consumeClick()) {

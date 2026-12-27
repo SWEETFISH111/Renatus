@@ -332,6 +332,7 @@ public final class Skills {
         io.github.seel110.gift.Gifts.init();
         io.github.seel110.gift.CrownSkills.init();
         io.github.seel110.gift.SoulGifts.init();
+        io.github.seel110.crown.WorldCrownDefs.init();
     }
 
     public static Optional<LivingEntity> lookedAt(ServerPlayer player, double range) {

@@ -3197,5 +3197,6 @@
   "death.attack.renatus.proxy": "%1$sは仲間の身代わりになって倒れた",
   "death.attack.renatus.proxy.player": "%1$sは%2$sの刃から仲間をかばって倒れた",
   "skill.renatus.soulgift_two_as_one": "二つで一つ",
-  "skill.renatus.soulgift_two_as_one.desc": "愛馬と魂を分け合う。どちらかが倒れても、もう片方が生きていれば、そのそばで起き上がる（それぞれゲーム内で1日に1度。同時に倒れたら戻らない）"
+  "skill.renatus.soulgift_two_as_one.desc": "愛馬と魂を分け合う。どちらかが倒れても、もう片方が生きていれば、そのそばで起き上がる（それぞれゲーム内で1日に1度。同時に倒れたら戻らない）",
+  "key.renatus.open_codex": "図鑑を開く"
 }

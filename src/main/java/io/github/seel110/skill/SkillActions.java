@@ -384,6 +384,7 @@ public final class SkillActions {
             case HIGH_CROWN -> 6;
             case SOUL_GIFT -> 4;
             case ROOT_GIFT -> 6;
+            case CROWN_COPY -> 3;
         };
         io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN, severity);
     }

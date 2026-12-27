@@ -44,7 +44,9 @@ public abstract class Skill {
         /** 魂の異能：願いを魂で形にした力（2026-12-25）。灯せる数は魂の格で決まる。壁を7まで開く */
         SOUL_GIFT("魂の異能", 0xC890FF, 7),
         /** 根源の異能：魂の異能を灯し続けて極めた先。壁を10まで開く */
-        ROOT_GIFT("根源の異能", 0xFF80C8, 10);
+        ROOT_GIFT("根源の異能", 0xFF80C8, 10),
+        /** 冠の写し：世界に唯一の冠に、二番目以降にたどり着いた者が受け取る弱い写し（2026-12-28）。壁は開かない（定義で開けることもできる） */
+        CROWN_COPY("冠の写し", 0xD9A35A, 3);
 
         public final String label;
         public final int color;

@@ -102,6 +102,30 @@ public class GiftScreen extends Screen {
             tip.add(Component.literal("ダブルクリックで詳しく").withStyle(s -> s.withColor(0x707070)));
             out.add(new Line(name, color, tip, null, null, ResourceLocation.fromNamespaceAndPath("renatus", key)));
         }
+        // 世界の冠と写し（2026-12-28）：銘と、写しなら真の冠の持ち主
+        var crownRecords = io.github.seel110.crown.WorldCrowns.clientMine();
+        for (ResourceLocation id : profile().skills()) {
+            var parsed = io.github.seel110.crown.WorldCrownDefs.parse(id);
+            if (parsed.isEmpty()) {
+                continue;
+            }
+            String key = parsed.get().getKey();
+            int color = Skills.get(id).map(sk -> sk.rarity().color).orElse(Skill.Rarity.CROWN.color);
+            Component name = io.github.seel110.crown.WorldCrownDefs.name(id);
+            List<Component> tip = new ArrayList<>();
+            tip.add(name.copy().withColor(color));
+            tip.add(io.github.seel110.crown.WorldCrownDefs.description(id));
+            if (parsed.get().getValue() == io.github.seel110.crown.WorldCrownDefs.Variant.COPY) {
+                String holder = io.github.seel110.crown.WorldCrowns.CLIENT.getCompound("world").getCompound(key).getString("holder");
+                tip.add(Component.literal("真の冠を持つ者：" + (holder.isEmpty() ? "（空き）" : holder)
+                        + "。PvP のできる世界で打ち倒せば、真の冠はあなたに移る").withStyle(s2 -> s2.withColor(0xA08060)));
+            }
+            var rec = crownRecords.get(key);
+            if (rec != null && !rec.getString("ins").isEmpty()) {
+                tip.add(io.github.seel110.gift.SoulMarks.render(rec.getString("ins")).copy().withStyle(s2 -> s2.withColor(0x9080B0).withItalic(true)));
+            }
+            out.add(new Line(name, color, tip, null, null, id));
+        }
         out.add(new Line(Component.empty(), 0, List.of(), null));
         // 魂の異能（灯せる数は魂の格で決まる。押すと灯す・消す。寝床の近くだけ）
         List<ResourceLocation> souls = io.github.seel110.gift.SoulGifts.owned(minecraft.player);

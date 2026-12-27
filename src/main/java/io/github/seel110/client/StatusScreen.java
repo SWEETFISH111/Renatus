@@ -70,6 +70,10 @@ public class StatusScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("異能・冠・称号"),
                         b -> minecraft.setScreen(new GiftScreen(this)))
                 .bounds(width - 116, 26, 110, 18).build());
+        // 図鑑（姿・職業・異能・冠。2026-12-28）
+        addRenderableWidget(Button.builder(Component.literal("図鑑"),
+                        b -> minecraft.setScreen(new CodexScreen(this)))
+                .bounds(width - 116, 46, 110, 18).build());
         // 魂だけで漂っているとき：輪廻に身を任せるボタン（2回押すと決定）
         if (minecraft.player.isSpectator()) {
             Button rebirth = Button.builder(Component.literal("輪廻に身を任せる"), b -> {
