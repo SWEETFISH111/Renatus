@@ -107,13 +107,9 @@ public class RemakeDropItem extends Item {
             int delta = Math.max(0, banked - 1);
             if (race.isPresent() && delta > 0) {
                 soul = soul.withCounterAdded("points.earned", -(double) race.get().freePointsPerLevel() * delta);
-                for (var e : race.get().growth().entrySet()) {
-                    Optional<ResourceLocation> id = e.getKey().unwrapKey().map(k -> k.location());
-                    if (id.isPresent()) {
-                        soul = soul.withCounterAdded("trained." + id.get(), -e.getValue() * delta);
-                    }
-                }
             }
+            // 1.0.45：この姿で伸びた分は姿ごとの記録にある。Lv1の分だけ残して消す
+            soul = io.github.seel110.growth.Trained.withFormReset(soul, raceId, race);
             soul = soul.withCounter(PastForms.LEVEL_PREFIX + raceId, 1);
             // 自由割り振りをすべて払い戻す
             for (String k : new ArrayList<>(soul.counters().keySet())) {

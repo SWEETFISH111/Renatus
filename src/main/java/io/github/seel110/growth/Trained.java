@@ -20,7 +20,9 @@ import java.util.Optional;
  * design/renatus-allocation.md・design/renatus-rebirth-past-forms.md。
  *
  * 魂の経験の記録（counters）に持つので、転生しても消えない。魂まで失うと消える。
- * - "trained.<Attribute ID>"：レベルで伸びた分（種族の growth × 上がったレベル）と、古いセーブの持ち越し
+ * - "trainedf.<種族ID>|<Attribute ID>"：その姿のレベルで伸びた分（種族の growth × 上がったレベル）。
+ *   効くのは今の姿と、そこへ至る進化の道の姿の分だけ（1.0.45 ちびちゃん：姿の特徴が薄れないように）
+ * - "trained.<Attribute ID>"：古い形（1.0.44まで。どの姿にも効いた）。1.0.45で姿ごとに分け直す
  * - "allocfx.<Attribute ID>"：振り分けで伸びた分（振ったときの上がり幅で、その場で確定）
  * - "alloc.<Attribute ID>"：振り分けに使ったポイントの合計（次の一回の値段と上限の判定に使う）
  * - "points.earned"・"points.spent"：これまでにもらった振り分けポイントと、使ったポイント
@@ -39,11 +41,24 @@ public final class Trained {
     private Trained() {
     }
 
-    /** 鍛えた力の合計（Attribute → 上がる量）。耐性・攻撃点は、ダメージの計算で今の壁まで頭打ちになる */
-    public static Map<Holder<Attribute>, Double> bonuses(SoulData soul) {
+    /** 姿ごとのレベルの伸び："trainedf.<種族ID>|<Attribute ID>"（1.0.45：伸びは姿に結びつく） */
+    public static final String FORM_PREFIX = "trainedf.";
+    /** 歩んだ進化の道："evopath.<進化先>|<進化元>" = 1（その姿にどこから来たか。進化するたびに書き直す） */
+    public static final String PATH_PREFIX = "evopath.";
+    private static final String FORMBOUND = "trained.formbound_1045";
+
+    /**
+     * 今の姿に効く鍛えた力（Attribute → 上がる量）。
+     * - 自由割り振りの伸び（allocfx）：どの姿にも持っていける
+     * - レベルの伸び：今の姿と、そこへ至る進化の道の姿のものだけ（別の系統の伸びは効かない）
+     * - 古い形の "trained.<Attribute>"（移す前の残り）：そのまま足す
+     * 耐性・攻撃点は、ダメージの計算で今の壁まで頭打ちになる
+     */
+    public static Map<Holder<Attribute>, Double> bonuses(LivingEntity entity) {
+        SoulData soul = Profiles.get(entity).soul();
         Map<Holder<Attribute>, Double> out = new HashMap<>();
         soul.counters().forEach((key, value) -> {
-            if (value == 0 || key.equals(MIGRATED)) {
+            if (value == 0 || key.equals(MIGRATED) || key.equals(FORMBOUND)) {
                 return;
             }
             String id = key.startsWith(TRAINED) ? key.substring(TRAINED.length())
@@ -56,7 +71,212 @@ public final class Trained {
                 BuiltInRegistries.ATTRIBUTE.getHolder(rl).ifPresent(h -> out.merge(h, value, Double::sum));
             }
         });
+        formGrowth(entity).forEach((rl, value) ->
+                BuiltInRegistries.ATTRIBUTE.getHolder(rl).ifPresent(h -> out.merge(h, value, Double::sum)));
         return out;
+    }
+
+    /** 今の姿と、その進化の道の姿で伸びた分（Attribute ID → 量） */
+    public static Map<ResourceLocation, Double> formGrowth(LivingEntity entity) {
+        Map<ResourceLocation, Double> out = new HashMap<>();
+        Optional<ResourceLocation> current = Profiles.get(entity).body().race();
+        if (current.isEmpty()) {
+            return out;
+        }
+        SoulData soul = Profiles.get(entity).soul();
+        for (ResourceLocation form : path(entity, soul, current.get())) {
+            String prefix = FORM_PREFIX + form + "|";
+            soul.counters().forEach((key, value) -> {
+                if (value != 0 && key.startsWith(prefix)) {
+                    ResourceLocation rl = ResourceLocation.tryParse(key.substring(prefix.length()));
+                    if (rl != null) {
+                        out.merge(rl, value, Double::sum);
+                    }
+                }
+            });
+        }
+        return out;
+    }
+
+    /** 今の姿から系統の始まりまでの道（今の姿が先頭）。記録がなければ、種族の進化先の定めから辿る */
+    public static List<ResourceLocation> path(LivingEntity entity, SoulData soul, ResourceLocation current) {
+        List<ResourceLocation> out = new java.util.ArrayList<>();
+        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        ResourceLocation cur = current;
+        while (cur != null && seen.add(cur) && out.size() < 24) {
+            out.add(cur);
+            cur = parent(entity, soul, cur);
+        }
+        return out;
+    }
+
+    private static ResourceLocation parent(LivingEntity entity, SoulData soul, ResourceLocation child) {
+        String prefix = PATH_PREFIX + child + "|";
+        for (var e : soul.counters().entrySet()) {
+            if (e.getValue() > 0 && e.getKey().startsWith(prefix)) {
+                ResourceLocation rl = ResourceLocation.tryParse(e.getKey().substring(prefix.length()));
+                if (rl != null) {
+                    return rl;
+                }
+            }
+        }
+        // 記録がない：進化先にこの姿を持つ種族のうち、魂が覚えている姿（いちばん高いレベル）
+        var registry = entity.registryAccess().registry(io.github.seel110.race.RenatusRegistries.RACE);
+        if (registry.isEmpty()) {
+            return null;
+        }
+        ResourceLocation best = null;
+        int bestLevel = -1;
+        for (var entry : registry.get().entrySet()) {
+            ResourceLocation id = entry.getKey().location();
+            if (id.equals(child) || !io.github.seel110.race.PastForms.has(soul, id)) {
+                continue;
+            }
+            boolean leads = entry.getValue().evolutions().stream().anyMatch(ev -> ev.target().equals(child));
+            if (leads) {
+                int lv = io.github.seel110.race.PastForms.level(soul, id);
+                if (lv > bestLevel) {
+                    bestLevel = lv;
+                    best = id;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** 進化した：その姿にどこから来たかを書き直す（前の記録は消す） */
+    public static SoulData withPath(SoulData soul, ResourceLocation child, ResourceLocation parent) {
+        String prefix = PATH_PREFIX + child + "|";
+        for (String key : List.copyOf(soul.counters().keySet())) {
+            if (key.startsWith(prefix)) {
+                soul = soul.withCounter(key, 0);
+            }
+        }
+        if (parent != null && !parent.equals(child)) {
+            soul = soul.withCounter(prefix + parent, 1);
+        }
+        return soul;
+    }
+
+    public static void recordPath(LivingEntity entity, ResourceLocation child, ResourceLocation parent) {
+        Profiles.update(entity, p -> p.withSoul(withPath(p.soul(), child, parent)));
+    }
+
+    /** その姿で伸びた分を消す（還りの雫）。Lv1の分だけ残す */
+    public static SoulData withFormReset(SoulData soul, ResourceLocation raceId, Optional<Race> race) {
+        String prefix = FORM_PREFIX + raceId + "|";
+        for (String key : List.copyOf(soul.counters().keySet())) {
+            if (key.startsWith(prefix)) {
+                soul = soul.withCounter(key, 0);
+            }
+        }
+        if (race.isPresent()) {
+            for (var e : race.get().growth().entrySet()) {
+                Optional<ResourceLocation> id = e.getKey().unwrapKey().map(k -> k.location());
+                if (id.isPresent()) {
+                    soul = soul.withCounter(prefix + id.get(), e.getValue());
+                }
+            }
+        }
+        return soul;
+    }
+
+    /**
+     * 1.0.45：今までの「どの姿にも効くレベルの伸び」（trained.<Attribute>）を、姿ごとに分け直す（一度だけ）。
+     * 姿ごとの分 = その姿の growth × 鍛えたレベル（formlv）。合わなかった残り（古いセーブの持ち越しなど）は今の姿へ。
+     * 足すと元より多くなる属性は、元の合計に合うように縮める。
+     * あわせて、この人生の記録（history）から進化の道を書く
+     */
+    public static void migrateFormBound(LivingEntity entity) {
+        SoulData soul0 = Profiles.get(entity).soul();
+        if (soul0.counter(FORMBOUND) > 0) {
+            return;
+        }
+        var registry = entity.registryAccess().registry(io.github.seel110.race.RenatusRegistries.RACE);
+        Optional<ResourceLocation> current = Profiles.get(entity).body().race();
+        Map<ResourceLocation, Double> global = new HashMap<>();
+        soul0.counters().forEach((k, v) -> {
+            if (k.startsWith(TRAINED) && !k.equals(MIGRATED) && !k.equals(FORMBOUND) && v != 0) {
+                ResourceLocation rl = ResourceLocation.tryParse(k.substring(TRAINED.length()));
+                if (rl != null) {
+                    global.put(rl, v);
+                }
+            }
+        });
+        // 姿 → (Attribute → 量)
+        Map<ResourceLocation, Map<ResourceLocation, Double>> perForm = new HashMap<>();
+        Map<ResourceLocation, Double> sums = new HashMap<>();
+        if (registry.isPresent()) {
+            for (var e : soul0.counters().entrySet()) {
+                if (!e.getKey().startsWith(io.github.seel110.race.PastForms.LEVEL_PREFIX) || e.getValue() <= 0) {
+                    continue;
+                }
+                ResourceLocation raceId = ResourceLocation.tryParse(e.getKey().substring(io.github.seel110.race.PastForms.LEVEL_PREFIX.length()));
+                if (raceId == null) {
+                    continue;
+                }
+                Optional<Race> race = registry.get().getOptional(raceId);
+                if (race.isEmpty()) {
+                    continue;
+                }
+                double lv = e.getValue();
+                Map<ResourceLocation, Double> m = new HashMap<>();
+                for (var g : race.get().growth().entrySet()) {
+                    g.getKey().unwrapKey().ifPresent(k -> {
+                        double amount = g.getValue() * lv;
+                        m.merge(k.location(), amount, Double::sum);
+                        sums.merge(k.location(), amount, Double::sum);
+                    });
+                }
+                perForm.put(raceId, m);
+            }
+        }
+        Profiles.update(entity, p -> {
+            SoulData soul = p.soul();
+            java.util.Set<ResourceLocation> attrs = new java.util.HashSet<>(global.keySet());
+            attrs.addAll(sums.keySet());
+            for (ResourceLocation attr : attrs) {
+                double g = global.getOrDefault(attr, 0.0);
+                double sum = sums.getOrDefault(attr, 0.0);
+                double scale = (sum > 0 && sum > g) ? Math.max(0, g) / sum : 1.0;
+                double placed = 0;
+                for (var f : perForm.entrySet()) {
+                    double v = f.getValue().getOrDefault(attr, 0.0) * scale;
+                    if (v != 0) {
+                        soul = soul.withCounterAdded(FORM_PREFIX + f.getKey() + "|" + attr, v);
+                        placed += v;
+                    }
+                }
+                double rest = g - placed;
+                if (Math.abs(rest) > 1e-9 && current.isPresent()) {
+                    soul = soul.withCounterAdded(FORM_PREFIX + current.get() + "|" + attr, rest);
+                    placed += rest;
+                }
+                if (current.isPresent() || placed == g) {
+                    soul = soul.withCounter(TRAINED + attr, 0);
+                }
+            }
+            // この人生で歩んだ姿の並びから、進化の道を書く
+            ResourceLocation prev = null;
+            for (String entry : p.body().history()) {
+                String b = entry.startsWith("?") || entry.startsWith("~") ? entry.substring(1) : entry;
+                int at = b.lastIndexOf('@');
+                ResourceLocation id = ResourceLocation.tryParse(at < 0 ? b : b.substring(0, at));
+                if (id == null) {
+                    continue;
+                }
+                if (prev != null && registry.isPresent()) {
+                    ResourceLocation from = prev;
+                    boolean leads = registry.get().getOptional(from)
+                            .map(r -> r.evolutions().stream().anyMatch(ev -> ev.target().equals(id))).orElse(false);
+                    if (leads) {
+                        soul = withPath(soul, id, from);
+                    }
+                }
+                prev = id;
+            }
+            return p.withSoul(soul.withCounter(FORMBOUND, 1));
+        });
     }
 
     /** 振り分けで使ったポイント（その Attribute に） */
@@ -102,7 +322,7 @@ public final class Trained {
             for (var e : race.get().growth().entrySet()) {
                 Optional<ResourceLocation> id = e.getKey().unwrapKey().map(k -> k.location());
                 if (id.isPresent()) {
-                    soul = soul.withCounterAdded(TRAINED + id.get(), e.getValue() * delta);
+                    soul = soul.withCounterAdded(FORM_PREFIX + raceId + "|" + id.get(), e.getValue() * delta);
                 }
             }
             return p.withSoul(soul);
@@ -161,6 +381,7 @@ public final class Trained {
         if (Profiles.get(entity).soul().counter(MIGRATED) <= 0) {
             Profiles.update(entity, p -> p.withSoul(p.soul().withCounter(MIGRATED, 1)));
         }
+        migrateFormBound(entity);
     }
 
     /**

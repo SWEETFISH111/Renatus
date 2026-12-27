@@ -73,6 +73,9 @@ public final class Evolutions {
             Profiles.get(player).body().race().ifPresent(id -> io.github.seel110.growth.Trained.bank(player, id, level));
         }
 
+        // 1.0.45：進化の道を覚える（この姿の伸びは、進化した先でも効き続ける）
+        Profiles.get(player).body().race().ifPresent(from -> io.github.seel110.growth.Trained.recordPath(player, targetId, from));
+
         // 2. 姿を変え、レベルをLv1に戻す（EPは0から）
         Profiles.update(player, p -> {
             var updated = p.withBody(p.body().evolvedInto(targetId, level).withEp(io.github.seel110.growth.EpLevels.required(1)));

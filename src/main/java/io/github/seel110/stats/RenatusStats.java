@@ -89,9 +89,9 @@ public final class RenatusStats {
         }));
         applyLearnedNodes(entity);
         addAll(entity, GROWTH_MODIFIER, Growth.bonuses(entity), Map.of());
-        // 鍛えた力（レベルの伸び・振り分け。転生しても消えない。耐性と攻撃点はダメージの計算で今の壁まで）
+        // 鍛えた力（振り分けはどの姿にも。レベルの伸びは今の姿と進化の道の分だけ。耐性と攻撃点はダメージの計算で今の壁まで）
         if (RaceStats.getRace(entity).isPresent()) {
-            addAll(entity, TRAINED_MODIFIER, io.github.seel110.growth.Trained.bonuses(Profiles.get(entity).soul()), Map.of());
+            addAll(entity, TRAINED_MODIFIER, io.github.seel110.growth.Trained.bonuses(entity), Map.of());
         }
         // 浴びて身につけた耐性（魂に残る）
         io.github.seel110.resistance.Exposure.apply(entity);

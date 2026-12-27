@@ -65,7 +65,15 @@ public final class StatDetails {
         }
         int spent = io.github.seel110.growth.Trained.allocated(player.getData(RenatusAttachments.PROFILE).soul(), id);
         List<Component> tip = new ArrayList<>(line.tooltip());
-        tip.add(Component.literal("― 振り分け ―").withStyle(net.minecraft.ChatFormatting.GOLD));
+        try {
+            double form = io.github.seel110.growth.Trained.formGrowth(player).getOrDefault(id, 0.0);
+            if (form != 0) {
+                tip.add(Component.literal("姿の伸び（この姿と、ここへ至る進化の道）：+" + trimNum(Math.round(form * 1000) / 1000.0))
+                        .withStyle(net.minecraft.ChatFormatting.GREEN));
+            }
+        } catch (RuntimeException ignored) {
+        }
+        tip.add(Component.literal("― 振り分け（どの姿にも持っていける） ―").withStyle(net.minecraft.ChatFormatting.GOLD));
         double effect = io.github.seel110.growth.Trained.allocatedEffect(player.getData(RenatusAttachments.PROFILE).soul(), id);
         tip.add(Component.literal("振った分：+" + trimNum(effect) + "（" + spent + "ポイント）").withStyle(net.minecraft.ChatFormatting.GRAY));
         String blocked = io.github.seel110.growth.Allocation.blocked(player, target.get(), spent);
