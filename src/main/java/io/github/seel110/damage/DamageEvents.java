@@ -154,6 +154,11 @@ public final class DamageEvents {
         if (power != 1.0) {
             event.setAmount((float) (event.getAmount() * power));
         }
+        // 魔法の鋭さ（2026-12-27）：込めた魔素×魔力 と 受ける側の今の魔素×魔力 を比べる。攻撃点の比べより前
+        double sharp = io.github.seel110.magic.Sharpness.multiplier(target, event.getSource());
+        if (sharp != 1.0) {
+            event.setAmount((float) (event.getAmount() * sharp));
+        }
         float before = event.getAmount();
         DamageCalculator.Result result = DamageCalculator.compute(target, event.getSource(), before);
         float finalAmount = result.amount();
@@ -177,8 +182,9 @@ public final class DamageEvents {
         event.setAmount(finalAmount);
 
         if (!DEBUG.isEmpty()) {
-            String header = String.format("[Renatus] %s が %s：%.1f → %.1f",
-                    target.getName().getString(), event.getSource().getMsgId(), before, result.amount());
+            String header = String.format("[Renatus] %s が %s：%.1f → %.1f%s",
+                    target.getName().getString(), event.getSource().getMsgId(), before, result.amount(),
+                    sharp != 1.0 ? String.format("（魔法の鋭さ ×%.2f のあと）", sharp) : "");
             for (ServerPlayer player : target.level().getServer().getPlayerList().getPlayers()) {
                 boolean involved = player == target || player == event.getSource().getEntity();
                 if (involved && DEBUG.contains(player.getUUID())) {

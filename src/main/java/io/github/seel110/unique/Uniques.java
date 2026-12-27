@@ -700,7 +700,7 @@ public final class Uniques {
             player.sendSystemMessage(Component.literal("《ユニーク個体「" + r.name + "」を討ち取った》").withStyle(ChatFormatting.GOLD));
             Growth.addEp(player, share);
             if (r.stage >= 2) {
-                Rank.award(player, bossId, r.stage >= 4 ? 2 : 1, Component.literal(r.name));
+                Rank.awardUnique(player, bossId, r.stage, Component.literal(r.name));
             }
         }
     }

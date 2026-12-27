@@ -153,6 +153,7 @@ public final class Rank {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        migrateUnique(player);
         var soul = Profiles.get(player).soul();
         if (soul.counter("ep.lifetime_seeded") > 0) {
             return;
@@ -195,6 +196,74 @@ public final class Rank {
             if (level.getServer().getPlayerList().getPlayer(id) instanceof ServerPlayer player) {
                 award(player, bossId, reward.rank(), boss.getType().getDescription());
             }
+        }
+    }
+
+    // ===== ユニークの討伐（2026-12-27 ちびちゃん：案B）=====
+    // ユニーク1体ごとに+1だと、ユニーク狩りで格が上がりすぎる。2段目以上は1点・4段目以上は2点、5点ごとに+1。ユニークで上がる格は+3まで
+    public static final String UNIQUE_POINTS = "unique.points";
+    public static final String UNIQUE_RANK = "unique.rank";
+    public static final String UNIQUE_MIGRATED = "unique.migrated";
+    public static final int UNIQUE_POINTS_PER_RANK = 5;
+    public static final int UNIQUE_RANK_MAX = 3;
+
+    /** ユニークを討ち取った（2段目以上）。同じ個体は一度だけ数える。格が上がったら true */
+    public static boolean awardUnique(ServerPlayer player, ResourceLocation uniqueId, int stage, Component name) {
+        if (stage < 2) {
+            return false;
+        }
+        if (Profiles.get(player).soul().hasDefeated(uniqueId)) {
+            return false;
+        }
+        int gain = stage >= 4 ? 2 : 1;
+        Profiles.update(player, p -> {
+            var soul = p.soul().withDefeatedBoss(uniqueId);
+            return p.withSoul(soul.withCounter(UNIQUE_POINTS, soul.counter(UNIQUE_POINTS) + gain));
+        });
+        var soul = Profiles.get(player).soul();
+        int points = (int) soul.counter(UNIQUE_POINTS);
+        int target = Math.min(UNIQUE_RANK_MAX, points / UNIQUE_POINTS_PER_RANK);
+        int had = (int) soul.counter(UNIQUE_RANK);
+        if (target > had) {
+            Profiles.update(player, p -> p.withSoul(p.soul().withRank(p.soul().rank() + (target - had)).withCounter(UNIQUE_RANK, target)));
+            player.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.GOLD).append(name)
+                    .append("を討ち、魂が一段深まった（格 " + Profiles.get(player).soul().rank() + "）"));
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.0f);
+            return true;
+        }
+        if (had >= UNIQUE_RANK_MAX) {
+            player.sendSystemMessage(Component.literal("《ユニークの討伐では、もう魂の格は上がらない》").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            int next = (had + 1) * UNIQUE_POINTS_PER_RANK;
+            player.sendSystemMessage(Component.literal("《ユニークの討伐 " + points + "/" + next + "：魂がわずかに深まる》").withStyle(ChatFormatting.GRAY));
+        }
+        return false;
+    }
+
+    /**
+     * 1.0.5 までは、2段目以上のユニーク1体ごとに格が+1（4段目は+2）されていた。入ったときに一度だけ数え直す。
+     * 段は記録に残っていないので、討ったユニーク1体を1点・前に上がった分も1体+1として引く
+     */
+    static void migrateUnique(ServerPlayer player) {
+        var soul = Profiles.get(player).soul();
+        if (soul.counter(UNIQUE_MIGRATED) > 0) {
+            return;
+        }
+        int n = 0;
+        for (ResourceLocation id : soul.defeatedBosses()) {
+            if (id.getPath().startsWith("unique/")) {
+                n++;
+            }
+        }
+        final int count = n;
+        int target = Math.min(UNIQUE_RANK_MAX, count / UNIQUE_POINTS_PER_RANK);
+        int before = soul.rank();
+        int after = Math.max(0, before - count + target);
+        Profiles.update(player, p -> p.withSoul(p.soul().withRank(after).withCounter(UNIQUE_POINTS, count)
+                .withCounter(UNIQUE_RANK, target).withCounter(UNIQUE_MIGRATED, 1)));
+        if (after != before) {
+            player.sendSystemMessage(Component.literal("《ユニークの討伐で上がる魂の格の数え方が変わった：格 " + before + " → " + after
+                    + "（ユニークの討伐 " + count + "点。5点ごとに+1、+3まで）》").withStyle(ChatFormatting.GOLD));
         }
     }
 

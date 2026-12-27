@@ -292,10 +292,15 @@ public final class SkillActions {
         if (multiplier > 1.0 && has(player, Skills.MANA_MASTERY)) {
             io.github.seel110.gift.GiftCounters.add(player, "crown_use.mana_mastery", 1);
         }
+        if (skill.isMagical()) {
+            io.github.seel110.magic.Sharpness.begin(player, io.github.seel110.magic.Sharpness.infusedFrom(skill.cost(player), multiplier),
+                    player.serverLevel().getGameTime());
+        }
         try {
             return io.github.seel110.growth.Contribution.callAs(player, () -> skill.activate(player));
         } finally {
             CURRENT_MULTIPLIER.remove(player.getUUID());
+            io.github.seel110.magic.Sharpness.end(player);
             io.github.seel110.magic.Elements.clearOverride(player);
         }
     }
@@ -315,6 +320,11 @@ public final class SkillActions {
             return;
         }
         CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
+        if (skill.isMagical()) {
+            // 魔法の鋭さ：込めた魔素（コスト＋過剰充填）を覚える（magic.Sharpness）
+            io.github.seel110.magic.Sharpness.begin(player, io.github.seel110.magic.Sharpness.infusedFrom(skill.cost(player), multiplier),
+                    player.serverLevel().getGameTime());
+        }
         boolean activated;
         try {
             // 技能で付けた効果・癒しは、使った人の貢献（相手を弱らせた・仲間を支えた）
@@ -322,6 +332,7 @@ public final class SkillActions {
                     () -> io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> skill.activate(player)));
         } finally {
             CURRENT_MULTIPLIER.remove(player.getUUID());
+            io.github.seel110.magic.Sharpness.end(player);
         }
         if (!activated) {
             // 不発（ボディチェンジの切り替え先がない、など）：先に払った魔素は返す

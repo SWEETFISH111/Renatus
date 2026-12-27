@@ -57,6 +57,8 @@ public final class MobVariants {
     public static final Supplier<AttachmentType<Double>> VIGOR = ATTACHMENTS.register("vigor",
             () -> AttachmentType.builder(() -> 0.0).serialize(com.mojang.serialization.Codec.DOUBLE).build());
     private static final ResourceLocation VIGOR_MOD = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "vigor");
+    /** 遠くで湧いた強さに見合う耐性・攻撃点（2026-12-27） */
+    private static final ResourceLocation DISTANCE_MOD = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "distance_points");
 
     private MobVariants() {
     }
@@ -107,6 +109,56 @@ public final class MobVariants {
         vigorMod(mob, Attributes.MOVEMENT_SPEED, Math.min(0.40, (v - 1.0) * 0.15));
         vigorMod(mob, Attributes.SCALE, Math.min(0.60, (v - 1.0) * 0.25));
         mob.setHealth(mob.getMaxHealth());
+        applyDistancePoints(mob);
+    }
+
+    /**
+     * 遠くで湧いた強さに見合う耐性・攻撃点（2026-12-27 ちびちゃん）。
+     * 上乗せ＝ floor(個体差 − 0.75)（個体差は距離とバイオームで強い方へ偏る）。スポーン地点の近くのふつうの個体は0、
+     * 遠くほど1・2・3…と増える。物理の耐性と攻撃点に、上位種なら系統が持つ属性すべてに乗せる。
+     * 頭打ち：ふつうのモブ・1〜2段目は3まで（ふつうの壁）。3段目は4（上乗せ4以上なら5）、4段目は7まで（壁もそこまで開く）
+     */
+    public static void applyDistancePoints(Mob mob) {
+        double v = vigor(mob);
+        int bonus = Math.max(0, (int) Math.floor(v - 0.75));
+        int tier = of(mob).map(MobVariant::tier).orElse(0);
+        int cap = tier >= 4 ? 7 : tier == 3 ? (bonus >= 4 ? 5 : 4) : 3;
+        for (ResistanceType type : ResistanceType.values()) {
+            distanceMod(mob, RenatusAttributes.RESISTANCES.get(type), type, bonus, cap);
+            if (type.hasAttackPoint()) {
+                distanceMod(mob, RenatusAttributes.ATTACK_POINTS.get(type), type, bonus, cap);
+            }
+        }
+    }
+
+    private static void distanceMod(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                    ResistanceType type, int bonus, int cap) {
+        if (attribute == null) {
+            return;
+        }
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        instance.removeModifier(DISTANCE_MOD);
+        double base = instance.getValue();
+        // 物理はいつも、ほかは系統がもともと持っている属性だけ
+        if (bonus <= 0 || (type != ResistanceType.PHYSICAL && base <= 0)) {
+            return;
+        }
+        double amount = Math.min(cap, base + bonus) - base;
+        if (amount > 0) {
+            instance.addPermanentModifier(new AttributeModifier(DISTANCE_MOD, amount, AttributeModifier.Operation.ADD_VALUE));
+        }
+    }
+
+    /** 上位種の段で開く壁（3段目は5、4段目は7。それ以外は0＝ふつう） */
+    public static int tierWall(LivingEntity entity) {
+        if (!(entity instanceof Mob)) {
+            return 0;
+        }
+        int tier = of(entity).map(MobVariant::tier).orElse(0);
+        return tier >= 4 ? 7 : tier == 3 ? 5 : 0;
     }
 
     private static void vigorMod(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
@@ -285,6 +337,7 @@ public final class MobVariants {
                 mob.setDropChance(slot, 0.05f);
             }
         }
+        applyDistancePoints(mob);
         mob.setHealth(mob.getMaxHealth());
         mob.setCustomName(Component.translatable("variant." + id.getNamespace() + "." + id.getPath()));
         mob.setCustomNameVisible(false);
