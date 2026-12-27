@@ -20,6 +20,12 @@ public final class SpaceItems {
     public static final DeferredItem<Item> PHASE_GATE_PART = Renatus.ITEMS.register("phase_gate_part",
             () -> new PartItem(new Item.Properties().stacksTo(16), "内部転移（位相）"));
 
+    /** 箱庭開きの黒い球（見た目だけ。1.0.54） */
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<HakoniwaSphere>> SPHERE =
+            io.github.seel110.death.DeathItems.ENTITY_TYPES.register("hakoniwa_sphere",
+                    () -> net.minecraft.world.entity.EntityType.Builder.<HakoniwaSphere>of(HakoniwaSphere::new, net.minecraft.world.entity.MobCategory.MISC)
+                            .sized(0.1f, 0.1f).clientTrackingRange(10).updateInterval(20).noSave().fireImmune().build("hakoniwa_sphere"));
+
     private SpaceItems() {
     }
 

@@ -3198,5 +3198,10 @@
   "death.attack.renatus.proxy.player": "%1$sは%2$sの刃から仲間をかばって倒れた",
   "skill.renatus.soulgift_two_as_one": "二つで一つ",
   "skill.renatus.soulgift_two_as_one.desc": "愛馬と魂を分け合う。どちらかが倒れても、もう片方が生きていれば、そのそばで起き上がる（それぞれゲーム内で1日に1度。同時に倒れたら戻らない）",
-  "key.renatus.open_codex": "図鑑を開く"
+  "key.renatus.open_codex": "図鑑を開く",
+  "skill.renatus.hakoniwa_open": "箱庭開き",
+  "skill.renatus.hakoniwa_open.desc": "掌握した空間ごと、中の者を自分の世界へ引き込む。開いている間に使うと終幕（しゃがむと既定でないほう）。掌握なしでしゃがんで使うと小世界の設え",
+  "skill.renatus.hakoniwa_return": "小界へ還る",
+  "skill.renatus.hakoniwa_return.desc": "自分の世界に出入りする（戦いの最中は使えない）",
+  "entity.renatus.hakoniwa_sphere": "箱庭の闇"
 }

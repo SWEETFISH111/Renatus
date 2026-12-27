@@ -456,6 +456,10 @@ public final class StatLimits {
                     PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
                     return;
                 }
+                if (io.github.seel110.space.WorldDesign.isKey(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    io.github.seel110.space.WorldDesign.receive(player, payload.key(), payload.fraction());
+                    return;
+                }
                 if (Restraint.isKey(payload.key()) && context.player() instanceof ServerPlayer player) {
                     Restraint.receive(player, payload.key(), payload.fraction());
                     Restraint.syncValues(player).forEach((k, v) -> PacketDistributor.sendToPlayer(player, new Sync(k, v)));

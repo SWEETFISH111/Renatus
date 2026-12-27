@@ -3161,5 +3161,10 @@
   "death.attack.renatus.proxy.player": "%1$s fell shielding an ally from %2$s",
   "skill.renatus.soulgift_two_as_one": "Two as One",
   "skill.renatus.soulgift_two_as_one.desc": "You and your horse share one soul. If either falls while the other lives, it rises at the other's side (each once per in-game day; not if both fall together)",
-  "key.renatus.open_codex": "Open Codex"
+  "key.renatus.open_codex": "Open Codex",
+  "skill.renatus.hakoniwa_open": "Open the Miniature Garden",
+  "skill.renatus.hakoniwa_open.desc": "Drag everyone in your grasped space into your own world. Use again to end it (crouch for the other ending). Crouch-use without a grasp to design your world",
+  "skill.renatus.hakoniwa_return": "Return to the Small World",
+  "skill.renatus.hakoniwa_return.desc": "Enter or leave your own world (not in combat)",
+  "entity.renatus.hakoniwa_sphere": "Garden's Dark"
 }

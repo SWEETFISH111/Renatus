@@ -42,6 +42,7 @@ public final class SpaceMageSkills {
 
     public static void init() {
         SpaceMage.init();
+        Hakoniwa.init();
     }
 
     /** 小界の術師の技能の土台：魔法・流れる楔で軽く速く・型が合わないと眠る */
@@ -54,11 +55,19 @@ public final class SpaceMageSkills {
         @Override
         public double cost(LivingEntity caster) {
             double c = super.cost(caster);
+            // 畳む歩み（箱庭の冠）：自分の箱庭の中では、転移に魔素がいらない
+            if (Hakoniwa.folding(caster) && FOLD_FREE.contains(id().getPath())) {
+                return 0;
+            }
             return caster instanceof ServerPlayer p ? c * SpaceMage.costFactor(p) : c;
         }
 
         @Override
         public int cooldown(LivingEntity caster) {
+            // 畳む歩み：自分の箱庭の中では、空間の技能にクールダウンがない
+            if (Hakoniwa.folding(caster)) {
+                return 0;
+            }
             int c = super.cooldown(caster);
             return caster instanceof ServerPlayer p && SpaceMage.has(p, "k_flow") ? (int) Math.round(c * 0.8) : c;
         }
@@ -79,8 +88,14 @@ public final class SpaceMageSkills {
         return Skill.magicPower(p);
     }
 
-    /** 距離に応じた魔素を払う（流れる楔で軽く） */
+    /** 畳む歩みで魔素がいらない技能（中での転移） */
+    static final java.util.Set<String> FOLD_FREE = java.util.Set.of("sm_wedge", "sm_warp", "sm_blink", "sm_swap", "sm_gate");
+
+    /** 距離に応じた魔素を払う（流れる楔で軽く。畳む歩みの中ではいらない） */
     static boolean pay(ServerPlayer p, double amount) {
+        if (Hakoniwa.folding(p)) {
+            return true;
+        }
         amount *= SpaceMage.costFactor(p);
         if (!Mana.consume(p, amount)) {
             SpaceMage.say(p, "魔素が足りない（" + (int) Math.ceil(amount) + "）");

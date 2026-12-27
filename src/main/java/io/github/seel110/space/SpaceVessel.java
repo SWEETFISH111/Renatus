@@ -146,6 +146,23 @@ public final class SpaceVessel {
         return true;
     }
 
+    /** 仕舞い（箱庭の冠）：受け止めた敵の飛び道具・魔法を、魔導玉としてそばに浮かべる。数の上限は箱庭の側で数える */
+    public static void addCaptured(ServerPlayer p, MagicElement element, float damage, long expireAt) {
+        Stored o = new Stored(element, damage, 0);
+        o.dim = p.level().dimension();
+        o.expire = expireAt;
+        orbs(p).add(o);
+    }
+
+    /** 浮かんでいる玉を、持ち主と一緒に別の世界へ（箱庭から戻るとき） */
+    public static void followTo(ServerPlayer p, net.minecraft.resources.ResourceKey<Level> dim) {
+        for (Stored o : orbs(p)) {
+            if (!o.parked) {
+                o.dim = dim;
+            }
+        }
+    }
+
     /** 浮かんでいる玉の一つを、見ている楔に置く */
     static boolean parkOrb(ServerPlayer p, Wedge w) {
         for (Stored o : orbs(p)) {

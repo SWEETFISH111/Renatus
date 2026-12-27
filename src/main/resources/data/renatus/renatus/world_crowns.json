@@ -2,6 +2,21 @@
   "_comment": "世界の冠（design/renatus-crowns.md）。中身はこれから一緒に決める。いまは試し用の隠し冠だけ（自然には目覚めない）",
   "crowns": [
     {
+      "id": "hakoniwa",
+      "name": "箱庭の冠",
+      "description": "小界の術師を極めた者の冠。いつまでも残る自分の世界を持ち、「小界へ還る」で出入りする。掌握した空間で「箱庭開き」を使うと、闇の球が広がり、中の者を自分の世界へ引き込む。中では法と染めが働き、空間の術は縛りを失う。終幕は「砕界」か「閉幕」。重い一撃を一度だけすり抜ける「位相のずれ」も持つ",
+      "flavor": "世界は広すぎる。だから私は、手のひらに収まる世界を一つ作った。そこでは、私が法だ。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "job_mastery",
+        "job": "renatus:space_mage"
+      },
+      "walls": [
+        "space"
+      ]
+    },
+    {
       "id": "trial",
       "name": "試しの冠",
       "description": "冠の仕組みを確かめるための、名もない冠。体力の上限が少し上がる",
@@ -9,10 +24,32 @@
       "kind": "achievement",
       "hidden": true,
       "copy_multiplier": 0.6,
-      "condition": { "type": "counter", "key": "wcrown_trial.points", "min": 1 },
-      "attributes": [ { "attribute": "minecraft:generic.max_health", "amount": 10, "operation": "add_value" } ],
-      "high": { "days": 20, "use_key": "wcrown_trial.points", "use_min": 100, "name": "試しの王冠", "description": "試しの冠が一段上に変わった姿",
-                "attributes": [ { "attribute": "minecraft:generic.max_health", "amount": 10, "operation": "add_value" } ] }
+      "condition": {
+        "type": "counter",
+        "key": "wcrown_trial.points",
+        "min": 1
+      },
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.max_health",
+          "amount": 10,
+          "operation": "add_value"
+        }
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "wcrown_trial.points",
+        "use_min": 100,
+        "name": "試しの王冠",
+        "description": "試しの冠が一段上に変わった姿",
+        "attributes": [
+          {
+            "attribute": "minecraft:generic.max_health",
+            "amount": 10,
+            "operation": "add_value"
+          }
+        ]
+      }
     },
     {
       "id": "trial_record",
@@ -21,7 +58,11 @@
       "flavor": "数えられたものだけが、この冠を手にする。",
       "kind": "record",
       "hidden": true,
-      "record": { "tracker": "soul_counter", "key": "wcrown_trial.record", "min": 10 }
+      "record": {
+        "tracker": "soul_counter",
+        "key": "wcrown_trial.record",
+        "min": 10
+      }
     }
   ]
 }
