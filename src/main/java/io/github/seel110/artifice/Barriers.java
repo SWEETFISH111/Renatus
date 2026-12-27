@@ -144,8 +144,11 @@ public final class Barriers {
      */
     public static final double MIN_RADIUS = 4;
 
+    /** 半径の上限（2026-12-27 ちびちゃん：300くらいまで張りたい → 320まで） */
+    public static final double MAX_RADIUS = 320;
+
     public static double maxRadius(Formulae.Circle c) {
-        return Math.max(MIN_RADIUS, (c.baseRadius > 0 ? c.baseRadius : c.radius) * 2);
+        return MAX_RADIUS;
     }
 
     public static double radiusFactor(Formulae.Circle c) {
@@ -154,7 +157,8 @@ public final class Barriers {
             return 1;
         }
         double f = c.radius / base;
-        return f * f;
+        // 張ったときより小さいときは面積どおり（小さく張ると安い）。大きいときは半径に比例（広く張れるように）
+        return f <= 1 ? f * f : f;
     }
 
     public static boolean active(Formulae.Circle c) {
@@ -1162,24 +1166,26 @@ public final class Barriers {
         seen.retainAll(now);
     }
 
-    /** 中の火を少しずつ消す（1秒に結界の5分の1ずつ見る） */
+    /**
+     * 中の火を消す。結界がどれだけ広くても重くならないように、中にいるプレイヤーの周り（横16・上下8）だけを見る
+     * （1秒に5分の1ずつ。火が広がるのは人の近くだけなので、これで足りる）
+     */
     private static void putOutFire(ServerLevel level, Formulae.Circle c) {
         int slice = FIRE_SLICE.merge(c.id, 1, (a, b) -> (a + 1) % 5);
-        int r = (int) Math.ceil(c.radius);
-        BlockPos o = c.center;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int x = -r + slice; x <= r; x += 5) {
-            for (int z = -r; z <= r; z++) {
-                if (x * x + z * z > r * r) {
-                    continue;
-                }
-                // 球の中だけ。上下は重くならないよう16まで
-                int h = (int) Math.min(16, Math.floor(Math.sqrt(Math.max(0, r * r - x * x - z * z))));
-                for (int y = -h; y <= h; y++) {
-                    m.set(o.getX() + x, o.getY() + y, o.getZ() + z);
-                    if (level.isLoaded(m) && level.getBlockState(m).getBlock() instanceof BaseFireBlock) {
-                        level.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
-                        level.sendParticles(ParticleTypes.SMOKE, m.getX() + 0.5, m.getY() + 0.3, m.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0);
+        for (ServerPlayer p : level.players()) {
+            if (!inside(c, p.position())) {
+                continue;
+            }
+            BlockPos o = p.blockPosition();
+            for (int x = -16 + slice; x <= 16; x += 5) {
+                for (int z = -16; z <= 16; z++) {
+                    for (int y = -8; y <= 8; y++) {
+                        m.set(o.getX() + x, o.getY() + y, o.getZ() + z);
+                        if (level.isLoaded(m) && level.getBlockState(m).getBlock() instanceof BaseFireBlock && inside(c, Vec3.atCenterOf(m))) {
+                            level.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
+                            level.sendParticles(ParticleTypes.SMOKE, m.getX() + 0.5, m.getY() + 0.3, m.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0);
+                        }
                     }
                 }
             }
