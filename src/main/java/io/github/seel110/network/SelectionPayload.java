@@ -52,8 +52,10 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
         var raceRegistry = player.registryAccess().registryOrThrow(RenatusRegistries.RACE);
         boolean selectable = raceRegistry.getOptional(payload.race()).map(race -> race.selectable()).orElse(false);
         // かつての姿：魂が覚えている姿なら、その姿のLv1から生まれ直せる
-        boolean pastForm = !selectable && raceRegistry.containsKey(payload.race())
-                && io.github.seel110.race.PastForms.has(profile.soul(), payload.race());
+        // 選べる1段目の種族も、前にその姿で育っていれば、届いたレベルから始まる（2026-12-27 ちびちゃん：分岐をたどり直すのを早く）
+        boolean pastForm = raceRegistry.containsKey(payload.race())
+                && io.github.seel110.race.PastForms.has(profile.soul(), payload.race())
+                && (!selectable || io.github.seel110.race.PastForms.level(profile.soul(), payload.race()) > 1);
         if (!selectable && !pastForm) {
             player.sendSystemMessage(Component.literal("[Renatus] その種族は選べません"));
             return;

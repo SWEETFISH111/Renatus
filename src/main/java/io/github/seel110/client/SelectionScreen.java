@@ -226,6 +226,11 @@ public class SelectionScreen extends Screen {
         } else if (selectedRace != null) {
             races().flatMap(reg -> reg.getOptional(selectedRace)).ifPresent(race -> {
                 lines.add(Component.translatable("race." + selectedRace.getNamespace() + "." + selectedRace.getPath()));
+                int knownLv = io.github.seel110.race.PastForms.level(minecraft.player.getData(RenatusAttachments.PROFILE).soul(), selectedRace);
+                if (!isPast(selectedRace) && race.selectable() && knownLv > 1
+                        && io.github.seel110.race.PastForms.has(minecraft.player.getData(RenatusAttachments.PROFILE).soul(), selectedRace)) {
+                    lines.add(Component.literal("前にこの姿で届いた Lv" + Math.min(race.cap(), knownLv) + " から始まる。").withColor(0xC0A0FF));
+                }
                 if (isPast(selectedRace)) {
                     lines.add(Component.literal("かつての姿（" + Math.max(1, race.depth()) + "段目）").withColor(io.github.seel110.race.Evo.color(race.tendency()) & 0xFFFFFF));
                     int startLv = Math.min(race.cap(), io.github.seel110.race.PastForms.level(minecraft.player.getData(RenatusAttachments.PROFILE).soul(), selectedRace));
