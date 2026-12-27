@@ -45,7 +45,12 @@
         {
           "type": "counter",
           "key": "life.minutes",
-          "min": 600
+          "min": 200
+        },
+        {
+          "type": "counter",
+          "key": "life.kills",
+          "min": 300
         }
       ]
     }

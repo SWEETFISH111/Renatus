@@ -77,6 +77,16 @@ public record Requirement(Type type,
         }
     }
 
+    /** 生きた時間の条件なら、残りの分（満たしていれば・ほかの条件なら -1。2026-12-27：残り時間を見せる） */
+    public double minutesLeft(net.minecraft.world.entity.player.Player player) {
+        if (type != Type.COUNTER || key.filter("life.minutes"::equals).isEmpty()) {
+            return -1;
+        }
+        double now = io.github.seel110.profile.Profiles.get(player).soul().counter("life.minutes");
+        double left = minValue() - now;
+        return left > 0 ? left : -1;
+    }
+
     private double minValue() {
         return min.orElse(0.0);
     }

@@ -28,7 +28,12 @@
         {
           "type": "counter",
           "key": "life.minutes",
-          "min": 60
+          "min": 20
+        },
+        {
+          "type": "counter",
+          "key": "life.casts",
+          "min": 30
         }
       ]
     },

@@ -25,7 +25,12 @@
         {
           "type": "counter",
           "key": "life.minutes",
-          "min": 180
+          "min": 60
+        },
+        {
+          "type": "counter",
+          "key": "life.fought_with_allies",
+          "min": 20
         }
       ]
     },

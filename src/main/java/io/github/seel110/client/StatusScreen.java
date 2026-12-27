@@ -369,6 +369,12 @@ public class StatusScreen extends Screen {
     }
 
     /** 開いた行の「進化する」の位置（行の上端から） */
+    /** 生きた時間の残り（「（あと12分）」）。ほかの条件は空 */
+    private Component leftText(Requirement requirement) {
+        double left = requirement.minutesLeft(minecraft.player);
+        return left < 0 ? Component.empty() : Component.literal("（あと" + (int) Math.ceil(left) + "分）");
+    }
+
     private int evolveButtonY(Evolution evolution, io.github.seel110.race.Evo.View view) {
         return EVO_ROW + requirementLines(evolution, view) * 11 + 1;
     }
@@ -1065,11 +1071,11 @@ public class StatusScreen extends Screen {
                                 graphics.drawString(font, Component.literal("  ✔ ").append(requirement.describe()), ex, ly, 0x7FD34E);
                                 ly += 11;
                             } else if (known) {
-                                graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()), ex, ly, 0xD06060);
+                                graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()).append(leftText(requirement)), ex, ly, 0xD06060);
                                 ly += 11;
                             } else if (requirement.hint() != null) {
-                                // 数は分からないが、何をすればいいかは分かる
-                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.hint()), ex, ly, 0x9A9AB0);
+                                // 数は分からないが、何をすればいいかは分かる（生きた時間だけは、残りが見える）
+                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.hint()).append(leftText(requirement)), ex, ly, 0x9A9AB0);
                                 ly += 11;
                             }
                         }

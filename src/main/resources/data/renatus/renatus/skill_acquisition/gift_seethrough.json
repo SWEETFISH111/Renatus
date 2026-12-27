@@ -4,12 +4,12 @@
     {
       "type": "counter",
       "key": "peek_targets",
-      "min": 30
+      "min": 10
     },
     {
       "type": "counter",
       "key": "peek_seconds",
-      "min": 600
+      "min": 120
     }
   ]
 }

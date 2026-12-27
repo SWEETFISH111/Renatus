@@ -38,7 +38,12 @@
         {
           "type": "counter",
           "key": "life.minutes",
-          "min": 30
+          "min": 10
+        },
+        {
+          "type": "counter",
+          "key": "life.possessed",
+          "min": 1
         }
       ]
     }
