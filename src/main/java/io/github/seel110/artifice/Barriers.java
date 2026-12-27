@@ -135,8 +135,11 @@ public final class Barriers {
         for (String id : c.powers) {
             u += Power.byId(id).map(p -> p.upkeep).orElse(0.0);
         }
-        return u * radiusFactor(c);
+        return u * radiusFactor(c) * UPKEEP_MULT;
     }
+
+    /** 結界の魔素を重く（2026-12-27 ちびちゃん：大核の石と枠への貯めができたので） */
+    public static final double UPKEEP_MULT = 3.0;
 
     /**
      * 半径を自由に決める（2026-12-27 ちびちゃん）。広さ（面積）に比例して魔素を使う：（半径÷張ったときの半径）の2乗。
@@ -829,7 +832,7 @@ public final class Barriers {
             line.append(Component.literal("[" + (on ? "●" : "○") + p.label + "]").withStyle(Style.EMPTY
                     .withColor(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " " + p.id))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(p.desc + "（魔素 1秒に+" + p.upkeep + "）")))))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(p.desc + "（魔素 1秒に+" + String.format("%.1f", p.upkeep * UPKEEP_MULT * radiusFactor(c)) + "）")))))
                     .append(" ");
         }
         player.sendSystemMessage(line);
