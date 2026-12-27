@@ -112,9 +112,15 @@ public final class KnightEvents {
             return;
         }
 
-        // 人馬一体
-        if (target instanceof AbstractHorse horse && horse.getControllingPassenger() instanceof ServerPlayer rider && Perks.knight(rider, "centaur")) {
-            event.setAmount(event.getAmount() * 0.7f);
+        // 人馬一体（2026-12-27 ちびちゃん）：乗っている馬が受けるダメージは、乗り手が肩代わりする（3割減らして）
+        if (target instanceof AbstractHorse horse && horse.getControllingPassenger() instanceof ServerPlayer rider && Perks.knight(rider, "centaur")
+                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            float moved = event.getAmount() * 0.7f;
+            event.setCanceled(true);
+            if (moved > 0 && rider.isAlive()) {
+                rider.hurt(event.getSource(), moved);
+            }
+            return;
         }
         if (!(target instanceof Player ally)) {
             return;
@@ -174,6 +180,54 @@ public final class KnightEvents {
         LAST_REDIRECT.put(knight.getUUID(), level.getGameTime());
         level.sendParticles(ParticleTypes.CRIT, knight.getX(), knight.getY() + 1, knight.getZ(), 4, 0.3, 0.4, 0.3, 0.1);
         return true;
+    }
+
+    /** 人馬一体の馬に、主人を覚えさせる（乗っていないときも、主人より先に死なない） */
+    private static final String CENTAUR_OWNER = "renatus_centaur_owner";
+
+    /** 人馬一体：乗っている馬にかかった害のある効果と、不調（ケガ・病気）と火は乗り手に移る。毎秒 */
+    @SubscribeEvent
+    public static void onCentaurTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer rider) || rider.tickCount % 20 != 0
+                || !(rider.getVehicle() instanceof AbstractHorse horse) || !Perks.knight(rider, "centaur")) {
+            return;
+        }
+        horse.getPersistentData().putUUID(CENTAUR_OWNER, rider.getUUID());
+        for (var effect : new java.util.ArrayList<>(horse.getActiveEffects())) {
+            if (effect.getEffect().value().getCategory() == net.minecraft.world.effect.MobEffectCategory.HARMFUL) {
+                rider.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect));
+                horse.removeEffect(effect.getEffect());
+            }
+        }
+        for (var e : new java.util.HashMap<>(io.github.seel110.ailment.Ailments.of(horse)).entrySet()) {
+            io.github.seel110.ailment.Ailments.inflict(rider, e.getKey(), e.getValue().difficulty(), true);
+            io.github.seel110.ailment.Ailments.cure(horse, e.getKey());
+        }
+        if (horse.isOnFire()) {
+            rider.igniteForSeconds(Math.max(1, horse.getRemainingFireTicks() / 20f));
+            horse.clearFire();
+        }
+    }
+
+    /** 人馬一体の馬は、主人が生きているあいだは死なない（乗っていないときも。体力1で踏みとどまる） */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCentaurHorseDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof AbstractHorse horse) || !horse.getPersistentData().hasUUID(CENTAUR_OWNER)
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) || !(horse.level() instanceof ServerLevel level)) {
+            return;
+        }
+        java.util.UUID owner = horse.getPersistentData().getUUID(CENTAUR_OWNER);
+        ServerPlayer master = level.getServer().getPlayerList().getPlayer(owner);
+        if (master != null && (master.isDeadOrDying() || !Perks.knight(master, "centaur"))) {
+            return;
+        }
+        event.setCanceled(true);
+        horse.setHealth(1.0f);
+        horse.invulnerableTime = 40;
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, horse.getX(), horse.getY() + 1.5, horse.getZ(), 3, 0.3, 0.3, 0.3, 0);
+        if (master != null) {
+            master.displayClientMessage(net.minecraft.network.chat.Component.literal("《愛馬が踏みとどまった――主人より先には倒れない》"), true);
+        }
     }
 
     /** 献身：倒れるはずの一撃（ほかの軽減が終わったあと） */

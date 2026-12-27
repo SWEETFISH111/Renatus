@@ -960,7 +960,7 @@
   "job.renatus.knight.node.hoof_strike": "Hoof Strike",
   "job.renatus.knight.node.hoof_strike.desc": "[Mounted] Rear your horse and stamp everything within 4 blocks back (attack ×0.5 + 1, slows for 2s)",
   "job.renatus.knight.node.centaur": "As One",
-  "job.renatus.knight.node.centaur.desc": "【騎乗】乗っている馬の受けるダメージが3割減り、吹き飛ばされにくくなる",
+  "job.renatus.knight.node.centaur.desc": "[Mounted] You take your mount's damage (reduced by 30%), harmful effects, ailments and fire in its place. While you live, your horse never falls, even when you are not riding (it holds on at 1 HP).",
   "job.renatus.knight.node.march": "March",
   "job.renatus.knight.node.march.desc": "【騎乗】【完成形】号令をかけると、近く（16ブロック）で馬に乗っている仲間すべての馬が10秒速くなり、一斉に突撃する",
   "job.renatus.knight.node.guardian_oath": "Guardian Oath",

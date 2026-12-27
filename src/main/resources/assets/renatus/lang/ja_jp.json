@@ -953,7 +953,7 @@
   "job.renatus.knight.node.hoof_strike": "蹄の一撃",
   "job.renatus.knight.node.hoof_strike.desc": "【騎乗】馬を立ち上がらせ、周り（4ブロック）を踏みつけて押し返す（攻撃力×0.5＋1、2秒鈍く）",
   "job.renatus.knight.node.centaur": "人馬一体",
-  "job.renatus.knight.node.centaur.desc": "【騎乗】乗っている馬の受けるダメージが3割減り、吹き飛ばされにくくなる",
+  "job.renatus.knight.node.centaur.desc": "【騎乗】乗っている馬の受けるダメージ（3割減らして）・害のある効果・不調・火を、乗り手が肩代わりする。馬は主人が生きているあいだ、乗っていないときも倒れない（体力1で踏みとどまる）",
   "job.renatus.knight.node.march": "進軍",
   "job.renatus.knight.node.march.desc": "【騎乗】【完成形】号令をかけると、近く（16ブロック）で馬に乗っている仲間すべての馬が10秒速くなり、一斉に突撃する",
   "job.renatus.knight.node.guardian_oath": "守護の誓い",
