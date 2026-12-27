@@ -115,6 +115,11 @@ public record BodyData(Optional<ResourceLocation> race,
         return new BodyData(race, ep, currentMana, allocated, Map.copyOf(map), cracks, history);
     }
 
+    /** 型を肉体から外す（1.0.38から型は姿ごとに魂へ記録する：FormTypes） */
+    public BodyData withoutPathTypes() {
+        return new BodyData(race, ep, currentMana, allocated, Map.of(), cracks, history);
+    }
+
     public BodyData withCracks(int newCracks) {
         return new BodyData(race, ep, currentMana, allocated, pathTypes, Math.max(0, newCracks), history);
     }

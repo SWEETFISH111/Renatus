@@ -53,7 +53,11 @@ public final class RenatusItems {
     public static final DeferredItem<StaffItem> AMETHYST_STAFF = Renatus.ITEMS.register("amethyst_staff",
             () -> new StaffItem(0.4, 0.25, 10, 15, 600, new Item.Properties().rarity(Rarity.UNCOMMON)));
 
-    public static final List<DeferredItem<? extends Item>> ALL = List.of(IRON_KNIFE, DIAMOND_KNIFE, WOODEN_STAFF, AMETHYST_STAFF);
+    /** 還りの雫：姿の作り直し（今の姿をLv1へ・型を空に・割り振りを全部払い戻す）。1.0.38 */
+    public static final DeferredItem<io.github.seel110.job.RemakeDropItem> REMAKE_DROP = Renatus.ITEMS.register("remake_drop",
+            () -> new io.github.seel110.job.RemakeDropItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
+
+    public static final List<DeferredItem<? extends Item>> ALL = List.of(IRON_KNIFE, DIAMOND_KNIFE, WOODEN_STAFF, AMETHYST_STAFF, REMAKE_DROP);
 
     private RenatusItems() {
     }

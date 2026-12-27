@@ -332,7 +332,7 @@ public class SkillTreeScreen extends Screen {
         job.get().lockingType().ifPresent(type -> {
             Optional<String> side = PathLocks.activeSide(minecraft.player, type.axis());
             Component line = BodyType.axisName(type.axis()).copy().append("：この職業は「").append(type.sideName())
-                    .append("」　この肉体は「").append(side.map(s -> BodyType.sideName(type.axis(), s))
+                    .append("」　この姿は「").append(side.map(s -> BodyType.sideName(type.axis(), s))
                             .orElse(Component.literal("未定"))).append("」");
             boolean dormant = PathLocks.isDormant(minecraft.player, id);
             graphics.drawCenteredString(font, dormant ? line.copy().append("（この職業の技能は眠っています）") : line,
@@ -1030,7 +1030,7 @@ public class SkillTreeScreen extends Screen {
                 minecraft.setScreen(new SkillTreeScreen());
             }, Component.literal("肉体の型が定まります"),
                     Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
-                            .append("」の型に定まります。\nこの人生では、反対側の上位職は眠ったままになり、選べなくなります（転生すると選び直せます）。\n習得しますか？")));
+                            .append("」の型に定まります。\nこの姿では、反対側の上位職は眠ったままになり、選べなくなります。\n型は姿ごとに魂へ刻まれ、転生しても残ります（組み直すには「還りの雫」で姿を作り直す）。\n習得しますか？")));
         } else {
             PacketDistributor.sendToServer(new LearnNodePayload(nodeId, jobId.toString()));
         }

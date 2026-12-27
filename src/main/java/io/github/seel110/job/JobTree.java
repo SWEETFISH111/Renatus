@@ -25,7 +25,7 @@ public final class JobTree {
         ALREADY_LEARNED("すでに習得しています"),
         MISSING_REQUIREMENT("先に習得が必要な技能があります"),
         NOT_ENOUGH_POINTS("技能ポイントが足りません"),
-        BLOCKED("この人生では、この道は選べません（同じ系統の別の型に定まっています）");
+        BLOCKED("この姿では、この道は選べません（同じ系統の別の型に定まっています。組み直すには「還りの雫」）");
 
         public final String message;
 

@@ -115,7 +115,7 @@ public class JobSelectScreen extends Screen {
                 }, Component.literal("肉体の型が定まります"),
                         Component.literal("この職業になると、この肉体は「").append(jobs().flatMap(r -> r.getOptional(target))
                                         .flatMap(Job::lockingType).map(BodyType::sideName).orElse(Component.empty()))
-                                .append("」の型に定まります。\nこの人生では、反対側の上位職は選べなくなります（転生すると選び直せます）。")));
+                                .append("」の型に定まります。\nこの姿では、反対側の上位職は選べなくなります。型は転生しても残ります（組み直すには「還りの雫」）。")));
                 return;
             }
             PacketDistributor.sendToServer(new ChangeJobPayload(target));
@@ -204,7 +204,7 @@ public class JobSelectScreen extends Screen {
                     x, y, 0xA0D0FF);
             y += 12;
             if (PathLocks.isBlocked(minecraft.player, selected)) {
-                graphics.drawString(font, Component.literal("この人生では選べない（反対側の型に定まっている）"), x, y, 0xD06060);
+                graphics.drawString(font, Component.literal("この姿では選べない（反対側の型に定まっている）"), x, y, 0xD06060);
                 y += 12;
             }
         }

@@ -1026,6 +1026,41 @@ public class StatusScreen extends Screen {
                 y += 10;
             }
         }
+        // --- 肉体の型（姿ごと、1.0.38）
+        y += 6;
+        graphics.drawString(font, Component.literal("肉体の型（姿ごと・転生しても残る）"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        var formTypes = io.github.seel110.job.FormTypes.all(profile().soul());
+        var nowTypes = io.github.seel110.job.FormTypes.current(minecraft.player);
+        if (!nowTypes.isEmpty() && !formTypes.containsKey(currentId)) {
+            formTypes = new java.util.LinkedHashMap<>(formTypes);
+            formTypes.put(currentId, nowTypes);
+        }
+        if (formTypes.isEmpty()) {
+            graphics.drawString(font, Component.literal("まだどの姿も型が定まっていない（上位職で技能を覚えると定まる）")
+                    .withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0x808080);
+            y += 10;
+        }
+        for (var fe : formTypes.entrySet()) {
+            ResourceLocation fid = fe.getKey();
+            boolean now = fid.equals(currentId);
+            net.minecraft.network.chat.MutableComponent line = Component.literal(now ? "▶ " : "・")
+                    .append(Component.translatable("race." + fid.getNamespace() + "." + fid.getPath())).append("：");
+            int n = 0;
+            for (var te : fe.getValue().entrySet()) {
+                line.append(n++ > 0 ? "、" : "").append(io.github.seel110.job.BodyType.axisName(te.getKey()))
+                        .append("＝").append(io.github.seel110.job.BodyType.sideName(te.getKey(), te.getValue()));
+            }
+            for (var part : font.split(line, w - 6)) {
+                graphics.drawString(font, part, x + 4, y, now ? 0xFFFFFF : 0xB0B0C0);
+                y += 10;
+            }
+        }
+        graphics.drawString(font, Component.literal("組み直すには「還りの雫」で姿を作り直す（Lv1に戻る）")
+                .withStyle(net.minecraft.ChatFormatting.DARK_GRAY), x, y, 0x707070);
+        y += 10;
+
         if (!family.isEmpty()) {
             y += 2;
         }

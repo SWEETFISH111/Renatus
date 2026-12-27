@@ -74,6 +74,7 @@ public final class Evolutions {
         }
 
         // 2. 姿を変え、レベルをLv1に戻す（EPは0から）
+        final java.util.Optional<ResourceLocation> fromId = Profiles.get(player).body().race();
         Profiles.update(player, p -> {
             var updated = p.withBody(p.body().evolvedInto(targetId, level).withEp(io.github.seel110.growth.EpLevels.required(1)));
             for (ResourceLocation skill : current.skills()) {
@@ -84,6 +85,9 @@ public final class Evolutions {
             }
             return updated;
         });
+        if (!forced) {
+            fromId.ifPresent(f -> io.github.seel110.job.FormTypes.inherit(player, f, targetId));
+        }
         RenatusStats.apply(player);
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);

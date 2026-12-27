@@ -58,7 +58,7 @@ public final class PathLocks {
 
     /** その軸で定まった側（ボディチェンジ中でも元の型） */
     public static Optional<String> lockedSide(LivingEntity entity, ResourceLocation axis) {
-        return Optional.ofNullable(Profiles.get(entity).body().pathTypes().get(axis));
+        return Optional.ofNullable(FormTypes.current(entity).get(axis));
     }
 
     /** その軸で、今この肉体が使える側（ボディチェンジ中ならその側） */
@@ -100,11 +100,11 @@ public final class PathLocks {
             return false;
         }
         BodyType type = lockingType(entity, jobId).orElseThrow();
-        Profiles.update(entity, p -> p.withBody(p.body().withPathType(type.axis(), type.side())));
+        FormTypes.set(entity, type.axis(), type.side());
         if (entity instanceof ServerPlayer player) {
             player.sendSystemMessage(Component.literal("《この肉体は「").withStyle(net.minecraft.ChatFormatting.GRAY)
                     .append(type.sideName())
-                    .append("」の型に定まりました。この人生では、反対側の道は眠ったままになります》"));
+                    .append("」の型に定まりました。この姿では、反対側の道は眠ったままになります（転生しても、この姿の型は残ります）》"));
         }
         return true;
     }
@@ -132,7 +132,7 @@ public final class PathLocks {
         if (registry.isEmpty()) {
             return false;
         }
-        for (Map.Entry<ResourceLocation, String> entry : Profiles.get(player).body().pathTypes().entrySet()) {
+        for (Map.Entry<ResourceLocation, String> entry : FormTypes.current(player).entrySet()) {
             ResourceLocation axis = entry.getKey();
             String current = entry.getValue();
             for (var jobEntry : registry.get().entrySet()) {
@@ -181,6 +181,18 @@ public final class PathLocks {
         if (event.getEntity() instanceof ServerPlayer player) {
             BODY_CHANGE.remove(player.getUUID());
         }
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            FormTypes.migrate(player);
+        }
+    }
+
+    /** 姿の作り直し：ボディチェンジ中なら終わらせる */
+    public static void endBodyChangeNow(ServerPlayer player) {
+        endBodyChange(player, false);
     }
 
     @SubscribeEvent

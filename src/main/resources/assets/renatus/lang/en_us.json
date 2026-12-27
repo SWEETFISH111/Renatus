@@ -2728,5 +2728,10 @@
   "skill.renatus.soulgift_oneform": "One Form",
   "skill.renatus.soulgift_oneform.desc": "The longer you stay in your current form this life, the more your max HP, attack, armor and magic power rise (+1% per 2 hours; the cap grows with each stage)",
   "skill.renatus.soulgift_burstsoul": "Bursting Soul",
-  "skill.renatus.soulgift_burstsoul.desc": "When a creature carrying your curses or afflictions dies, its soul bursts and strikes nearby foes with soul damage"
+  "skill.renatus.soulgift_burstsoul.desc": "When a creature carrying your curses or afflictions dies, its soul bursts and strikes nearby foes with soul damage",
+  "item.renatus.remake_drop": "Drop of Return",
+  "item.renatus.remake_drop.desc": "Ritual of remaking a form: this form returns to Lv1, its trained growth is removed, its body types are cleared, and all free allocation is refunded. Use twice within 10 seconds.",
+  "axis.renatus.dance_style": "Dance Style",
+  "axis.renatus.dance_style.physical": "Physical",
+  "axis.renatus.dance_style.mystic": "Mystic"
 }
