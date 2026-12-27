@@ -71,6 +71,7 @@ public final class KnightSkills {
     }
 
     public static void init() {
+        HorseCare.init();
     }
 
     static void say(ServerPlayer player, String text) {

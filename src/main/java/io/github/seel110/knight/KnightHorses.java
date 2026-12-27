@@ -73,6 +73,10 @@ public final class KnightHorses {
         if (event.isMounting()) {
             if (isOwn(player, horse)) {
                 remember(player, horse);
+                double bond = HorseCare.bondFor(player, horse);
+                if (bond > 0) {
+                    player.displayClientMessage(Component.literal("愛馬との絆 " + (int) bond + "/" + (int) HorseCare.bondCap(player)), true);
+                }
             }
         } else {
             bond(horse, false);
@@ -106,7 +110,7 @@ public final class KnightHorses {
         boolean mounted = player.getVehicle() instanceof AbstractHorse;
         if (player.getVehicle() instanceof AbstractHorse horse) {
             bond(horse, Perks.knight(player, "horse_bond"));
-            traverse(horse, mountedNodes(player));
+            traverse(horse, mountedNodes(player) + HorseCare.traverseBonus(player, horse));
             if (player.tickCount % 100 == 0 && isOwn(player, horse)) {
                 remember(player, horse);
             }
@@ -141,7 +145,7 @@ public final class KnightHorses {
      * 騎乗の枝のマス n（0〜7）ごとに：段差 +0.25（7で2.75＝2段を登る）、跳ぶ力 +0.04、落下に強い +2ブロック、
      * 足もとの悪さ（ソウルサンド・粉雪など）に強い +0.14、水の中の動き +0.12
      */
-    static void traverse(AbstractHorse horse, int n) {
+    static void traverse(AbstractHorse horse, double n) {
         put(horse.getAttribute(Attributes.STEP_HEIGHT), 0.25 * n);
         put(horse.getAttribute(Attributes.JUMP_STRENGTH), 0.04 * n);
         put(horse.getAttribute(Attributes.SAFE_FALL_DISTANCE), 2.0 * n);

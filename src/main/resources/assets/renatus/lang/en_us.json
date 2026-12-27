@@ -2963,5 +2963,18 @@
   "skill.renatus.deep_shade_dance": "Deep Shade Dance",
   "skill.renatus.shade_feast_dance": "Shade Feast Dance",
   "counter.renatus.shadow_dancer.runs": "Runs that cut 5+ enemies",
-  "counter.renatus.shadow_dancer.shade_kills": "Kills from shade"
+  "counter.renatus.shadow_dancer.shade_kills": "Kills from shade",
+  "job.renatus.knight.node.horse_tend": "Tend",
+  "job.renatus.knight.node.horse_tend.desc": "[Care] Hold while looking at (or riding) your horse: restores 1 HP/s (up to 2 with bond) and closes one injury every 4s. 1 mana/s",
+  "job.renatus.knight.node.fodder": "Fodder Lore",
+  "job.renatus.knight.node.fodder.desc": "[Care] Feeding your horse (wheat, carrot, apple, hay bale, golden carrot, golden apple) gives regeneration and a little speed for a while; better feed is stronger. Sneak to feed normally",
+  "job.renatus.knight.node.grooming": "Grooming",
+  "job.renatus.knight.node.grooming.desc": "[Care] Grooming your horse with a Horse Comb removes one of its ailments. If it has none, removes one ailment you took over from it through Centaur",
+  "job.renatus.knight.node.horse_rest": "Rest",
+  "job.renatus.knight.node.horse_rest.desc": "[Care] Dismounted within 4 blocks of your horse and unhurt for 5s: the horse heals 1/s and you 0.5/s",
+  "job.renatus.knight.node.deep_bond": "Deep Bond",
+  "job.renatus.knight.node.deep_bond.desc": "[Care] Bond cap 50 → 100. Bond grows with care; it lightens what you absorb through Centaur (30% off → 51% off at 100) and every 50 bond adds one mounted node's worth of traversal",
+  "skill.renatus.horse_tend": "Tend",
+  "skill.renatus.horse_tend.desc": "Hold: slowly heal your horse and close its injuries one by one",
+  "item.renatus.horse_comb": "Horse Comb"
 }

@@ -97,6 +97,34 @@ public class DisplaySettingsScreen extends Screen {
             rows.add(new Row(addRenderableWidget(box), null, y, 0));
             y += ROW_SLIDER;
         }
+        // 体の大きさ（人の大きさ 〜 今の姿の大きさ）
+        y += 8;
+        rows.add(new Row(null, Component.literal("体の大きさ（人の大きさ 〜 今の姿の大きさ）"), y, HEADER));
+        y += HEADER;
+        SizeSlider size = new SizeSlider(x, 0, 236, 20);
+        rows.add(new Row(addRenderableWidget(size), null, y, ROW_SLIDER));
+        net.minecraft.client.gui.components.EditBox sizeBox = new net.minecraft.client.gui.components.EditBox(font, x + 240, 0, 60, 20, Component.literal("大きさ"));
+        sizeBox.setMaxLength(6);
+        sizeBox.setHint(Component.literal("大きさ×").withColor(0x707070));
+        sizeBox.setFilter(t -> t.matches("[0-9]*(\\.[0-9]*)?"));
+        sizeBox.setResponder(t -> {
+            double v;
+            try {
+                v = Double.parseDouble(t);
+            } catch (NumberFormatException e) {
+                return;
+            }
+            double natural = size.natural();
+            if (Math.abs(natural - 1) < 1e-4) {
+                return;
+            }
+            double f = Math.max(0, Math.min(1, (v - 1) / (natural - 1)));
+            size.setFraction(f);
+        });
+        sizeBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "大きさを数字で決める（人の大きさ＝1）。人の大きさと今の姿の大きさのあいだだけ。外れたら端で止まる")));
+        rows.add(new Row(addRenderableWidget(sizeBox), null, y, 0));
+        y += ROW_SLIDER;
         y += 8;
         rows.add(new Row(null, Component.literal("その他"), y, HEADER));
         y += HEADER;
@@ -250,6 +278,58 @@ public class DisplaySettingsScreen extends Screen {
 
     private static String trim(double v) {
         return v == Math.floor(v) ? String.valueOf((long) v) : String.format("%.2f", v);
+    }
+
+    /** 体の大きさのつまみ（割合 0＝人の大きさ、1＝姿の大きさ。5%きざみ） */
+    private class SizeSlider extends AbstractSliderButton {
+
+        private double sent;
+
+        SizeSlider(int x, int y, int w, int h) {
+            super(x, y, w, h, Component.empty(), StatLimits.sizeFraction(minecraft.player));
+            this.sent = value;
+            updateMessage();
+        }
+
+        double natural() {
+            var instance = minecraft.player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+            return instance == null ? 1.0 : StatLimits.naturalSize(instance);
+        }
+
+        private double stepped() {
+            return Math.round(value * 20) / 20.0;
+        }
+
+        void setFraction(double f) {
+            value = Math.max(0, Math.min(1, f));
+            send(value);
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            double natural = natural();
+            if (Math.abs(natural - 1) < 1e-4) {
+                setMessage(Component.literal("体の大きさ：×1.00（この姿は人と同じ大きさ）"));
+                return;
+            }
+            setMessage(Component.literal(String.format("体の大きさ：×%.2f（人 ×1.00 〜 姿 ×%.2f）", StatLimits.sizeFor(natural, value), natural)));
+        }
+
+        @Override
+        protected void applyValue() {
+            send(stepped());
+        }
+
+        private void send(double v) {
+            if (Math.abs(v - sent) > 1e-6) {
+                sent = v;
+                PacketDistributor.sendToServer(new StatLimits.SetLimit(StatLimits.SIZE_KEY, v));
+                java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
+                map.put(StatLimits.SIZE_KEY, v);
+                minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
+            }
+        }
     }
 
     /** 能力の上限のつまみ（5%きざみ） */

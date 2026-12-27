@@ -332,12 +332,62 @@ public final class StatLimits {
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
+    // ===== 体の大きさ（2026-12-27 ちびちゃん：速さと同じように、つまみで） =====
+    /**
+     * 人の大きさ（×1.0）と、今の姿の素の大きさのあいだで選ぶ。割合 0＝人の大きさ、1＝姿の大きさ（初期）。
+     * 大きい姿は人の大きさまで縮められ、小さい姿は人の大きさまで大きくできる。その外へは出られない（小さすぎる当たり判定を防ぐ）。
+     * 割合で一つだけ保存する：姿が変わっても「どれだけ人の大きさに寄せるか」がそのまま続く。
+     * 乗っ取り（霊）のあいだは、乗っ取った体の大きさのまま（つまみは効かない）。
+     */
+    public static final String SIZE_KEY = "size";
+    public static final ResourceLocation SIZE_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "limit_size");
+
+    public static double sizeFraction(Player player) {
+        Double value = player.getData(RenatusAttachments.LIMITS).get(SIZE_KEY);
+        return value == null || !Double.isFinite(value) ? 1.0 : Math.max(0, Math.min(1, value));
+    }
+
+    /** 姿の素の大きさ（つまみの修正を外した値。ほかの修正はすべて含む） */
+    public static double naturalSize(AttributeInstance instance) {
+        return compute(instance, m -> !m.id().equals(SIZE_MODIFIER));
+    }
+
+    /** その割合で出る大きさ */
+    public static double sizeFor(double natural, double fraction) {
+        return 1.0 + (natural - 1.0) * Math.max(0, Math.min(1, fraction));
+    }
+
+    public static void applySize(ServerPlayer player) {
+        AttributeInstance instance = player.getAttribute(Attributes.SCALE);
+        if (instance == null) {
+            return;
+        }
+        double amount = 0;
+        if (!io.github.seel110.race.Possession.possessing(player)) {
+            double natural = naturalSize(instance);
+            double target = sizeFor(natural, sizeFraction(player));
+            amount = natural > 1e-6 && Math.abs(target - natural) > 1e-4 ? target / natural - 1 : 0;
+        }
+        AttributeModifier current = instance.getModifier(SIZE_MODIFIER);
+        if (amount == 0) {
+            if (current != null) {
+                instance.removeModifier(SIZE_MODIFIER);
+            }
+            return;
+        }
+        if (current != null && Math.abs(current.amount() - amount) < 1e-4) {
+            return;
+        }
+        instance.addOrUpdateTransientModifier(new AttributeModifier(SIZE_MODIFIER, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 5 == 0) {
             for (Stat stat : Stat.values()) {
                 apply(player, stat);
             }
+            applySize(player);
         }
     }
 
@@ -369,6 +419,7 @@ public final class StatLimits {
             PacketDistributor.sendToPlayer(player, new Sync(fixedKey(stat), fixed(player, stat)));
         }
         PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
+        PacketDistributor.sendToPlayer(player, new Sync(SIZE_KEY, sizeFraction(player)));
         for (String key : PEEK_HIDE.keySet()) {
             PacketDistributor.sendToPlayer(player, new Sync(key, hides(player, key) ? 1.0 : 0.0));
         }
@@ -400,6 +451,14 @@ public final class StatLimits {
                         player.removeEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
                     }
                     PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
+                    return;
+                }
+                if (SIZE_KEY.equals(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    if (Double.isFinite(payload.fraction())) {
+                        putRaw(player, SIZE_KEY, Math.max(0, Math.min(1, payload.fraction())));
+                        applySize(player);
+                    }
+                    PacketDistributor.sendToPlayer(player, new Sync(SIZE_KEY, sizeFraction(player)));
                     return;
                 }
                 if (PEEK_HIDE.containsKey(payload.key()) && context.player() instanceof ServerPlayer player) {
@@ -482,6 +541,10 @@ public final class StatLimits {
             context.enqueueWork(() -> {
                 if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key())) && context.player() != null) {
                     setToggle(context.player(), payload.key(), payload.fraction() > 0.5);
+                    return;
+                }
+                if (SIZE_KEY.equals(payload.key()) && context.player() != null) {
+                    putRaw(context.player(), SIZE_KEY, Math.max(0, Math.min(1, payload.fraction())));
                     return;
                 }
                 if ((payload.key().startsWith("cap.") || payload.key().startsWith("off.")) && context.player() != null) {

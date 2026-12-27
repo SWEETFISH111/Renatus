@@ -308,6 +308,53 @@
       "x": -7,
       "y": 7,
       "skill": "renatus:march"
+    },
+    "horse_tend": {
+      "requires": [
+        "horse_bond"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": -1,
+      "y": 3,
+      "skill": "renatus:horse_tend"
+    },
+    "fodder": {
+      "requires": [
+        "horse_tend"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": -2,
+      "y": 4
+    },
+    "grooming": {
+      "requires": [
+        "horse_tend"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": 0,
+      "y": 4
+    },
+    "horse_rest": {
+      "requires": [
+        "fodder"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": -2,
+      "y": 5.2
+    },
+    "deep_bond": {
+      "requires": [
+        "horse_rest",
+        "grooming"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -1,
+      "y": 6
     }
   }
 }

@@ -3000,5 +3000,18 @@
   "skill.renatus.deep_shade_dance": "深影の舞",
   "skill.renatus.shade_feast_dance": "影喰いの舞",
   "counter.renatus.shadow_dancer.runs": "一度の駆け抜けで5体以上を斬った数",
-  "counter.renatus.shadow_dancer.shade_kills": "影から倒した数"
+  "counter.renatus.shadow_dancer.shade_kills": "影から倒した数",
+  "job.renatus.knight.node.horse_tend": "手当て",
+  "job.renatus.knight.node.horse_tend.desc": "【世話】自分の馬を見て（乗っていれば乗っている馬）押し続けると、毎秒体力1（絆で2まで）が戻り、ケガが4秒ごとに一つずつふさがる。魔素 毎秒1",
+  "job.renatus.knight.node.fodder": "飼い葉の心得",
+  "job.renatus.knight.node.fodder.desc": "【世話】自分の馬に餌（小麦・ニンジン・リンゴ・干し草の俵・金のニンジン・金のリンゴ）をやると、しばらく回復し続けて少し速くなる。上等な餌ほど強く長い。しゃがむと普通にやれる",
+  "job.renatus.knight.node.grooming": "毛並みの手入れ",
+  "job.renatus.knight.node.grooming.desc": "【世話】馬ぐしで自分の馬を整えると、馬の不調（ケガ・病気）を一つ取る。馬に何もなければ、人馬一体で引き受けた不調を一つ取る",
+  "job.renatus.knight.node.horse_rest": "休ませる",
+  "job.renatus.knight.node.horse_rest.desc": "【世話】降りて自分の馬のそば（4ブロック）にいて、5秒傷を受けていなければ、馬は毎秒1、自分は毎秒0.5ずつ回復する",
+  "job.renatus.knight.node.deep_bond": "深い絆",
+  "job.renatus.knight.node.deep_bond.desc": "【世話】絆の上限が50から100になる。絆は世話をするほど貯まり、人馬一体の肩代わりが軽くなる（絆100で3割引きから5割引き）。絆50ごとに踏破が騎乗のマス1つぶん伸びる",
+  "skill.renatus.horse_tend": "手当て",
+  "skill.renatus.horse_tend.desc": "長押し：自分の馬の体力をゆっくり戻し、ケガを一つずつふさぐ",
+  "item.renatus.horse_comb": "馬ぐし"
 }

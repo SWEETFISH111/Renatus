@@ -121,7 +121,7 @@ public final class KnightEvents {
         // 人馬一体（2026-12-27 ちびちゃん）：乗っている馬が受けるダメージは、乗り手が肩代わりする（3割減らして）
         if (target instanceof AbstractHorse horse && horse.getControllingPassenger() instanceof ServerPlayer rider && Perks.knight(rider, "centaur")
                 && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            float moved = event.getAmount() * 0.7f;
+            float moved = event.getAmount() * HorseCare.absorbFactor(rider, horse); // 素は3割減らす。世話の絆が深いほど軽く
             event.setCanceled(true);
             if (moved > 0 && rider.isAlive()) {
                 rider.hurt(event.getSource(), moved);
@@ -207,6 +207,7 @@ public final class KnightEvents {
         }
         for (var e : new java.util.HashMap<>(io.github.seel110.ailment.Ailments.of(horse)).entrySet()) {
             io.github.seel110.ailment.Ailments.inflict(rider, e.getKey(), e.getValue().difficulty(), true);
+            HorseCare.noteBorne(rider, e.getKey());
             io.github.seel110.ailment.Ailments.cure(horse, e.getKey());
         }
         if (horse.isOnFire()) {
