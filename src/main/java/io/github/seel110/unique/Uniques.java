@@ -718,7 +718,7 @@ public final class Uniques {
             default -> 1f;
         };
         if (dead.getRandom().nextFloat() < chance) {
-            event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY(), dead.getZ(), Stones.make(5)));
+            event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY(), dead.getZ(), Stones.makeFull(5)));
         }
     }
 }

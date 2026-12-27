@@ -132,7 +132,7 @@ public final class VariantMaterials {
         });
         if (variant.get().tier() >= 4) {
             event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY(), dead.getZ(),
-                    io.github.seel110.artifice.Stones.make(5)));
+                    io.github.seel110.artifice.Stones.makeFull(5)));
         }
     }
 }

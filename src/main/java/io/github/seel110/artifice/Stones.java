@@ -48,6 +48,14 @@ public final class Stones {
         return stack;
     }
 
+    /** 落ちた魔石（倒した相手・狩人の部位・上位種の核・ユニーク）：はじめから魔素が満タン（2026-12-27 ちびちゃん） */
+    public static ItemStack makeFull(int tier) {
+        ItemStack stack = make(tier);
+        StoneData d = get(stack);
+        set(stack, d.withMana(d.capacity()));
+        return stack;
+    }
+
     /** 倒した相手の強さに合った魔石の強さ */
     public static int tierFor(LivingEntity creature) {
         if (MobVariants.of(creature).isPresent() || creature.getType().is(Tags.EntityTypes.BOSSES)
@@ -66,7 +74,7 @@ public final class Stones {
 
     /** 狩人の珍しい部位で出る魔石 */
     public static ItemStack forCreature(LivingEntity creature) {
-        return make(Math.min(4, tierFor(creature)));
+        return makeFull(Math.min(4, tierFor(creature)));
     }
 
     /** 魔石を使えるか：核の石は「核の石」のマスがいる */
