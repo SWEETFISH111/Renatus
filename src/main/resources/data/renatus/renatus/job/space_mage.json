@@ -1,0 +1,500 @@
+{
+  "proficiency_per_point": 390,
+  "proficiency": [
+    {
+      "action": "cast",
+      "amount": 5
+    },
+    {
+      "action": "kill",
+      "amount": 8
+    },
+    {
+      "action": "skill",
+      "amount": 3
+    }
+  ],
+  "inherits": [
+    "renatus:mage"
+  ],
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:mage",
+      "min": 21
+    },
+    {
+      "type": "job_node",
+      "job": "renatus:artificer",
+      "key": "teleport_circle"
+    },
+    {
+      "type": "counter",
+      "key": "space_mage.teleports",
+      "min": 60
+    },
+    {
+      "type": "counter",
+      "key": "space_mage.magic_kills",
+      "min": 120
+    }
+  ],
+  "selectable": false,
+  "body_type": {
+    "axis": "renatus:spell_style",
+    "side": "cast"
+  },
+  "layout": "x",
+  "nodes": {
+    "root": {
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "skill": "renatus:sm_wedge",
+      "attributes": {
+        "renatus:max_mana": 15
+      }
+    },
+    "w_cap1": {
+      "x": 0,
+      "y": -1.2,
+      "cost": 1,
+      "requires": [
+        "root"
+      ]
+    },
+    "w_range": {
+      "x": -1,
+      "y": -2,
+      "cost": 1,
+      "requires": [
+        "w_cap1"
+      ]
+    },
+    "w_mana": {
+      "x": 1,
+      "y": -2,
+      "cost": 1,
+      "requires": [
+        "w_cap1"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "w_cap2": {
+      "x": 0,
+      "y": -2.6,
+      "cost": 1,
+      "any_of": [
+        "w_range",
+        "w_mana"
+      ]
+    },
+    "w_far": {
+      "x": -1.6,
+      "y": -3.4,
+      "cost": 1,
+      "requires": [
+        "w_range"
+      ]
+    },
+    "w_sight": {
+      "x": 1.6,
+      "y": -3.4,
+      "cost": 1,
+      "requires": [
+        "w_mana"
+      ]
+    },
+    "wr_a": {
+      "x": 0,
+      "y": -3.8,
+      "cost": 1,
+      "any_of": [
+        "w_cap2",
+        "wr_b",
+        "wr_c"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "wr_b": {
+      "x": -0.9,
+      "y": -4.6,
+      "cost": 1,
+      "any_of": [
+        "wr_a",
+        "wr_d"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.05
+      }
+    },
+    "wr_c": {
+      "x": 0.9,
+      "y": -4.6,
+      "cost": 1,
+      "any_of": [
+        "wr_a",
+        "wr_d"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.05
+      }
+    },
+    "wr_d": {
+      "x": 0,
+      "y": -5.4,
+      "cost": 2,
+      "any_of": [
+        "wr_b",
+        "wr_c"
+      ]
+    },
+    "w_cap3": {
+      "x": 0,
+      "y": -6.6,
+      "cost": 2,
+      "requires": [
+        "wr_d"
+      ],
+      "requires_count": 14
+    },
+    "k_fixed": {
+      "x": -1.4,
+      "y": -7.6,
+      "cost": 3,
+      "requires": [
+        "w_cap3"
+      ],
+      "exclusive": "anchor"
+    },
+    "k_flow": {
+      "x": 1.4,
+      "y": -7.6,
+      "cost": 3,
+      "requires": [
+        "w_cap3"
+      ],
+      "exclusive": "anchor"
+    },
+    "t_step": {
+      "x": 1.2,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "root"
+      ],
+      "skill": "renatus:sm_warp"
+    },
+    "t_ally": {
+      "x": 2.2,
+      "y": -0.8,
+      "cost": 1,
+      "requires": [
+        "t_step"
+      ]
+    },
+    "t_far": {
+      "x": 2.2,
+      "y": 0.8,
+      "cost": 1,
+      "requires": [
+        "t_step"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "t_chest": {
+      "x": 3.2,
+      "y": -1.6,
+      "cost": 1,
+      "requires": [
+        "t_ally"
+      ],
+      "skill": "renatus:sm_chest"
+    },
+    "t_gate": {
+      "x": 3.4,
+      "y": 0,
+      "cost": 2,
+      "any_of": [
+        "t_ally",
+        "t_far"
+      ],
+      "skill": "renatus:sm_gate"
+    },
+    "t_gate_long": {
+      "x": 4.4,
+      "y": -0.9,
+      "cost": 1,
+      "requires": [
+        "t_gate"
+      ]
+    },
+    "t_carry": {
+      "x": 4.4,
+      "y": 0.9,
+      "cost": 2,
+      "requires": [
+        "t_gate"
+      ]
+    },
+    "t_swap": {
+      "x": 3.2,
+      "y": 1.6,
+      "cost": 2,
+      "requires": [
+        "t_far"
+      ],
+      "skill": "renatus:sm_swap"
+    },
+    "t_quiet": {
+      "x": 4.4,
+      "y": 2.2,
+      "cost": 1,
+      "requires": [
+        "t_swap"
+      ]
+    },
+    "t_cross": {
+      "x": 5.6,
+      "y": 0,
+      "cost": 3,
+      "requires": [
+        "t_gate_long",
+        "t_carry"
+      ],
+      "requires_count": 16
+    },
+    "g_blink": {
+      "x": -1.2,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "root"
+      ],
+      "skill": "renatus:sm_blink"
+    },
+    "g_quick": {
+      "x": -2.2,
+      "y": -0.8,
+      "cost": 1,
+      "requires": [
+        "g_blink"
+      ]
+    },
+    "g_bend": {
+      "x": -2.2,
+      "y": 0.8,
+      "cost": 1,
+      "requires": [
+        "g_blink"
+      ]
+    },
+    "g_cut": {
+      "x": -3.2,
+      "y": -1.6,
+      "cost": 2,
+      "requires": [
+        "g_quick"
+      ],
+      "skill": "renatus:sm_cut"
+    },
+    "g_grasp": {
+      "x": -3.4,
+      "y": 0,
+      "cost": 2,
+      "any_of": [
+        "g_quick",
+        "g_bend"
+      ],
+      "skill": "renatus:sm_grasp"
+    },
+    "g_wide": {
+      "x": -4.4,
+      "y": -0.9,
+      "cost": 1,
+      "requires": [
+        "g_grasp"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.05
+      }
+    },
+    "g_long": {
+      "x": -4.4,
+      "y": 0.9,
+      "cost": 1,
+      "requires": [
+        "g_grasp"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "g_bend2": {
+      "x": -3.2,
+      "y": 1.6,
+      "cost": 1,
+      "requires": [
+        "g_bend"
+      ]
+    },
+    "g_tear": {
+      "x": -5.6,
+      "y": 0,
+      "cost": 3,
+      "requires": [
+        "g_wide",
+        "g_long"
+      ],
+      "skill": "renatus:sm_tear",
+      "requires_count": 16
+    },
+    "g_tear2": {
+      "x": -6.6,
+      "y": -0.9,
+      "cost": 2,
+      "requires": [
+        "g_tear"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.05
+      }
+    },
+    "r_entry": {
+      "x": -2.4,
+      "y": 2.8,
+      "cost": 2,
+      "requires": [
+        "g_grasp"
+      ],
+      "requires_count": 20
+    },
+    "r_nofly": {
+      "x": -3.8,
+      "y": 3.6,
+      "cost": 2,
+      "requires": [
+        "r_entry"
+      ],
+      "exclusive": "rewrite",
+      "exclusive_max": 2
+    },
+    "r_gravity": {
+      "x": -2.9,
+      "y": 4.6,
+      "cost": 2,
+      "requires": [
+        "r_entry"
+      ],
+      "exclusive": "rewrite",
+      "exclusive_max": 2
+    },
+    "r_still": {
+      "x": -1.9,
+      "y": 4.6,
+      "cost": 2,
+      "requires": [
+        "r_entry"
+      ],
+      "exclusive": "rewrite",
+      "exclusive_max": 2
+    },
+    "r_slow": {
+      "x": -1.0,
+      "y": 3.6,
+      "cost": 2,
+      "requires": [
+        "r_entry"
+      ],
+      "exclusive": "rewrite",
+      "exclusive_max": 2
+    },
+    "a_part": {
+      "x": 2.4,
+      "y": 2.8,
+      "cost": 2,
+      "requires": [
+        "t_step",
+        "renatus:artificer/device_making"
+      ],
+      "skill": "renatus:sm_phase"
+    },
+    "a_seal": {
+      "x": 1.8,
+      "y": 4.0,
+      "cost": 1,
+      "requires": [
+        "a_part"
+      ]
+    },
+    "a_gate": {
+      "x": 3.0,
+      "y": 4.0,
+      "cost": 1,
+      "requires": [
+        "a_part"
+      ]
+    },
+    "a_deep": {
+      "x": 2.4,
+      "y": 5.0,
+      "cost": 2,
+      "any_of": [
+        "a_seal",
+        "a_gate"
+      ]
+    },
+    "m_wedge_blink": {
+      "x": -1.4,
+      "y": -1.6,
+      "cost": 1,
+      "requires": [
+        "w_cap1",
+        "g_blink"
+      ]
+    },
+    "m_wedge_step": {
+      "x": 1.4,
+      "y": -1.6,
+      "cost": 1,
+      "requires": [
+        "w_cap1",
+        "t_step"
+      ]
+    },
+    "m_gate_grasp": {
+      "x": 0,
+      "y": 1.4,
+      "cost": 2,
+      "requires": [
+        "t_gate",
+        "g_grasp"
+      ]
+    },
+    "m_swap_cut": {
+      "x": 0,
+      "y": 2.6,
+      "cost": 2,
+      "requires": [
+        "t_swap",
+        "g_cut"
+      ]
+    },
+    "crown": {
+      "x": 0,
+      "y": 6.4,
+      "cost": 3,
+      "requires": [
+        "g_tear",
+        "t_cross"
+      ],
+      "requires_count": 30
+    }
+  }
+}

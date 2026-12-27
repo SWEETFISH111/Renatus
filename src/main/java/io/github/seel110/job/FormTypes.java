@@ -30,7 +30,9 @@ public final class FormTypes {
     public static final List<Axis> AXES = List.of(
             new Axis(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "physique"), List.of("sturdy", "graceful")),
             // 舞の型（踊り子の上位職のため。剣舞姫・影舞＝物理、祭の舞手・巫＝神秘）
-            new Axis(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "dance_style"), List.of("physical", "mystic")));
+            new Axis(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "dance_style"), List.of("physical", "mystic")),
+            // 術の型（魔法系の上位職のため。虹色の魔導士・小界の術師＝放つ、聖魔の術者・霊宿し＝宿す）
+            new Axis(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "spell_style"), List.of("cast", "bear")));
 
     public record Axis(ResourceLocation id, List<String> sides) {
     }

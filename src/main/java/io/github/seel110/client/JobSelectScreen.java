@@ -82,8 +82,9 @@ public class JobSelectScreen extends Screen {
         int y = TOP;
         List<ResourceLocation> all = sortedJobs();
         int rows = visibleRows();
-        scroll = Math.max(0, Math.min(scroll, all.size() - rows));
-        List<ResourceLocation> shown = all.subList(scroll, Math.min(all.size(), scroll + rows));
+        int devCount = SkillTreeScreen.isCraftView() ? 0 : DEV_JOBS.length;
+        scroll = Math.max(0, Math.min(scroll, all.size() + devCount - rows));
+        List<ResourceLocation> shown = all.subList(Math.min(scroll, all.size()), Math.min(all.size(), scroll + rows));
         for (ResourceLocation id : shown) {
             boolean advanced = jobs().flatMap(r -> r.getOptional(id)).map(Job::isAdvanced).orElse(false);
             Component label = Component.literal(id.equals(selected) ? "▶ " : "")
@@ -99,11 +100,11 @@ public class JobSelectScreen extends Screen {
         }
 
         // 開発中の上位職（1.0.41：舞の型＝神秘の側。まだ選べない。名前と短い説明だけ）
-        if (!SkillTreeScreen.isCraftView() && scroll + rows >= all.size()) {
-            for (String[] dev : DEV_JOBS) {
-                if (y + 20 > height - 50) {
-                    break;
-                }
+        if (devCount > 0 && scroll + rows > all.size()) {
+            int start = Math.max(0, scroll - all.size());
+            int left = rows - shown.size();
+            for (int i = start; i < DEV_JOBS.length && left > 0; i++, left--) {
+                String[] dev = DEV_JOBS[i];
                 Button b = Button.builder(Component.literal(dev[0] + "（開発中）"), x2 -> {
                 }).bounds(x, y, BUTTON_WIDTH, 20)
                         .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(dev[0] + "（開発中）\n" + dev[1])))
@@ -147,10 +148,18 @@ public class JobSelectScreen extends Screen {
                 .bounds(width / 2 - 170, height - 40, 60, 20).build());
     }
 
-    /** 開発中の上位職（名前・説明）。神秘の舞（舞の型＝神秘）の二つ */
+    /** 開発中の上位職（名前・説明）。神秘の舞・魔法系・物理系の、まだ作っていないもの */
     private static final String[][] DEV_JOBS = {
             {"祭の舞手", "踊り子の上位職・神秘の舞。舞台を広げて、仲間みんなを舞に巻き込む。まだ作っている途中で、選べない"},
-            {"巫", "踊り子と魔術師（または精霊術師）の上位職・神秘の舞。足運びがそのまま詠唱になる。まだ作っている途中で、選べない"},
+            {"巫", "踊り子と精霊術師の上位職・神秘の舞。足運びがそのまま詠唱になる。まだ作っている途中で、選べない"},
+            {"虹色の魔導士", "魔術師の上位職・術の型＝放つ。属性を強めて混ぜ合わせ、熔岩・嵐・蒸気のような混ぜた属性を操る。まだ作っている途中で、選べない"},
+            {"聖魔の術者", "神官と呪術師の上位職・術の型＝宿す。聖と魔の天秤を揺らし、真ん中で黄昏の術を使う。まだ作っている途中で、選べない"},
+            {"霊宿し", "精霊術師の上位職・術の型＝宿す。精霊を呼ぶのではなく、自分の体に宿して戦う。まだ作っている途中で、選べない"},
+            {"重騎士", "騎士の上位職・剛健。仲間を守る壁。挑発と身代わり。まだ作っている途中で、選べない"},
+            {"騎兵", "騎士と狩人の上位職・剛健。人馬一体の先、馬上の槍と弓で駆ける。まだ作っている途中で、選べない"},
+            {"剛剣", "剣士の上位職・剛健。大剣の崩しを極め、一撃で構えを砕く。まだ作っている途中で、選べない"},
+            {"剣聖", "剣士の上位職・流麗。刀の閃を極める。拍子と抜刀。まだ作っている途中で、選べない"},
+            {"魔弾の射手", "狩人の上位職・流麗。遠くからの一矢に属性を込める。まだ作っている途中で、選べない"},
     };
 
     /** 「戻る」ボタンに重ならずに並べられる行数 */
@@ -160,7 +169,7 @@ public class JobSelectScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int total = sortedJobs().size();
+        int total = sortedJobs().size() + (SkillTreeScreen.isCraftView() ? 0 : DEV_JOBS.length);
         int next = Math.max(0, Math.min(scroll - (int) Math.signum(scrollY), total - visibleRows()));
         if (next != scroll) {
             scroll = next;
@@ -174,7 +183,7 @@ public class JobSelectScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         // 一覧がはみ出しているときは、スクロールできることを示す
-        int total = sortedJobs().size();
+        int total = sortedJobs().size() + (SkillTreeScreen.isCraftView() ? 0 : DEV_JOBS.length);
         int rows = visibleRows();
         if (total > rows) {
             int lx = width / 2 - 170 + BUTTON_WIDTH + 4;

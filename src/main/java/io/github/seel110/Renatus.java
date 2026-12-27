@@ -67,6 +67,7 @@ public class Renatus {
                 io.github.seel110.curse.CurseItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.hunter.HunterItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.knight.KnightItems.all().forEach(item -> output.accept(item.get()));
+                io.github.seel110.space.SpaceItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.smith.SmithItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.smith.VariantMaterials.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.smith.GearTypes.ALL.forEach(item -> output.accept(item.get()));
@@ -101,6 +102,7 @@ public class Renatus {
         io.github.seel110.curse.CurseItems.init();
         io.github.seel110.hunter.HunterItems.init();
         io.github.seel110.knight.KnightItems.init();
+        io.github.seel110.space.SpaceItems.init();
         io.github.seel110.smith.SmithItems.init();
         io.github.seel110.smith.VariantMaterials.init();
         io.github.seel110.smith.GearTypes.init();

@@ -711,8 +711,10 @@ public final class ArtificeSkills {
                     shown++;
                 }
             }
-            say(player, shown == 0 ? "近くに、見える結界はない" : "結界の境目を10秒見せる（" + shown + "つ・自分にだけ）");
-            return shown > 0;
+            int wedges = io.github.seel110.space.SpaceMage.reveal(player);
+            say(player, shown == 0 && wedges == 0 ? "近くに、見える結界はない" : "結界の境目を10秒見せる（" + shown + "つ・自分にだけ）"
+                    + (wedges > 0 ? "。空間に打たれた楔が" + wedges + "つ見える" : ""));
+            return shown > 0 || wedges > 0;
         }
     });
 

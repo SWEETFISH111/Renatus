@@ -1,0 +1,574 @@
+package io.github.seel110.space;
+
+import io.github.seel110.combat.Targets;
+import io.github.seel110.magic.MagicEffects;
+import io.github.seel110.magic.MagicElement;
+import io.github.seel110.party.Party;
+import io.github.seel110.skill.Skill;
+import io.github.seel110.skill.Skills;
+import io.github.seel110.space.SpaceMage.Wedge;
+import io.github.seel110.stats.Mana;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 小界の術師の技能（1.0.43。design/renatus-space-mage.md）。仕組みは SpaceMage。数値はたたき台。
+ */
+public final class SpaceMageSkills {
+
+    private SpaceMageSkills() {
+    }
+
+    public static void init() {
+        SpaceMage.init();
+    }
+
+    /** 小界の術師の技能の土台：魔法・流れる楔で軽く速く・型が合わないと眠る */
+    abstract static class SpaceSkill extends Skill {
+        SpaceSkill(String path, double mana, int cooldown) {
+            super(Skills.id(path), mana, cooldown, false);
+            magical();
+        }
+
+        @Override
+        public double cost(LivingEntity caster) {
+            double c = super.cost(caster);
+            return caster instanceof ServerPlayer p ? c * SpaceMage.costFactor(p) : c;
+        }
+
+        @Override
+        public int cooldown(LivingEntity caster) {
+            int c = super.cooldown(caster);
+            return caster instanceof ServerPlayer p && SpaceMage.has(p, "k_flow") ? (int) Math.round(c * 0.8) : c;
+        }
+
+        @Override
+        public boolean activate(ServerPlayer player) {
+            if (!SpaceMage.active(player)) {
+                SpaceMage.say(player, "この肉体では、空間の術は眠っている");
+                return false;
+            }
+            return run(player);
+        }
+
+        abstract boolean run(ServerPlayer player);
+    }
+
+    static double magic(ServerPlayer p) {
+        return Skill.magicPower(p);
+    }
+
+    /** 距離に応じた魔素を払う（流れる楔で軽く） */
+    static boolean pay(ServerPlayer p, double amount) {
+        amount *= SpaceMage.costFactor(p);
+        if (!Mana.consume(p, amount)) {
+            SpaceMage.say(p, "魔素が足りない（" + (int) Math.ceil(amount) + "）");
+            return false;
+        }
+        return true;
+    }
+
+    // =====================================================================
+    // 楔
+    // =====================================================================
+
+    /** 楔打ち（根本）：見ている場所に楔を打つ。しゃがむと近くの楔を抜く */
+    public static final Skill WEDGE = Skills.registerSkill(new SpaceSkill("sm_wedge", 4, 10) {
+        @Override
+        public double cost(LivingEntity caster) {
+            return caster instanceof ServerPlayer p && SpaceMage.has(p, "w_mana") ? super.cost(caster) * 0.5 : super.cost(caster);
+        }
+
+        @Override
+        boolean run(ServerPlayer player) {
+            if (player.isShiftKeyDown()) {
+                return SpaceMage.pull(player);
+            }
+            double range = SpaceMage.placeRange(player);
+            HitResult hit = player.pick(range, 0, false);
+            Vec3 pos;
+            if (hit.getType() == HitResult.Type.BLOCK && hit instanceof BlockHitResult bh) {
+                pos = bh.getLocation().add(Vec3.atLowerCornerOf(bh.getDirection().getNormal()).scale(0.5));
+            } else if (SpaceMage.has(player, "w_far")) {
+                pos = player.getEyePosition().add(player.getLookAngle().scale(range));
+            } else {
+                SpaceMage.say(player, "楔を打つ場所が遠すぎる（" + (int) range + "ブロックまで）");
+                return false;
+            }
+            SpaceMage.place(player, pos);
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "wedge", 1);
+            return true;
+        }
+    });
+
+    // =====================================================================
+    // 転移
+    // =====================================================================
+
+    /** 世界をまたぐなら、しゃがんで使うと「いちばん新しい楔」（界越えが要る） */
+    static Wedge pickDestination(ServerPlayer player, double range, Wedge exclude) {
+        if (player.isShiftKeyDown() && SpaceMage.has(player, "t_cross")) {
+            Wedge w = SpaceMage.latest(player, exclude);
+            if (w != null && w.dim() != player.level().dimension()) {
+                return w;
+            }
+        }
+        return SpaceMage.aimed(player, range, exclude);
+    }
+
+    /** 連れていく相手（連れ渡り：近くの仲間と連れ。運び手：見ているおとなしい生き物も） */
+    static List<Entity> companions(ServerPlayer player) {
+        List<Entity> list = new ArrayList<>();
+        if (SpaceMage.has(player, "t_ally")) {
+            for (Entity e : player.level().getEntities(player, player.getBoundingBox().inflate(3), x -> x instanceof LivingEntity && x.isAlive()
+                    && (Party.isAlly(player, x) || SpaceMage.ownPet(player, x)))) {
+                list.add(e);
+            }
+        }
+        if (SpaceMage.has(player, "t_carry")) {
+            for (Entity e : player.level().getEntities(player, player.getBoundingBox().inflate(8), x -> SpaceMage.ownPet(player, x))) {
+                if (!list.contains(e)) {
+                    list.add(e);
+                }
+            }
+            Entity looked = lookedAt(player, 4);
+            if (looked instanceof LivingEntity le && !(le instanceof net.minecraft.world.entity.monster.Enemy) && !list.contains(le)
+                    && SpaceMage.movable(player, le)) {
+                list.add(le);
+            }
+        }
+        return list;
+    }
+
+    static Entity lookedAt(ServerPlayer player, double range) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getLookAngle().scale(range));
+        var hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,
+                player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1), e -> !e.isSpectator() && e.isPickable(), range * range);
+        return hit == null ? null : hit.getEntity();
+    }
+
+    /** 楔渡り：見ている向きの楔へ跳ぶ（遠いほど魔素を使う。戦いの最中は32ブロックまで） */
+    public static final Skill WARP = Skills.registerSkill(new SpaceSkill("sm_warp", 4, 40) {
+        @Override
+        boolean run(ServerPlayer player) {
+            double range = SpaceMage.has(player, "t_far") ? 512 : 128;
+            Wedge w = pickDestination(player, range, null);
+            if (w == null) {
+                SpaceMage.say(player, "跳べる楔が見当たらない（楔のほうを見て使う）");
+                return false;
+            }
+            boolean cross = w.dim() != player.level().dimension();
+            double dist = cross ? 0 : w.pos().distanceTo(player.position());
+            if (!cross && SpaceMage.inCombat(player) && dist > 32) {
+                SpaceMage.say(player, "戦いの最中に、遠くへは渡れない（32ブロックまで）");
+                return false;
+            }
+            double cost = cross ? 50 : Math.min(60, dist / (SpaceMage.has(player, "t_far") ? 24 : 12));
+            if (SpaceMage.has(player, "m_wedge_step")) {
+                cost *= 0.7;
+            }
+            if (!pay(player, cost)) {
+                return false;
+            }
+            ServerLevel dest = player.server.getLevel(w.dim());
+            if (dest == null) {
+                return false;
+            }
+            Vec3 to = SpaceMage.landing(dest, w.pos());
+            List<Entity> with = companions(player);
+            if (!SpaceMage.move(player, player, w.dim(), to)) {
+                SpaceMage.say(player, "結界に阻まれて、渡れなかった");
+                return false;
+            }
+            for (Entity e : with) {
+                SpaceMage.move(player, e, w.dim(), to.add(player.getRandom().nextDouble() - 0.5, 0, player.getRandom().nextDouble() - 0.5));
+            }
+            if (SpaceMage.has(player, "t_quiet")) {
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
+            }
+            SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "warp", 1);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 1.3f);
+            return true;
+        }
+    });
+
+    /** 転移門：足元の楔と、見ている向きの楔をつなぐ門を開く（両端に楔が要る） */
+    public static final Skill GATE = Skills.registerSkill(new SpaceSkill("sm_gate", 6, 200) {
+        @Override
+        boolean run(ServerPlayer player) {
+            Wedge a = SpaceMage.underfoot(player);
+            if (a == null) {
+                SpaceMage.say(player, "足元（4ブロック以内）に楔がない。門の片側になる楔の上で使う");
+                return false;
+            }
+            Wedge b = pickDestination(player, 512, a);
+            if (b == null) {
+                SpaceMage.say(player, "門の向こう側になる楔が見当たらない（そちらを見て使う）");
+                return false;
+            }
+            boolean cross = b.dim() != a.dim();
+            double dist = cross ? 0 : a.pos().distanceTo(b.pos());
+            if ((cross || dist > 64) && SpaceMage.inCombat(player)) {
+                SpaceMage.say(player, "戦いの最中に、長い門は開けない");
+                return false;
+            }
+            double cost = cross ? 60 : Math.min(100, 15 + dist / 8);
+            if (SpaceMage.has(player, "t_gate_long")) {
+                cost *= 0.75;
+            }
+            if (SpaceMage.has(player, "k_fixed")) {
+                cost *= 1.5;
+            }
+            if (!pay(player, cost)) {
+                return false;
+            }
+            int ticks = SpaceMage.has(player, "t_gate_long") ? 500 : 300;
+            SpaceMage.openGate(player, a, b, ticks);
+            SpaceMage.say(player, "門を開いた（" + ticks / 20 + "秒。" + (cross ? "世界の向こうへ" : (int) dist + "ブロック先へ") + "）");
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "gate", 1);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 0.8f, 1.2f);
+            return true;
+        }
+    });
+
+    /** 異空の蔵：どこでもエンダーチェストを開く（戦いの最中は開けない） */
+    public static final Skill CHEST = Skills.registerSkill(new SpaceSkill("sm_chest", 8, 40) {
+        @Override
+        boolean run(ServerPlayer player) {
+            if (SpaceMage.inCombat(player)) {
+                SpaceMage.say(player, "戦いの最中は、異空の蔵を開けない");
+                return false;
+            }
+            player.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.threeRows(id, inv, pl.getEnderChestInventory()),
+                    Component.literal("異空の蔵")));
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "chest", 1);
+            return true;
+        }
+    });
+
+    /** いちばん新しい楔2つ（同じ世界・自分から range 以内） */
+    static Wedge[] lastTwo(ServerPlayer player, double range) {
+        List<Wedge> list = SpaceMage.wedges(player);
+        Wedge first = null;
+        for (int i = list.size() - 1; i >= 0; i--) {
+            Wedge w = list.get(i);
+            if (w.dim() != player.level().dimension() || w.pos().distanceTo(player.position()) > range) {
+                continue;
+            }
+            if (first == null) {
+                first = w;
+            } else {
+                return new Wedge[]{w, first};
+            }
+        }
+        return null;
+    }
+
+    /** 入れ替え：いちばん新しい楔2つの場所にいるものを入れ替える（強さ比べ。はるかに格上は動かない） */
+    public static final Skill SWAP = Skills.registerSkill(new SpaceSkill("sm_swap", 18, 200) {
+        @Override
+        boolean run(ServerPlayer player) {
+            Wedge[] two = lastTwo(player, 64);
+            if (two == null) {
+                SpaceMage.say(player, "近くに楔が2つ要る（いちばん新しい2つを使う）");
+                return false;
+            }
+            ServerLevel level = player.serverLevel();
+            List<Entity> atA = near(level, player, two[0].pos());
+            List<Entity> atB = near(level, player, two[1].pos());
+            if (atA.isEmpty() && atB.isEmpty()) {
+                SpaceMage.say(player, "楔のところに、入れ替えるものがない");
+                return false;
+            }
+            int moved = 0;
+            for (Entity e : atA) {
+                moved += swapOne(player, e, two[0].pos(), two[1].pos()) ? 1 : 0;
+            }
+            for (Entity e : atB) {
+                moved += swapOne(player, e, two[1].pos(), two[0].pos()) ? 1 : 0;
+            }
+            SpaceMage.say(player, "入れ替えた（" + moved + "）");
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "swap", 1);
+            level.playSound(null, player.blockPosition(), SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.0f);
+            return moved > 0;
+        }
+    });
+
+    static List<Entity> near(ServerLevel level, ServerPlayer player, Vec3 at) {
+        return level.getEntities((Entity) null, new AABB(at, at).inflate(1.5), e -> !e.isSpectator() && (e instanceof LivingEntity || e instanceof net.minecraft.world.entity.item.ItemEntity)
+                && e.isAlive() && SpaceMage.movable(player, e));
+    }
+
+    static boolean swapOne(ServerPlayer player, Entity e, Vec3 from, Vec3 to) {
+        Vec3 offset = e.position().subtract(from);
+        Vec3 dest = SpaceMage.landing(player.serverLevel(), to.add(offset.x, 0, offset.z));
+        if (!SpaceMage.move(player, e, player.level().dimension(), dest)) {
+            return false;
+        }
+        if (e instanceof LivingEntity le && SpaceMage.has(player, "m_swap_cut") && Targets.isEnemy(player, le)) {
+            MagicEffects.strike(player, le, MagicElement.SPACE, (float) (4 * magic(player)), MagicEffects.Form.BOLT);
+        }
+        if (e == player) {
+            SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
+        }
+        return true;
+    }
+
+    // =====================================================================
+    // 掌握
+    // =====================================================================
+
+    /** 縮地：見ている向きへ一瞬で跳ぶ（8ブロック。楔の足なら近くの楔に降り立つ） */
+    public static final Skill BLINK = Skills.registerSkill(new SpaceSkill("sm_blink", 6, 60) {
+        @Override
+        public int cooldown(LivingEntity caster) {
+            int c = super.cooldown(caster);
+            return caster instanceof ServerPlayer p && SpaceMage.has(p, "g_quick") ? c / 2 : c;
+        }
+
+        @Override
+        boolean run(ServerPlayer player) {
+            double dist = SpaceMage.has(player, "m_wedge_blink") ? 12 : 8;
+            Vec3 look = player.getLookAngle();
+            Vec3 dest = null;
+            for (double d = dist; d >= 1; d -= 0.5) {
+                Vec3 at = player.position().add(look.scale(d));
+                AABB box = player.getBoundingBox().move(at.subtract(player.position()));
+                if (player.level().noCollision(player, box)) {
+                    dest = at;
+                    break;
+                }
+            }
+            if (dest == null) {
+                return false;
+            }
+            if (SpaceMage.has(player, "m_wedge_blink")) {
+                for (Wedge w : SpaceMage.wedges(player)) {
+                    if (w.dim() == player.level().dimension() && w.pos().distanceTo(dest) <= 6) {
+                        dest = SpaceMage.landing(player.serverLevel(), w.pos());
+                        break;
+                    }
+                }
+            }
+            if (!SpaceMage.move(player, player, player.level().dimension(), dest)) {
+                SpaceMage.say(player, "結界に阻まれた");
+                return false;
+            }
+            SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "blink", 1);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.4f, 1.8f);
+            return true;
+        }
+    });
+
+    /** 断ち：いちばん新しい楔2つのあいだの空間を断つ（線の上の敵に空間の傷。24ブロックまで） */
+    public static final Skill CUT = Skills.registerSkill(new SpaceSkill("sm_cut", 14, 160) {
+        @Override
+        boolean run(ServerPlayer player) {
+            Wedge[] two = lastTwo(player, 48);
+            if (two == null) {
+                SpaceMage.say(player, "近くに楔が2つ要る（いちばん新しい2つのあいだを断つ）");
+                return false;
+            }
+            Vec3 a = two[0].pos();
+            Vec3 b = two[1].pos();
+            double len = a.distanceTo(b);
+            if (len > 24) {
+                SpaceMage.say(player, "楔どうしが離れすぎている（24ブロックまで）");
+                return false;
+            }
+            ServerLevel level = player.serverLevel();
+            float dmg = (float) (7 * magic(player));
+            int hit = 0;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(1.5), x -> Targets.isEnemy(player, x))) {
+                if (distToSegment(e.position().add(0, e.getBbHeight() / 2, 0), a, b) <= 1.2 + e.getBbWidth() / 2) {
+                    MagicEffects.strike(player, e, MagicElement.SPACE, dmg, MagicEffects.Form.BOLT);
+                    hit++;
+                }
+            }
+            for (double d = 0; d <= len; d += 0.4) {
+                Vec3 p = a.add(b.subtract(a).scale(d / Math.max(len, 1.0E-3)));
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            }
+            level.playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f, 0.6f);
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "cut", 1);
+            return true;
+        }
+    });
+
+    static double distToSegment(Vec3 p, Vec3 a, Vec3 b) {
+        Vec3 ab = b.subtract(a);
+        double t = ab.lengthSqr() < 1.0E-6 ? 0 : Math.max(0, Math.min(1, p.subtract(a).dot(ab) / ab.lengthSqr()));
+        return p.distanceTo(a.add(ab.scale(t)));
+    }
+
+    /** 掌握：楔で囲った空間（3つ以上なら囲み、1つならその周り）を掴む。中の敵に、選んだ書き換えが働く */
+    public static final Skill GRASP = Skills.registerSkill(new SpaceSkill("sm_grasp", 20, 300) {
+        @Override
+        boolean run(ServerPlayer player) {
+            double range = SpaceMage.has(player, "m_gate_grasp") ? 48 : 24;
+            List<Wedge> near = new ArrayList<>();
+            for (Wedge w : SpaceMage.wedges(player)) {
+                if (w.dim() == player.level().dimension() && w.pos().distanceTo(player.position()) <= range) {
+                    near.add(w);
+                }
+            }
+            if (near.isEmpty()) {
+                SpaceMage.say(player, "近くに楔がない（" + (int) range + "ブロック以内）");
+                return false;
+            }
+            SpaceMage.Grasp g = new SpaceMage.Grasp();
+            g.dim = player.level().dimension();
+            double maxR = SpaceMage.graspRadius(player);
+            if (near.size() >= 3) {
+                Vec3 c = Vec3.ZERO;
+                for (Wedge w : near) {
+                    c = c.add(w.pos());
+                }
+                c = c.scale(1.0 / near.size());
+                double r = 0;
+                for (Wedge w : near) {
+                    r = Math.max(r, w.pos().distanceTo(c));
+                }
+                g.center = c;
+                g.radius = Math.max(4, Math.min(maxR * 2, r + 1));
+            } else {
+                Wedge w = SpaceMage.aimed(player, range, null);
+                g.center = (w == null ? near.get(0) : w).pos();
+                g.radius = maxR;
+            }
+            long now = SpaceMage.now(player.server);
+            g.start = now;
+            g.until = now + SpaceMage.graspTicks(player);
+            SpaceMage.GRASPS.put(player.getUUID(), g);
+            SpaceMage.say(player, "空間を掌握した（半径" + (int) Math.round(g.radius) + "・" + SpaceMage.graspTicks(player) / 20 + "秒）");
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "grasp", 1);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 1.6f);
+            return true;
+        }
+    });
+
+    /** 裂界：掌握した空間ごと、中の敵を引き裂く。注いだ魔素ほど重い。命は紙吹雪のように散る */
+    public static final Skill TEAR = Skills.registerSkill(new SpaceSkill("sm_tear", 0, 1200) {
+        @Override
+        public int cooldown(LivingEntity caster) {
+            int c = super.cooldown(caster);
+            return caster instanceof ServerPlayer p && SpaceMage.has(p, "crown") ? c / 2 : c;
+        }
+
+        @Override
+        boolean run(ServerPlayer player) {
+            SpaceMage.Grasp g = SpaceMage.grasp(player);
+            if (g == null) {
+                SpaceMage.say(player, "掌握した空間がない（先に「掌握」）");
+                return false;
+            }
+            double maxSpend = SpaceMage.has(player, "g_tear2") ? 100 : 60;
+            double spend = Math.min(Mana.current(player), maxSpend);
+            if (spend < 20) {
+                SpaceMage.say(player, "裂くには魔素が足りない（20以上）");
+                return false;
+            }
+            Mana.consume(player, spend);
+            ServerLevel level = player.serverLevel();
+            long now = level.getGameTime();
+            int hit = 0;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(g.center, g.center).inflate(g.radius + 1),
+                    x -> Targets.isEnemy(player, x) && SpaceMage.inside(g, x))) {
+                float dmg = (float) (magic(player) * (6 + spend / 6));
+                if (SpaceMage.farStronger(player, e)) {
+                    dmg *= 0.5f;
+                }
+                SpaceMage.TORN.put(e.getUUID(), now);
+                MagicEffects.strike(player, e, MagicElement.SPACE, dmg, MagicEffects.Form.AREA);
+                SpaceMage.confetti(level, e.position().add(0, e.getBbHeight() / 2, 0), 12);
+                hit++;
+            }
+            for (int i = 0; i < 40; i++) {
+                double a = level.random.nextDouble() * Math.PI * 2;
+                double r = level.random.nextDouble() * g.radius;
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, g.center.x + Math.cos(a) * r, g.center.y + level.random.nextDouble() * 2 - 1,
+                        g.center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+            }
+            level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.4f);
+            if (!SpaceMage.has(player, "crown")) {
+                SpaceMage.GRASPS.remove(player.getUUID());
+            }
+            SpaceMage.say(player, "空間を裂いた（" + hit + "体・魔素" + (int) spend + "）");
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "tear", 1);
+            return true;
+        }
+    });
+
+    // =====================================================================
+    // 魔道具師との協力
+    // =====================================================================
+
+    /** 位相細工：エンダーパール2つと紫水晶の欠片4つから、位相の部品を作る（しゃがむと内部転移の部品） */
+    public static final Skill PHASE = Skills.registerSkill(new SpaceSkill("sm_phase", 20, 40) {
+        @Override
+        boolean run(ServerPlayer player) {
+            boolean seal = SpaceMage.has(player, "a_seal");
+            boolean gate = SpaceMage.has(player, "a_gate");
+            Item out;
+            if (seal && gate) {
+                out = player.isShiftKeyDown() ? SpaceItems.PHASE_GATE_PART.get() : SpaceItems.PHASE_SEAL_PART.get();
+            } else if (seal) {
+                out = SpaceItems.PHASE_SEAL_PART.get();
+            } else if (gate) {
+                out = SpaceItems.PHASE_GATE_PART.get();
+            } else {
+                SpaceMage.say(player, "まだ作れる部品がない（転移封じ・内部転移のマス）");
+                return false;
+            }
+            Inventory inv = player.getInventory();
+            if (inv.countItem(Items.ENDER_PEARL) < 2 || inv.countItem(Items.AMETHYST_SHARD) < 4) {
+                SpaceMage.say(player, "エンダーパール2つと紫水晶の欠片4つが要る");
+                return false;
+            }
+            take(inv, Items.ENDER_PEARL, 2);
+            take(inv, Items.AMETHYST_SHARD, 4);
+            ItemStack made = SpaceItems.make(out, SpaceMage.has(player, "a_deep") ? 1 : 0);
+            if (!inv.add(made)) {
+                player.drop(made, false);
+            }
+            SpaceMage.say(player, "位相の部品を作った");
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "phase_part", 1);
+            return true;
+        }
+    });
+
+    static void take(Inventory inv, Item item, int n) {
+        for (int i = 0; i < inv.getContainerSize() && n > 0; i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.is(item)) {
+                int t = Math.min(n, s.getCount());
+                s.shrink(t);
+                n -= t;
+            }
+        }
+    }
+}

@@ -88,7 +88,15 @@ public final class Barriers {
         MOBGRIEF("mobgrief", "モブのいたずら止め", 0.1, "エンダーマンがブロックを持ち去らない、村人がゾンビにならない、など"),
         WATCH("watch", "見張り", 0.1, "仲間以外が入ってきたら、持ち主と仲間に知らせる（技術の高い隠密はすり抜ける）"),
         HEAL("heal", "癒しの場", 0.4, "中にいる仲間の体力と魔素の戻りが少し速い"),
-        SPRING("spring", "魔素の泉", 0.4, "中にいる仲間の魔素がよく戻る");
+        SPRING("spring", "魔素の泉", 0.4, "中にいる仲間の魔素がよく戻る"),
+        // ===== 位相の部品（小界の術師が作る。核にはめると選べる。1.0.43）=====
+        PHASE_SEAL("phase_seal", "転移封じ（位相）", 0.4, "仲間以外は、中へも外へも転移できない（空間の攻撃点が結界の空間の強さ＋1を上回れば抜けられる）。小界の術師の「位相の部品」が要る"),
+        PHASE_GATE("phase_gate", "内部転移（位相）", 0.2, "中にいる仲間は、しゃがんで3秒じっとすると核のそばへ跳べる（戦いの最中は使えない）。小界の術師の「位相の部品」が要る");
+
+        /** 位相の部品をはめないと選べない力 */
+        public boolean needsPart() {
+            return this == PHASE_SEAL || this == PHASE_GATE;
+        }
 
         public final String id;
         public final String label;
@@ -142,7 +150,9 @@ public final class Barriers {
     private static double fullUpkeep() {
         double u = BASE_UPKEEP;
         for (Power p : Power.values()) {
-            u += p.upkeep;
+            if (!p.needsPart()) {
+                u += p.upkeep;
+            }
         }
         return u;
     }
@@ -348,7 +358,7 @@ public final class Barriers {
 
     /** 通行証で外せない力（仲間への恵み） */
     static boolean passable(Power p) {
-        return p != Power.HEAL && p != Power.SPRING;
+        return p != Power.HEAL && p != Power.SPRING && p != Power.PHASE_GATE;
     }
 
     /** 手に持った通行証で、この結界のこの力を受けないか */
@@ -873,6 +883,9 @@ public final class Barriers {
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " dismiss")))));
         MutableComponent line = Component.literal("");
         for (Power p : Power.values()) {
+            if (p.needsPart() && !c.parts.contains(p.id)) {
+                continue;
+            }
             boolean on = c.powers.contains(p.id);
             line.append(Component.literal("[" + (on ? "●" : "○") + p.label + "]").withStyle(Style.EMPTY
                     .withColor(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY)
@@ -1058,6 +1071,10 @@ public final class Barriers {
         }
         if (!c.owner.equals(player.getUUID())) {
             say(player, "張った人だけが力を選べる", ChatFormatting.GRAY);
+            return false;
+        }
+        if (p.get().needsPart() && !c.parts.contains(p.get().id)) {
+            say(player, "この力には、位相の部品をはめる必要がある", ChatFormatting.GRAY);
             return false;
         }
         if (player.position().distanceTo(c.centerVec()) > c.radius + 16) {
@@ -1490,11 +1507,36 @@ public final class Barriers {
     /** 転移で外から入れるか（空間の攻撃点の比べ）。入れないなら true */
     public static boolean blocksTeleport(LivingEntity e, Vec3 from, Vec3 to) {
         ServerLevel level = server(e);
-        if (level == null || e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
+        return level != null && blocksTeleport(e, level, from, level, to);
+    }
+
+    /**
+     * 世界をまたぐ転移も比べる（小界の術師。1.0.43）。転移を禁じる＝入るとき、転移封じ（位相）＝入るときも出るときも
+     */
+    public static boolean blocksTeleport(LivingEntity e, ServerLevel fromLevel, Vec3 from, ServerLevel toLevel, Vec3 to) {
+        if (fromLevel == null || toLevel == null || e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
             return false;
         }
+        int ap = DamageCalculator.attackPoint(e, ResistanceType.SPACE);
+        List<Formulae.Circle> seals = new ArrayList<>(covering(toLevel, to, Power.PHASE_SEAL));
+        for (Formulae.Circle c : covering(fromLevel, from, Power.PHASE_SEAL)) {
+            if (!seals.contains(c)) {
+                seals.add(c);
+            }
+        }
+        for (Formulae.Circle c : seals) {
+            boolean bothInside = fromLevel == toLevel && inside(c, from) && inside(c, to);
+            if (bothInside || ally(c, e) || exempt(c, e, Power.PHASE_SEAL)) {
+                continue;
+            }
+            if (ap <= c.spaceDef + 1) {
+                notice(e, "teleport", "《転移が位相に封じられた（空間の強さ " + (c.spaceDef + 1) + "）》", ChatFormatting.GRAY, 2);
+                return true;
+            }
+        }
+        ServerLevel level = toLevel;
         for (Formulae.Circle c : covering(level, to, Power.TELEPORT)) {
-            if (ally(c, e) || inside(c, from) || exempt(c, e, Power.TELEPORT)) {
+            if (ally(c, e) || (fromLevel == toLevel && inside(c, from)) || exempt(c, e, Power.TELEPORT)) {
                 continue;
             }
             if (DamageCalculator.attackPoint(e, ResistanceType.SPACE) <= c.spaceDef) {

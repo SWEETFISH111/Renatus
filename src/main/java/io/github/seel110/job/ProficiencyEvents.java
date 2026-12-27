@@ -217,6 +217,7 @@ public final class ProficiencyEvents {
             case "curser" -> magic || io.github.seel110.curse.CurseMarks.marks(event.getEntity()).stream()
                     .anyMatch(m -> m.caster().filter(player.getUUID()::equals).isPresent());
             case "spiritist" -> magic;
+            case "space_mage" -> magic;
             default -> true;
         };
     }

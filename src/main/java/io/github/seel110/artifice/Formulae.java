@@ -99,6 +99,8 @@ public final class Formulae {
         // ===== 大結界（2026-12-27 その2）=====
         /** 張っている力（Barriers.Power の id）。前のセーブは「侵入を阻む・防壁」 */
         public java.util.Set<String> powers = new java.util.LinkedHashSet<>();
+        /** はめた位相の部品（Barriers.Power の id。小界の術師。1.0.43） */
+        public java.util.Set<String> parts = new java.util.LinkedHashSet<>();
         /** 破損の度合い：0 無事・1 縁で割られた（魔素を込め直せば誰でも起動し直せる）・2 核を壊された（魔道具師にしか直せない） */
         public int damage;
         /** 核の耐久 */
@@ -133,6 +135,7 @@ public final class Formulae {
             tag.putInt("passage", passage);
             if (type == Type.BARRIER) {
                 tag.putString("powers", String.join(",", powers));
+                tag.putString("parts", String.join(",", parts));
                 tag.putInt("damage", damage);
                 tag.putDouble("core", coreHp);
                 tag.putInt("skill", skill);
@@ -184,6 +187,11 @@ public final class Formulae {
                     int slot = e.getByte("slot");
                     if (slot >= 0 && slot < c.stoneBox.getContainerSize()) {
                         c.stoneBox.setItem(slot, ItemStack.parse(provider, e).orElse(ItemStack.EMPTY));
+                    }
+                }
+                for (String id : tag.getString("parts").split(",")) {
+                    if (!id.isBlank()) {
+                        c.parts.add(id);
                     }
                 }
                 if (tag.contains("powers")) {
@@ -535,6 +543,9 @@ public final class Formulae {
             // 同じ波長の結界は、この陣の転移を邪魔しない（2秒のあいだ、陣の波長をまとう）
             Barriers.carry(player, c.key, 40);
             player.teleportTo(dest.x, dest.y, dest.z);
+            if (player instanceof ServerPlayer sp) {
+                io.github.seel110.space.SpaceMage.count(sp, io.github.seel110.space.SpaceMage.TELEPORTS, 1);
+            }
             level.playSound(null, to.center, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.2f);
             level.sendParticles(ParticleTypes.PORTAL, dest.x, dest.y + 1, dest.z, 40, 0.4, 0.8, 0.4, 0.5);
         }
