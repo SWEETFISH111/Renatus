@@ -168,6 +168,16 @@ public final class ArtificeSkills {
                 ids.addAll(Engravings.ELEMENTS);
             } else if (k == EngravingKind.ELEMENT_BLADE) {
                 Engravings.ELEMENTS.forEach(e -> ids.add(k.id + e));
+            } else if (k == EngravingKind.BOUND) {
+                // 系統縛り：刻む人の今の系統で縛る
+                String lineage = BoundRelics.lineage(player);
+                if (!lineage.isEmpty()) {
+                    ids.add(k.id + lineage);
+                }
+            } else if ((k == EngravingKind.HOLY_RELIC && Engravings.find(target, EngravingKind.DEMON_RELIC.id).isPresent())
+                    || (k == EngravingKind.DEMON_RELIC && Engravings.find(target, EngravingKind.HOLY_RELIC.id).isPresent())) {
+                // 聖具と魔具は一つの品に一緒に刻めない
+                continue;
             } else {
                 ids.add(k.id);
             }
@@ -207,8 +217,17 @@ public final class ArtificeSkills {
         if (!checkStone(player, stoneStack, 1)) {
             return false;
         }
+        if ((kind.get() == EngravingKind.HOLY_RELIC && Engravings.list(target).stream().anyMatch(o -> o.element().equals(EngravingKind.DEMON_RELIC.id)))
+                || (kind.get() == EngravingKind.DEMON_RELIC && Engravings.list(target).stream().anyMatch(o -> o.element().equals(EngravingKind.HOLY_RELIC.id)))) {
+            say(player, "聖具と魔具は、一つの品に一緒に刻めない");
+            return false;
+        }
+        if (kind.get() == EngravingKind.BOUND && !id.equals(EngravingKind.BOUND.id + BoundRelics.lineage(player))) {
+            say(player, "系統縛りは、自分の今の系統でしか刻めない");
+            return false;
+        }
         List<Engraving> list = new ArrayList<>(Engravings.list(target));
-        list.removeIf(old -> old.element().equals(id));
+        list.removeIf(old -> old.element().equals(id) || (kind.get() == EngravingKind.BOUND && old.element().startsWith(EngravingKind.BOUND.id)));
         int allowed = Engravings.allowed(player, target);
         if (list.size() >= allowed) {
             // いっぱい：擦り減ったものだけ上書きできる（ほかの人の刻印をむやみに消さない）

@@ -218,6 +218,10 @@ public final class Engravings {
         if (kind.isEmpty()) {
             return 1;
         }
+        if (kind.get() == EngravingKind.BOUND) {
+            // 系統縛りの強さは、刻んだ人の魂の格（魔石は関係ない）
+            return Math.max(0, io.github.seel110.growth.Rank.of(maker));
+        }
         Optional<MagicElement> element = EngravingKind.element(id);
         int s = Math.min(kind.get().makerStat(maker, target, element), stoneCap(stone, element));
         if (ALL_MAGIC.equals(id)) {
@@ -345,7 +349,7 @@ public final class Engravings {
         // 跳ね：落下のダメージが、強さ1つにつき15%減る（75%まで）
         if (source.is(DamageTypeTags.IS_FALL)) {
             ItemStack boots = target.getItemBySlot(EquipmentSlot.FEET);
-            int s = strengthOf(boots, EngravingKind.SPRING.id);
+            int s = BoundRelics.allowed(target, boots) ? strengthOf(boots, EngravingKind.SPRING.id) : 0;
             if (s > 0) {
                 event.setAmount(event.getAmount() * (1f - Math.min(0.75f, 0.15f * s)));
                 wear(boots, EngravingKind.SPRING.id, Math.max(1, Math.round(event.getAmount())));
@@ -378,6 +382,9 @@ public final class Engravings {
             }
         }
         for (ItemStack piece : pieces) {
+            if (!BoundRelics.allowed(target, piece)) {
+                continue; // 系統縛りで拒まれた品は、刻印が効かない
+            }
             List<Engraving> list = list(piece);
             for (int i = 0; i < list.size(); i++) {
                 Engraving e = list.get(i);
@@ -412,7 +419,7 @@ public final class Engravings {
     private static void onHit(LivingIncomingDamageEvent event, ServerLevel level, LivingEntity attacker, LivingEntity target) {
         ItemStack weapon = attacker.getMainHandItem();
         List<Engraving> list = list(weapon);
-        if (list.isEmpty()) {
+        if (list.isEmpty() || !BoundRelics.allowed(attacker, weapon)) {
             return;
         }
         float amount = event.getAmount();
@@ -594,7 +601,7 @@ public final class Engravings {
         // 癒し：5秒ごとに強さ×0.5回復（5まで）
         if (t % 100 == 0) {
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            int s = strengthOf(chest, EngravingKind.HEAL.id);
+            int s = BoundRelics.allowed(player, chest) ? strengthOf(chest, EngravingKind.HEAL.id) : 0;
             if (s > 0 && player.getHealth() < player.getMaxHealth() && !io.github.seel110.death.Downed.isDowned(player)) {
                 player.heal(0.5f * Math.min(5, s));
                 wear(chest, EngravingKind.HEAL.id, 1);

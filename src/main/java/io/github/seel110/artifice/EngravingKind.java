@@ -42,7 +42,15 @@ public enum EngravingKind {
     LIGHT("light", "灯り", Target.HEAD, Source.RESIST, null, "fine_lines"),
     RETURN("return", "帰り", Target.THROWN, Source.ATTACK, ResistanceType.PHYSICAL, "double_engraving"),
     HEAL("heal", "癒し", Target.CHEST, Source.RESIST, ResistanceType.PHYSICAL, "double_engraving"),
-    SOUL_BIND("soul_bind", "魂留め", Target.ANY, Source.EITHER, ResistanceType.PHYSICAL, "deep_carving");
+    SOUL_BIND("soul_bind", "魂留め", Target.ANY, Source.EITHER, ResistanceType.PHYSICAL, "deep_carving"),
+    /**
+     * 聖具・魔具・系統縛り（2026-12-27 ちびちゃん。design/renatus-engravings-bound.md）。
+     * 聖具・魔具：刻んだ人の聖（魔）の攻撃点。持つ人の聖（魔）の攻撃点と耐性の高いほうが届かないと、持っているだけで傷つく。
+     * 系統縛り：bound_〈系統〉。強さは刻んだ人の魂の格（格で比べる）
+     */
+    HOLY_RELIC("holy_relic", "聖具", Target.GEAR, Source.ATTACK, ResistanceType.HOLY, "dispel_engraving"),
+    DEMON_RELIC("demon_relic", "魔具", Target.GEAR, Source.ATTACK, ResistanceType.DEMONIC, "dispel_engraving"),
+    BOUND("bound_", "系統縛り", Target.GEAR, Source.EITHER, ResistanceType.PHYSICAL, "deep_carving");
 
     public enum Target { WEAPON, ARMOR, GUARD, SHIELD, FEET, HEAD, CHEST, QUIET, THROWN, GEAR, ANY }
 
@@ -71,11 +79,14 @@ public enum EngravingKind {
         if (id.startsWith(ELEMENT_BLADE.id)) {
             return MagicElement.byId(id.substring(ELEMENT_BLADE.id.length())).isPresent() ? Optional.of(ELEMENT_BLADE) : Optional.empty();
         }
+        if (id.startsWith(BOUND.id)) {
+            return id.length() > BOUND.id.length() ? Optional.of(BOUND) : Optional.empty();
+        }
         if (Engravings.ELEMENTS.contains(id)) {
             return Optional.of(ELEMENT_GUARD);
         }
         for (EngravingKind k : values()) {
-            if (k != ELEMENT_GUARD && k != ELEMENT_BLADE && k.id.equals(id)) {
+            if (k != ELEMENT_GUARD && k != ELEMENT_BLADE && k != BOUND && k.id.equals(id)) {
                 return Optional.of(k);
             }
         }
@@ -155,6 +166,9 @@ public enum EngravingKind {
         Optional<MagicElement> e = element(id);
         if (e.isPresent()) {
             return e.get().label + "の" + k.get().label;
+        }
+        if (k.get() == BOUND) {
+            return BoundRelics.lineageLabel(id.substring(BOUND.id.length())) + "の系統縛り";
         }
         return k.get().label;
     }
