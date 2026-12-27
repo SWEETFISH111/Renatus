@@ -3164,5 +3164,13 @@
   "skill.renatus.sm_remote": "遠隔詠唱",
   "skill.renatus.sm_remote.desc": "楔から魔弾を撃つ",
   "skill.renatus.sm_eye": "楔の目",
-  "skill.renatus.sm_eye.desc": "楔の近くの気配を、自分にだけ知らせる"
+  "skill.renatus.sm_eye.desc": "楔の近くの気配を、自分にだけ知らせる",
+  "crown.renatus.high_desc": "王冠：関わる属性の壁が10まで開く",
+  "crown.renatus.high.bulwark.desc": "金剛：物理の傷をさらに15%減らす（魔法に弱いのは変わらない）",
+  "crown.renatus.high.flame_lord.desc": "劫火：殴ってきた相手を焼く時間が倍（6秒）",
+  "crown.renatus.high.mana_mastery.desc": "支配：魔素の回復の遅れが半分になり、安全に溜められる量が1.5倍",
+  "crown.renatus.high.true_eye.desc": "天眼：隠れた相手を暴く範囲が倍（48ブロック）",
+  "crown.renatus.high.skywalk.desc": "界渡：跳べる距離が倍（24ブロック）、魔素は6割",
+  "crown.renatus.high.instant.desc": "永劫：止める時間が5秒、範囲が12ブロックに広がる",
+  "crown.renatus.high.resurrection.desc": "輪廻：蘇生に使う魔素が半分（150）"
 }

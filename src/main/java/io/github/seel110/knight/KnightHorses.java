@@ -241,8 +241,13 @@ public final class KnightHorses {
             horse.ejectPassengers();
             Vec3 at = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(-1.5));
             Entity moved = horse;
-            if (level == player.level()) {
+            if (level == player.level() && horse.distanceToSqr(player) < 32 * 32) {
                 horse.teleportTo(at.x, player.getY(), at.z);
+            } else if (level == player.level()) {
+                // 遠くからの呼び寄せ（2026-12-28 不具合：遠くから呼ぶと透明になり、入り直すまで見えない）。
+                // その場で動かすと、追跡の「最後に送った位置」が古いまま残り、クライアントは遠い元の場所に馬を出してしまう。
+                // 世界をまたぐときと同じく、同じUUIDの写しを作り直して足す（追跡も位置も新しく始まる）
+                moved = recreate(horse, player.serverLevel(), at.x, player.getY(), at.z, player.getYRot());
             } else {
                 moved = horse.changeDimension(new DimensionTransition(player.serverLevel(), new Vec3(at.x, player.getY(), at.z), Vec3.ZERO,
                         player.getYRot(), 0, DimensionTransition.DO_NOTHING));
@@ -257,5 +262,23 @@ public final class KnightHorses {
             return true;
         }
         return false;
+    }
+
+    /** 同じ世界の中で、写しを作り直して移す（UUID・中身・付けたデータはそのまま。綱は外れる） */
+    private static Entity recreate(AbstractHorse horse, ServerLevel level, double x, double y, double z, float yRot) {
+        Entity copy = horse.getType().create(level);
+        if (copy == null) {
+            horse.teleportTo(x, y, z);
+            return horse;
+        }
+        copy.restoreFrom(horse);
+        horse.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
+        if (horse instanceof net.minecraft.world.entity.Leashable leashable) {
+            leashable.dropLeash(true, false);
+        }
+        copy.moveTo(x, y, z, yRot, copy.getXRot());
+        copy.setDeltaMovement(Vec3.ZERO);
+        level.addDuringTeleport(copy);
+        return copy;
     }
 }

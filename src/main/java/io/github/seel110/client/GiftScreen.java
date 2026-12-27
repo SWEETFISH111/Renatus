@@ -86,6 +86,14 @@ public class GiftScreen extends Screen {
             List<Component> tip = new ArrayList<>();
             tip.add(name.copy().withColor(color));
             tip.add(Component.translatable("skill.renatus." + key + ".desc"));
+            if (high) {
+                // 王冠になったら、何が強くなったかを書く（2026-12-28 不具合：表記が冠のままだった）
+                tip.add(Component.translatable("crown.renatus.high_desc").withStyle(s -> s.withColor(Skill.Rarity.HIGH_CROWN.color)));
+                String extra = "crown.renatus.high." + key + ".desc";
+                if (net.minecraft.client.resources.language.I18n.exists(extra)) {
+                    tip.add(Component.translatable(extra).withStyle(s -> s.withColor(Skill.Rarity.HIGH_CROWN.color)));
+                }
+            }
             tip.add(Component.literal("――世界に選ばれた証").withStyle(s -> s.withColor(0xC0A060).withItalic(true)));
             if (!high) {
                 tip.add(Component.literal(String.format("王冠へ：冠の力を使った量 %.0f / %.0f（ほかに、持ち続けた日数）",

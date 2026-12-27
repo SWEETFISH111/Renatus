@@ -245,7 +245,11 @@ public final class StatDetails {
         }
         for (ResourceLocation id : player.getData(RenatusAttachments.PROFILE).skills()) {
             var skill = Skills.get(id);
-            if (skill.isPresent() && Math.max(skill.get().attackWallFor(type), skill.get().defenseWallFor(type)) >= wall) {
+            if (skill.isPresent() && Math.max(skill.get().attackWallFor(player, type), skill.get().defenseWallFor(player, type)) >= wall) {
+                var key = io.github.seel110.gift.Crowns.keyOf(id);
+                if (key.isPresent() && io.github.seel110.gift.Crowns.isHigh(player, key.get())) {
+                    return Component.translatable("crown.renatus.high." + key.get()).getString();
+                }
                 return Component.translatable("skill." + id.getNamespace() + "." + id.getPath()).getString();
             }
         }

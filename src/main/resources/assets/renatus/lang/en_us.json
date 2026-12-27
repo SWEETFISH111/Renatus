@@ -3127,5 +3127,13 @@
   "skill.renatus.sm_remote": "Remote Casting",
   "skill.renatus.sm_remote.desc": "Fire a magic shot from a wedge",
   "skill.renatus.sm_eye": "Wedge Eye",
-  "skill.renatus.sm_eye.desc": "Sense creatures near your wedges"
+  "skill.renatus.sm_eye.desc": "Sense creatures near your wedges",
+  "crown.renatus.high_desc": "High crown: walls of the related attributes open up to 10",
+  "crown.renatus.high.bulwark.desc": "Adamant: physical damage taken is reduced by a further 15% (still weak to magic)",
+  "crown.renatus.high.flame_lord.desc": "Conflagration: attackers burn twice as long (6s)",
+  "crown.renatus.high.mana_mastery.desc": "Dominion: the mana-regen penalty is halved, and you can safely charge 1.5× as much",
+  "crown.renatus.high.true_eye.desc": "Heaven's eye: reveals hidden foes in twice the range (48 blocks)",
+  "crown.renatus.high.skywalk.desc": "Realm-walk: jump range doubles (24 blocks) at 60% mana",
+  "crown.renatus.high.instant.desc": "Eternity: the stop lasts 5s and reaches 12 blocks",
+  "crown.renatus.high.resurrection.desc": "Samsara: resurrection costs half the mana (150)"
 }

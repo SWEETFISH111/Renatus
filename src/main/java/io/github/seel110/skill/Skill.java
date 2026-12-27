@@ -228,6 +228,30 @@ public abstract class Skill {
         return Math.max(wallFor(type), defenseOnly.contains(type) ? Math.max(rarity.wall, openWall) : 0);
     }
 
+    /**
+     * 持ち主を見た壁（2026-12-28 不具合：冠が王冠になっても壁が7のままだった）。
+     * 冠が王冠に変わっていれば、冠の壁（7）を王冠の壁（10）として数える
+     */
+    private int upgrade(net.minecraft.world.entity.LivingEntity holder, int wall) {
+        if (wall > 0 && rarity == Rarity.CROWN && wall < Rarity.HIGH_CROWN.wall
+                && io.github.seel110.gift.Crowns.keyOf(id).map(k -> io.github.seel110.gift.Crowns.isHigh(holder, k)).orElse(false)) {
+            return Rarity.HIGH_CROWN.wall;
+        }
+        return wall;
+    }
+
+    public int wallFor(net.minecraft.world.entity.LivingEntity holder, ResistanceType type) {
+        return upgrade(holder, wallFor(type));
+    }
+
+    public int attackWallFor(net.minecraft.world.entity.LivingEntity holder, ResistanceType type) {
+        return upgrade(holder, attackWallFor(type));
+    }
+
+    public int defenseWallFor(net.minecraft.world.entity.LivingEntity holder, ResistanceType type) {
+        return upgrade(holder, defenseWallFor(type));
+    }
+
     /** この属性の耐性をいくつ以上に保証するか（なければ0） */
     public int floorFor(ResistanceType type) {
         return floors.getOrDefault(type, 0);

@@ -208,7 +208,7 @@ public final class DamageCalculator {
     public static int wall(LivingEntity target, ResistanceType type) {
         int wall = WALL_COMMON;
         for (Skill skill : skillsOf(target)) {
-            wall = Math.max(wall, skill.wallFor(type));
+            wall = Math.max(wall, skill.wallFor(target, type));
         }
         // 深い段の上位種（3段目は5・4段目は7。2026-12-27）
         wall = Math.max(wall, io.github.seel110.monster.MobVariants.tierWall(target));
@@ -223,7 +223,7 @@ public final class DamageCalculator {
     public static int defenseWall(LivingEntity target, ResistanceType type) {
         int wall = wall(target, type);
         for (Skill skill : skillsOf(target)) {
-            wall = Math.max(wall, skill.defenseWallFor(type));
+            wall = Math.max(wall, skill.defenseWallFor(target, type));
         }
         if (io.github.seel110.smith.SmithEffects.armorWallBonus(target, type) > 0
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedArmor(target))) {
@@ -237,7 +237,7 @@ public final class DamageCalculator {
     public static int attackWall(LivingEntity attacker, ResistanceType type) {
         int wall = wall(attacker, type);
         for (Skill skill : skillsOf(attacker)) {
-            wall = Math.max(wall, skill.attackWallFor(type));
+            wall = Math.max(wall, skill.attackWallFor(attacker, type));
         }
         if (io.github.seel110.smith.SmithEffects.weaponWallBonus(attacker, type) > 0
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedWeapon(attacker))) {
