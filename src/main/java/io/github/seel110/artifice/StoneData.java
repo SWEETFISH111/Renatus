@@ -19,10 +19,12 @@ import java.util.Optional;
  */
 public record StoneData(int tier, int mana, boolean polished, boolean clear, Optional<String> element) {
 
-    public static final String[] TIER_NAMES = {"", "屑魔石", "小魔石", "魔石", "大魔石", "核の石"};
-    public static final int MAX_TIER = 5;
+    public static final String[] TIER_NAMES = {"", "屑魔石", "小魔石", "魔石", "大魔石", "核の石", "大核の石"};
+    /** 核の石（大物から採れる。上限なしの強さ）。大核の石（6）は核の石を4つ合わせて作る、魔素を大きく蓄える石（2026-12-27） */
+    public static final int CORE_TIER = 5;
+    public static final int MAX_TIER = 6;
     /** 強さごとの、磨く前に入る魔素 */
-    private static final int[] BASE_CAPACITY = {0, 20, 50, 100, 200, 500};
+    private static final int[] BASE_CAPACITY = {0, 20, 50, 100, 200, 500, 2000};
 
     public static final Codec<StoneData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.intRange(1, MAX_TIER).optionalFieldOf("tier", 2).forGetter(StoneData::tier),

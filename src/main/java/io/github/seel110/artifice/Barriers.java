@@ -667,9 +667,11 @@ public final class Barriers {
             say(player, "核が壊れている。張った人と同じくらいの腕の魔道具師にしか直せない", ChatFormatting.RED);
             return;
         }
-        double room = c.maxMana - c.mana;
+        // 注いだ魔素は、結界が満ちたら魔石の枠の魔石にも入る（2026-12-27 ちびちゃん）
+        double coreRoom = Math.max(0, c.maxMana - c.mana);
+        double room = coreRoom + (c.damage < 2 ? BarrierStoneMenu.room(c.stoneBox) : 0);
         if (room <= 0 && c.damage == 0) {
-            say(player, "結界の魔素はいっぱい（" + (int) c.mana + "/" + (int) c.maxMana + "）", ChatFormatting.GRAY);
+            say(player, "結界も魔石の枠もいっぱい（" + (int) c.mana + "/" + (int) c.maxMana + "）", ChatFormatting.GRAY);
             return;
         }
         int put;
@@ -698,7 +700,11 @@ public final class Barriers {
             }
             Mana.consume(player, put);
         }
-        c.mana += put;
+        int toCore = (int) Math.min(put, Math.floor(coreRoom));
+        c.mana += toCore;
+        if (put > toCore) {
+            BarrierStoneMenu.fill(c.stoneBox, put - toCore);
+        }
         boolean restarted = false;
         if (c.damage == 1 && c.mana > 0) {
             c.damage = 0;
@@ -710,7 +716,8 @@ public final class Barriers {
         if (restarted || level.getGameTime() % 20 < 4) {
             level.playSound(null, c.center, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.6f, restarted ? 0.7f : 1.2f);
         }
-        say(player, (restarted ? "結界を起動し直した" : "結界に魔素を込めている") + "（" + (int) c.mana + "/" + (int) c.maxMana
+        say(player, (restarted ? "結界を起動し直した" : put > toCore ? "結界が満ち、枠の魔石に込めている" : "結界に魔素を込めている") + "（" + (int) c.mana + "/" + (int) c.maxMana
+                + "・枠" + BarrierStoneMenu.total(c.stoneBox)
                 + (Stones.is(hand) ? "" : "・1秒に" + String.format("%.1f", pourRate(player))) + "）", ChatFormatting.AQUA);
         if (restarted) {
             notify(level, c, "《結界》" + player.getName().getString() + "が結界を起動し直した", ChatFormatting.AQUA);

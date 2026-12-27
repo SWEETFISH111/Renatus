@@ -336,15 +336,21 @@ public final class Treatments {
             doctor.sendSystemMessage(Component.literal("  悪いところは見つからない").withStyle(ChatFormatting.GRAY));
             return;
         }
-        for (ResourceLocation id : ailments.keySet()) {
+        for (var e : ailments.entrySet()) {
+            ResourceLocation id = e.getKey();
+            AilmentInstance inst = e.getValue();
             Ailments.definition(patient, id).ifPresent(def -> {
                 boolean injury = def.category() == AilmentCategory.INJURY;
                 Knowledges.update(doctor, k -> {
                     Knowledge next = k.withSymptoms(id, def.symptoms(), injury);
                     return diagnosis ? next.withNamed(id) : next;
                 });
+                // 重さ（治すのに要る強さ）も分かる（2026-12-27 ちびちゃん）
+                int d = Ailments.difficulty(def, inst);
+                String weight = d <= 1 ? "軽い" : d == 2 ? "やや重い" : d == 3 ? "重い" : "とても重い";
                 doctor.sendSystemMessage(Component.literal("  ・").append(
-                        Ailments.display(Knowledges.get(doctor), id, def).withColor(def.category().color)));
+                        Ailments.display(Knowledges.get(doctor), id, def).withColor(def.category().color))
+                        .append(Component.literal("　重さ" + d + "（" + weight + "）").withStyle(d >= 3 ? ChatFormatting.RED : ChatFormatting.GRAY)));
             });
         }
         // 医師の「解毒の知識」のマスがあれば、呪病を見抜ける

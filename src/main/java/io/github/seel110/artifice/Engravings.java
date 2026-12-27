@@ -205,7 +205,7 @@ public final class Engravings {
 
     /** 魔石の上限：屑1・小2・並3・大4（染めた属性と同じなら+1）、核の石は上限なし */
     public static int stoneCap(StoneData stone, Optional<MagicElement> element) {
-        if (stone.tier() >= StoneData.MAX_TIER) {
+        if (stone.tier() >= StoneData.CORE_TIER) {
             return DamageCalculator.WALL_TOP;
         }
         boolean dyed = element.isPresent() && stone.element().map(element.get().id::equals).orElse(false);

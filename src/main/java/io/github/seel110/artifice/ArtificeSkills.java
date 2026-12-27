@@ -416,8 +416,22 @@ public final class ArtificeSkills {
                 return false;
             }
             int tier = Stones.get(held).tier();
-            if (tier >= 4) {
+            if (tier == 4) {
                 say(player, "大魔石より上（核の石）は、大物からしか採れない");
+                return false;
+            }
+            if (tier >= StoneData.MAX_TIER) {
+                say(player, "大核の石より上の石はない");
+                return false;
+            }
+            // 核の石4つ → 大核の石（2026-12-27）。重い：核の石のマスと、自分の魔素100が要る（合わせた石は空になる）
+            boolean grand = tier == StoneData.CORE_TIER;
+            if (grand && !Perks.artificer(player, "core_stone")) {
+                say(player, "核の石を合わせるには「核の石」のマスが要る");
+                return false;
+            }
+            if (grand && io.github.seel110.stats.Mana.current(player) < 100) {
+                say(player, "核の石を合わせるには、自分の魔素が100要る");
                 return false;
             }
             int have = 0;
@@ -437,6 +451,9 @@ public final class ArtificeSkills {
                     s.shrink(take);
                     need -= take;
                 }
+            }
+            if (grand) {
+                io.github.seel110.stats.Mana.consume(player, 100);
             }
             give(player, Stones.make(tier + 1));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, 1f, 0.8f);

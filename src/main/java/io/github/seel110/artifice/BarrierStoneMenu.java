@@ -58,6 +58,40 @@ public class BarrierStoneMenu extends ChestMenu {
         return sum;
     }
 
+    /** 枠の魔石にあと入る魔素 */
+    public static int room(Container box) {
+        int sum = 0;
+        for (int i = 0; i < box.getContainerSize(); i++) {
+            ItemStack s = box.getItem(i);
+            if (Stones.is(s) && s.getCount() == 1) {
+                StoneData d = Stones.get(s);
+                sum += Math.max(0, d.capacity() - d.mana());
+            }
+        }
+        return sum;
+    }
+
+    /** 枠の魔石に魔素を込める（前から順に満たす）。込めた量を返す */
+    public static int fill(Container box, int amount) {
+        int put = 0;
+        for (int i = 0; i < box.getContainerSize() && put < amount; i++) {
+            ItemStack s = box.getItem(i);
+            if (!Stones.is(s) || s.getCount() != 1) {
+                continue;
+            }
+            StoneData d = Stones.get(s);
+            int add = Math.min(d.capacity() - d.mana(), amount - put);
+            if (add > 0) {
+                Stones.set(s, d.withMana(d.mana() + add));
+                put += add;
+            }
+        }
+        if (put > 0) {
+            box.setChanged();
+        }
+        return put;
+    }
+
     /** 枠の魔石から、要る分だけ魔素を吸う。吸えた量を返す（空になった魔石は枠に残る。取り出して込め直せる） */
     public static int draw(Container box, int want) {
         int got = 0;

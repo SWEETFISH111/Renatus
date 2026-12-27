@@ -132,7 +132,7 @@ public final class CarriedDevices {
      */
     public static float against(LivingEntity target, ResistanceType type, int tier) {
         int resist = DamageCalculator.effectiveResistance(target, type);
-        if (resist > DamageCalculator.WALL_COMMON && tier < StoneData.MAX_TIER) {
+        if (resist > DamageCalculator.WALL_COMMON && tier < StoneData.CORE_TIER) {
             return 0f;
         }
         return DamageCalculator.tierMultiplier(resist, tier);
