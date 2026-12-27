@@ -710,6 +710,12 @@ public final class SpaceMage {
     /** 境目見で見えるようになった他人の楔（見る人 → 見える時刻まで） */
     private static final Map<UUID, Long> REVEAL = new HashMap<>();
 
+    /** 境目見で他人の楔（と術の器の罠）が見えている最中か */
+    static boolean revealing(ServerPlayer viewer) {
+        Long rv = REVEAL.get(viewer.getUUID());
+        return rv != null && now(viewer.server) < rv;
+    }
+
     /** 境目見から：近くの他人の楔を10秒見せる。見えた数 */
     public static int reveal(ServerPlayer viewer) {
         REVEAL.put(viewer.getUUID(), now(viewer.server) + 200);

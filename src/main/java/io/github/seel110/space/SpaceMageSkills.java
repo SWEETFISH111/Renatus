@@ -514,6 +514,10 @@ public final class SpaceMageSkills {
                         g.center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
             }
             level.playSound(null, g.center.x, g.center.y, g.center.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.4f);
+            int vessels = SpaceVessel.burstInGrasp(player, g);
+            if (vessels > 0) {
+                SpaceMage.say(player, "《満ちた小界が弾ける――込めた魔法" + vessels + "つ》");
+            }
             if (!SpaceMage.has(player, "crown")) {
                 SpaceMage.GRASPS.remove(player.getUUID());
             }
@@ -557,6 +561,97 @@ public final class SpaceMageSkills {
             }
             SpaceMage.say(player, "位相の部品を作った");
             io.github.seel110.playlog.PlayLog.count(player, "space_mage", "phase_part", 1);
+            return true;
+        }
+    });
+
+
+    // =====================================================================
+    // 術の器（1.0.48）：空間を、ほかの属性の魔法の器にする。仕組みは SpaceVessel
+    // =====================================================================
+
+    /** 魔導玉：今の属性の魔法を玉に込めて浮かべる。いっぱいなら一番近い玉を放つ。しゃがむと、見ている楔に預ける（楔を見ていなければ全部放つ） */
+    public static final Skill ORB = Skills.registerSkill(new SpaceSkill("sm_orb", 10, 10) {
+        private boolean full(LivingEntity caster) {
+            return caster instanceof ServerPlayer p && (p.isShiftKeyDown()
+                    || SpaceVessel.orbs(p).stream().filter(o -> !o.parked).count() >= SpaceVessel.orbCap(p));
+        }
+
+        @Override
+        public double cost(LivingEntity caster) {
+            return full(caster) ? 0 : super.cost(caster);
+        }
+
+        @Override
+        boolean run(ServerPlayer player) {
+            if (player.isShiftKeyDown()) {
+                Wedge w = SpaceMage.aimed(player, 64, null);
+                if (w != null && SpaceVessel.parkOrb(player, w)) {
+                    return true;
+                }
+                int n = SpaceVessel.release(player, true);
+                if (n == 0) {
+                    SpaceMage.say(player, "放つ玉がない");
+                }
+                return n > 0;
+            }
+            if (full(player)) {
+                return SpaceVessel.release(player, false) > 0;
+            }
+            return SpaceVessel.makeOrb(player, cost(player));
+        }
+    });
+
+    /** 設置：見ている楔に、今の属性の魔法を罠として仕掛ける。仲間でない者が3ブロックに入ると弾ける */
+    public static final Skill TRAP = Skills.registerSkill(new SpaceSkill("sm_trap", 12, 40) {
+        @Override
+        boolean run(ServerPlayer player) {
+            Wedge w = SpaceMage.aimed(player, 48, null);
+            if (w == null) {
+                SpaceMage.say(player, "罠を仕掛ける楔を見ていない");
+                return false;
+            }
+            return SpaceVessel.setTrap(player, w, cost(player));
+        }
+    });
+
+    /** 遠隔詠唱：見ている楔から、今の属性の魔弾を撃つ（楔から相手が見えていること）。魔素×1.3（軽い遠隔で×1.1） */
+    public static final Skill REMOTE = Skills.registerSkill(new SpaceSkill("sm_remote", 8, 30) {
+        @Override
+        public double cost(LivingEntity caster) {
+            double c = super.cost(caster);
+            if (caster instanceof ServerPlayer p) {
+                c *= SpaceMage.has(p, "v_remote_light") ? 1.1 : 1.3;
+            }
+            return c;
+        }
+
+        @Override
+        boolean run(ServerPlayer player) {
+            Wedge w = SpaceMage.aimed(player, 96, null);
+            if (w == null) {
+                SpaceMage.say(player, "詠唱を通す楔を見ていない");
+                return false;
+            }
+            MagicElement element = io.github.seel110.magic.Elements.current(player);
+            LivingEntity target = SpaceVessel.nearestEnemy(player, w.pos(), 24);
+            if (target == null) {
+                SpaceMage.say(player, "楔から見える敵がいない");
+                return false;
+            }
+            SpaceVessel.strikeFrom(player, target, element, SpaceVessel.chargeDamage(player), w.pos(), MagicEffects.Form.BOLT);
+            io.github.seel110.magic.MagicEffects.playCast(player, element);
+            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "remote_cast", 1);
+            return true;
+        }
+    }.cast(6));
+
+    /** 楔の目：楔の近く（16ブロック）の生き物を、5秒のあいだ自分にだけ知らせる（敵は怒りの粒・ほかは緑の粒）。声は /renatus_wedge_say */
+    public static final Skill EYE = Skills.registerSkill(new SpaceSkill("sm_eye", 6, 100) {
+        @Override
+        boolean run(ServerPlayer player) {
+            int n = SpaceVessel.eye(player);
+            SpaceMage.say(player, "《楔の目が開く――" + n + "の気配》");
             return true;
         }
     });

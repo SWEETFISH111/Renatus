@@ -1443,6 +1443,34 @@ public final class Barriers {
         return false;
     }
 
+    /**
+     * 術の器（1.0.48）：楔・魔導玉から放つ魔法は、放った場所（origin）でも比べる。
+     * 放った場所か術者のどちらかが結界の外なら、外からの魔法として防壁が止める（割れる判定は wallBlocks と同じ）
+     */
+    public static boolean wallBlocksFrom(LivingEntity target, Entity from, Vec3 origin) {
+        if (from == null || !(target.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        for (Formulae.Circle c : covering(level, target.position(), Power.WALL)) {
+            boolean outside = !inside(c, origin) || !inside(c, from.position());
+            if (!outside || Formulae.allowed(c, from) || exempt(c, from, Power.WALL)) {
+                continue;
+            }
+            int lv = from instanceof LivingEntity le ? level(c, force(le)) : 0;
+            if (lv >= 2) {
+                shatter(level, c, from);
+                return false;
+            }
+            if (lv == 0 || level.random.nextBoolean()) {
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+                patch(level, c, origin);
+                notice(from, "wall", "《結界の防壁に阻まれた》", ChatFormatting.GRAY, 2);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 外から中の相手へのダメージ（飛び道具は wall() で止めるので、ここは飛び道具でないものだけ） */
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
     public static void onWallDamage(LivingIncomingDamageEvent event) {
