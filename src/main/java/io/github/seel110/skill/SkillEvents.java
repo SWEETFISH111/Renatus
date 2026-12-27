@@ -72,7 +72,7 @@ public final class SkillEvents {
         player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(
                 Profiles.get(player).soul().withCounterAdded(Counters.KILLS, 1)));
 
-        if (Profiles.get(player).skills().contains(Skills.MANA_EATER.id())) {
+        if (Profiles.get(player).skills().contains(Skills.MANA_EATER.id()) && !io.github.seel110.stats.StatLimits.giftOff(player, Skills.MANA_EATER.id())) {
             LivingEntity victim = event.getEntity();
             // 相手の最大HPの半分を魔素として吸収（仮の数値）
             Mana.set(player, Mana.current(player) + victim.getMaxHealth() * 0.5);

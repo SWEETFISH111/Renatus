@@ -28,18 +28,24 @@ import java.util.Map;
 public final class StatDetails {
 
     /** 一行。header なら見出し */
-    public record Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc, String privacy) {
+    public record Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc, String privacy,
+                       String cap, int real) {
         public Line(boolean header, Component label, Component value, List<Component> tooltip) {
-            this(header, label, value, tooltip, null, null);
+            this(header, label, value, tooltip, null, null, null, 0);
         }
 
         public Line(boolean header, Component label, Component value, List<Component> tooltip, ResourceLocation alloc) {
-            this(header, label, value, tooltip, alloc, null);
+            this(header, label, value, tooltip, alloc, null, null, 0);
         }
 
         /** 見透で秘匿できる行にする（右クリックで切り替え） */
         Line privacy(String key) {
-            return new Line(header, label, value, tooltip, alloc, key);
+            return new Line(header, label, value, tooltip, alloc, key, cap, real);
+        }
+
+        /** 自分で上限を下げられる行にする（▼▲。2026-12-27） */
+        Line cap(String key, int realValue) {
+            return new Line(header, label, value, tooltip, alloc, privacy, key, realValue);
         }
 
         static Line header(String text) {
@@ -70,7 +76,7 @@ public final class StatDetails {
             tip.add(Component.literal("次の一回：" + cost + "ポイントで +" + trimNum(target.get().step())).withStyle(net.minecraft.ChatFormatting.AQUA));
         }
         tip.add(Component.literal("＋で振る（シフトを押しながらで5回）").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
-        return new Line(false, line.label(), line.value(), tip, id);
+        return new Line(false, line.label(), line.value(), tip, id, line.privacy(), line.cap(), line.real());
     }
 
     private static String trimNum(double v) {
@@ -141,6 +147,7 @@ public final class StatDetails {
         attr(lines, player, RenatusAttributes.MANA_TRANSFER, "魔素譲渡の効率", 2);
 
         lines.add(Line.header("耐性（値・壁・浴びて伸びるまで）"));
+        lines.add(new Line(false, Component.literal("▼▲ で自分の上限を下げて暮らせる（伸びは素の値のまま）"), Component.empty(), List.of(), null, null, "cap.reset", 0));
         var soul = player.getData(RenatusAttachments.PROFILE).soul();
         for (ResistanceType type : ResistanceType.values()) {
             AttributeInstance instance = player.getAttribute(RenatusAttributes.RESISTANCES.get(type));
@@ -173,9 +180,14 @@ public final class StatDetails {
             } else {
                 value.append("　（壁で止まっている）");
             }
+            int capR = io.github.seel110.stats.StatLimits.cap(player, false, type);
+            if (capR != Integer.MAX_VALUE) {
+                value.append("　（上限").append(capR).append("）");
+            }
             lines.add(withAlloc(player, new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
                     Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute())
-                    .privacy(io.github.seel110.stats.StatLimits.resistKey(type)));
+                    .privacy(io.github.seel110.stats.StatLimits.resistKey(type))
+                    .cap(io.github.seel110.stats.StatLimits.capKey(false, type), Math.max(0, Math.min(raw, wall))));
         }
 
         lines.add(Line.header("攻撃点"));
@@ -195,8 +207,19 @@ public final class StatDetails {
                         }
                     } catch (RuntimeException ignored) {
                     }
+                    int capA = io.github.seel110.stats.StatLimits.cap(player, true, type);
+                    if (capA != Integer.MAX_VALUE) {
+                        value.append("　（上限").append(capA).append("）");
+                    }
+                    int wallA = 3;
+                    try {
+                        wallA = DamageCalculator.attackWall(player, type);
+                    } catch (RuntimeException ignored) {
+                    }
                     lines.add(withAlloc(player, new Line(false, Component.translatable(holder.value().getDescriptionId()),
-                            Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute()));
+                            Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute())
+                            .privacy(io.github.seel110.stats.StatLimits.attackKey(type))
+                            .cap(io.github.seel110.stats.StatLimits.capKey(true, type), Math.max(0, Math.min(raw, wallA))));
                 }
             }
         }

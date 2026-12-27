@@ -85,7 +85,7 @@ public final class SkillStates {
     }
 
     private static boolean hasSkill(Player player, Skill skill) {
-        return Profiles.get(player).skills().contains(skill.id());
+        return Profiles.get(player).skills().contains(skill.id()) && !io.github.seel110.stats.StatLimits.giftOff(player, skill.id());
     }
 
     /** 近接攻撃か（攻撃した本人が直接当てた） */

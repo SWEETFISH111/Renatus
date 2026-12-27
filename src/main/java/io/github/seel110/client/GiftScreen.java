@@ -130,15 +130,19 @@ public class GiftScreen extends Screen {
             if (skill.isEmpty() || skill.get().rarity() != Skill.Rarity.GIFT) {
                 continue;
             }
-            Component name = Component.translatable("skill." + id.getNamespace() + "." + id.getPath());
+            boolean off = io.github.seel110.stats.StatLimits.giftOff(minecraft.player, id);
+            Component name = off ? Component.translatable("skill." + id.getNamespace() + "." + id.getPath()).append("（止めている）")
+                    : Component.translatable("skill." + id.getNamespace() + "." + id.getPath());
             List<Component> tip = new ArrayList<>(List.of(name.copy().withColor(Skill.Rarity.GIFT.color),
                     Component.translatable("skill." + id.getNamespace() + "." + id.getPath() + ".desc")));
+            tip.add(Component.literal(off ? "シフト＋クリックでまた働かせる" : "シフト＋クリックで止める（持ったまま、効き目だけ止める）")
+                    .withStyle(st -> st.withColor(0xC0A0FF)));
             List<String> parents = Gifts.parents(minecraft.player, id.getPath());
             if (!parents.isEmpty()) {
                 tip.add(parentsLine(parents));
             }
             tip.add(Component.literal("ダブルクリックで詳しく").withStyle(s -> s.withColor(0x707070)));
-            out.add(new Line(name, Skill.Rarity.GIFT.color, tip, null, null, id));
+            out.add(new Line(name, off ? 0x707070 : Skill.Rarity.GIFT.color, tip, null, null, id));
             count++;
         }
         if (count == 0) {
@@ -258,6 +262,17 @@ public class GiftScreen extends Screen {
         if (mouseX >= leftX() && mouseX < leftX() + 170 && mouseY >= TOP) {
             int index = scrollLeft + (int) ((mouseY - TOP) / ROW);
             List<Line> lines = leftLines();
+            // シフト＋クリック：異能を止める・また働かせる（2026-12-27）
+            if (index >= 0 && index < lines.size() && lines.get(index).skill() != null && button == 0 && hasShiftDown()
+                    && Skills.get(lines.get(index).skill()).map(sk -> sk.rarity() == Skill.Rarity.GIFT).orElse(false)) {
+                ResourceLocation id = lines.get(index).skill();
+                boolean off = !io.github.seel110.stats.StatLimits.giftOff(minecraft.player, id);
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new io.github.seel110.stats.StatLimits.SetLimit(io.github.seel110.stats.StatLimits.offKey(id), off ? 1 : 0));
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                return true;
+            }
             if (index >= 0 && index < lines.size() && lines.get(index).skill() != null
                     && SkillDetailScreen.onClick(this, lines.get(index).skill(), button)) {
                 return true;

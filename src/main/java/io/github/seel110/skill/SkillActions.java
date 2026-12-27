@@ -113,7 +113,7 @@ public final class SkillActions {
     }
 
     private static boolean has(ServerPlayer player, Skill skill) {
-        return Profiles.get(player).skills().contains(skill.id());
+        return Profiles.get(player).skills().contains(skill.id()) && !io.github.seel110.stats.StatLimits.giftOff(player, skill.id());
     }
 
     public static long remainingCooldown(ServerPlayer player, ResourceLocation skillId) {

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -46,7 +47,9 @@ public final class StatLimits {
     public enum Stat {
         SPEED("speed", "移動速度", Attributes.MOVEMENT_SPEED),
         /** 跳ぶ高さ（獣人の兎の血など。2026-12-25） */
-        JUMP("jump", "跳ぶ高さ", Attributes.JUMP_STRENGTH);
+        JUMP("jump", "跳ぶ高さ", Attributes.JUMP_STRENGTH),
+        /** 攻撃力（2026-12-27 ちびちゃん：自分で下げて暮らせるように） */
+        ATTACK("attack", "攻撃力", Attributes.ATTACK_DAMAGE);
 
         public final String key;
         public final String label;
@@ -116,6 +119,61 @@ public final class StatLimits {
         for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
             PEEK_HIDE.put(resistKey(type), type.id());
         }
+        // 攻撃点も伏せられる（2026-12-27）
+        for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
+            if (type.hasAttackPoint()) {
+                PEEK_HIDE.put(attackKey(type), "攻撃点 " + type.id());
+            }
+        }
+    }
+
+    public static String attackKey(io.github.seel110.resistance.ResistanceType type) {
+        return "hide.atk." + type.id();
+    }
+
+    // ===== 自分で下げる上限（2026-12-27 ちびちゃん：耐性・攻撃点を一時的に下げて暮らせるように） =====
+    /** 上限の鍵："cap.res.<種類>" / "cap.atk.<種類>"。値が0以上なら、その値で頭打ち（なければ下げない） */
+    public static String capKey(boolean attack, io.github.seel110.resistance.ResistanceType type) {
+        return (attack ? "cap.atk." : "cap.res.") + type.id();
+    }
+
+    /** 自分で決めた上限（なければ Integer.MAX_VALUE） */
+    public static int cap(LivingEntity entity, boolean attack, io.github.seel110.resistance.ResistanceType type) {
+        if (!(entity instanceof Player player) || !player.hasData(RenatusAttachments.LIMITS)) {
+            return Integer.MAX_VALUE;
+        }
+        Double v = player.getData(RenatusAttachments.LIMITS).get(capKey(attack, type));
+        return v == null || !Double.isFinite(v) || v < 0 ? Integer.MAX_VALUE : (int) Math.floor(v);
+    }
+
+    /** 止めている異能の鍵："off.<技能のpath>" */
+    public static String offKey(ResourceLocation skill) {
+        return "off." + skill.getPath();
+    }
+
+    /** その異能を自分で止めているか */
+    public static boolean giftOff(LivingEntity entity, ResourceLocation skill) {
+        if (!(entity instanceof Player player) || !player.hasData(RenatusAttachments.LIMITS)) {
+            return false;
+        }
+        Double v = player.getData(RenatusAttachments.LIMITS).get(offKey(skill));
+        return v != null && v > 0.5;
+    }
+
+    /** 鍵の値をそのまま置く（負なら消す） */
+    static void putRaw(Player player, String key, double value) {
+        Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+        if (value < 0 || !Double.isFinite(value)) {
+            map.remove(key);
+        } else {
+            map.put(key, value);
+        }
+        player.setData(RenatusAttachments.LIMITS, map);
+    }
+
+    /** 止められる異能か（ふつうの異能と壁越え。魂の異能・冠・技は対象外） */
+    static boolean toggleableGift(ResourceLocation id) {
+        return io.github.seel110.skill.Skills.get(id).map(sk -> sk.rarity() == io.github.seel110.skill.Skill.Rarity.GIFT).orElse(false);
     }
 
     public static String resistKey(io.github.seel110.resistance.ResistanceType type) {
@@ -314,6 +372,11 @@ public final class StatLimits {
         for (String key : PEEK_HIDE.keySet()) {
             PacketDistributor.sendToPlayer(player, new Sync(key, hides(player, key) ? 1.0 : 0.0));
         }
+        for (var e : player.getData(RenatusAttachments.LIMITS).entrySet()) {
+            if (e.getKey().startsWith("cap.") || e.getKey().startsWith("off.")) {
+                PacketDistributor.sendToPlayer(player, new Sync(e.getKey(), e.getValue()));
+            }
+        }
     }
 
     // ===== パケット =====
@@ -342,6 +405,47 @@ public final class StatLimits {
                 if (PEEK_HIDE.containsKey(payload.key()) && context.player() instanceof ServerPlayer player) {
                     setToggle(player, payload.key(), payload.fraction() > 0.5);
                     PacketDistributor.sendToPlayer(player, new Sync(payload.key(), hides(player, payload.key()) ? 1.0 : 0.0));
+                    return;
+                }
+                if (payload.key().equals("cap.reset") && context.player() instanceof ServerPlayer player) {
+                    Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
+                    java.util.List<String> gone = map.keySet().stream().filter(k -> k.startsWith("cap.")).toList();
+                    gone.forEach(map::remove);
+                    player.setData(RenatusAttachments.LIMITS, map);
+                    gone.forEach(k -> PacketDistributor.sendToPlayer(player, new Sync(k, -1)));
+                    return;
+                }
+                if (payload.key().startsWith("cap.") && context.player() instanceof ServerPlayer player) {
+                    String rest = payload.key().substring(4);
+                    boolean atk = rest.startsWith("atk.");
+                    if (!atk && !rest.startsWith("res.")) {
+                        return;
+                    }
+                    io.github.seel110.resistance.ResistanceType type = null;
+                    for (io.github.seel110.resistance.ResistanceType t : io.github.seel110.resistance.ResistanceType.values()) {
+                        if (t.id().equals(rest.substring(4))) {
+                            type = t;
+                        }
+                    }
+                    if (type == null || (atk && !type.hasAttackPoint())) {
+                        return;
+                    }
+                    double v = payload.fraction();
+                    putRaw(player, payload.key(), !Double.isFinite(v) || v < 0 ? -1 : Math.min(20, Math.floor(v)));
+                    Double now = player.getData(RenatusAttachments.LIMITS).get(payload.key());
+                    PacketDistributor.sendToPlayer(player, new Sync(payload.key(), now == null ? -1 : now));
+                    return;
+                }
+                if (payload.key().startsWith("off.") && context.player() instanceof ServerPlayer player) {
+                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, payload.key().substring(4));
+                    if (!io.github.seel110.profile.Profiles.get(player).skills().contains(id) || !toggleableGift(id)) {
+                        return;
+                    }
+                    boolean off = payload.fraction() > 0.5;
+                    putRaw(player, payload.key(), off ? 1 : -1);
+                    PacketDistributor.sendToPlayer(player, new Sync(payload.key(), off ? 1 : -1));
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("skill.renatus." + id.getPath())
+                            .append(off ? " を止めた" : " をまた働かせた"), true);
                     return;
                 }
                 if (payload.key().startsWith("fixed.") && context.player() instanceof ServerPlayer player) {
@@ -378,6 +482,10 @@ public final class StatLimits {
             context.enqueueWork(() -> {
                 if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key())) && context.player() != null) {
                     setToggle(context.player(), payload.key(), payload.fraction() > 0.5);
+                    return;
+                }
+                if ((payload.key().startsWith("cap.") || payload.key().startsWith("off.")) && context.player() != null) {
+                    putRaw(context.player(), payload.key(), payload.fraction());
                     return;
                 }
                 if (payload.key().startsWith("fixed.") && context.player() != null) {

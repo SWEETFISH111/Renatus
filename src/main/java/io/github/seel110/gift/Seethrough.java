@@ -180,6 +180,7 @@ public final class Seethrough {
         stats.append(hidden(t, consented, "hide.armor") ? HIDDEN : Component.literal(value(t, Attributes.ARMOR)));
         line(player, stats);
         showResistances(player, t, consented);
+        showAttackPoints(player, t, consented);
         line(player, Component.literal("魂の格 ").append(hidden(t, consented, "hide.rank") ? HIDDEN : Component.literal(String.valueOf(rankOf(t)))));
         // 呪病は見透かせる
         io.github.seel110.curse.CursePlague.reveal(t).ifPresent(player::sendSystemMessage);
@@ -199,7 +200,7 @@ public final class Seethrough {
                 any = true;
                 continue;
             }
-            int v = (int) Math.floor(inst.getValue());
+            int v = io.github.seel110.damage.DamageCalculator.effectiveResistance(t, type);
             if (v != 0) {
                 res.append(any ? "、" : "").append(Component.translatable("attribute.renatus." + type.attributeName())).append(" " + v);
                 any = true;
@@ -209,6 +210,36 @@ public final class Seethrough {
             res.append("とくになし");
         }
         line(player, res);
+    }
+
+    /** 攻撃点（2026-12-27：伏せられる。伏せた種類は名前だけ出す） */
+    private static void showAttackPoints(ServerPlayer player, LivingEntity t, boolean consented) {
+        MutableComponent atk = Component.literal("攻撃点：");
+        boolean any = false;
+        for (ResistanceType type : ResistanceType.values()) {
+            var holder = RenatusAttributes.ATTACK_POINTS.get(type);
+            if (holder == null) {
+                continue;
+            }
+            AttributeInstance inst = t.getAttribute(holder);
+            if (inst == null) {
+                continue;
+            }
+            if (hidden(t, consented, io.github.seel110.stats.StatLimits.attackKey(type))) {
+                atk.append(any ? "、" : "").append(Component.translatable(holder.value().getDescriptionId())).append(" ").append(HIDDEN);
+                any = true;
+                continue;
+            }
+            int v = io.github.seel110.damage.DamageCalculator.attackPoint(t, type);
+            if (v != 0) {
+                atk.append(any ? "、" : "").append(Component.translatable(holder.value().getDescriptionId())).append(" " + v);
+                any = true;
+            }
+        }
+        if (!any) {
+            atk.append("とくになし");
+        }
+        line(player, atk);
     }
 
     private static void line(ServerPlayer player, Component text) {

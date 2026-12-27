@@ -385,6 +385,22 @@ public class StatusScreen extends Screen {
             return true;
         }
         if (tab == 1 && button == 0 && mouseY >= detailTop && mouseY < detailBottom) {
+            for (CapButton b : capButtons) {
+                if (mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h()) {
+                    double send;
+                    if (b.key().equals("cap.reset")) {
+                        send = 0;
+                    } else {
+                        int real = capReal.getOrDefault(b.key(), b.current());
+                        int next = Math.max(0, b.current() + b.delta());
+                        send = next >= real ? -1 : next;
+                    }
+                    PacketDistributor.sendToServer(new io.github.seel110.stats.StatLimits.SetLimit(b.key(), send));
+                    minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    return true;
+                }
+            }
             for (AllocButton b : allocButtons) {
                 if (mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h()) {
                     PacketDistributor.sendToServer(new GrowthPayloads.Allocate(b.id(), hasShiftDown() ? 5 : 1));
@@ -1200,11 +1216,17 @@ public class StatusScreen extends Screen {
     }
 
     private final java.util.List<AllocButton> allocButtons = new java.util.ArrayList<>();
+    /** 自分で下げる上限の▼▲（2026-12-27） */
+    private record CapButton(String key, int delta, int current, int x, int y, int w, int h) {
+    }
+    private final java.util.List<CapButton> capButtons = new java.util.ArrayList<>();
+    private final java.util.Map<String, Integer> capReal = new java.util.HashMap<>();
     private int detailTop;
     private int detailBottom;
 
     private void renderDetails(GuiGraphics graphics, int mouseX, int mouseY) {
         allocButtons.clear();
+        capButtons.clear();
         privacyRows.clear();
         List<StatDetails.Line> lines = StatDetails.lines(minecraft.player);
         int x = Math.max(8, width / 2 - 170);
@@ -1244,6 +1266,32 @@ public class StatusScreen extends Screen {
                 }
             }
             int valueRight = x + w;
+            if (line.cap() != null && y >= top && y + 10 <= bottom) {
+                if (line.cap().equals("cap.reset")) {
+                    String label = "全部戻す";
+                    int bw = font.width(label) + 8;
+                    int bx = x + w - bw;
+                    boolean overBtn = mouseX >= bx && mouseX < bx + bw && mouseY >= y - 1 && mouseY < y + 10;
+                    graphics.fill(bx, y - 1, bx + bw, y + 10, overBtn ? 0xFF6A4A2A : 0xFF4A3A2A);
+                    graphics.drawString(font, label, bx + 4, y, 0xFFFFFF);
+                    capButtons.add(new CapButton("cap.reset", 0, 0, bx, y - 1, bw, 11));
+                    valueRight = bx - 4;
+                } else {
+                    // ▼▲（上限を1つ下げる・上げる。素の値まで上げると、上限をやめる）
+                    int bx = x + w - (line.alloc() != null ? 34 : 0) - 22;
+                    int cur = minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS).containsKey(line.cap())
+                            ? (int) Math.floor(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS).get(line.cap())) : line.real();
+                    for (int i = 0; i < 2; i++) {
+                        int ax = bx + i * 11;
+                        boolean overBtn = mouseX >= ax && mouseX < ax + 10 && mouseY >= y - 1 && mouseY < y + 10;
+                        graphics.fill(ax, y - 1, ax + 10, y + 10, overBtn ? 0xFF4A4A6A : 0xFF2A2A40);
+                        graphics.drawString(font, i == 0 ? "▼" : "▲", ax + 2, y, 0xC0C0FF);
+                        capButtons.add(new CapButton(line.cap(), i == 0 ? -1 : 1, cur, ax, y - 1, 10, 11));
+                        capReal.put(line.cap(), line.real());
+                    }
+                    valueRight = bx - 4;
+                }
+            }
             if (line.alloc() != null) {
                 // 振り分けの「＋」と、次の一回に要るポイント
                 int cost = StatDetails.nextCost(minecraft.player, line.alloc());
@@ -1257,7 +1305,7 @@ public class StatusScreen extends Screen {
                 if (can) {
                     allocButtons.add(new AllocButton(line.alloc(), bx, y - 1, bw, 11));
                 }
-                valueRight = bx - 4;
+                valueRight = Math.min(valueRight, bx - 4);
             }
             graphics.drawString(font, line.value(), valueRight - font.width(line.value()), y, 0xFFFFFF);
             y += 11;

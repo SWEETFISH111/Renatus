@@ -89,6 +89,10 @@ public final class Gifts {
     /** その異能を持っているか（育った異能の内に取り込まれていても、持っている扱い） */
     public static boolean has(LivingEntity entity, String gift) {
         var profile = Profiles.get(entity);
+        // 自分で止めている異能は働かない（持っているのはそのまま。2026-12-27）
+        if (io.github.seel110.stats.StatLimits.giftOff(entity, id(gift))) {
+            return false;
+        }
         return profile.skills().contains(id(gift)) || profile.soul().counter("absorbed.gift_" + gift) > 0;
     }
 

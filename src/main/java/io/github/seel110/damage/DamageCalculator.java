@@ -154,6 +154,8 @@ public final class DamageCalculator {
         if (resist > 0 && resist <= WALL_COMMON && io.github.seel110.race.Melt.active(target)) {
             resist -= 1;
         }
+        // 自分で決めた上限（2026-12-27）：下げるだけ。伸びの計算は素の値のまま
+        resist = Math.min(resist, io.github.seel110.stats.StatLimits.cap(target, false, type));
         return Math.max(-3, resist);
     }
 
@@ -214,7 +216,9 @@ public final class DamageCalculator {
         List<Skill> list = new ArrayList<>();
         for (var id : target.getData(RenatusAttachments.PROFILE).skills()) {
             // 魂の異能・根源の異能は、灯しているときだけ働く
-            Skills.get(id).filter(skill -> io.github.seel110.gift.SoulGifts.active(target, skill)).ifPresent(list::add);
+            // 自分で止めている異能（壁越えなど）は働かない
+            Skills.get(id).filter(skill -> io.github.seel110.gift.SoulGifts.active(target, skill))
+                    .filter(skill -> !io.github.seel110.stats.StatLimits.giftOff(target, id)).ifPresent(list::add);
         }
         return list;
     }
@@ -244,7 +248,7 @@ public final class DamageCalculator {
         if (raw < type.minTier()) {
             return 0;
         }
-        return Math.min(raw, attackWall(attacker, type));
+        return Math.min(Math.min(raw, attackWall(attacker, type)), io.github.seel110.stats.StatLimits.cap(attacker, true, type));
     }
 
     /** 自傷のあいだ、持ち主のいない属性ダメージを自分の攻撃点で数えるための人（MageSkills.SELF_HARM） */
