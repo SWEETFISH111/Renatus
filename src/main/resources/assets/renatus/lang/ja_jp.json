@@ -2993,6 +2993,8 @@
   "job.renatus.blade_dancer.node.x_omote.desc": "【影舞との合流・要石】「裏」とはどちらか片方。挑みの舞で敵を引きつけても、影がはがれない（狙われながら影に立つ）",
   "job.renatus.blade_dancer.node.x_blade_bloom": "刃に咲く",
   "job.renatus.blade_dancer.node.x_blade_bloom.desc": "【影舞との合流】打ち合う（交刃）たびに、相方の足もとへ徒花が一つ咲く",
+  "skill.renatus.chizakura_night": "血桜の夜",
+  "skill.renatus.chizakura_night.desc": "【血桜舞う影の冠】血の色の花吹雪を巻き起こす（真20秒・写し10秒）。そのあいだは見られても狙われても影のまま（はるかに格上は見破る）。駆け抜けで斬った敵すべてに徒花が咲き、夜の終わりに残りが一斉に咲く。再使用 真3分・写し5分",
   "skill.renatus.sd_run": "影走り",
   "skill.renatus.sd_crescent": "宵月",
   "skill.renatus.sd_hundred": "百花繚乱",

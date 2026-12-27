@@ -2956,6 +2956,8 @@
   "job.renatus.blade_dancer.node.x_omote.desc": "[Shadow Dancer link, keystone] Exclusive with Ura. Challenge Dance no longer breaks your shade",
   "job.renatus.blade_dancer.node.x_blade_bloom": "Bloom on the Blade",
   "job.renatus.blade_dancer.node.x_blade_bloom.desc": "[Shadow Dancer link] Each exchange plants a blossom at the partner",
+  "skill.renatus.chizakura_night": "Night of Blood Sakura",
+  "skill.renatus.chizakura_night.desc": "[Crown of the Shadow Where Blood Sakura Dance] A storm of blood-red petals (true 20s / copy 10s). You stay in shade even when seen or targeted (far stronger beings still see you). Every enemy cut on a dash gets a blossom; when the night ends, all remaining blossoms bloom at once. Cooldown true 3 min / copy 5 min",
   "skill.renatus.sd_run": "Shadow Run",
   "skill.renatus.sd_crescent": "Night Crescent",
   "skill.renatus.sd_hundred": "Hundred Flowers",

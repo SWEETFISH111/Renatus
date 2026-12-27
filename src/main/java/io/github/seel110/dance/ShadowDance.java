@@ -90,6 +90,9 @@ public final class ShadowDance {
         int shownShade = -1;
         int shownBloom = -1;
         boolean shieldWarned;
+        // 散り際（血桜舞う影の冠）：最後に喉笛を入れた相手と時刻
+        UUID lastThroat;
+        long lastThroatAt = -1000;
     }
 
     static final Map<UUID, State> STATES = new HashMap<>();
@@ -161,11 +164,16 @@ public final class ShadowDance {
         boolean ignorePartner = has(player, "x_ura") && Dances.dancing(player, Dances.Dance.DUEL);
         boolean ring = has(player, "rs_n") && has(player, "rs_e") && has(player, "rs_w") && has(player, "rs_s");
         double cone = Dances.dancing(player, Dances.Dance.DEEPSHADE) ? 0.75 : 0.5;
+        // 血桜の夜（冠）：見られても狙われても影のまま。はるかに格上だけは見破る
+        boolean night = ChizakuraCrown.night(player);
         for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24), Entity::isAlive)) {
             if (io.github.seel110.party.Party.isAlly(player, mob)) {
                 continue;
             }
             boolean strong = farStronger(player, mob);
+            if (night && !strong) {
+                continue;
+            }
             if (mob.getTarget() == player) {
                 if (ignoreChallenge) {
                     continue;
@@ -190,6 +198,9 @@ public final class ShadowDance {
                 continue;
             }
             boolean strong = farStronger(player, other);
+            if (night && !strong) {
+                continue;
+            }
             double c = strong ? (ring ? 0.25 : 0.0) : cone;
             Vec3 to = player.getEyePosition().subtract(other.getEyePosition());
             double dist = to.length();
@@ -235,7 +246,8 @@ public final class ShadowDance {
         if (has(player, "m_finale")) {
             cap += 4;
         }
-        return cap;
+        // 満ちる徒花（血桜舞う影の冠）：真×3・写し×2
+        return (int) Math.round(cap * ChizakuraCrown.capMultiplier(player));
     }
 
     public static int blossoms(Player player) {
@@ -308,7 +320,9 @@ public final class ShadowDance {
                     continue;
                 }
                 e.invulnerableTime = 0;
+                float before = e.getHealth();
                 e.hurt(player.damageSources().playerAttack(player), dmg);
+                ChizakuraCrown.onBloomDamage(player, Math.max(0, before - Math.max(0, e.getHealth())));
                 if (shade) {
                     markShadeHit(player, e);
                 }
@@ -546,7 +560,7 @@ public final class ShadowDance {
                 double heat = 2 * f * (has(player, "r_count") ? 1.5 : 1) * (has(player, "m_crown") ? 1.25 : 1);
                 Dances.addHeat(player, heat);
                 s.lastRunHit = now;
-                if (has(player, "m_run_bloom")) {
+                if (has(player, "m_run_bloom") || ChizakuraCrown.night(player)) {
                     plant(player, victim.position());
                 }
             }
@@ -618,6 +632,8 @@ public final class ShadowDance {
         level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, victim.getX(), victim.getEyeY(), victim.getZ(), 6, 0.2, 0.1, 0.2, 0.1);
         level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9f, 1.6f);
         io.github.seel110.playlog.PlayLog.count(player, "shadow_dancer", "throat", 1);
+        s.lastThroat = victim.getUUID();
+        s.lastThroatAt = now(player);
         if (has(player, "t_bleed")) {
             float tick = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.1);
             for (int i = 1; i <= 6; i++) {
@@ -667,6 +683,11 @@ public final class ShadowDance {
                 io.github.seel110.playlog.PlayLog.count(killer, "shadow_dancer", "shade_kill", 1);
                 if (active(killer)) {
                     State s = state(killer);
+                    // 散り際（血桜舞う影の冠）：喉笛でとどめを刺したとき
+                    if (dead.getUUID().equals(s.lastThroat) && now(killer) - s.lastThroatAt <= 2) {
+                        s.lastThroat = null;
+                        ChizakuraCrown.onThroatKill(killer, dead);
+                    }
                     if (has(killer, "s_step")) {
                         s.reentryUntil = now(killer) + 30;
                     }

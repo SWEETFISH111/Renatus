@@ -31,6 +31,7 @@ public final class ShadowDancerSkills {
 
     public static void init() {
         ShadowDance.init();
+        ChizakuraCrown.init();
     }
 
     static float attack(ServerPlayer player) {
