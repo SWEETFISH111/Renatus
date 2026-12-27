@@ -138,8 +138,20 @@ public final class Barriers {
         return u * radiusFactor(c) * UPKEEP_MULT;
     }
 
-    /** 結界の魔素を重く（2026-12-27 ちびちゃん：大核の石と枠への貯めができたので） */
-    public static final double UPKEEP_MULT = 3.0;
+    /** 力を全部つけたときの素の量（0.1＋13の力の合計） */
+    private static double fullUpkeep() {
+        double u = BASE_UPKEEP;
+        for (Power p : Power.values()) {
+            u += p.upkeep;
+        }
+        return u;
+    }
+
+    /**
+     * 結界の魔素の重さ（2026-12-27 ちびちゃん）：力を全部つけたときが「半径24で1秒に2.1・100で約8.8・300で約26」になるように。
+     * 力が少ないほど、その割合だけ軽い
+     */
+    public static final double UPKEEP_MULT = 2.1 / fullUpkeep();
 
     /**
      * 半径を自由に決める（2026-12-27 ちびちゃん）。広さ（面積）に比例して魔素を使う：（半径÷張ったときの半径）の2乗。
