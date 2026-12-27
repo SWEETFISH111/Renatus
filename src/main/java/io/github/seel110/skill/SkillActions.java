@@ -348,13 +348,13 @@ public final class SkillActions {
             startCooldown(player, skill);
         }
         io.github.seel110.playlog.PlayLog.skillUsed(player, skill.id(), skill.isMagical());
-        ProficiencyEvents.onSkill(player);
+        ProficiencyEvents.onSkill(player, skill.id());
         if (io.github.seel110.job.PathLocks.isDormantSkill(player, skill.id())) {
             backlash(player, skill, multiplier);
         }
         if (skill.isMagical()) {
             io.github.seel110.ailment.Ailments.onMagicCast(player, skill.id());
-            ProficiencyEvents.onCast(player);
+            ProficiencyEvents.onCast(player, skill.id());
             addCounter(player, Counters.CASTS, 1);
             io.github.seel110.race.RaceMechanics.life(player, "casts", 1);
             addCounter(player, "casts." + io.github.seel110.magic.Elements.current(player).id, 1);

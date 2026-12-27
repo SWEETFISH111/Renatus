@@ -366,7 +366,7 @@ public final class Dances {
         tip(player, s);
         // 舞い続けると踊り子の熟練度も貯まる（5秒ごとに、魔法を1回使ったのと同じだけ）
         if (s.danceTicks % 100 < 20) {
-            io.github.seel110.job.ProficiencyEvents.onCast(player);
+            io.github.seel110.job.ProficiencyEvents.onDance(player);
         }
     }
 

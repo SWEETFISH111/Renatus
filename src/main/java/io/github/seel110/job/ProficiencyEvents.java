@@ -50,7 +50,8 @@ public final class ProficiencyEvents {
         if (event.getSource().getEntity() instanceof ServerPlayer player && event.getEntity() != player) {
             Optional<Holder<EntityType<?>>> target = Optional.of(entityHolder(event.getEntity()));
             ItemStack held = player.getMainHandItem();
-            gain(player, ProficiencySource.Action.KILL, source -> source.matches(held, target));
+            gain(player, ProficiencySource.Action.KILL, source -> source.matches(held, target), 1.0,
+                    (jobId, job) -> killMeans(jobId, player, event));
         }
     }
 
@@ -77,6 +78,21 @@ public final class ProficiencyEvents {
     public static void onCast(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         gain(player, ProficiencySource.Action.CAST, source -> source.matches(held, Optional.empty()));
+    }
+
+    /** 魔法を使った：その魔法を持つ職業にだけ（2026-12-27） */
+    public static void onCast(ServerPlayer player, ResourceLocation skillId) {
+        ItemStack held = player.getMainHandItem();
+        var registry = player.registryAccess().registry(RenatusRegistries.JOB);
+        gain(player, ProficiencySource.Action.CAST, source -> source.matches(held, Optional.empty()), 1.0,
+                (jobId, job) -> registry.isPresent() && ownsSkill(registry.get(), job, skillId));
+    }
+
+    /** 舞い続けた：踊り子にだけ（技能を1回使ったのと同じ。2026-12-27） */
+    public static void onDance(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        gain(player, ProficiencySource.Action.SKILL, source -> source.matches(held, Optional.empty()), 1.0,
+                (jobId, job) -> jobId.getPath().equals("dancer"));
     }
 
     /** 杖に魔素を注いだ（StaffItem から呼ばれる） */
@@ -107,6 +123,14 @@ public final class ProficiencyEvents {
     public static void onSkill(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         gain(player, ProficiencySource.Action.SKILL, source -> source.matches(held, Optional.empty()));
+    }
+
+    /** 技能を使った：その技能を持つ職業にだけ（2026-12-27。種族・異能の技能はどの職業にも入らない） */
+    public static void onSkill(ServerPlayer player, ResourceLocation skillId) {
+        ItemStack held = player.getMainHandItem();
+        var registry = player.registryAccess().registry(RenatusRegistries.JOB);
+        gain(player, ProficiencySource.Action.SKILL, source -> source.matches(held, Optional.empty()), 1.0,
+                (jobId, job) -> registry.isPresent() && ownsSkill(registry.get(), job, skillId));
     }
 
     /** 盾で攻撃を防いだ */
@@ -154,6 +178,51 @@ public final class ProficiencyEvents {
     }
 
     private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches, double weight) {
+        gain(player, action, matches, weight, null);
+    }
+
+    /** その技能（skill のID）がこの職業のもの（ツリーにある・受け継いだ職業のツリーにある）か */
+    private static boolean ownsSkill(net.minecraft.core.Registry<Job> registry, Job job, ResourceLocation skillId) {
+        for (JobNode node : job.nodes().values()) {
+            if (node.skill().filter(skillId::equals).isPresent()) {
+                return true;
+            }
+        }
+        for (ResourceLocation parent : job.inherits()) {
+            Job pj = registry.get(parent);
+            if (pj != null && pj != job && ownsSkill(registry, pj, skillId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 倒したときの熟練度を、その職業らしい倒し方に絞る（2026-12-27 ちびちゃん：関係ない職業に入りすぎ）。
+     * 狩人＝飛び道具か小刀、騎士＝剣か盾、踊り子＝舞っているあいだ、呪術師＝自分の呪印のある相手か呪い・魔の魔法、
+     * 精霊術師＝魔法で。ほかの職業はもとの条件のまま（剣士は剣、神官はアンデッド、など）
+     */
+    private static boolean killMeans(ResourceLocation jobId, ServerPlayer player, LivingDeathEvent event) {
+        String job = jobId.getPath();
+        String msg = event.getSource().getMsgId();
+        boolean magic = msg != null && msg.endsWith("_magic");
+        ItemStack held = player.getMainHandItem();
+        return switch (job) {
+            case "hunter" -> event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+                    || held.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse("c:tools/ranged_weapon")))
+                    || held.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.parse("renatus:knives")));
+            case "knight" -> held.is(net.minecraft.tags.ItemTags.SWORDS) || player.getOffhandItem().getItem() instanceof net.minecraft.world.item.ShieldItem
+                    || held.getItem() instanceof net.minecraft.world.item.ShieldItem;
+            case "dancer" -> io.github.seel110.dance.Dances.current(player) != null;
+            case "curser" -> magic || io.github.seel110.curse.CurseMarks.marks(event.getEntity()).stream()
+                    .anyMatch(m -> m.caster().filter(player.getUUID()::equals).isPresent());
+            case "spiritist" -> magic;
+            default -> true;
+        };
+    }
+
+    private static void gain(ServerPlayer player, ProficiencySource.Action action, Predicate<ProficiencySource> matches, double weight,
+                             java.util.function.BiPredicate<ResourceLocation, Job> jobFilter) {
         SoulData before = Profiles.get(player).soul();
         if (before.job().isEmpty() && before.craft().isEmpty()) {
             return;
@@ -170,6 +239,9 @@ public final class ProficiencyEvents {
             ResourceLocation jobId = entry.getKey().location();
             Job job = entry.getValue();
             // 戦闘職・生産職のどちらかの枠に入っていれば「今の職業」として満額
+            if (jobFilter != null && !jobFilter.test(jobId, job)) {
+                continue;
+            }
             boolean current = soul.isActive(jobId);
             if (!current && !io.github.seel110.condition.Requirement.testAll(job.requirements(), player)) {
                 continue;
