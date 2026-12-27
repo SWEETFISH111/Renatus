@@ -545,11 +545,11 @@ public final class Formulae {
         if (entity.getUUID().equals(c.owner)) {
             return true;
         }
-        boolean ally = entity instanceof Player && Party.sameParty(c.owner, entity.getUUID());
+        boolean ally = Barriers.ally(c, entity);
         Circles.Passage passage = Circles.Passage.values()[Math.max(0, Math.min(Circles.Passage.values().length - 1, c.passage))];
         return switch (passage) {
             case ALLIES_ONLY -> ally;
-            case BLOCK_MONSTERS -> !(entity instanceof Enemy);
+            case BLOCK_MONSTERS -> !(entity instanceof Enemy) || ally;
             case BLOCK_PLAYERS -> !(entity instanceof Player) || ally;
             case NOBODY -> false;
         };

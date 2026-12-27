@@ -222,7 +222,40 @@ public final class Barriers {
 
     /** 仲間：持ち主か、同じパーティ */
     public static boolean ally(Formulae.Circle c, Entity e) {
-        return e.getUUID().equals(c.owner) || (e instanceof Player && Party.sameParty(c.owner, e.getUUID()));
+        if (e.getUUID().equals(c.owner) || (e instanceof Player && Party.sameParty(c.owner, e.getUUID()))) {
+            return true;
+        }
+        // 使い魔・手下・飼い慣らした生き物：持ち主が仲間なら仲間（2026-12-27：使い魔が結界に阻まれて死ぬ）
+        UUID master = masterOf(e);
+        return master != null && (master.equals(c.owner) || Party.sameParty(c.owner, master));
+    }
+
+    /** (x,z) の近く（上下8）で、その生き物が埋まらずに立てる高さ */
+    static Double safeY(ServerLevel level, Entity e, double x, double y, double z) {
+        for (int i = 0; i <= 8; i++) {
+            for (int sgn : new int[]{1, -1}) {
+                double ty = Math.floor(y) + i * sgn;
+                AABB box = e.getBoundingBox().move(x - e.getX(), ty - e.getY(), z - e.getZ());
+                if (level.noCollision(e, box)) {
+                    return ty;
+                }
+                if (i == 0) {
+                    break;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** その生き物の持ち主（使い魔・手下・飼い慣らした動物）。いなければ null */
+    public static UUID masterOf(Entity e) {
+        if (e instanceof net.minecraft.world.entity.OwnableEntity own && own.getOwnerUUID() != null) {
+            return own.getOwnerUUID();
+        }
+        if (io.github.seel110.race.Minions.isMinion(e)) {
+            return io.github.seel110.race.Minions.ownerOf(e);
+        }
+        return null;
     }
 
     // =====================================================================
@@ -1116,7 +1149,12 @@ public final class Barriers {
                 // 球の外まで、横に押し出す（その高さでの球の幅の外へ）
                 double dy = mid.y - v.y;
                 double out = Math.sqrt(Math.max(0, (c.radius + 0.8) * (c.radius + 0.8) - dy * dy));
-                e.teleportTo(v.x + dir.x * out, e.getY(), v.z + dir.z * out);
+                // 押し出した先が埋まっていたら、上下に空いた所を探す（見つからなければ動かさない：窒息させない）
+                double tx = v.x + dir.x * out, tz = v.z + dir.z * out;
+                Double ty = safeY(level, e, tx, e.getY(), tz);
+                if (ty != null) {
+                    e.teleportTo(tx, ty, tz);
+                }
             }
             if (now % 10 == 0) {
                 patch(level, c, mid);
