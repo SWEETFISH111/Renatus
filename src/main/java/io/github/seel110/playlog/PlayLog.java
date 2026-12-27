@@ -254,18 +254,19 @@ public final class PlayLog {
         }
         DamageSource source = event.getSource();
         String type = damageType(source);
+        double dmg = io.github.seel110.damage.DamageSanity.record(victim, event.getNewDamage());
         if (victim instanceof ServerPlayer player) {
             Record r = record(player);
-            r.add("damage_taken_by_type", type, event.getNewDamage());
+            r.add("damage_taken_by_type", type, dmg);
             if (source.getEntity() != null) {
-                r.add("damage_taken_from", entityId(source.getEntity()), event.getNewDamage());
+                r.add("damage_taken_from", entityId(source.getEntity()), dmg);
             }
         }
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
             Record r = record(attacker);
-            r.add("damage_dealt_by_type", type, event.getNewDamage());
+            r.add("damage_dealt_by_type", type, dmg);
             if (Uniques.isUnique(victim)) {
-                r.add("uniques_damage", uniqueKey(victim), event.getNewDamage());
+                r.add("uniques_damage", uniqueKey(victim), dmg);
             }
         }
     }

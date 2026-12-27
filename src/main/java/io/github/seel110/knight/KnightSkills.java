@@ -108,7 +108,7 @@ public final class KnightSkills {
     // 盾
     // =====================================================================
 
-    /** 盾打ち：正面（3ブロック）の相手を盾で殴る。攻撃力の半分、押し返し、2秒鈍く */
+    /** 盾打ち：正面（5ブロック。1.0.26で3から伸ばした）の相手を盾で殴る。攻撃力の半分、押し返し、2秒鈍く */
     public static final Skill SHIELD_BASH = Skills.registerSkill(new Skill(Skills.id("shield_bash"), 5, 80, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -117,7 +117,7 @@ public final class KnightSkills {
                 return false;
             }
             int hit = 0;
-            for (LivingEntity e : Targets.cone(player, 3, 0.5)) {
+            for (LivingEntity e : Targets.cone(player, 5, 0.5)) {
                 e.invulnerableTime = 0;
                 e.hurt(player.damageSources().playerAttack(player), attack(player) * 0.5f);
                 push(player, e, 1.2);

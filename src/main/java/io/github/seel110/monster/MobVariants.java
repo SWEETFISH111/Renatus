@@ -235,8 +235,11 @@ public final class MobVariants {
         ResourceLocation typeId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         // 遠いほど上位種が多い。一つの元のモブが上位種になる確率の合計は40%まで
         double mult = 1.0;
+        double cap = Danger.VARIANT_TOTAL_CAP_NEAR;
         if (mob.level() instanceof ServerLevel sl) {
-            mult = 1 + (Danger.variantMultiplier(Danger.distance(sl, mob.blockPosition())) - 1) * Danger.biomeFactor(sl, mob.blockPosition());
+            double dist = Danger.distance(sl, mob.blockPosition());
+            mult = 1 + (Danger.variantMultiplier(dist) - 1) * Danger.biomeFactor(sl, mob.blockPosition());
+            cap = Danger.variantTotalCap(dist);
         }
         double total = 0;
         for (var entry : registry.get().entrySet()) {
@@ -244,8 +247,8 @@ public final class MobVariants {
                 total += weight(entry.getValue(), mob);
             }
         }
-        if (total * mult > Danger.VARIANT_TOTAL_CAP && total > 0) {
-            mult = Danger.VARIANT_TOTAL_CAP / total;
+        if (total * mult > cap && total > 0) {
+            mult = cap / total;
         }
         // 一回の抽選で選ぶ（前は上から順に判定していたので、下の上位種ほど出にくかった）
         double roll = mob.getRandom().nextDouble();

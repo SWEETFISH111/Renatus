@@ -242,7 +242,12 @@ public final class Downed {
         }
         var attacker = event.getSource().getEntity();
         if (attacker instanceof Player) {
-            event.setAmount(Float.MAX_VALUE); // とどめ
+            // とどめ（2026-12-27）：前は Float.MAX のダメージを通していて、それが受けた・与えたダメージの記録や
+            // 耐性・攻撃点の伸び、プレイログに無限大として残っていた。ダメージは通さず、その場で倒す
+            event.setCanceled(true);
+            DamageSource finishing = event.getSource();
+            player.setHealth(0);
+            player.die(finishing);
         } else if (attacker instanceof LivingEntity) {
             event.setCanceled(true); // モブは瀕死の人を攻撃しない
         }

@@ -27,8 +27,20 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class Danger {
 
-    public static final double VIGOR_CAP = 5.0;
-    public static final double VARIANT_TOTAL_CAP = 0.60;
+    /** 1.0.26：10000から20000まで、さらに伸び続ける（ちびちゃん：メルキアさんが10000を楽々越えた） */
+    public static final double VIGOR_CAP = 7.0;
+    public static final double VARIANT_TOTAL_CAP_NEAR = 0.60;
+    public static final double VARIANT_TOTAL_CAP = 0.75;
+
+    /** 10000から20000までの伸び（0〜1） */
+    public static double beyond(double d) {
+        return ramp(d, 10000, 10000);
+    }
+
+    /** 上位種になる確率の合計の上限（10000まで60%、20000で75%） */
+    public static double variantTotalCap(double d) {
+        return VARIANT_TOTAL_CAP_NEAR + (VARIANT_TOTAL_CAP - VARIANT_TOTAL_CAP_NEAR) * beyond(d);
+    }
 
     private Danger() {
     }
@@ -90,19 +102,19 @@ public final class Danger {
         return switch (tier) {
             case 1 -> 1.0 - 0.5 * ramp(d, 3000, 5000);
             case 2 -> ramp(d, 800, 1500);
-            case 3 -> ramp(d, 2500, 2500);
-            default -> ramp(d, 6000, 4000);
+            case 3 -> ramp(d, 2500, 2500) * (1 + 0.2 * beyond(d));
+            default -> ramp(d, 6000, 4000) * (1 + 0.5 * beyond(d));
         };
     }
 
     /** 個体差の平均の底上げ */
     public static double vigorShift(double d) {
-        return 0.807 * Math.pow(y(d), 1.236);
+        return 0.807 * Math.pow(y(d), 1.236) + 1.0 * beyond(d);
     }
 
     /** 強い個体の確率 */
     public static double strongChance(double d) {
-        return Math.min(0.30, 0.04 + 0.11 * y(d));
+        return Math.min(0.30, 0.04 + 0.11 * y(d)) + 0.15 * beyond(d);
     }
 
     /** 上位種の確率の倍率 */
@@ -110,7 +122,7 @@ public final class Danger {
         if (d <= 500) {
             return 1.0;
         }
-        return Math.min(8.0, 1 + 3.38 * Math.pow(Math.log(1 + (d - 500) / 1000.0), 1.364));
+        return Math.min(8.0, 1 + 3.38 * Math.pow(Math.log(1 + (d - 500) / 1000.0), 1.364)) + 4.0 * beyond(d);
     }
 
     // ===== 確かめる用：/renatus danger =====

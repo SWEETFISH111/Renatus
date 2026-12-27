@@ -58,7 +58,7 @@ public final class GiftCounters {
             return;
         }
         var source = event.getSource();
-        float amount = event.getNewDamage();
+        float amount = (float) io.github.seel110.damage.DamageSanity.record(player, event.getNewDamage());
         if (source.is(DamageTypeTags.IS_FALL)) {
             add(player, "fall_damage", amount);
         }

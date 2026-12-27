@@ -57,7 +57,7 @@ public final class SkillEvents {
         }
         SoulData soul = Profiles.get(player).soul();
         for (Map.Entry<ResistanceType, DamageProfile.Component> entry : profile.components().entrySet()) {
-            double part = event.getNewDamage() * entry.getValue().ratio() / totalRatio;
+            double part = io.github.seel110.damage.DamageSanity.record(player, event.getNewDamage()) * entry.getValue().ratio() / totalRatio;
             soul = soul.withCounterAdded(Counters.damageTaken(entry.getKey()), part);
         }
         player.setData(RenatusAttachments.PROFILE, Profiles.get(player).withSoul(soul));

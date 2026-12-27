@@ -137,7 +137,7 @@ public final class AttackGrowth {
             if (DamageCalculator.tierMultiplier(DamageCalculator.effectiveResistance(target, type), attack) <= 0) {
                 continue; // 通らない相手を殴っても伸びない
             }
-            use(player, type, event.getNewDamage() * entry.getValue().ratio() / totalRatio);
+            use(player, type, io.github.seel110.damage.DamageSanity.record(target, event.getNewDamage()) * entry.getValue().ratio() / totalRatio);
         }
     }
 

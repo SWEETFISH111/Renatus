@@ -230,7 +230,22 @@ public final class KnightEvents {
         projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1));
         projectile.setOwner(knight);
         projectile.hurtMarked = true;
+        // 跳ね返した弾には、騎士の攻撃力が上乗せされる（2026-12-27 ちびちゃん）
+        projectile.getPersistentData().putFloat(REFLECT_BONUS, (float) knight.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE));
         knight.serverLevel().playSound(null, knight.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1f, 1.5f);
+    }
+
+    private static final String REFLECT_BONUS = "renatus_reflect_bonus";
+
+    @SubscribeEvent
+    public static void onReflectedHit(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getSource().getDirectEntity() instanceof Projectile projectile && projectile.getPersistentData().contains(REFLECT_BONUS)) {
+            float bonus = projectile.getPersistentData().getFloat(REFLECT_BONUS);
+            projectile.getPersistentData().remove(REFLECT_BONUS);
+            if (Float.isFinite(bonus) && bonus > 0) {
+                event.setAmount(event.getAmount() + bonus);
+            }
+        }
     }
 
     // ===== 挑発（モンスター） =====
