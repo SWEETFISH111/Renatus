@@ -1131,6 +1131,15 @@ public final class RaceMechanics {
                 if (!race.has("poltergeist") || attacker.getMainHandItem().isEmpty()) {
                     amount = 0;
                 }
+                // 亡霊のはじめから：素手で触れると、少しだけ心を削る（漂う霊の「心を削る」の弱いもの。2026-12-27）
+                if (attacker.getMainHandItem().isEmpty() && !race.has("spirit_touch") && !race.has("soul_touch")) {
+                    LivingEntity t0 = target;
+                    float weak = (float) (1.5 + io.github.seel110.growth.Growth.level(attacker) * 0.05);
+                    io.github.seel110.skill.Scheduler.later(1, () -> {
+                        t0.invulnerableTime = 0;
+                        t0.hurt(spiritSource(attacker), weak);
+                    });
+                }
                 if (attacker.getMainHandItem().isEmpty() && (race.has("spirit_touch") || race.has("soul_touch"))) {
                     boolean soul = race.has("soul_touch");
                     LivingEntity t = target;
@@ -1307,24 +1316,14 @@ public final class RaceMechanics {
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            if (has(player, "ghost") && !has(player, "poltergeist")) {
-                event.setCanceled(true);
-                player.displayClientMessage(Component.literal("霊の手では、道具を持てない"), true);
-                return;
-            }
+            // 2026-12-27 ちびちゃん：亡霊が道具を使えないのはやりすぎ → 道具は使える（殴る力がないだけ）
             if (player.isCrouching() && Dissolve.tryDissolve(player, event.getItemStack())) {
                 event.setCanceled(true);
             }
         }
     }
 
-    @SubscribeEvent
-    public static void onAttack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && has(player, "ghost") && !has(player, "poltergeist")
-                && !player.getMainHandItem().isEmpty()) {
-            event.setCanceled(true);
-        }
-    }
+
 
     // =====================================================================
     // 倒した・倒された

@@ -2312,7 +2312,7 @@
   "trait.renatus.gear_penalty": "獣の手足",
   "trait.renatus.gear_penalty.desc": "武器と防具を活かしきれないが、素手が強い",
   "trait.renatus.ghost": "霊の体",
-  "trait.renatus.ghost.desc": "物理が効かず浮いて動けるが、道具を持てず、魔漏症にかかっている",
+  "trait.renatus.ghost.desc": "物理が効かず浮いて動ける。道具は使えるが、殴っても物理のダメージは出ない（素手で触れると少し心を削る）。魔漏症にかかっている",
   "trait.renatus.glide": "風乗り",
   "trait.renatus.glide.desc": "しゃがんだまま落ちると、風に乗って滑空する",
   "trait.renatus.heat_haze": "陽炎",

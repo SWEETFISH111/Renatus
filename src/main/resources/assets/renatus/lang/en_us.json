@@ -2316,7 +2316,7 @@
   "trait.renatus.gear_penalty": "Gear Penalty",
   "trait.renatus.gear_penalty.desc": "武器と防具を活かしきれないが、素手が強い",
   "trait.renatus.ghost": "Ghost",
-  "trait.renatus.ghost.desc": "物理が効かず浮いて動けるが、道具を持てず、魔漏症にかかっている",
+  "trait.renatus.ghost.desc": "Immune to physical harm and floats. Can use items, but hits deal no physical damage (a bare-handed touch wears down the mind a little). Suffers from mana leak.",
   "trait.renatus.glide": "Glide",
   "trait.renatus.glide.desc": "しゃがんだまま落ちると、風に乗って滑空する",
   "trait.renatus.heat_haze": "Heat Haze",
