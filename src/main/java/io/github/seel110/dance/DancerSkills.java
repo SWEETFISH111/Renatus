@@ -232,24 +232,53 @@ public final class DancerSkills {
         }
     });
 
-    /** 千の舞：熱気をすべて使い、10〜15秒（熱気50で10秒、100で15秒。ちびちゃん：15秒くらいあっていい）、攻撃をかわし続けながら周り（4ブロック）の敵を斬り続ける（0.25秒ごと、3体まで、攻撃力×0.6）。熱気50以上 */
-    public static final Skill THOUSAND = Skills.registerSkill(new Skill(Skills.id("thousand_dance"), 8, 6000, false) {
+    /**
+     * 千の舞（2026-12-27 作り直し。ちびちゃん：何かの舞を踊っているあいだ続く）：
+     * 舞っているときに熱気50以上で始める（熱気をすべて使う）。そのあと、**何かの舞を踊っているあいだずっと**、
+     * 攻撃をかわし続けながら周り（4ブロック）の敵を斬り続ける（0.25秒ごと、3体まで、攻撃力×0.6）。
+     * 続けるあいだ魔素を1秒に3使う（舞の魔素とは別）。舞をやめる・魔素が尽きる・もう一度使うと終わる
+     */
+    public static final double THOUSAND_MANA_PER_SEC = 3;
+
+    public static final Skill THOUSAND = Skills.registerSkill(new Skill(Skills.id("thousand_dance"), 8, 600, false) {
         @Override
         public boolean activate(ServerPlayer player) {
+            if (SkillStates.active(player, Dances.THOUSAND)) {
+                SkillStates.end(player, Dances.THOUSAND);
+                Dances.say(player, "千の舞を収めた");
+                return false;
+            }
+            if (Dances.current(player) == null) {
+                Dances.say(player, "舞っているときに使う");
+                return false;
+            }
             double heat = Dances.heat(player);
             if (heat < 50) {
                 Dances.say(player, "熱気が足りない（50以上）");
                 return false;
             }
-            int ticks = (int) (200 + 100 * Math.min(1.0, (heat - 50) / 50));
             Dances.state(player).heat = 0;
-            SkillStates.start(player, Dances.THOUSAND, ticks);
+            SkillStates.start(player, Dances.THOUSAND, 40);
             ServerLevel level = player.serverLevel();
-            long until = level.getGameTime() + ticks;
             Scheduler.every(() -> {
-                if (!player.isAlive() || level.getGameTime() > until) {
+                if (!player.isAlive() || !SkillStates.active(player, Dances.THOUSAND)) {
                     return false;
                 }
+                if (Dances.current(player) == null) {
+                    SkillStates.end(player, Dances.THOUSAND);
+                    Dances.say(player, "舞が止まり、千の舞が解けた");
+                    return false;
+                }
+                if (level.getGameTime() % 20 == 0) {
+                    if (io.github.seel110.stats.Mana.current(player) < THOUSAND_MANA_PER_SEC) {
+                        SkillStates.end(player, Dances.THOUSAND);
+                        Dances.say(player, "魔素が尽き、千の舞が解けた");
+                        return false;
+                    }
+                    io.github.seel110.stats.Mana.consume(player, THOUSAND_MANA_PER_SEC);
+                }
+                // 舞っているあいだ、かわし続ける印をつなぎ続ける
+                SkillStates.start(player, Dances.THOUSAND, 40);
                 DanceFx.thousand(player, (int) level.getGameTime());
                 if (level.getGameTime() % 5 == 0) {
                     List<LivingEntity> list = Targets.enemiesNear(player, 4);

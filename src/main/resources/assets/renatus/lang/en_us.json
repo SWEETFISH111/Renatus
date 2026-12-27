@@ -1117,7 +1117,7 @@
   "job.renatus.dancer.node.heat_blade": "Heated Blade",
   "job.renatus.dancer.node.heat_blade.desc": "【剣舞】熱気が高いほど、自分の攻撃が強くなる（最大1.4倍）",
   "job.renatus.dancer.node.thousand_dance": "Thousand Dances",
-  "job.renatus.dancer.node.thousand_dance.desc": "【剣舞】【完成形】熱気をすべて使い、しばらく攻撃をかわし続けながら、周りの敵を斬り続ける（熱気50以上）",
+  "job.renatus.dancer.node.thousand_dance.desc": "[Blade Dance][Capstone] Start while dancing by spending all heat (50+). As long as you keep dancing any dance, you dodge attacks and keep cutting nearby foes. Costs 3 mana per second. Ends when you stop dancing, run out of mana, or use it again.",
   "job.renatus.dancer.node.celebration_dance": "Celebration Dance",
   "job.renatus.dancer.node.celebration_dance.desc": "【舞台】舞っているあいだ、周りの仲間の体力と満腹度がゆっくり戻る",
   "job.renatus.dancer.node.audience": "Audience",

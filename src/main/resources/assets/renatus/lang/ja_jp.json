@@ -1110,7 +1110,7 @@
   "job.renatus.dancer.node.heat_blade": "熱の刃",
   "job.renatus.dancer.node.heat_blade.desc": "【剣舞】熱気が高いほど、自分の攻撃が強くなる（最大1.4倍）",
   "job.renatus.dancer.node.thousand_dance": "千の舞",
-  "job.renatus.dancer.node.thousand_dance.desc": "【剣舞】【完成形】熱気をすべて使い、しばらく攻撃をかわし続けながら、周りの敵を斬り続ける（熱気50以上）",
+  "job.renatus.dancer.node.thousand_dance.desc": "【剣舞】【完成形】舞っているときに熱気をすべて使って始める（熱気50以上）。何かの舞を踊っているあいだずっと、攻撃をかわし続けながら周りの敵を斬り続ける。続けるあいだ魔素を1秒に3使う。舞をやめる・魔素が尽きる・もう一度使うと終わる",
   "job.renatus.dancer.node.celebration_dance": "祝いの舞",
   "job.renatus.dancer.node.celebration_dance.desc": "【舞台】舞っているあいだ、周りの仲間の体力と満腹度がゆっくり戻る",
   "job.renatus.dancer.node.audience": "観客",
