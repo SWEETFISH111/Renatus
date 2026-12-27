@@ -101,7 +101,15 @@ public final class DamageCalculator {
 
     /** ダメージに掛ける倍率の全部：段階の表 × 壁越しの差 × 弱点 */
     public static float damageMultiplier(int resist, int attack) {
-        return tierMultiplier(resist, attack) * overpowerMultiplier(resist, attack) * weaknessMultiplier(resist);
+        return damageMultiplier(resist, attack, attack);
+    }
+
+    /**
+     * gapAttack：壁越しの差に数える攻撃点。上位属性の下限（空間4・魂8など）で底上げされた分は数えない（2026-12-27 案A）。
+     * 自分の点やその攻撃そのものの点で下限以上に届いているときだけ、上乗せが付く
+     */
+    public static float damageMultiplier(int resist, int attack, int gapAttack) {
+        return tierMultiplier(resist, attack) * overpowerMultiplier(resist, gapAttack) * weaknessMultiplier(resist);
     }
 
     /** 弱点（マイナスの耐性）による追加倍率。数値は仮 */
@@ -328,10 +336,12 @@ public final class DamageCalculator {
             ResistanceType type = entry.getKey();
             DamageProfile.Component component = entry.getValue();
             float part = amount * component.ratio() / totalRatio;
-            int attack = Math.max(Math.max(component.point(), attackPoint(attacker, type)), type.minTier());
+            int own = Math.max(component.point(), attackPoint(attacker, type));
+            int attack = Math.max(own, type.minTier());
             int resist = effectiveResistance(target, type);
-            float over = overpowerMultiplier(resist, attack);
-            float multiplier = damageMultiplier(resist, attack);
+            int gapAttack = own >= type.minTier() ? own : 0;
+            float over = overpowerMultiplier(resist, gapAttack);
+            float multiplier = damageMultiplier(resist, attack, gapAttack);
             total += part * multiplier;
             breakdown.add(String.format("%s：%.1f × %.0f%%（攻撃点%d / 耐性%d）%s",
                     type.id(), part, multiplier * 100, attack, resist,

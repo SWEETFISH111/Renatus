@@ -118,10 +118,10 @@ public final class DamageEvents {
                 return;
             }
             LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity l ? l : null;
-            int attack = Math.max(DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL),
-                    io.github.seel110.resistance.ResistanceType.SOUL.minTier());
+            int own = DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL);
+            int attack = Math.max(own, io.github.seel110.resistance.ResistanceType.SOUL.minTier());
             int resist = DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.SOUL);
-            float result = event.getAmount() * DamageCalculator.damageMultiplier(resist, attack);
+            float result = event.getAmount() * DamageCalculator.damageMultiplier(resist, attack, own);
             if (result <= 0) {
                 event.setCanceled(true);
             } else {
@@ -166,10 +166,10 @@ public final class DamageEvents {
         float soulPart = soulAbsolutePart(target, event.getSource(), before);
         if (soulPart > 0) {
             LivingEntity attacker = (LivingEntity) event.getSource().getEntity();
-            int attack = Math.max(DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL),
-                    io.github.seel110.resistance.ResistanceType.SOUL.minTier());
+            int own = DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL);
+            int attack = Math.max(own, io.github.seel110.resistance.ResistanceType.SOUL.minTier());
             int resist = DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.SOUL);
-            float soulDealt = soulPart * DamageCalculator.damageMultiplier(resist, attack);
+            float soulDealt = soulPart * DamageCalculator.damageMultiplier(resist, attack, own);
             finalAmount = Math.max(0, finalAmount - soulDealt);
             var direct = event.getSource().getDirectEntity();
             io.github.seel110.skill.Scheduler.later(1, () -> {
