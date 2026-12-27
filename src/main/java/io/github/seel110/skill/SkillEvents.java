@@ -90,8 +90,25 @@ public final class SkillEvents {
     }
 
     /** 条件を満たした技能・異能・冠を目覚めさせる（育った異能は、取り込む異能を内に含めて） */
+    /**
+     * 異能の目覚めをならす（2026-12-27 ちびちゃん：一気に取れて、そのあと寂しい時間がある）。
+     * ふつうの異能（GIFT）は、遊んだ時間で {@value #GIFT_PACE_SECONDS} 秒（25分）に1つまで目覚める。
+     * 条件を満たしているのに待っている異能があると、ときどき「何かが目覚めかけている」と知らせる。
+     * 冠・技能・魂の異能は今までどおりすぐ目覚める。持っている異能はそのまま
+     */
+    public static final int GIFT_PACE_SECONDS = 25 * 60;
+    private static final String PACE_LAST = "gift.pace_last";
+    private static final String PACE_HINT = "gift.pace_hint";
+
+    private static double playSeconds(ServerPlayer player) {
+        var soul = Profiles.get(player).soul();
+        return soul.counter("time_solo") + soul.counter("time_party");
+    }
+
     public static void checkAcquisitions(ServerPlayer player) {
         player.registryAccess().registry(RenatusRegistries.SKILL_ACQUISITION).ifPresent(registry -> {
+            boolean pacedOne = false;
+            boolean waiting = false;
             for (SkillAcquisition acquisition : registry) {
                 if (Profiles.get(player).skills().contains(acquisition.skill())
                         || Profiles.get(player).soul().counter("absorbed." + acquisition.skill().getPath()) > 0
@@ -99,6 +116,19 @@ public final class SkillEvents {
                         || !io.github.seel110.gift.Crowns.canAwaken(player, acquisition.skill())
                         || !Requirement.testAll(acquisition.requirements(), player)) {
                     continue;
+                }
+                Skill target = Skills.get(acquisition.skill()).get();
+                // 壁越え（gift_wall_*）は鍛えたご褒美なので、ならさない
+                if (target.rarity() == Skill.Rarity.GIFT && !acquisition.skill().getPath().startsWith("gift_wall_")) {
+                    double now = playSeconds(player);
+                    double last = Profiles.get(player).soul().counter(PACE_LAST);
+                    boolean first = last <= 0 && Profiles.get(player).soul().counter("gift.pace_started") <= 0;
+                    if (pacedOne || (!first && now - last < GIFT_PACE_SECONDS)) {
+                        waiting = true;
+                        continue;
+                    }
+                    pacedOne = true;
+                    Profiles.update(player, p -> p.withSoul(p.soul().withCounter(PACE_LAST, Math.max(1, now)).withCounter("gift.pace_started", 1)));
                 }
                 boolean grew = false;
                 for (String parent : acquisition.absorbs()) {
@@ -108,8 +138,17 @@ public final class SkillEvents {
                     player.sendSystemMessage(Component.literal("身の内で、重ねてきた力がひとつに溶け合っていく……")
                             .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
                 }
-                grant(player, Skills.get(acquisition.skill()).get());
+                grant(player, target);
                 io.github.seel110.gift.Crowns.claim(player, acquisition.skill());
+            }
+            // 待っている異能がある：遊んだ時間で5分ごとに一度だけ知らせる
+            if (waiting && !pacedOne) {
+                double now = playSeconds(player);
+                if (now - Profiles.get(player).soul().counter(PACE_HINT) >= 300) {
+                    Profiles.update(player, p -> p.withSoul(p.soul().withCounter(PACE_HINT, now)));
+                    player.displayClientMessage(Component.literal("《身の内で、何かが目覚めかけている……》")
+                            .withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY), true);
+                }
             }
         });
     }

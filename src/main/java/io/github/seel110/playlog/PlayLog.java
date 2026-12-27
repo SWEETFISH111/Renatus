@@ -110,6 +110,7 @@ public final class PlayLog {
     public static void skillUsed(ServerPlayer player, ResourceLocation skill, boolean magical) {
         Record r = record(player);
         r.add("skill_uses", skill.toString(), 1);
+        EventLog.skill(player, skill, magical);
         if (magical) {
             r.add("elements_used", io.github.seel110.magic.Elements.current(player).id, 1);
         }
