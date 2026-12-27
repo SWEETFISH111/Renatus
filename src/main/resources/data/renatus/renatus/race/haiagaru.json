@@ -41,5 +41,6 @@
   "params": {
     "adapt_cap": 3,
     "missing.attack": 2
-  }
+  },
+  "body_walls": {"res.physical": 7, "res.pain": 7, "res.spirit": 7}
 }

@@ -46,5 +46,6 @@
     "sink_mult": 2.0,
     "still.dmg_taken": -0.3
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"res.physical": 7}
 }

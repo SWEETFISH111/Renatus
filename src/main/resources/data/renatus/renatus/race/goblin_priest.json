@@ -50,5 +50,6 @@
     "pack.magic": 0.12,
     "alone.magic": -0.3,
     "pack.mana_regen": 0.2
-  }
+  },
+  "body_walls": {"atk.spirit": 7, "res.spirit": 7}
 }

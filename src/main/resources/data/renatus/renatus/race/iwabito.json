@@ -37,5 +37,6 @@
     "prof_mult": 1.1,
     "underground.armor": 3,
     "underground.attack": 1.5
-  }
+  },
+  "body_walls": {"res.earth": 7}
 }

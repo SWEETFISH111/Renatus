@@ -49,5 +49,6 @@
     "alone.attack": 1.5,
     "alone.armor": 1,
     "not_alone.attack": -0.5
-  }
+  },
+  "body_walls": {"atk.physical": 7}
 }

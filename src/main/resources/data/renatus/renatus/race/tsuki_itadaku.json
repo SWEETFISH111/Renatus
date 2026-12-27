@@ -44,5 +44,6 @@
     "renatus:race_call_moon",
     "renatus:race_moon_step",
     "renatus:race_moon_robe"
-  ]
+  ],
+  "body_walls": {"atk.space": 10, "res.space": 10, "res.spirit": -2}
 }

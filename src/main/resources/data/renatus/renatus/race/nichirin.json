@@ -46,5 +46,6 @@
     "renatus:race_familiar_sight",
     "renatus:race_call_sun",
     "renatus:race_sun_robe"
-  ]
+  ],
+  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.water": -2}
 }

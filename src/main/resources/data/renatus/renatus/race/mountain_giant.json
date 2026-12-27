@@ -39,5 +39,6 @@
   },
   "skills": [
     "renatus:race_ground_slam"
-  ]
+  ],
+  "body_walls": {"res.physical": 7}
 }

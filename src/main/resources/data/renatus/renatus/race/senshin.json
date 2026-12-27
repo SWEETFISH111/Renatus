@@ -39,5 +39,6 @@
   "skills": [
     "renatus:race_split",
     "renatus:race_merge"
-  ]
+  ],
+  "body_walls": {"res.physical": 7, "atk.physical": 7, "res.poison": 7, "res.pain": 7}
 }

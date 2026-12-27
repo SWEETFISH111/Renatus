@@ -51,5 +51,6 @@
   },
   "skills": [
     "renatus:race_onibi"
-  ]
+  ],
+  "body_walls": {"atk.spirit": 7, "res.pain": 7}
 }

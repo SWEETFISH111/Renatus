@@ -39,5 +39,6 @@
   },
   "skills": [
     "renatus:race_mist"
-  ]
+  ],
+  "body_walls": {"res.spirit": 7, "res.demonic": 7, "atk.demonic": 7, "res.poison": 7}
 }

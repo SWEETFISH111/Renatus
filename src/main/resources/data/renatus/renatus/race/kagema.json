@@ -49,5 +49,6 @@
   },
   "skills": [
     "renatus:race_shadow_step"
-  ]
+  ],
+  "body_walls": {"atk.dark": 7, "res.dark": 7}
 }

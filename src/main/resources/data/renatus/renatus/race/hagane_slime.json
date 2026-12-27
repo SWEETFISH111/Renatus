@@ -35,5 +35,6 @@
   "params": {
     "fall_mult": 0.1,
     "residue": 0.4
-  }
+  },
+  "body_walls": {"res.physical": 7}
 }

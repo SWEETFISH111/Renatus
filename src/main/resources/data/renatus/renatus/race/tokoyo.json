@@ -47,5 +47,6 @@
   "skills": [
     "renatus:race_possess",
     "renatus:race_underworld"
-  ]
+  ],
+  "body_walls": {"atk.spirit": 10, "res.poison": 7, "res.debility": 7}
 }

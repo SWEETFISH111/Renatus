@@ -49,5 +49,6 @@
   },
   "skills": [
     "renatus:race_familiar_sight"
-  ]
+  ],
+  "body_walls": {"atk.space": 7}
 }

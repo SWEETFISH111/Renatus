@@ -42,5 +42,6 @@
   },
   "skills": [
     "renatus:race_engulf"
-  ]
+  ],
+  "body_walls": {"atk.physical": 10, "res.physical": 10, "res.spirit": -2}
 }

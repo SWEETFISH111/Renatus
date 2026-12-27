@@ -48,5 +48,6 @@
     "mark_bonus": 1.0,
     "quality_wall": 1
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"res.fire": 7, "res.earth": 7, "res.physical": 7, "atk.fire": 7}
 }

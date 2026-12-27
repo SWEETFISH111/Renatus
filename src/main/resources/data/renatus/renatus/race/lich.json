@@ -54,5 +54,6 @@
     "pierce_mult": 0.6,
     "blunt_mult": 1.4,
     "day.attack": -1
-  }
+  },
+  "body_walls": {"atk.demonic": 7}
 }

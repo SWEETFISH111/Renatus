@@ -45,6 +45,7 @@ import java.util.Map;
  * @param pathEnd            道の終点か（たどり着くと魂に到達の印）
  * @param params             体の仕組みの数値（traits と組み合わせて使う。RaceMechanics）
  * @param skills             この姿でいるあいだ使える技能（肉体に付く。進化で入れ替わる）
+ * @param bodyWalls          格に釣り合う肉体：この姿が開く攻撃点・耐性の壁（"atk.fire": 7 など）と弱点（負の数）
  */
 public record Race(Map<Holder<Attribute>, Double> attributes,
                    Map<ResistanceType, Integer> resistances,
@@ -60,7 +61,8 @@ public record Race(Map<Holder<Attribute>, Double> attributes,
                    String path,
                    boolean pathEnd,
                    Map<String, Double> params,
-                   List<ResourceLocation> skills) {
+                   List<ResourceLocation> skills,
+                   Map<String, Integer> bodyWalls) {
 
     private static final Codec<Map<Holder<Attribute>, Double>> ATTRIBUTE_MAP =
             Codec.unboundedMap(Attribute.CODEC, Codec.DOUBLE);
@@ -82,7 +84,9 @@ public record Race(Map<Holder<Attribute>, Double> attributes,
             Codec.STRING.optionalFieldOf("path", "").forGetter(Race::path),
             Codec.BOOL.optionalFieldOf("path_end", false).forGetter(Race::pathEnd),
             Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("params", Map.of()).forGetter(Race::params),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Race::skills)
+            ResourceLocation.CODEC.listOf().optionalFieldOf("skills", List.of()).forGetter(Race::skills),
+            // 格に釣り合う肉体（2026-12-27）："atk.<属性>" / "res.<属性>" → 開く壁（7 か 10）、負の数は弱点（耐性に足す）
+            Codec.unboundedMap(Codec.STRING, Codec.intRange(-5, 10)).optionalFieldOf("body_walls", Map.of()).forGetter(Race::bodyWalls)
     ).apply(instance, Race::new));
 
     /** この姿のレベルの上限 */

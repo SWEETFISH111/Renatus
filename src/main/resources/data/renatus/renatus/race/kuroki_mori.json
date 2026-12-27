@@ -52,5 +52,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_call_dark_forest"
-  ]
+  ],
+  "body_walls": {"atk.demonic": 10, "res.demonic": 10, "res.holy": -2}
 }

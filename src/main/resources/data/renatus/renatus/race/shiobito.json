@@ -36,5 +36,6 @@
     "water.attack": 2,
     "dry.attack": -2,
     "dry.speed": -0.01
-  }
+  },
+  "body_walls": {"res.water": 7}
 }

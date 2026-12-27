@@ -42,5 +42,6 @@
     "adapt_cap": 3,
     "prof_mult": 1.9,
     "mana_regen": 0
-  }
+  },
+  "body_walls": {"res.spirit": 7, "res.holy": 7, "atk.holy": 7}
 }

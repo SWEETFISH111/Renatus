@@ -54,5 +54,6 @@
         }
       ]
     }
-  ]
+  ],
+  "body_walls": {"atk.physical": 7}
 }

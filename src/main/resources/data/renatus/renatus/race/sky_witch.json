@@ -41,5 +41,6 @@
   },
   "skills": [
     "renatus:race_familiar_sight"
-  ]
+  ],
+  "body_walls": {"res.wind": 7}
 }

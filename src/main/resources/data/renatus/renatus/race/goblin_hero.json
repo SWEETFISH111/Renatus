@@ -41,5 +41,6 @@
     "pack.attack": 0.4,
     "pack.armor": 0.4,
     "seen_cap": 0.35
-  }
+  },
+  "body_walls": {"atk.physical": 10, "res.pain": 7, "res.spirit": 7}
 }

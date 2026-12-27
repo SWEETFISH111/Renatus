@@ -54,5 +54,6 @@
     "renatus:race_familiar_sight",
     "renatus:race_frog_curse",
     "renatus:race_sleep_curse"
-  ]
+  ],
+  "body_walls": {"res.spirit": 7}
 }

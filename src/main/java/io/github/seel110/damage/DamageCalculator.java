@@ -184,7 +184,8 @@ public final class DamageCalculator {
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedArmor(target))) {
             wall = Math.max(wall, WALL_KEY);
         }
-        return wall;
+        // 格に釣り合う肉体：この姿が開く壁（鍛えた壁と重なると一つ上へ）
+        return io.github.seel110.race.BodyWalls.combine(wall, io.github.seel110.race.BodyWalls.wall(target, false, type));
     }
 
     /** 攻めの壁：技能の鍵と、壁越えの武器（極の一振り）のうち高いほう */
@@ -197,7 +198,7 @@ public final class DamageCalculator {
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedWeapon(attacker))) {
             wall = Math.max(wall, WALL_KEY);
         }
-        return wall;
+        return io.github.seel110.race.BodyWalls.combine(wall, io.github.seel110.race.BodyWalls.wall(attacker, true, type));
     }
 
     /** 技能による耐性の保証（いちばん高いもの） */

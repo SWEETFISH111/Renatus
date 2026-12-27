@@ -55,5 +55,6 @@
     "renatus:race_sleep_curse",
     "renatus:race_bind_curse",
     "renatus:race_transform"
-  ]
+  ],
+  "body_walls": {"res.spirit": 7, "atk.spirit": 7}
 }

@@ -59,5 +59,6 @@
     "renatus:race_bind_curse",
     "renatus:race_transform",
     "renatus:race_purify"
-  ]
+  ],
+  "body_walls": {"atk.light": 7, "res.light": 7, "res.holy": 7}
 }

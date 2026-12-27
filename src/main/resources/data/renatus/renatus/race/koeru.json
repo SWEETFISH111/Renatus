@@ -40,5 +40,6 @@
   "params": {
     "adapt_cap": 4,
     "prof_mult": 1.3
-  }
+  },
+  "body_walls": {"atk.physical": 7, "res.physical": 7, "res.spirit": 7}
 }

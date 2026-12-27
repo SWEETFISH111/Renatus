@@ -50,5 +50,6 @@
         }
       ]
     }
-  ]
+  ],
+  "body_walls": {"res.earth": 7}
 }

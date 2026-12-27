@@ -37,5 +37,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_beast_form"
-  ]
+  ],
+  "body_walls": {"res.physical": 7}
 }

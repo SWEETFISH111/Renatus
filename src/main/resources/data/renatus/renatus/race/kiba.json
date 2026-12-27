@@ -46,5 +46,6 @@
   },
   "skills": [
     "renatus:race_pounce"
-  ]
+  ],
+  "body_walls": {"atk.physical": 7}
 }

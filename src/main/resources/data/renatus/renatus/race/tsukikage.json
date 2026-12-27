@@ -52,5 +52,6 @@
     "renatus:race_familiar_sight",
     "renatus:race_call_moon",
     "renatus:race_moon_step"
-  ]
+  ],
+  "body_walls": {"atk.space": 7, "res.space": 7}
 }

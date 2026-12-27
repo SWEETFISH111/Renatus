@@ -54,5 +54,6 @@
   "path": "ghost",
   "params": {
     "sun_burn": 0
-  }
+  },
+  "body_walls": {"res.poison": 7}
 }

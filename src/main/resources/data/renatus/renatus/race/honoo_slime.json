@@ -37,5 +37,6 @@
     "water.attack": -3,
     "water.speed": -0.03,
     "rain.speed": -0.01
-  }
+  },
+  "body_walls": {"res.fire": 7}
 }

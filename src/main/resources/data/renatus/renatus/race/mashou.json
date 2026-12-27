@@ -58,5 +58,6 @@
     "fall_mult": 0.1,
     "dissolve_power": 0.5,
     "residue": 0.08
-  }
+  },
+  "body_walls": {"res.physical": 7}
 }

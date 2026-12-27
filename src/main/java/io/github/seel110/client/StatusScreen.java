@@ -314,6 +314,11 @@ public class StatusScreen extends Screen {
                 }
                 add.accept(joined("なくなる体の仕組み：", names), 0xC0A080);
             }
+            // 格に釣り合う肉体：この体が開く壁
+            List<Component> walls = io.github.seel110.race.BodyWalls.describe(tgt);
+            if (!walls.isEmpty()) {
+                add.accept(joined("この体が開く壁：", walls), 0xE0C0FF);
+            }
             // 気をつけること（苦手）
             List<Component> weak = new java.util.ArrayList<>();
             tgt.resistances().forEach((t, v) -> {
@@ -918,6 +923,18 @@ public class StatusScreen extends Screen {
             y += 1;
         }
 
+        // --- この体が開く壁（格に釣り合う肉体）
+        List<Component> bodyWalls = io.github.seel110.race.BodyWalls.describe(current);
+        if (!bodyWalls.isEmpty()) {
+            y += 4;
+            graphics.drawString(font, Component.literal("この体が開く壁"), x, y, 0xE0C0FF);
+            graphics.fill(x, y + 10, x + w, y + 11, 0x60E0C0FF);
+            y += 14;
+            for (Component line : bodyWalls) {
+                graphics.drawString(font, Component.literal("・").append(line), x, y, 0xD8C8F0);
+                y += 10;
+            }
+        }
         // --- 得意と苦手（耐性・日の光など）
         y += 4;
         graphics.drawString(font, Component.literal("得意と苦手"), x, y, 0xFFD080);

@@ -36,5 +36,6 @@
   },
   "skills": [
     "renatus:race_mana_armor"
-  ]
+  ],
+  "body_walls": {"atk.demonic": 7}
 }

@@ -44,5 +44,6 @@
   },
   "skills": [
     "renatus:race_bundle"
-  ]
+  ],
+  "body_walls": {"atk.spirit": 10, "res.spirit": 10, "res.physical": -2}
 }

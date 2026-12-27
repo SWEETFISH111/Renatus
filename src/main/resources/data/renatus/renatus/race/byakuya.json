@@ -51,5 +51,6 @@
     "renatus:race_transform",
     "renatus:race_purify",
     "renatus:race_white_night"
-  ]
+  ],
+  "body_walls": {"atk.light": 10, "res.light": 7, "res.holy": 7}
 }

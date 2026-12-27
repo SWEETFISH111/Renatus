@@ -43,5 +43,6 @@
     "adapt_step": 40,
     "prof_mult": 1.35,
     "journey": 1.5
-  }
+  },
+  "body_walls": {"atk.physical": 7, "res.physical": 7, "res.spirit": 7}
 }

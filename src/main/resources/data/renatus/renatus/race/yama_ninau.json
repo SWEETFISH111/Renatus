@@ -62,5 +62,6 @@
   "skills": [
     "renatus:race_ground_shake",
     "renatus:race_rock_wall"
-  ]
+  ],
+  "body_walls": {"res.earth": 7, "res.physical": 7, "atk.earth": 7}
 }

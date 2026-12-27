@@ -44,5 +44,6 @@
   "skills": [
     "renatus:race_life_memory",
     "renatus:race_share_life"
-  ]
+  ],
+  "body_walls": {"res.physical": 10, "atk.spirit": 7, "res.spirit": 7}
 }

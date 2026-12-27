@@ -59,5 +59,6 @@
   "depth": 3,
   "level_cap": 100,
   "path": "dragon",
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.physical": 7, "res.water": -1}
 }

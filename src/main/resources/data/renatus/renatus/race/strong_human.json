@@ -37,5 +37,6 @@
     "wound_max": 14,
     "wound_keep": 600,
     "prof_mult": 1.1
-  }
+  },
+  "body_walls": {"res.physical": 7}
 }

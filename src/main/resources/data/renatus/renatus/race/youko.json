@@ -33,5 +33,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_foxfire"
-  ]
+  ],
+  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.water": -2}
 }

@@ -52,5 +52,6 @@
     "day.attack": -1,
     "drain": 0.4,
     "drain_radius": 3
-  }
+  },
+  "body_walls": {"atk.spirit": 7}
 }

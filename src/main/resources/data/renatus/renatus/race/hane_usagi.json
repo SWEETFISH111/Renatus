@@ -31,5 +31,6 @@
     "blood_power": 2.6,
     "blood_growth": 3.0
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"atk.wind": 10, "res.wind": 10, "res.earth": -2}
 }

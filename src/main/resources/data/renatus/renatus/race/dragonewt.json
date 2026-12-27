@@ -41,5 +41,6 @@
   "depth": 2,
   "tendency": "balanced",
   "path": "lizard",
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"res.water": 7}
 }

@@ -51,5 +51,6 @@
     "renatus:race_ground_shake",
     "renatus:race_rock_wall",
     "renatus:race_rock_spikes"
-  ]
+  ],
+  "body_walls": {"res.earth": 10, "res.physical": 7, "atk.earth": 7}
 }

@@ -50,5 +50,6 @@
   "skills": [
     "renatus:race_phylactery",
     "renatus:race_raise"
-  ]
+  ],
+  "body_walls": {"atk.demonic": 10, "res.demonic": 10, "res.holy": -2}
 }

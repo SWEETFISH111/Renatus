@@ -37,5 +37,6 @@
     "residue": 0.4,
     "hot.max_health": -6,
     "hot.scale": -0.2
-  }
+  },
+  "body_walls": {"res.water": 7}
 }

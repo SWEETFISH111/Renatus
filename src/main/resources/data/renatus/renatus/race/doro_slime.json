@@ -36,5 +36,6 @@
     "residue": 0.4,
     "dry.speed": -0.03,
     "dry.attack": -2
-  }
+  },
+  "body_walls": {"res.earth": 7}
 }

@@ -74,5 +74,6 @@
     "adapt_cap": 3,
     "missing.armor": 4,
     "missing.attack": 2
-  }
+  },
+  "body_walls": {"res.physical": 7, "res.pain": 7}
 }

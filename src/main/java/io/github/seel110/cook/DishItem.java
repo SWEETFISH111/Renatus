@@ -21,11 +21,32 @@ public class DishItem extends Item {
         return meal != null ? Component.literal(meal.name()) : super.getName(stack);
     }
 
+    /**
+     * 料理は重ならない（毒を仕込んだものとそうでないものが、重なり方で見分けられないように。2026-12-27 ちびちゃん）。
+     * その代わり、ひと皿を何口かに分けて食べられる（ふつう3口）
+     */
+    public static final int SERVINGS = 3;
+    private static final String KEY = "renatus_servings";
+
+    public static int servings(ItemStack stack) {
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        int n = data == null ? 0 : data.copyTag().getInt(KEY);
+        return n <= 0 ? SERVINGS : n;
+    }
+
     /** スープは食べ終えると器が残る */
     @Override
     public ItemStack finishUsingItem(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.LivingEntity entity) {
         MealData meal = stack.get(CookItems.MEAL.get());
         boolean soup = meal != null && meal.course().orElse(null) == Course.SOUP;
+        int left = servings(stack);
+        if (left > 1) {
+            // まだ口が残っている：食べた効き目は受けて、皿は残る
+            ItemStack keep = stack.copy();
+            super.finishUsingItem(stack, level, entity);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, keep, t -> t.putInt(KEY, left - 1));
+            return keep;
+        }
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (soup && entity instanceof net.minecraft.world.entity.player.Player player && !player.getAbilities().instabuild) {
             ItemStack bowl = new ItemStack(net.minecraft.world.item.Items.BOWL);
@@ -41,6 +62,7 @@ public class DishItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("残り " + servings(stack) + "口").withStyle(net.minecraft.ChatFormatting.GRAY));
         MealData meal = stack.get(CookItems.MEAL.get());
         if (meal == null) {
             return;

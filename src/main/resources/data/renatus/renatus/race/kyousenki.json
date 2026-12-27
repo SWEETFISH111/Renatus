@@ -38,5 +38,6 @@
   },
   "skills": [
     "renatus:race_frenzy"
-  ]
+  ],
+  "body_walls": {"atk.physical": 10, "res.pain": 10, "res.spirit": -2}
 }

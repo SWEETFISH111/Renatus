@@ -33,5 +33,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_roar"
-  ]
+  ],
+  "body_walls": {"res.physical": 10, "atk.physical": 10, "res.spirit": -2}
 }

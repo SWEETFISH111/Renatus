@@ -62,5 +62,6 @@
         }
       ]
     }
-  ]
+  ],
+  "body_walls": {"atk.fire": 7, "res.fire": 7}
 }

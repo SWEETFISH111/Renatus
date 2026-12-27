@@ -47,5 +47,6 @@
     "dissolve_power": 1.6,
     "dissolve_time": 2,
     "residue": 0.25
-  }
+  },
+  "body_walls": {"atk.physical": 7}
 }

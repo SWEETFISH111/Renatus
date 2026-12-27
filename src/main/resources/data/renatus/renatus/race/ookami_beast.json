@@ -31,5 +31,6 @@
     "scent_radius": 48,
     "pack_bite": 2.0
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"atk.physical": 10, "res.physical": 10, "res.spirit": -2}
 }

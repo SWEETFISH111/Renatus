@@ -51,5 +51,6 @@
     "renatus:race_transform",
     "renatus:race_corrode",
     "renatus:race_eternal_dark"
-  ]
+  ],
+  "body_walls": {"atk.dark": 10, "res.dark": 7, "res.demonic": 7}
 }

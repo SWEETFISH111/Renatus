@@ -36,5 +36,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_blood_switch"
-  ]
+  ],
+  "body_walls": {"atk.physical": 10, "res.pain": 7, "res.spirit": 7}
 }

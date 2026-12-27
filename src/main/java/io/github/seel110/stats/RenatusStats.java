@@ -37,6 +37,8 @@ public final class RenatusStats {
     public static final ResourceLocation JOB_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "job");
     public static final ResourceLocation GROWTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "growth");
     /** 鍛えた力（魂に残る。growth/Trained） */
+    /** 格に釣り合う肉体：開いた壁の+1と弱点（2026-12-27） */
+    public static final ResourceLocation BODY_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "body_walls");
     public static final ResourceLocation TRAINED_MODIFIER = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "trained");
 
     private RenatusStats() {
@@ -64,11 +66,27 @@ public final class RenatusStats {
                 instance.removeModifier(JOB_MODIFIER);
                 instance.removeModifier(GROWTH_MODIFIER);
                 instance.removeModifier(TRAINED_MODIFIER);
+                instance.removeModifier(BODY_MODIFIER);
             }
         }
 
         // 2. 今の種族・職業の分を付ける
         RaceStats.getRace(entity).ifPresent(race -> addAll(entity, RACE_MODIFIER, race.attributes(), race.resistances()));
+        // 格に釣り合う肉体：この姿が開いた属性に+1（下限のある属性は下限から）、弱点は耐性に負の数
+        RaceStats.getRace(entity).ifPresent(race -> race.bodyWalls().forEach((key, value) -> {
+            boolean atk = key.startsWith("atk.");
+            String id = key.substring(4);
+            for (ResistanceType type : ResistanceType.values()) {
+                if (!type.getSerializedName().equals(id)) {
+                    continue;
+                }
+                int amount = io.github.seel110.race.BodyWalls.bonus(type, value);
+                Holder<Attribute> attr = atk ? RenatusAttributes.ATTACK_POINTS.get(type) : RenatusAttributes.RESISTANCES.get(type);
+                if (attr != null && !(atk && value < 0)) {
+                    add(entity, BODY_MODIFIER, attr, amount);
+                }
+            }
+        }));
         applyLearnedNodes(entity);
         addAll(entity, GROWTH_MODIFIER, Growth.bonuses(entity), Map.of());
         // 鍛えた力（レベルの伸び・振り分け。転生しても消えない。耐性と攻撃点はダメージの計算で今の壁まで）

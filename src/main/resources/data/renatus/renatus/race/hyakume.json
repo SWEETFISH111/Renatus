@@ -43,5 +43,6 @@
   "skills": [
     "renatus:race_familiar_sight",
     "renatus:race_familiar_swap"
-  ]
+  ],
+  "body_walls": {"res.spirit": 7, "atk.spirit": 7, "res.physical": 7}
 }

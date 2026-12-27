@@ -45,5 +45,6 @@
   "path": "kuruichi",
   "params": {
     "rage": 10
-  }
+  },
+  "body_walls": {"atk.physical": 7}
 }

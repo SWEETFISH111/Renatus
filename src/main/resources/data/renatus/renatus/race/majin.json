@@ -53,5 +53,6 @@
   "path": "majin",
   "params": {
     "adapt_cap": 2
-  }
+  },
+  "body_walls": {"atk.demonic": 7}
 }

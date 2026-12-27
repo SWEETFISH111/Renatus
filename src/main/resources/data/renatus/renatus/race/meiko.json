@@ -54,5 +54,6 @@
         }
       ]
     }
-  ]
+  ],
+  "body_walls": {"res.fire": 7}
 }

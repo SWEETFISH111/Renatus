@@ -31,5 +31,6 @@
     "blood_growth": 3.0,
     "lives": 3
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"atk.dark": 10, "res.dark": 10, "res.light": -2}
 }

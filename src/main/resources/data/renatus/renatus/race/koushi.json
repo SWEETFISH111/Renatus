@@ -48,5 +48,6 @@
   "skills": [
     "renatus:race_feign",
     "renatus:race_disguise"
-  ]
+  ],
+  "body_walls": {"atk.poison": 10, "res.spirit": 7, "res.poison": 7}
 }

@@ -48,5 +48,6 @@
   },
   "skills": [
     "renatus:race_bone_mend"
-  ]
+  ],
+  "body_walls": {"res.physical": 7}
 }

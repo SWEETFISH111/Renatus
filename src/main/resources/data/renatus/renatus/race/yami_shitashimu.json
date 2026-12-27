@@ -57,5 +57,6 @@
         }
       ]
     }
-  ]
+  ],
+  "body_walls": {"res.earth": 7, "res.physical": 7, "res.dark": 7}
 }

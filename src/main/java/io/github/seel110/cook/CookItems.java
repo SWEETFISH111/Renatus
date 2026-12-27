@@ -78,7 +78,7 @@ public final class CookItems {
 
     // ===== 品 =====
     public static final DeferredItem<DishItem> DISH = Renatus.ITEMS.register("dish",
-            () -> new DishItem(new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build())));
+            () -> new DishItem(new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build())));
     /** 型ごとの料理の品（見た目が違う。中身は同じく MealData。2026-12-27） */
     public static final String[] DISH_IDS = {
             "dish_vegetable_soup", "dish_mushroom_soup", "dish_stew",
@@ -92,7 +92,7 @@ public final class CookItems {
         java.util.Map<String, DeferredItem<DishItem>> map = new java.util.LinkedHashMap<>();
         for (String id : DISH_IDS) {
             map.put(id, Renatus.ITEMS.register(id,
-                    () -> new DishItem(new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build()))));
+                    () -> new DishItem(new Item.Properties().stacksTo(1).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build()))));
         }
         return map;
     }

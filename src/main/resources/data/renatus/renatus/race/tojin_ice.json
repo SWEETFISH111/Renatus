@@ -35,5 +35,6 @@
     "cold.armor": 3,
     "hot.attack": -2,
     "hot.speed": -0.01
-  }
+  },
+  "body_walls": {"res.water": 7}
 }

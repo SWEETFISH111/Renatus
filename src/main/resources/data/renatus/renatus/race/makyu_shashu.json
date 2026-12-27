@@ -44,5 +44,6 @@
     "close_frail": 0.15,
     "arrow_mana": 3
   },
-  "path_end": true
+  "path_end": true,
+  "body_walls": {"atk.wind": 7}
 }

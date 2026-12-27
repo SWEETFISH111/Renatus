@@ -51,5 +51,6 @@
   },
   "skills": [
     "renatus:race_rage_release"
-  ]
+  ],
+  "body_walls": {"atk.physical": 7}
 }

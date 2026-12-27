@@ -112,5 +112,6 @@
   ],
   "skills": [
     "renatus:race_beast_form"
-  ]
+  ],
+  "body_walls": {"atk.physical": 7, "res.spirit": 7, "res.pain": 7}
 }

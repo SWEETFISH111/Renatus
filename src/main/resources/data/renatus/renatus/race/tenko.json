@@ -38,5 +38,6 @@
   "path_end": true,
   "skills": [
     "renatus:race_beast_form"
-  ]
+  ],
+  "body_walls": {"atk.holy": 10, "res.fire": 7, "res.spirit": 7}
 }
