@@ -184,25 +184,54 @@ public final class Skills {
         }
     }.rarity(Skill.Rarity.GIFT).magical().cast(20));
 
-    // ===== 治癒師：ヒール =====
+    // ===== 治癒師：祈りの手（長押し。2026-12-27 ちびちゃん：長押しで、ゆっくり回復・ケガもゆっくり一つずつ） =====
     /**
-     * 見ている相手（6ブロック以内。いなければ自分）のHPを回復し、ケガを治す。
-     * 魔法系：1秒の詠唱。回復量 4×魔力、ケガの治療点 2×魔力（壁で3まで）。病気には効かない（薬の知識が要る）
+     * 押しているあいだ、見ている相手（6ブロック以内。いなければ自分）を祈りで癒し続ける。1秒に魔素3。
+     * HPは1秒に 1×魔力 ずつ戻る。ケガは3秒祈るごとに一つずつふさがる（治療点 2×魔力、壁で3まで）。病気には効かない（薬の知識が要る）。
+     * すぐに大きく癒すのは「癒しの奇跡」（上位職のための技能。HEAL_BURST）
      */
-    public static final Skill HEAL = register(new Skill(id("heal"), 12, 100, false) {
+    public static final Skill HEAL = register(new ChannelSkill(id("heal"), 3, 40) {
+        @Override
+        public boolean tick(ServerPlayer player, int ticks) {
+            ServerLevel level = player.serverLevel();
+            double power = power(player);
+            LivingEntity target = lookedAt(player, 6.0).orElse(player);
+            target.heal((float) (power / 20.0));
+            if (ticks > 0 && ticks % 60 == 0) {
+                io.github.seel110.medicine.Treatments.healMagic(player, target, power, 1);
+            }
+            if (ticks % 10 == 0) {
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + 1.0, target.getZ(), 4, 0.4, 0.5, 0.4, 0.02);
+            }
+            if (ticks % 20 == 0) {
+                level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + 1.4, target.getZ(), 1, 0.3, 0.2, 0.3, 0.02);
+                level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5f, 1.5f);
+                if (target != player) {
+                    player.displayClientMessage(Component.literal("祈りの手 → ").append(target.getDisplayName()), true);
+                }
+            }
+            return true;
+        }
+    }.magical());
+
+    // ===== 癒しの奇跡（すぐに癒す。上位職のための技能。まだどのツリーにも置いていない） =====
+    /**
+     * 見ている相手（6ブロック以内。いなければ自分）のHPをすぐに回復し、ケガをまとめてふさぐ（前の祈りの手と同じ）。
+     * 1秒の詠唱。回復量 4×魔力、ケガの治療点 2×魔力（壁で3まで）
+     */
+    public static final Skill HEAL_BURST = register(new Skill(id("heal_burst"), 12, 100, false) {
         @Override
         public boolean activate(ServerPlayer player) {
             ServerLevel level = player.serverLevel();
             double power = power(player);
             LivingEntity target = lookedAt(player, 6.0).orElse(player);
             target.heal((float) (4 * power));
-            // ケガは魔法で治せる。病気には効かない（薬の知識が要る）
             io.github.seel110.medicine.Treatments.healMagic(player, target, power);
             level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + 1.2, target.getZ(), 6, 0.4, 0.4, 0.4, 0.05);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY() + 1.0, target.getZ(), 12, 0.5, 0.6, 0.5, 0.05);
             level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.4f);
             if (target != player) {
-                player.displayClientMessage(Component.literal("ヒール → ").append(target.getDisplayName()), true);
+                player.displayClientMessage(Component.literal("癒しの奇跡 → ").append(target.getDisplayName()), true);
             }
             return true;
         }

@@ -284,6 +284,11 @@ public final class Treatments {
 
     /** ヒール：ケガを魔法で治す（治療点 2×威力、壁で3まで）。病気には効かない（薬の知識が要る） */
     public static void healMagic(LivingEntity treater, LivingEntity patient, double power) {
+        healMagic(treater, patient, power, Integer.MAX_VALUE);
+    }
+
+    /** limit：一度にふさぐケガの数の上限（祈りの手の長押しは1つずつ） */
+    public static void healMagic(LivingEntity treater, LivingEntity patient, double power, int limit) {
         if (treater instanceof ServerPlayer sp && patient != treater) {
             io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
         }
@@ -299,7 +304,11 @@ public final class Treatments {
             if (treatment.startsWith("medicine:") || treatment.equals("unique")) {
                 continue;
             }
+            if (limit <= 0) {
+                break;
+            }
             if (points >= Ailments.difficulty(ailment.get(), entry.getValue())) {
+                limit--;
                 cured = true;
                 Ailments.cure(patient, id);
                 Knowledges.update(treater, k -> k.withWorked(id, new Knowledge.Treat(List.of(), "heal")));
