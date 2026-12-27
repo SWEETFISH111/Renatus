@@ -87,6 +87,8 @@ public final class Formulae {
         public double maxMana;
         public Optional<UUID> link = Optional.empty();
         public ItemStack stone = ItemStack.EMPTY;
+        /** 張ったときの半径（大結界の魔素の物差し。半径を変えてもこれは変わらない） */
+        public double baseRadius;
         /** 大結界の魔石の枠（2026-12-27）。魔素が減ると、ここの魔石から吸う */
         public final net.minecraft.world.SimpleContainer stoneBox = new net.minecraft.world.SimpleContainer(BarrierStoneMenu.SIZE);
         public int passage;
@@ -112,6 +114,7 @@ public final class Formulae {
             tag.putString("owner_name", ownerName);
             tag.putLong("center", center.asLong());
             tag.putDouble("radius", radius);
+            tag.putDouble("base_radius", baseRadius);
             tag.putInt("strength", strength);
             tag.putBoolean("guard", guard);
             tag.putBoolean("steady", steady);
@@ -151,6 +154,7 @@ public final class Formulae {
             c.ownerName = tag.getString("owner_name");
             c.center = BlockPos.of(tag.getLong("center"));
             c.radius = tag.getDouble("radius");
+            c.baseRadius = tag.contains("base_radius") ? tag.getDouble("base_radius") : c.radius;
             c.strength = tag.getInt("strength");
             c.guard = tag.getBoolean("guard");
             c.steady = tag.getBoolean("steady");
@@ -266,6 +270,7 @@ public final class Formulae {
             case TELEPORT -> 1.0;
             case BARRIER -> 24 * wide;
         };
+        c.baseRadius = c.radius;
         c.strength = Math.max(1, Math.min(stone.tier(), Math.min(Engravings.reach(owner), Engravings.wall(owner))));
         c.guard = Perks.artificer(owner, "circle_guard");
         c.steady = Perks.artificer(owner, "steady_brush");

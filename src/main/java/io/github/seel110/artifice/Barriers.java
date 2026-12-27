@@ -134,7 +134,26 @@ public final class Barriers {
         for (String id : c.powers) {
             u += Power.byId(id).map(p -> p.upkeep).orElse(0.0);
         }
-        return u;
+        return u * radiusFactor(c);
+    }
+
+    /**
+     * 半径を自由に決める（2026-12-27 ちびちゃん）。広さ（面積）に比例して魔素を使う：（半径÷張ったときの半径）の2乗。
+     * 4ブロックから、張ったときの半径の2倍まで
+     */
+    public static final double MIN_RADIUS = 4;
+
+    public static double maxRadius(Formulae.Circle c) {
+        return Math.max(MIN_RADIUS, (c.baseRadius > 0 ? c.baseRadius : c.radius) * 2);
+    }
+
+    public static double radiusFactor(Formulae.Circle c) {
+        double base = c.baseRadius > 0 ? c.baseRadius : c.radius;
+        if (base <= 0) {
+            return 1;
+        }
+        double f = c.radius / base;
+        return f * f;
     }
 
     public static boolean active(Formulae.Circle c) {
@@ -448,6 +467,18 @@ public final class Barriers {
                     .append(" ");
         }
         player.sendSystemMessage(line);
+        // 半径（広いほど魔素を使う）
+        MutableComponent rad = Component.literal("半径 " + (int) Math.round(c.radius) + "（" + (int) MIN_RADIUS + "〜" + (int) maxRadius(c)
+                + "・魔素×" + String.format("%.2f", radiusFactor(c)) + "）　").withStyle(ChatFormatting.AQUA);
+        for (int d : new int[]{-8, -2, 2, 8}) {
+            int to = (int) Math.round(Math.max(MIN_RADIUS, Math.min(maxRadius(c), c.radius + d)));
+            rad.append(Component.literal("[" + (d > 0 ? "+" : "") + d + "]").withStyle(Style.EMPTY.withColor(d > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " radius_" + to))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("半径を" + to + "に（魔素×" + String.format("%.2f", Math.pow(to / (c.baseRadius > 0 ? c.baseRadius : c.radius), 2)) + "）")))))
+                    .append(" ");
+        }
+        rad.append(Component.literal("（数を指定： /renatus_artifice barrier <id> radius_<数>）").withStyle(ChatFormatting.DARK_GRAY));
+        player.sendSystemMessage(rad);
     }
 
     public static boolean toggle(ServerPlayer player, UUID id, String power) {
@@ -466,6 +497,26 @@ public final class Barriers {
             }
             Formulae.remove(player.serverLevel(), c);
             say(player, "結界を解いた（魔石の枠の中身は核の場所に落ちた）", ChatFormatting.GRAY);
+            return true;
+        }
+        // 半径を変える（持ち主だけ）
+        if (power.startsWith("radius_") && c != null && c.type == Formulae.Type.BARRIER) {
+            if (!c.owner.equals(player.getUUID())) {
+                say(player, "半径を変えられるのは張った人だけ", ChatFormatting.GRAY);
+                return false;
+            }
+            double want;
+            try {
+                want = Double.parseDouble(power.substring(7));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            if (!Double.isFinite(want)) {
+                return false;
+            }
+            c.radius = Math.max(MIN_RADIUS, Math.min(maxRadius(c), Math.round(want)));
+            Formulae.Store.get(player.serverLevel()).setDirty();
+            menu(player, c);
             return true;
         }
         Optional<Power> p = Power.byId(power);
