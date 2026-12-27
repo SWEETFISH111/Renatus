@@ -2714,5 +2714,19 @@
   "skill.renatus.soulgift_rainnight": "Rain-Night Slayer",
   "skill.renatus.soulgift_rainnight.desc": "On rainy or stormy nights, your attacks hit much harder and each kill heals you",
   "skill.renatus.soulgift_counter": "Soul Counter",
-  "skill.renatus.soulgift_counter.desc": "See how many lives you've taken; every 100 kills grants a one-minute attack boost that grows with your count"
+  "skill.renatus.soulgift_counter.desc": "See how many lives you've taken; every 100 kills grants a one-minute attack boost that grows with your count",
+  "skill.renatus.soulgift_tawamure": "Playful Erosion",
+  "skill.renatus.soulgift_tawamure.desc": "[Personal soul gift: tibiunagi] Every hit leaves invisible marks of play on the target, slowly eroding its resistances, max HP and mana regen. When the marks reach a limit set by the target's max HP they burst for heavy soul damage and lower its resistances for a while (only then does the target learn it was being eaten away). The Road of Resolve (how deeply you commit to one form, one job and your top three skills) strengthens mark gain, the limit and the burst. /renatus_personal status to check.",
+  "skill.renatus.soulgift_whisper": "Whispering Venom",
+  "skill.renatus.soulgift_whisper.desc": "Indirect damage (poison, curse ticks, burning, withering) leaves erosion marks that slowly wear down resistances and max HP (they never burst)",
+  "skill.renatus.soulgift_laugh": "Laughing Blight",
+  "skill.renatus.soulgift_laugh.desc": "Hits against a target carrying 3 or more of your curses or afflictions deal extra soul damage (more layers, more damage)",
+  "skill.renatus.soulgift_devotion": "Single-Minded Art",
+  "skill.renatus.soulgift_devotion.desc": "Using the same skill in a row stacks your damage (+4% per use, up to 10; using a different skill resets it)",
+  "skill.renatus.soulgift_silent": "Silent Unraveling",
+  "skill.renatus.soulgift_silent.desc": "Your first hit on a creature that isn't targeting you is greatly amplified and leaves erosion marks",
+  "skill.renatus.soulgift_oneform": "One Form",
+  "skill.renatus.soulgift_oneform.desc": "The longer you stay in your current form this life, the more your max HP, attack, armor and magic power rise (+1% per 2 hours; the cap grows with each stage)",
+  "skill.renatus.soulgift_burstsoul": "Bursting Soul",
+  "skill.renatus.soulgift_burstsoul.desc": "When a creature carrying your curses or afflictions dies, its soul bursts and strikes nearby foes with soul damage"
 }

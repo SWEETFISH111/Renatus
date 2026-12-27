@@ -207,7 +207,12 @@ public final class CurseMarks {
             return;
         }
         target.invulnerableTime = 0;
-        target.hurt(caster != null ? CurserSkills.dark(caster) : target.damageSources().magic(), dmg);
+        io.github.seel110.gift.DerivedSoulGifts.CURSE_TICK.set(true);
+        try {
+            target.hurt(caster != null ? CurserSkills.dark(caster) : target.damageSources().magic(), dmg);
+        } finally {
+            io.github.seel110.gift.DerivedSoulGifts.CURSE_TICK.set(false);
+        }
         exposeCurse(target, dmg);
     }
 

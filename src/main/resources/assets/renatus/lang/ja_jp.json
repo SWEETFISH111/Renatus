@@ -2751,5 +2751,19 @@
   "skill.renatus.soulgift_rainnight": "雨夜の殺め手",
   "skill.renatus.soulgift_rainnight.desc": "雨や雷の夜、攻撃が大きく上がり、倒すたびに体力が戻る",
   "skill.renatus.soulgift_counter": "魂を数える者",
-  "skill.renatus.soulgift_counter.desc": "倒した命の数が見え、100体ごとに次の1分、攻撃が上がる（数が多いほど伸びる）"
+  "skill.renatus.soulgift_counter.desc": "倒した命の数が見え、100体ごとに次の1分、攻撃が上がる（数が多いほど伸びる）",
+  "skill.renatus.soulgift_tawamure": "戯れの蝕み",
+  "skill.renatus.soulgift_tawamure.desc": "【その人だけの魂の異能・ちびちゃん】与えた一撃ごとに、相手に見えない戯れの印が残る。印は相手の耐性・最大体力・魔素の戻りを少しずつ削る。印が相手の最大体力に応じた限界に届くと弾け、魂の属性で大きく削り、しばらく耐性を下げる（そのとき初めて相手は蝕まれていたと知る）。志の道（今の姿・今の職業・よく使う技3つに打ち込んだ深さ）で印の溜まり・限界・弾ける強さが伸びる。/renatus_personal status でようすを見る",
+  "skill.renatus.soulgift_whisper": "毒の囁き",
+  "skill.renatus.soulgift_whisper.desc": "毒・呪いの刻み・燃える・枯れるなど直接でないダメージが、相手に蝕みの印を残し、耐性と最大体力をじわりと削る（弾けない）",
+  "skill.renatus.soulgift_laugh": "笑う蝕み",
+  "skill.renatus.soulgift_laugh.desc": "自分の呪いや蝕みを3つ以上背負った相手への一撃に、魂の属性のダメージが上乗せされる（重なりが多いほど強い）",
+  "skill.renatus.soulgift_devotion": "一途な技",
+  "skill.renatus.soulgift_devotion.desc": "同じ技を続けて使うほど与えるダメージが重なって上がる（1回ごとに+4%、10回まで。ほかの技を使うと途切れる）",
+  "skill.renatus.soulgift_silent": "静かな崩し",
+  "skill.renatus.soulgift_silent.desc": "自分を狙っていない相手への最初の一撃が大きく強くなり、蝕みの印を残す",
+  "skill.renatus.soulgift_oneform": "一つの姿",
+  "skill.renatus.soulgift_oneform.desc": "このいのちで今の姿に長くいるほど、最大体力・攻撃・守り・魔力が少しずつ上がる（2時間ごとに+1%、段で上限が伸びる）",
+  "skill.renatus.soulgift_burstsoul": "弾ける魂",
+  "skill.renatus.soulgift_burstsoul.desc": "自分の呪いや蝕みを背負った相手が死ぬと、魂が弾けて周りの敵を魂の属性で打つ"
 }

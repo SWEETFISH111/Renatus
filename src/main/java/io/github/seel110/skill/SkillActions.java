@@ -349,6 +349,7 @@ public final class SkillActions {
         }
         io.github.seel110.playlog.PlayLog.skillUsed(player, skill.id(), skill.isMagical());
         ProficiencyEvents.onSkill(player, skill.id());
+        io.github.seel110.gift.DerivedSoulGifts.onSkill(player, skill.id());
         if (io.github.seel110.job.PathLocks.isDormantSkill(player, skill.id())) {
             backlash(player, skill, multiplier);
         }

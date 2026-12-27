@@ -169,6 +169,154 @@
           30000
         ]
       }
+    },
+    {
+      "id": "tawamure",
+      "name": "戯れの蝕み",
+      "description": "【その人だけの魂の異能・ちびちゃん】与えた一撃ごとに、相手に見えない戯れの印が残る。印は相手の耐性・最大体力・魔素の戻りを少しずつ削る。印が相手の最大体力に応じた限界に届くと弾け、魂の属性で大きく削り、しばらく耐性を下げる（そのとき初めて相手は蝕まれていたと知る）。志の道（今の姿・今の職業・よく使う技3つに打ち込んだ深さ）で印の溜まり・限界・弾ける強さが伸びる。/renatus_personal status でようすを見る",
+      "attributes": [],
+      "mastery": {
+        "counter": "tw.depth_pct",
+        "min": 50,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "志の道",
+        "stages": [
+          10,
+          20,
+          35,
+          50,
+          70
+        ]
+      }
+    },
+    {
+      "id": "whisper",
+      "name": "毒の囁き",
+      "description": "毒・呪いの刻み・燃える・枯れるなど直接でないダメージが、相手に蝕みの印を残し、耐性と最大体力をじわりと削る（弾けない）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.whisper.road",
+        "min": 10000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "囁きの道",
+        "stages": [
+          200,
+          1000,
+          4000,
+          10000
+        ]
+      }
+    },
+    {
+      "id": "laugh",
+      "name": "笑う蝕み",
+      "description": "自分の呪いや蝕みを3つ以上背負った相手への一撃に、魂の属性のダメージが上乗せされる（重なりが多いほど強い）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.laugh.road",
+        "min": 5000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "笑いの道",
+        "stages": [
+          100,
+          500,
+          2000,
+          5000
+        ]
+      }
+    },
+    {
+      "id": "devotion",
+      "name": "一途な技",
+      "description": "同じ技を続けて使うほど与えるダメージが重なって上がる（1回ごとに+4%、10回まで。ほかの技を使うと途切れる）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.devotion.road",
+        "min": 500,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "一途の道",
+        "stages": [
+          10,
+          50,
+          200,
+          500
+        ]
+      }
+    },
+    {
+      "id": "silent",
+      "name": "静かな崩し",
+      "description": "自分を狙っていない相手への最初の一撃が大きく強くなり、蝕みの印を残す",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.silent.road",
+        "min": 3000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "静けさの道",
+        "stages": [
+          50,
+          250,
+          1000,
+          3000
+        ]
+      }
+    },
+    {
+      "id": "oneform",
+      "name": "一つの姿",
+      "description": "このいのちで今の姿に長くいるほど、最大体力・攻撃・守り・魔力が少しずつ上がる（2時間ごとに+1%、段で上限が伸びる）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.oneform.road",
+        "min": 40,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "姿の道",
+        "stages": [
+          5,
+          10,
+          20,
+          40
+        ]
+      }
+    },
+    {
+      "id": "burstsoul",
+      "name": "弾ける魂",
+      "description": "自分の呪いや蝕みを背負った相手が死ぬと、魂が弾けて周りの敵を魂の属性で打つ",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.burstsoul.road",
+        "min": 3000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "弾ける道",
+        "stages": [
+          50,
+          250,
+          1000,
+          3000
+        ]
+      }
     }
   ]
 }

@@ -33,11 +33,12 @@ import java.util.UUID;
 public final class PersonalGifts {
 
     /** その人だけの魂の異能の id（soul_gifts.json の id） */
-    public static final Set<String> KEYS = Set.of(NineLivesDance.KEY);
+    public static final Set<String> KEYS = Set.of(NineLivesDance.KEY, TawamureErosion.KEY);
 
-    /** 既定：メルキア（MELKIA001）に九生の舞 */
+    /** 既定：メルキア（MELKIA001）に九生の舞、ちびちゃん（tibiunagi）に戯れの蝕み */
     private static final Map<UUID, String> DEFAULTS = Map.of(
-            UUID.fromString("7ecd7387-c24d-4623-92f2-b058a85c9f89"), NineLivesDance.KEY);
+            UUID.fromString("7ecd7387-c24d-4623-92f2-b058a85c9f89"), NineLivesDance.KEY,
+            UUID.fromString("21f39116-73d6-44e1-b3fc-887a1e11380d"), TawamureErosion.KEY);
 
     private PersonalGifts() {
     }
@@ -130,6 +131,8 @@ public final class PersonalGifts {
                     .append(SoulGifts.name(id).copy().withStyle(ChatFormatting.LIGHT_PURPLE)).append(Component.literal("》").withStyle(ChatFormatting.LIGHT_PURPLE)));
             if (NineLivesDance.KEY.equals(key)) {
                 NineLivesDance.status(player);
+            } else if (TawamureErosion.KEY.equals(key)) {
+                TawamureErosion.status(player);
             }
             return;
         }
@@ -197,7 +200,12 @@ public final class PersonalGifts {
                             return 1;
                         })))
                 .then(net.minecraft.commands.Commands.literal("status").executes(ctx -> {
-                    NineLivesDance.status(ctx.getSource().getPlayerOrException());
+                    ServerPlayer sp = ctx.getSource().getPlayerOrException();
+                    if (TawamureErosion.has(sp)) {
+                        TawamureErosion.status(sp);
+                    } else {
+                        NineLivesDance.status(sp);
+                    }
                     return 1;
                 })));
     }
