@@ -473,6 +473,46 @@ public final class RaceMechanics {
     static final double SUN_WEAKEN_ATTACK = 2.0;
     static final double SUN_MINING_SLOW = 0.2;
 
+    /** アンデッド：ふつうの食べ物は食べられない */
+    @SubscribeEvent
+    public static void onUndeadEat(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start event) {
+        if (event.getEntity() instanceof Player player && has(player, "undead_body")
+                && event.getItem().has(net.minecraft.core.component.DataComponents.FOOD)) {
+            event.setCanceled(true);
+            if (player instanceof ServerPlayer sp) {
+                sp.displayClientMessage(Component.literal("死んだ体は、ふつうの食べ物を受けつけない。生き物を襲って満たす"), true);
+            }
+        }
+    }
+
+    /** アンデッド：生き物（敵モブ・動物）を攻撃すると満腹度が戻る（ダメージ4につき1、1回で2まで。隠し満腹度は戻らない）。プレイヤーは数えない */
+    @SubscribeEvent
+    public static void onUndeadFeed(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !has(player, "undead_body")
+                || event.getEntity() == player || event.getEntity() instanceof Player || event.getNewDamage() <= 0
+                || !(event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy || event.getEntity() instanceof net.minecraft.world.entity.animal.Animal)) {
+            return;
+        }
+        var tag = player.getPersistentData();
+        double carry = tag.getDouble("renatus_undead_feed") + Math.min(2.0, event.getNewDamage() / 4.0);
+        int whole = (int) Math.floor(carry);
+        tag.putDouble("renatus_undead_feed", carry - whole);
+        if (whole > 0) {
+            var food = player.getFoodData();
+            food.setFoodLevel(Math.min(20, food.getFoodLevel() + whole));
+        }
+    }
+
+    /** アンデッド：生き物を倒すと体力が戻る（相手の最大体力の10%、1〜6）。プレイヤーは数えない */
+    @SubscribeEvent
+    public static void onUndeadKill(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player && has(player, "undead_body")
+                && event.getEntity() != player && !(event.getEntity() instanceof Player)) {
+            float amount = (float) Math.max(1, Math.min(6, event.getEntity().getMaxHealth() * 0.1));
+            heal(player, amount);
+        }
+    }
+
     @SubscribeEvent
     public static void onUndeadHurt(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0 && has(player, "undead_body")) {
@@ -671,17 +711,8 @@ public final class RaceMechanics {
         if (race.has("unarmed") && player.getMainHandItem().isEmpty()) {
             add(mods, "attack", race.param("unarmed", 3) + Growth.level(player) * 0.05);
         }
-        // アンデッド：食べなくていい（満腹度は減らないが、満腹での回復もない）
-        if (race.has("undead_body")) {
-            player.getFoodData().setFoodLevel(17);
-            player.getFoodData().setSaturation(0);
-            // 魔素で体を繕う：しゃがんでじっとしていると、魔素を使って少しずつ治る。
-            // ただし、しばらく（5秒）ダメージを受けていないときだけ（2026-12-26：戦いの最中に治り続けて強すぎた）
-            if (player.isCrouching() && player.getHealth() < player.getMaxHealth()
-                    && now - player.getPersistentData().getLong(LAST_HURT) >= 100 && Mana.consume(player, 3)) {
-                heal(player, 1.0f);
-            }
-        }
+        // アンデッド（2026-12-27 作り直し。強すぎた）：満腹度はふつうに減る。ふつうの食べ物では満たせない（食べられない）。
+        // 生き物（敵モブ・動物）を攻撃すると満腹度が戻り（魔法でも）、倒すと体力が戻る。しゃがんでの回復はなくした
         // 日の光に焼かれる（兜で防げる）。兜をかぶっていても、日の下では力が落ち、掘るのが少し遅くなる（2026-12-26）
         double sun = race.param("sun_burn", 0);
         if (sun > 0 && level.isDay() && !level.isRainingAt(player.blockPosition()) && level.canSeeSky(player.blockPosition().above())

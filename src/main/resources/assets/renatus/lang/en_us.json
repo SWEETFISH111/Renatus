@@ -2454,7 +2454,7 @@
   "trait.renatus.unarmed": "Unarmed",
   "trait.renatus.unarmed.desc": "素手で殴ると強い（レベルで伸びる）。武器を持つと弱る",
   "trait.renatus.undead_body": "Undead Body",
-  "trait.renatus.undead_body.desc": "食べなくていい。癒しで傷つく。しゃがんで静かにしていると魔素で体を繕う（しばらく傷を負っていないとき）",
+  "trait.renatus.undead_body.desc": "Hunger drains as normal and ordinary food cannot be eaten. Attacking living creatures (monsters, animals) restores hunger, even with magic; killing them restores health. Healing hurts.",
   "trait.renatus.undying_heart": "Undying Heart",
   "trait.renatus.undying_heart.desc": "聖の力で心臓を貫かれない限り、倒れても自分で起き上がる",
   "trait.renatus.usurp": "Usurp",

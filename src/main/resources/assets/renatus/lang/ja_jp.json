@@ -2450,7 +2450,7 @@
   "trait.renatus.unarmed": "素手の力",
   "trait.renatus.unarmed.desc": "素手で殴ると強い（レベルで伸びる）。武器を持つと弱る",
   "trait.renatus.undead_body": "死んだ体",
-  "trait.renatus.undead_body.desc": "食べなくていい。癒しで傷つく。しゃがんで静かにしていると魔素で体を繕う（しばらく傷を負っていないとき）",
+  "trait.renatus.undead_body.desc": "満腹度はふつうに減り、ふつうの食べ物は食べられない。生き物（敵モブ・動物）を攻撃すると満腹度が戻り（魔法でも）、倒すと体力が戻る。癒しで傷つく",
   "trait.renatus.undying_heart": "不死の心臓",
   "trait.renatus.undying_heart.desc": "聖の力で心臓を貫かれない限り、倒れても自分で起き上がる",
   "trait.renatus.usurp": "強いた進化",
