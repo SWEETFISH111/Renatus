@@ -53,5 +53,10 @@
     "renatus:race_familiar_sight",
     "renatus:race_familiar_swap"
   ],
-  "body_walls": {"res.spirit": 7, "atk.spirit": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "atk.spirit": 7,
+    "res.curse": 7,
+    "res.disease": 7
+  }
 }

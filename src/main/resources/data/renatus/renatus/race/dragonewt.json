@@ -42,5 +42,11 @@
   "tendency": "balanced",
   "path": "lizard",
   "path_end": true,
-  "body_walls": {"res.water": 7}
+  "body_walls": {
+    "res.water": 7,
+    "res.poison": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

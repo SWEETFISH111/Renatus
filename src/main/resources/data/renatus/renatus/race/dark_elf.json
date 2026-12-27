@@ -53,5 +53,7 @@
       ]
     }
   ],
-  "body_walls": {"atk.demonic": 7}
+  "body_walls": {
+    "atk.demonic": 7
+  }
 }

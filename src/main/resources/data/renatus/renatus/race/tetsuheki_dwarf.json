@@ -47,5 +47,12 @@
     "still.dmg_taken": -0.3
   },
   "path_end": true,
-  "body_walls": {"res.physical": 7}
+  "body_walls": {
+    "res.physical": 7,
+    "res.poison": 7,
+    "res.disease": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

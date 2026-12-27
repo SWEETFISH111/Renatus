@@ -41,7 +41,15 @@
   },
   "skills": [
     "renatus:race_onibi",
-    "renatus:race_oni_domain"
+    "renatus:race_oni_domain",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.spirit": 7, "res.spirit": 7, "res.physical": 7}
+  "body_walls": {
+    "atk.spirit": 7,
+    "res.spirit": 7,
+    "res.physical": 7,
+    "res.curse": 7,
+    "res.pain": 7,
+    "res.debility": 7
+  }
 }

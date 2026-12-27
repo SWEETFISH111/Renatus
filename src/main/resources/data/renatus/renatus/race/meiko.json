@@ -55,5 +55,8 @@
       ]
     }
   ],
-  "body_walls": {"res.fire": 7}
+  "body_walls": {
+    "res.fire": 7,
+    "res.poison": 7
+  }
 }

@@ -45,7 +45,15 @@
   "skills": [
     "renatus:race_familiar_sight",
     "renatus:race_call_sun",
-    "renatus:race_sun_robe"
+    "renatus:race_sun_robe",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.water": -2}
+  "body_walls": {
+    "atk.fire": 10,
+    "res.fire": 10,
+    "res.water": -2,
+    "res.curse": 7,
+    "res.blindness": 7,
+    "res.disease": 7
+  }
 }

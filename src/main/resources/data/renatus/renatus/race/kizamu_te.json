@@ -58,5 +58,12 @@
       ]
     }
   ],
-  "body_walls": {"res.fire": 7, "res.earth": 7, "res.physical": 7}
+  "body_walls": {
+    "res.fire": 7,
+    "res.earth": 7,
+    "res.physical": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.corrosion": 7
+  }
 }

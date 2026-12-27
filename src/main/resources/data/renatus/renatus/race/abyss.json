@@ -40,7 +40,15 @@
   },
   "skills": [
     "renatus:race_shadow_step",
-    "renatus:race_abyss"
+    "renatus:race_abyss",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.dark": 10, "res.dark": 10, "res.light": -2}
+  "body_walls": {
+    "atk.dark": 10,
+    "res.dark": 10,
+    "res.light": -2,
+    "res.curse": 7,
+    "res.blindness": 7,
+    "res.corrosion": 7
+  }
 }

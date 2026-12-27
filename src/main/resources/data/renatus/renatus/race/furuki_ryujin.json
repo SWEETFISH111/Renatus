@@ -63,5 +63,9 @@
       ]
     }
   ],
-  "body_walls": {"atk.fire": 7, "res.fire": 7}
+  "body_walls": {
+    "atk.chosen": 7,
+    "res.chosen": 7,
+    "res.paralysis": 7
+  }
 }

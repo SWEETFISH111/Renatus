@@ -64,5 +64,8 @@
       ]
     }
   ],
-  "body_walls": {"res.earth": 7}
+  "body_walls": {
+    "res.earth": 7,
+    "res.poison": 7
+  }
 }

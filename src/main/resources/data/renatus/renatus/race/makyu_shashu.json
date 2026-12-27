@@ -45,5 +45,12 @@
     "arrow_mana": 3
   },
   "path_end": true,
-  "body_walls": {"atk.wind": 7}
+  "body_walls": {
+    "atk.wind": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

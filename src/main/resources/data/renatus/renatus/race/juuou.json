@@ -35,7 +35,15 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_blood_switch"
+    "renatus:race_blood_switch",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.physical": 10, "res.pain": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.pain": 7,
+    "res.spirit": 7,
+    "res.debility": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

@@ -47,7 +47,12 @@
     "day.attack": -1
   },
   "skills": [
-    "renatus:race_bone_mend"
+    "renatus:race_bone_mend",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.physical": 7}
+  "body_walls": {
+    "res.physical": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

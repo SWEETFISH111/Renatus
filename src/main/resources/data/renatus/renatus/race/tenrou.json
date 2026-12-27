@@ -37,7 +37,15 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_beast_form"
+    "renatus:race_beast_form",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.lightning": 10, "res.wind": 7, "res.pain": 7}
+  "body_walls": {
+    "atk.lightning": 10,
+    "res.wind": 7,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

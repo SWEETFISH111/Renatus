@@ -43,7 +43,16 @@
   },
   "skills": [
     "renatus:race_life_memory",
-    "renatus:race_share_life"
+    "renatus:race_share_life",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.physical": 10, "atk.spirit": 7, "res.spirit": 7}
+  "body_walls": {
+    "res.physical": 10,
+    "atk.spirit": 7,
+    "res.spirit": 7,
+    "res.curse": 7,
+    "res.blindness": 7,
+    "res.disease": 7,
+    "res.corrosion": 7
+  }
 }

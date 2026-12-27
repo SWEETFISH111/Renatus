@@ -45,5 +45,8 @@
   "skills": [
     "renatus:race_partial_beast"
   ],
-  "body_walls": {"atk.physical": 7}
+  "body_walls": {
+    "atk.physical": 7,
+    "res.pain": 7
+  }
 }

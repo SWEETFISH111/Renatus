@@ -45,7 +45,15 @@
     "drain_radius": 7
   },
   "skills": [
-    "renatus:race_reap"
+    "renatus:race_reap",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.spirit": 10, "res.spirit": 10, "res.physical": -2}
+  "body_walls": {
+    "atk.spirit": 10,
+    "res.spirit": 10,
+    "res.physical": -2,
+    "res.debility": 7,
+    "res.curse": 7,
+    "res.disease": 7
+  }
 }

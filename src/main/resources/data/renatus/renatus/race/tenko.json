@@ -37,7 +37,16 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_beast_form"
+    "renatus:race_beast_form",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.holy": 10, "res.fire": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.holy": 10,
+    "res.fire": 7,
+    "res.spirit": 7,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

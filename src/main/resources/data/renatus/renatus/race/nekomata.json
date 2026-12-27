@@ -32,5 +32,15 @@
     "lives": 3
   },
   "path_end": true,
-  "body_walls": {"atk.dark": 10, "res.dark": 10, "res.light": -2}
+  "body_walls": {
+    "atk.dark": 10,
+    "res.dark": 10,
+    "res.light": -2,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

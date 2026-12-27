@@ -38,5 +38,12 @@
     "water.speed": -0.03,
     "rain.speed": -0.01
   },
-  "body_walls": {"res.fire": 7}
+  "body_walls": {
+    "res.fire": 7,
+    "res.corrosion": 7,
+    "res.poison": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

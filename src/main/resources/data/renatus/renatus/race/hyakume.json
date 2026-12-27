@@ -42,7 +42,15 @@
   },
   "skills": [
     "renatus:race_familiar_sight",
-    "renatus:race_familiar_swap"
+    "renatus:race_familiar_swap",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.spirit": 7, "atk.spirit": 7, "res.physical": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "atk.spirit": 7,
+    "res.physical": 7,
+    "res.curse": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

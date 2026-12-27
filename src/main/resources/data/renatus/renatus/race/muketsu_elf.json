@@ -42,5 +42,15 @@
     "flow": 1.6
   },
   "path_end": true,
-  "body_walls": {"res.spirit": 7, "res.wind": 7, "res.physical": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "res.wind": 7,
+    "res.physical": 7,
+    "res.disease": 7,
+    "res.poison": 7,
+    "res.blindness": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

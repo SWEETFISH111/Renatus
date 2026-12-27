@@ -33,7 +33,14 @@
   "path_end": true,
   "params": {
     "fall_mult": 0.1,
-    "residue": 0.4
+    "residue": 0.4,
+    "innate.poison": 1
   },
-  "body_walls": {"res.poison": 7}
+  "body_walls": {
+    "res.poison": 7,
+    "res.corrosion": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

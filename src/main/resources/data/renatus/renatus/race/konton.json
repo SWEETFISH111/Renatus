@@ -42,7 +42,17 @@
   "path": "nigori",
   "path_end": true,
   "params": {
-    "fall_mult": 0.1
+    "fall_mult": 0.1,
+    "innate.poison": 1
   },
-  "body_walls": {"res.poison": 10, "res.corrosion": 7, "atk.poison": 7}
+  "body_walls": {
+    "res.poison": 10,
+    "res.corrosion": 7,
+    "atk.poison": 7,
+    "res.disease": 7,
+    "res.paralysis": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

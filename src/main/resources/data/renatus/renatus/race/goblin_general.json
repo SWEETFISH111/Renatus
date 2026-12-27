@@ -50,5 +50,11 @@
   "skills": [
     "renatus:race_rally"
   ],
-  "body_walls": {"res.spirit": 7, "atk.physical": 7, "res.poison": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "atk.physical": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.pain": 7
+  }
 }

@@ -36,5 +36,12 @@
     "hot.attack": -2,
     "hot.speed": -0.01
   },
-  "body_walls": {"res.water": 7}
+  "body_walls": {
+    "res.water": 7,
+    "res.pain": 7,
+    "res.debility": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

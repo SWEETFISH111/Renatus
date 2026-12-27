@@ -52,7 +52,8 @@
   },
   "skills": [
     "renatus:race_dragon_breath",
-    "renatus:race_dragon_guise"
+    "renatus:race_dragon_guise",
+    "renatus:race_innate_imbue"
   ],
   "selectable": false,
   "tendency": "dragon",
@@ -60,5 +61,13 @@
   "level_cap": 100,
   "path": "dragon",
   "path_end": true,
-  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.physical": 7, "res.water": -1}
+  "body_walls": {
+    "atk.chosen": 10,
+    "res.chosen": 10,
+    "res.physical": 7,
+    "res.chosen_opp": -1,
+    "res.paralysis": 7,
+    "res.poison": 7,
+    "res.debility": 7
+  }
 }

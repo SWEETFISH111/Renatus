@@ -44,7 +44,15 @@
     "familiars": 1
   },
   "skills": [
-    "renatus:race_familiar_sight"
+    "renatus:race_familiar_sight",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.fire": 7, "atk.water": 7, "atk.wind": 7}
+  "body_walls": {
+    "atk.fire": 7,
+    "atk.water": 7,
+    "atk.wind": 7,
+    "res.curse": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

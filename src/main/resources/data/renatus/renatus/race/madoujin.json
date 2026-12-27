@@ -35,7 +35,12 @@
     "cast_mult": 0.75
   },
   "skills": [
-    "renatus:race_mana_armor"
+    "renatus:race_mana_armor",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.demonic": 7}
+  "body_walls": {
+    "atk.demonic": 7,
+    "res.curse": 7,
+    "res.paralysis": 7
+  }
 }

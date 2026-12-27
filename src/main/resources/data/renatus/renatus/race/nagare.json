@@ -57,5 +57,8 @@
     "not_alone.attack": -0.5,
     "alone.attack_speed": 0.2
   },
-  "body_walls": {"atk.physical": 7}
+  "body_walls": {
+    "atk.physical": 7,
+    "res.poison": 7
+  }
 }

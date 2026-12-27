@@ -37,5 +37,12 @@
     "dry.speed": -0.03,
     "dry.attack": -2
   },
-  "body_walls": {"res.earth": 7}
+  "body_walls": {
+    "res.earth": 7,
+    "res.corrosion": 7,
+    "res.poison": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

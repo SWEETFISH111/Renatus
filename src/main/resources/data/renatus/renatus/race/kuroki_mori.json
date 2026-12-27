@@ -51,7 +51,15 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_call_dark_forest"
+    "renatus:race_call_dark_forest",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.demonic": 10, "res.demonic": 10, "res.holy": -2}
+  "body_walls": {
+    "atk.demonic": 10,
+    "res.demonic": 10,
+    "res.holy": -2,
+    "res.curse": 7,
+    "res.poison": 7,
+    "res.blindness": 7
+  }
 }

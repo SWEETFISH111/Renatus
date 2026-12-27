@@ -50,7 +50,16 @@
   "skills": [
     "renatus:race_ground_shake",
     "renatus:race_rock_wall",
-    "renatus:race_rock_spikes"
+    "renatus:race_rock_spikes",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.earth": 10, "res.physical": 7, "atk.earth": 7}
+  "body_walls": {
+    "res.earth": 10,
+    "res.physical": 7,
+    "atk.earth": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.corrosion": 7,
+    "res.pain": 7
+  }
 }

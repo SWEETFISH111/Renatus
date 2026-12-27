@@ -32,5 +32,15 @@
     "pack_bite": 2.0
   },
   "path_end": true,
-  "body_walls": {"atk.physical": 10, "res.physical": 10, "res.spirit": -2}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.physical": 10,
+    "res.spirit": -2,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

@@ -69,5 +69,7 @@
   "skills": [
     "renatus:race_possess"
   ],
-  "body_walls": {"res.poison": 7}
+  "body_walls": {
+    "res.poison": 7
+  }
 }

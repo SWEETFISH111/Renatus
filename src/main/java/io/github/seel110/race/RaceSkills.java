@@ -904,5 +904,8 @@ public final class RaceSkills {
     public static final Skill DRAGON_BREATH = skill("race_dragon_breath", 8, 160, Dragonkin::breath);
 
     /** 竜装（竜の化身）：封じを解いて本当の姿を晒す／内に封じる（一度晒すと1分は戻れない） */
+    /** 得意属性の宿し（系統の終わりの姿すべて。1.0.40）：体の得意属性を刃と術に通す。入れているあいだ魔素が毎秒0.5減る */
+    public static final Skill INNATE_IMBUE = skill("race_innate_imbue", 0, 20, InnateImbue::toggle);
+
     public static final Skill DRAGON_GUISE = skill("race_dragon_guise", 0, 40, Dragonkin::toggleGuise);
 }

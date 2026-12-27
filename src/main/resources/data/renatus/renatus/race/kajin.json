@@ -36,5 +36,12 @@
     "water.attack": -3,
     "rain.speed": -0.01
   },
-  "body_walls": {"res.fire": 7}
+  "body_walls": {
+    "res.fire": 7,
+    "res.pain": 7,
+    "res.debility": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

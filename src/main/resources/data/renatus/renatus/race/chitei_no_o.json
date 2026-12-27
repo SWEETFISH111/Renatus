@@ -48,7 +48,16 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_burrow"
+    "renatus:race_burrow",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.earth": 10, "res.physical": 7, "res.dark": 7}
+  "body_walls": {
+    "res.earth": 10,
+    "res.physical": 7,
+    "res.dark": 7,
+    "res.blindness": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.corrosion": 7
+  }
 }

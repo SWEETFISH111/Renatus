@@ -49,5 +49,17 @@
     "quality_wall": 1
   },
   "path_end": true,
-  "body_walls": {"res.fire": 7, "res.earth": 7, "res.physical": 7, "atk.fire": 7}
+  "body_walls": {
+    "res.fire": 7,
+    "res.earth": 7,
+    "res.physical": 7,
+    "atk.fire": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.corrosion": 7,
+    "res.pain": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

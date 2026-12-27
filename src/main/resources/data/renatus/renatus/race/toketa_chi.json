@@ -62,5 +62,9 @@
       ]
     }
   ],
-  "body_walls": {"atk.fire": 7, "res.fire": 7}
+  "body_walls": {
+    "atk.fire": 7,
+    "res.fire": 7,
+    "res.poison": 7
+  }
 }

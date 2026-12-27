@@ -48,5 +48,7 @@
     "dissolve_time": 2,
     "residue": 0.25
   },
-  "body_walls": {"atk.physical": 7}
+  "body_walls": {
+    "atk.physical": 7
+  }
 }

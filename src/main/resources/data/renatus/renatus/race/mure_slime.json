@@ -42,5 +42,10 @@
   "skills": [
     "renatus:race_split"
   ],
-  "body_walls": {"res.physical": 7, "atk.physical": 7}
+  "body_walls": {
+    "res.physical": 7,
+    "atk.physical": 7,
+    "res.corrosion": 7,
+    "res.poison": 7
+  }
 }

@@ -46,5 +46,7 @@
   "params": {
     "rage": 10
   },
-  "body_walls": {"atk.physical": 7}
+  "body_walls": {
+    "atk.physical": 7
+  }
 }

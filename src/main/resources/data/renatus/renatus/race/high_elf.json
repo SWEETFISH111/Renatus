@@ -54,5 +54,8 @@
       ]
     }
   ],
-  "body_walls": {"res.spirit": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "res.disease": 7
+  }
 }

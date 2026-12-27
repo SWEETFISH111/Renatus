@@ -43,7 +43,15 @@
     "renatus:race_familiar_sight",
     "renatus:race_call_moon",
     "renatus:race_moon_step",
-    "renatus:race_moon_robe"
+    "renatus:race_moon_robe",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.space": 10, "res.space": 10, "res.spirit": -2}
+  "body_walls": {
+    "atk.space": 10,
+    "res.space": 10,
+    "res.spirit": -2,
+    "res.curse": 7,
+    "res.blindness": 7,
+    "res.paralysis": 7
+  }
 }

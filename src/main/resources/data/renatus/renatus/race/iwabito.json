@@ -38,5 +38,12 @@
     "underground.armor": 3,
     "underground.attack": 1.5
   },
-  "body_walls": {"res.earth": 7}
+  "body_walls": {
+    "res.earth": 7,
+    "res.pain": 7,
+    "res.debility": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

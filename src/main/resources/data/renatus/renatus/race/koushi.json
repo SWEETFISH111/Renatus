@@ -43,11 +43,20 @@
     "not_alone.attack": -0.5,
     "backstab": 2.3,
     "steal_count": 3,
-    "steal_ticks": 600
+    "steal_ticks": 600,
+    "innate.poison": 1
   },
   "skills": [
     "renatus:race_feign",
-    "renatus:race_disguise"
+    "renatus:race_disguise",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.poison": 10, "res.spirit": 7, "res.poison": 7}
+  "body_walls": {
+    "atk.poison": 10,
+    "res.spirit": 7,
+    "res.poison": 7,
+    "res.paralysis": 7,
+    "res.blindness": 7,
+    "res.disease": 7
+  }
 }

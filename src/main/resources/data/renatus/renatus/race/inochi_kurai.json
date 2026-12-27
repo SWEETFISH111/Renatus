@@ -54,5 +54,9 @@
     "drain": 0.6,
     "drain_radius": 5
   },
-  "body_walls": {"atk.spirit": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.spirit": 7,
+    "res.spirit": 7,
+    "res.debility": 7
+  }
 }

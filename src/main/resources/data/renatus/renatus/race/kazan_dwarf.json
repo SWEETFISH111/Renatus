@@ -55,7 +55,15 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_eruption"
+    "renatus:race_eruption",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.fire": 10, "res.fire": 10, "res.water": -2}
+  "body_walls": {
+    "atk.fire": 10,
+    "res.fire": 10,
+    "res.water": -2,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.corrosion": 7
+  }
 }

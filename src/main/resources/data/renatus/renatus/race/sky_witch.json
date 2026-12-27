@@ -40,7 +40,12 @@
     "broom_cost": 1.5
   },
   "skills": [
-    "renatus:race_familiar_sight"
+    "renatus:race_familiar_sight",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.wind": 7}
+  "body_walls": {
+    "res.wind": 7,
+    "res.curse": 7,
+    "res.disease": 7
+  }
 }

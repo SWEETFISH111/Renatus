@@ -51,5 +51,9 @@
   "skills": [
     "renatus:race_engulf"
   ],
-  "body_walls": {"atk.physical": 7, "res.physical": 7}
+  "body_walls": {
+    "atk.physical": 7,
+    "res.physical": 7,
+    "res.corrosion": 7
+  }
 }

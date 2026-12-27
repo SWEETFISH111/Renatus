@@ -36,7 +36,12 @@
   },
   "path_end": true,
   "skills": [
-    "renatus:race_beast_form"
+    "renatus:race_beast_form",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.physical": 7}
+  "body_walls": {
+    "res.physical": 7,
+    "res.pain": 7,
+    "res.debility": 7
+  }
 }

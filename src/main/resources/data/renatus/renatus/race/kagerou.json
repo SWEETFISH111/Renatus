@@ -55,5 +55,9 @@
     "renatus:race_familiar_sight",
     "renatus:race_call_sun"
   ],
-  "body_walls": {"atk.fire": 7, "res.fire": 7}
+  "body_walls": {
+    "atk.fire": 7,
+    "res.fire": 7,
+    "res.curse": 7
+  }
 }

@@ -43,7 +43,15 @@
     "pack.mana_regen": 0.3
   },
   "skills": [
-    "renatus:race_bundle"
+    "renatus:race_bundle",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.spirit": 10, "res.spirit": 10, "res.physical": -2}
+  "body_walls": {
+    "atk.spirit": 10,
+    "res.spirit": 10,
+    "res.physical": -2,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.pain": 7
+  }
 }

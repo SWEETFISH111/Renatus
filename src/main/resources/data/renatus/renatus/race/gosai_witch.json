@@ -54,5 +54,10 @@
   "skills": [
     "renatus:race_familiar_sight"
   ],
-  "body_walls": {"atk.fire": 7, "atk.water": 7}
+  "body_walls": {
+    "atk.fire": 7,
+    "atk.water": 7,
+    "res.curse": 7,
+    "res.disease": 7
+  }
 }

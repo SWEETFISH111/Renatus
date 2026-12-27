@@ -60,5 +60,9 @@
       ]
     }
   ],
-  "body_walls": {"atk.demonic": 7, "res.demonic": 7}
+  "body_walls": {
+    "atk.demonic": 7,
+    "res.demonic": 7,
+    "res.curse": 7
+  }
 }

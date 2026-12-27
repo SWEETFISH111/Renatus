@@ -73,7 +73,7 @@ public final class RenatusStats {
         // 2. 今の種族・職業の分を付ける
         RaceStats.getRace(entity).ifPresent(race -> addAll(entity, RACE_MODIFIER, race.attributes(), race.resistances()));
         // 格に釣り合う肉体：この姿が開いた属性に+1（下限のある属性は下限から）、弱点は耐性に負の数
-        RaceStats.getRace(entity).ifPresent(race -> race.bodyWalls().forEach((key, value) -> {
+        RaceStats.getRace(entity).ifPresent(race -> io.github.seel110.race.BodyWalls.resolve(entity, race).forEach((key, value) -> {
             boolean atk = key.startsWith("atk.");
             String id = key.substring(4);
             for (ResistanceType type : ResistanceType.values()) {

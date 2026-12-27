@@ -40,7 +40,15 @@
     "pack.dmg_taken": -0.05
   },
   "skills": [
-    "renatus:race_rally"
+    "renatus:race_rally",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"res.spirit": 7, "atk.physical": 7, "res.poison": 7, "res.pain": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "atk.physical": 7,
+    "res.poison": 7,
+    "res.pain": 7,
+    "res.disease": 7,
+    "res.debility": 7
+  }
 }

@@ -37,7 +37,14 @@
     "rage": 14
   },
   "skills": [
-    "renatus:race_frenzy"
+    "renatus:race_frenzy",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.physical": 10, "res.pain": 10, "res.spirit": -2}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.pain": 10,
+    "res.spirit": -2,
+    "res.debility": 7,
+    "res.paralysis": 7
+  }
 }

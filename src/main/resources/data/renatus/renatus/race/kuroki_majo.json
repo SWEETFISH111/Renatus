@@ -60,5 +60,12 @@
     "renatus:race_transform",
     "renatus:race_corrode"
   ],
-  "body_walls": {"atk.dark": 7, "res.dark": 7, "res.demonic": 7}
+  "body_walls": {
+    "atk.dark": 7,
+    "res.dark": 7,
+    "res.demonic": 7,
+    "res.curse": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

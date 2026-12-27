@@ -50,7 +50,16 @@
     "renatus:race_bind_curse",
     "renatus:race_transform",
     "renatus:race_purify",
-    "renatus:race_white_night"
+    "renatus:race_white_night",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.light": 10, "res.light": 7, "res.holy": 7}
+  "body_walls": {
+    "atk.light": 10,
+    "res.light": 7,
+    "res.holy": 7,
+    "res.curse": 7,
+    "res.disease": 7,
+    "res.poison": 7,
+    "res.blindness": 7
+  }
 }

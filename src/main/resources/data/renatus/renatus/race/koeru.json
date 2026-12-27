@@ -41,5 +41,12 @@
     "adapt_cap": 4,
     "prof_mult": 1.3
   },
-  "body_walls": {"atk.physical": 7, "res.physical": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.physical": 7,
+    "res.physical": 7,
+    "res.spirit": 7,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7
+  }
 }

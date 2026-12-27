@@ -49,7 +49,15 @@
   },
   "skills": [
     "renatus:race_phylactery",
-    "renatus:race_raise"
+    "renatus:race_raise",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.demonic": 10, "res.demonic": 10, "res.holy": -2}
+  "body_walls": {
+    "atk.demonic": 10,
+    "res.demonic": 10,
+    "res.holy": -2,
+    "res.curse": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  }
 }

@@ -56,5 +56,12 @@
     "renatus:race_feign",
     "renatus:race_disguise"
   ],
-  "body_walls": {"atk.poison": 7, "res.spirit": 7, "res.poison": 7}
+  "body_walls": {
+    "atk.poison": 7,
+    "res.spirit": 7,
+    "res.poison": 7,
+    "res.paralysis": 7,
+    "res.blindness": 7,
+    "res.disease": 7
+  }
 }

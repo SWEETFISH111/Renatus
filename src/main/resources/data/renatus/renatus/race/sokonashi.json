@@ -41,7 +41,15 @@
     "residue": 0.3
   },
   "skills": [
-    "renatus:race_engulf"
+    "renatus:race_engulf",
+    "renatus:race_innate_imbue"
   ],
-  "body_walls": {"atk.physical": 10, "res.physical": 10, "res.spirit": -2}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.physical": 10,
+    "res.spirit": -2,
+    "res.corrosion": 7,
+    "res.poison": 7,
+    "res.disease": 7
+  }
 }

@@ -49,5 +49,9 @@
     "not_alone.attack": -0.5,
     "alone.regen": 0.2
   },
-  "body_walls": {"atk.physical": 7, "res.pain": 7}
+  "body_walls": {
+    "atk.physical": 7,
+    "res.pain": 7,
+    "res.poison": 7
+  }
 }

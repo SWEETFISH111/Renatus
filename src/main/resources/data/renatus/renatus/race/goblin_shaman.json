@@ -50,5 +50,7 @@
     "pack.magic": 0.12,
     "alone.magic": -0.3
   },
-  "body_walls": {"atk.spirit": 7}
+  "body_walls": {
+    "atk.spirit": 7
+  }
 }

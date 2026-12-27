@@ -35,5 +35,16 @@
     "prof_mult": 1.4,
     "journey": 2
   },
-  "body_walls": {"atk.physical": 10, "res.physical": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.physical": 7,
+    "res.spirit": 7,
+    "res.pain": 7,
+    "res.debility": 7,
+    "res.disease": 7,
+    "res.poison": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

@@ -48,5 +48,10 @@
   "params": {
     "fall_mult": 0.1
   },
-  "body_walls": {"res.poison": 7, "res.corrosion": 7, "atk.poison": 7}
+  "body_walls": {
+    "res.poison": 7,
+    "res.corrosion": 7,
+    "atk.poison": 7,
+    "res.disease": 7
+  }
 }

@@ -42,5 +42,15 @@
     "pack.armor": 0.4,
     "seen_cap": 0.35
   },
-  "body_walls": {"atk.physical": 10, "res.pain": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.physical": 10,
+    "res.pain": 7,
+    "res.spirit": 7,
+    "res.poison": 7,
+    "res.disease": 7,
+    "res.debility": 7
+  },
+  "skills": [
+    "renatus:race_innate_imbue"
+  ]
 }

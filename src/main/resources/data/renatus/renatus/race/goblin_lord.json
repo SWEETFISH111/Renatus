@@ -47,5 +47,10 @@
     "fast_growth": 1.4,
     "pack_max": 5
   },
-  "body_walls": {"res.spirit": 7, "atk.physical": 7}
+  "body_walls": {
+    "res.spirit": 7,
+    "atk.physical": 7,
+    "res.poison": 7,
+    "res.disease": 7
+  }
 }

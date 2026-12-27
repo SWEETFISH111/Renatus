@@ -52,5 +52,10 @@
   "skills": [
     "renatus:race_feign"
   ],
-  "body_walls": {"atk.poison": 7, "res.spirit": 7}
+  "body_walls": {
+    "atk.poison": 7,
+    "res.spirit": 7,
+    "res.poison": 7,
+    "res.paralysis": 7
+  }
 }
