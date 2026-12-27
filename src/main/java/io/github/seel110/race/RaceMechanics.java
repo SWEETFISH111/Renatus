@@ -477,7 +477,9 @@ public final class RaceMechanics {
     static boolean rawMeat(net.minecraft.world.item.ItemStack stack) {
         return stack.is(net.minecraft.world.item.Items.BEEF) || stack.is(net.minecraft.world.item.Items.PORKCHOP)
                 || stack.is(net.minecraft.world.item.Items.CHICKEN) || stack.is(net.minecraft.world.item.Items.MUTTON)
-                || stack.is(net.minecraft.world.item.Items.RABBIT) || stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH);
+                || stack.is(net.minecraft.world.item.Items.RABBIT) || stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH)
+                || stack.is(net.minecraft.world.item.Items.COD) || stack.is(net.minecraft.world.item.Items.SALMON)
+                || stack.is(net.minecraft.world.item.Items.TROPICAL_FISH);
     }
 
     /** アンデッド：ふつうの食べ物は食べられない */
@@ -1265,10 +1267,20 @@ public final class RaceMechanics {
         if (allowedHeal || !(event.getEntity() instanceof ServerPlayer player) || !has(player, "undead_body")) {
             return;
         }
+        // 満腹度での自然回復は効く（2026-12-27 ちびちゃん：アンデッドの作り直しで許可）
+        if (fromFoodRegen()) {
+            return;
+        }
         event.setCanceled(true);
         if (event.getAmount() >= 2 && player.tickCount % 2 == 0) {
             player.hurt(player.damageSources().magic(), event.getAmount() * 0.5f);
         }
+    }
+
+    /** この回復が満腹度での自然回復（FoodData#tick）から来ているか */
+    private static boolean fromFoodRegen() {
+        return StackWalker.getInstance().walk(frames -> frames.limit(48)
+                .anyMatch(f -> f.getClassName().equals("net.minecraft.world.food.FoodData")));
     }
 
     @SubscribeEvent
