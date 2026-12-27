@@ -154,6 +154,7 @@ public final class Rank {
             return;
         }
         migrateUnique(player);
+        migrateUniqueStage1(player);
         var soul = Profiles.get(player).soul();
         if (soul.counter("ep.lifetime_seeded") > 0) {
             return;
@@ -209,13 +210,11 @@ public final class Rank {
 
     /** ユニークを討ち取った（2段目以上）。同じ個体は一度だけ数える。格が上がったら true */
     public static boolean awardUnique(ServerPlayer player, ResourceLocation uniqueId, int stage, Component name) {
-        if (stage < 2) {
-            return false;
-        }
         if (Profiles.get(player).soul().hasDefeated(uniqueId)) {
             return false;
         }
-        int gain = stage >= 4 ? 2 : 1;
+        // 2026-12-27：1段目も数える（前は2段目からで、討伐が反映されていないように見えた）。1段目1点・2〜3段目2点・4段目から3点
+        int gain = stage >= 4 ? 3 : stage >= 2 ? 2 : 1;
         Profiles.update(player, p -> {
             var soul = p.soul().withDefeatedBoss(uniqueId);
             return p.withSoul(soul.withCounter(UNIQUE_POINTS, soul.counter(UNIQUE_POINTS) + gain));
@@ -244,6 +243,31 @@ public final class Rank {
      * 1.0.5 までは、2段目以上のユニーク1体ごとに格が+1（4段目は+2）されていた。入ったときに一度だけ数え直す。
      * 段は記録に残っていないので、討ったユニーク1体を1点・前に上がった分も1体+1として引く
      */
+    /** 1.0.33：これまで数えていなかった1段目のユニークの討伐（数だけ残っている）を1点ずつ足す。2段目以上の分は2点に数え直す */
+    static void migrateUniqueStage1(ServerPlayer player) {
+        var soul = Profiles.get(player).soul();
+        if (soul.counter("unique.migrated2") > 0) {
+            return;
+        }
+        int recorded = 0;
+        for (ResourceLocation id : soul.defeatedBosses()) {
+            if (id.getPath().startsWith("unique/")) {
+                recorded++;
+            }
+        }
+        int kills = (int) soul.counter("unique_kills");
+        int stage1 = Math.max(0, kills - recorded);
+        int points = recorded * 2 + stage1;
+        int target = Math.min(UNIQUE_RANK_MAX, points / UNIQUE_POINTS_PER_RANK);
+        int had = (int) soul.counter(UNIQUE_RANK);
+        int after = Math.max(0, soul.rank() + Math.max(0, target - had));
+        Profiles.update(player, p -> p.withSoul(p.soul().withCounter(UNIQUE_POINTS, Math.max(points, p.soul().counter(UNIQUE_POINTS)))
+                .withCounter(UNIQUE_RANK, Math.max(target, had)).withRank(after).withCounter("unique.migrated2", 1)));
+        if (target > had) {
+            player.sendSystemMessage(Component.literal("《これまでのユニークの討伐を数え直した：" + points + "点・魂の格 +" + (target - had) + "》").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
     static void migrateUnique(ServerPlayer player) {
         var soul = Profiles.get(player).soul();
         if (soul.counter(UNIQUE_MIGRATED) > 0) {

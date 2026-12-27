@@ -640,8 +640,14 @@ public final class Uniques {
 
     @SubscribeEvent
     public static void onDamaged(LivingDamageEvent.Post event) {
-        if (isUnique(event.getEntity()) && event.getSource().getEntity() instanceof ServerPlayer player) {
-            CONTRIBUTORS.computeIfAbsent(event.getEntity().getUUID(), k -> new HashSet<>()).add(player.getUUID());
+        if (!isUnique(event.getEntity())) {
+            return;
+        }
+        // 戦った人：本人の攻撃に加えて、使い魔・手下・飼い慣らした生き物の攻撃も持ち主の手柄（2026-12-27）
+        net.minecraft.world.entity.Entity src = event.getSource().getEntity();
+        UUID who = src instanceof ServerPlayer player ? player.getUUID() : src == null ? null : io.github.seel110.artifice.Barriers.masterOf(src);
+        if (who != null) {
+            CONTRIBUTORS.computeIfAbsent(event.getEntity().getUUID(), k -> new HashSet<>()).add(who);
         }
     }
 
@@ -679,6 +685,11 @@ public final class Uniques {
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer) {
             players.put(killer.getUUID(), killer);
+        } else if (event.getSource().getEntity() != null) {
+            UUID master = io.github.seel110.artifice.Barriers.masterOf(event.getSource().getEntity());
+            if (master != null && level.getServer().getPlayerList().getPlayer(master) instanceof ServerPlayer mp) {
+                players.put(master, mp);
+            }
         }
         Optional<UniqueRecord> rec = record(dead);
         if (rec.isEmpty()) {
@@ -699,9 +710,8 @@ public final class Uniques {
         for (ServerPlayer player : players.values()) {
             player.sendSystemMessage(Component.literal("《ユニーク個体「" + r.name + "」を討ち取った》").withStyle(ChatFormatting.GOLD));
             Growth.addEp(player, share);
-            if (r.stage >= 2) {
-                Rank.awardUnique(player, bossId, r.stage, Component.literal(r.name));
-            }
+            Rank.awardUnique(player, bossId, r.stage, Component.literal(r.name));
+            io.github.seel110.gift.GiftCounters.add(player, "unique_hunts", 1);
         }
     }
 

@@ -830,6 +830,15 @@ public class StatusScreen extends Screen {
         List<Component> lines = new java.util.ArrayList<>();
         lines.add(Component.literal("魂の格の内訳").withStyle(net.minecraft.ChatFormatting.GOLD));
         lines.add(Component.literal("討伐 " + io.github.seel110.growth.Rank.bossRank(p) + "（ボス・ユニークを倒して）"));
+        {
+            var soul = p.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).soul();
+            int pts = (int) soul.counter(io.github.seel110.growth.Rank.UNIQUE_POINTS);
+            int got = (int) soul.counter("unique.rank");
+            long n = soul.defeatedBosses().stream().filter(id -> id.getPath().startsWith("unique/")).count();
+            String nextU = got >= io.github.seel110.growth.Rank.UNIQUE_RANK_MAX ? "（ユニークの分は上限）"
+                    : "（次の+1まで " + pts + "/" + (got + 1) * io.github.seel110.growth.Rank.UNIQUE_POINTS_PER_RANK + "点）";
+            lines.add(Component.literal("　ユニーク " + n + "体を討伐・" + pts + "点・格+" + got + nextU).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
         double marks = io.github.seel110.race.Evo.marks(p);
         int markRank = io.github.seel110.growth.Rank.markRank(p);
         String markNext = markRank >= io.github.seel110.growth.Rank.MARK_RANK_MAX ? "（上限）"
