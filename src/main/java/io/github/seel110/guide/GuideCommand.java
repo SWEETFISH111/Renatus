@@ -39,15 +39,22 @@ public final class GuideCommand {
             "5. 大結界：反対の手に魔石を持って使うと、足もとに結界の核が置かれ、球の結界が広がる",
             "6. 結界の核：素手で右クリック＝魔素を注ぐ（長押し）／しゃがんで素手＝魔石の枠／ほかの品＝力・半径・解く／張った人がしゃがんで叩く＝拾う");
 
+    static final List<String> COOK = List.of(
+            "1. 調理台に食材を持って右クリックで並べ（6つまで）、素手で右クリックで料理する（「調理」のマス）",
+            "2. 型：器を入れる＝スープ、肉＝肉のメイン、魚＝魚のメイン、小麦・パン＝パン、植物だけ＝サラダ",
+            "3. 甘・辛・酸・旨のうち一番強い味で特性が決まる。苦は効き目を長くする",
+            "4. スープ＝便利（掘る・温まる・速さ・夜目）、パン＝満腹、肉＝戦い、魚＝魔素と水、サラダ＝病に強く",
+            "アンデッドはふつうの料理を食べられない（生の肉と魚だけ）");
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("renatus_guide")
                 .executes(ctx -> {
-                    ctx.getSource().sendSystemMessage(Component.literal("/renatus_guide blacksmith（鍛冶師） ・ /renatus_guide artificer（魔道具師）").withStyle(ChatFormatting.GRAY));
+                    ctx.getSource().sendSystemMessage(Component.literal("/renatus_guide blacksmith（鍛冶師） ・ artificer（魔道具師） ・ cook（料理人）").withStyle(ChatFormatting.GRAY));
                     return 1;
                 })
                 .then(Commands.argument("job", StringArgumentType.word())
-                        .suggests((c, b) -> b.suggest("blacksmith").suggest("artificer").buildFuture())
+                        .suggests((c, b) -> b.suggest("blacksmith").suggest("artificer").suggest("cook").buildFuture())
                         .executes(ctx -> show(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "job")))));
     }
 
@@ -55,13 +62,14 @@ public final class GuideCommand {
         List<String> lines = switch (job) {
             case "blacksmith" -> BLACKSMITH;
             case "artificer" -> ARTIFICER;
+            case "cook" -> COOK;
             default -> null;
         };
         if (lines == null) {
-            player.sendSystemMessage(Component.literal("手引きがあるのは blacksmith（鍛冶師）と artificer（魔道具師）").withStyle(ChatFormatting.GRAY));
+            player.sendSystemMessage(Component.literal("手引きがあるのは blacksmith（鍛冶師）・artificer（魔道具師）・cook（料理人）").withStyle(ChatFormatting.GRAY));
             return 0;
         }
-        player.sendSystemMessage(Component.literal("── " + (job.equals("blacksmith") ? "鍛冶師" : "魔道具師") + "の手順 ──").withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.literal("── " + (job.equals("blacksmith") ? "鍛冶師" : job.equals("cook") ? "料理人" : "魔道具師") + "の手順 ──").withStyle(ChatFormatting.GOLD));
         for (String line : lines) {
             player.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.AQUA));
         }

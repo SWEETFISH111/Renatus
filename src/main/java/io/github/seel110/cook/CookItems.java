@@ -79,6 +79,29 @@ public final class CookItems {
     // ===== 品 =====
     public static final DeferredItem<DishItem> DISH = Renatus.ITEMS.register("dish",
             () -> new DishItem(new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build())));
+    /** 型ごとの料理の品（見た目が違う。中身は同じく MealData。2026-12-27） */
+    public static final String[] DISH_IDS = {
+            "dish_vegetable_soup", "dish_mushroom_soup", "dish_stew",
+            "dish_round_bread", "dish_long_bread", "dish_sweet_bread",
+            "dish_steak", "dish_roast_chicken", "dish_bone_meat",
+            "dish_grilled_fish", "dish_herb_fish",
+            "dish_green_salad", "dish_fruit_salad", "dish_herb_salad"};
+    public static final java.util.Map<String, DeferredItem<DishItem>> DISHES = registerDishes();
+
+    private static java.util.Map<String, DeferredItem<DishItem>> registerDishes() {
+        java.util.Map<String, DeferredItem<DishItem>> map = new java.util.LinkedHashMap<>();
+        for (String id : DISH_IDS) {
+            map.put(id, Renatus.ITEMS.register(id,
+                    () -> new DishItem(new Item.Properties().stacksTo(16).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build()))));
+        }
+        return map;
+    }
+
+    public static Item dishFor(String id) {
+        DeferredItem<DishItem> d = DISHES.get(id);
+        return d != null ? d.get() : DISH.get();
+    }
+
     public static final DeferredItem<ItemNameBlockItem> SPIRIT_FRUIT_SEEDS = Renatus.ITEMS.register("spirit_fruit_seeds",
             () -> new ItemNameBlockItem(SPIRIT_FRUIT_CROP.get(), new Item.Properties()));
     public static final DeferredItem<Item> SPIRIT_FRUIT = Renatus.ITEMS.register("spirit_fruit",
@@ -112,7 +135,9 @@ public final class CookItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(COOKING_TABLE_ITEM, DISH, SPIRIT_FRUIT_SEEDS, SPIRIT_FRUIT, SILVER_SCALE, SWAMP_CATFISH, ICE_FISH, CAVE_BLINDFISH, LORD_FISH);
+        List<DeferredItem<?>> list = new java.util.ArrayList<>(List.of(COOKING_TABLE_ITEM, DISH, SPIRIT_FRUIT_SEEDS, SPIRIT_FRUIT, SILVER_SCALE, SWAMP_CATFISH, ICE_FISH, CAVE_BLINDFISH, LORD_FISH));
+        list.addAll(DISHES.values());
+        return list;
     }
 
     @SubscribeEvent

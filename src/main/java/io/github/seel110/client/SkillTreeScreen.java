@@ -267,6 +267,7 @@ public class SkillTreeScreen extends Screen {
             String title = switch (id.getPath()) {
                 case "blacksmith" -> "鍛冶師の手引き";
                 case "artificer" -> "魔道具師の手引き";
+                case "cook" -> "料理人の手引き";
                 default -> null;
             };
             if (title != null) {

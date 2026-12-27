@@ -23,7 +23,13 @@ public record MealState(List<Active> meals, long secondSlotUntil) {
      * @param platter   大皿から食べたときの大皿の場所（囲む食卓の人数を数える）。なければ空
      */
     public record Active(MealType type, double value, Optional<MealType> second, double secondValue, long until, String name,
-                         Optional<Long> platter, double baseValue, double baseSecond) {
+                         Optional<Long> platter, double baseValue, double baseSecond, Optional<Course> course, int trait, double courseValue) {
+
+        public Active(MealType type, double value, Optional<MealType> second, double secondValue, long until, String name,
+                      Optional<Long> platter, double baseValue, double baseSecond) {
+            this(type, value, second, secondValue, until, name, platter, baseValue, baseSecond, Optional.empty(), 0, 0);
+        }
+
         public static final Codec<Active> CODEC = RecordCodecBuilder.create(i -> i.group(
                 MealType.CODEC.fieldOf("type").forGetter(Active::type),
                 Codec.DOUBLE.fieldOf("value").forGetter(Active::value),
@@ -33,7 +39,10 @@ public record MealState(List<Active> meals, long secondSlotUntil) {
                 Codec.STRING.fieldOf("name").forGetter(Active::name),
                 Codec.LONG.optionalFieldOf("platter").forGetter(Active::platter),
                 Codec.DOUBLE.optionalFieldOf("base_value", 0.0).forGetter(Active::baseValue),
-                Codec.DOUBLE.optionalFieldOf("base_second", 0.0).forGetter(Active::baseSecond)
+                Codec.DOUBLE.optionalFieldOf("base_second", 0.0).forGetter(Active::baseSecond),
+                Course.CODEC.optionalFieldOf("course").forGetter(Active::course),
+                Codec.INT.optionalFieldOf("trait", 0).forGetter(Active::trait),
+                Codec.DOUBLE.optionalFieldOf("course_value", 0.0).forGetter(Active::courseValue)
         ).apply(i, Active::new));
     }
 

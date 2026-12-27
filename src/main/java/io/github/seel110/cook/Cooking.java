@@ -36,8 +36,129 @@ public final class Cooking {
     }
 
     public static boolean isIngredient(ItemStack stack) {
+        if (stack.is(net.minecraft.world.item.Items.BOWL)) {
+            return true;   // 器：入れるとスープになる（2026-12-27）
+        }
         return !stack.isEmpty() && !stack.has(CookItems.MEAL.get()) && (stack.getItemHolder().getData(CookItems.TASTE) != null || stack.has(DataComponents.FOOD));
     }
+
+    // ===== 料理の型（2026-12-27） =====
+    private static boolean any(ItemStack s, net.minecraft.world.item.Item... items) {
+        for (net.minecraft.world.item.Item i : items) {
+            if (s.is(i)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean isMeat(ItemStack s) {
+        return any(s, net.minecraft.world.item.Items.BEEF, net.minecraft.world.item.Items.COOKED_BEEF, net.minecraft.world.item.Items.PORKCHOP,
+                net.minecraft.world.item.Items.COOKED_PORKCHOP, net.minecraft.world.item.Items.CHICKEN, net.minecraft.world.item.Items.COOKED_CHICKEN,
+                net.minecraft.world.item.Items.MUTTON, net.minecraft.world.item.Items.COOKED_MUTTON, net.minecraft.world.item.Items.RABBIT,
+                net.minecraft.world.item.Items.COOKED_RABBIT, net.minecraft.world.item.Items.ROTTEN_FLESH) || s.is(net.minecraft.tags.ItemTags.MEAT);
+    }
+
+    static boolean isFish(ItemStack s) {
+        return s.is(net.minecraft.tags.ItemTags.FISHES) || any(s, CookItems.SILVER_SCALE.get(), CookItems.SWAMP_CATFISH.get(),
+                CookItems.ICE_FISH.get(), CookItems.CAVE_BLINDFISH.get(), CookItems.LORD_FISH.get());
+    }
+
+    static boolean isGrain(ItemStack s) {
+        return any(s, net.minecraft.world.item.Items.WHEAT, net.minecraft.world.item.Items.BREAD, net.minecraft.world.item.Items.COOKIE,
+                net.minecraft.world.item.Items.CAKE, net.minecraft.world.item.Items.PUMPKIN_PIE);
+    }
+
+    static boolean isFruit(ItemStack s) {
+        return any(s, net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.GOLDEN_APPLE, net.minecraft.world.item.Items.SWEET_BERRIES,
+                net.minecraft.world.item.Items.GLOW_BERRIES, net.minecraft.world.item.Items.MELON_SLICE, net.minecraft.world.item.Items.CHORUS_FRUIT,
+                CookItems.SPIRIT_FRUIT.get());
+    }
+
+    static boolean isMushroom(ItemStack s) {
+        return any(s, net.minecraft.world.item.Items.BROWN_MUSHROOM, net.minecraft.world.item.Items.RED_MUSHROOM);
+    }
+
+    /** 野菜・果物・茸・海藻・薬草など、肉と魚と穀物と乳・卵・砂糖でない食材 */
+    static boolean isPlant(ItemStack s) {
+        if (isMeat(s) || isFish(s) || isGrain(s) || any(s, net.minecraft.world.item.Items.EGG, net.minecraft.world.item.Items.MILK_BUCKET,
+                net.minecraft.world.item.Items.SUGAR, net.minecraft.world.item.Items.HONEY_BOTTLE, net.minecraft.world.item.Items.SPIDER_EYE,
+                net.minecraft.world.item.Items.FERMENTED_SPIDER_EYE, net.minecraft.world.item.Items.BLAZE_POWDER, net.minecraft.world.item.Items.BOWL)) {
+            return false;
+        }
+        return true;
+    }
+
+    static boolean isHerb(ItemStack s) {
+        String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+        return path.contains("herb") || path.contains("leaf") || path.contains("grass") || s.is(net.minecraft.world.item.Items.KELP)
+                || s.is(net.minecraft.world.item.Items.DRIED_KELP);
+    }
+
+    /** 型を決める：器があればスープ。肉・魚が入れば多いほう。穀物があればパン。植物だけならサラダ。どれでもなければ型なし（前の料理） */
+    static Optional<Course> courseOf(List<ItemStack> foods, boolean bowl) {
+        if (foods.isEmpty()) {
+            return Optional.empty();
+        }
+        if (bowl) {
+            return Optional.of(Course.SOUP);
+        }
+        long meat = foods.stream().filter(Cooking::isMeat).count();
+        long fish = foods.stream().filter(Cooking::isFish).count();
+        if (meat > 0 || fish > 0) {
+            return Optional.of(meat >= fish ? Course.MEAT : Course.FISH);
+        }
+        if (foods.stream().anyMatch(Cooking::isGrain)) {
+            return Optional.of(Course.BREAD);
+        }
+        // 砂糖・蜂蜜・卵・乳は味つけとして混ぜてよい（植物が一つはいる）
+        if (foods.stream().anyMatch(Cooking::isPlant) && foods.stream().allMatch(s -> isPlant(s) || any(s, net.minecraft.world.item.Items.SUGAR,
+                net.minecraft.world.item.Items.HONEY_BOTTLE, net.minecraft.world.item.Items.EGG, net.minecraft.world.item.Items.MILK_BUCKET))) {
+            return Optional.of(Course.SALAD);
+        }
+        return Optional.empty();
+    }
+
+    /** 見た目と名前の料理（型と主な食材で選ぶ）：[品のID, 料理の名] */
+    static String[] variant(Course course, List<ItemStack> foods, int[] taste) {
+        int top = 0;
+        for (int i = 1; i < 5; i++) {
+            if (taste[i] > taste[top]) {
+                top = i;
+            }
+        }
+        return switch (course) {
+            case SOUP -> foods.stream().anyMatch(Cooking::isMeat) ? new String[]{"dish_stew", "煮込みシチュー"}
+                    : foods.stream().anyMatch(Cooking::isMushroom) ? new String[]{"dish_mushroom_soup", "茸のスープ"}
+                    : new String[]{"dish_vegetable_soup", "野菜のスープ"};
+            case BREAD -> top == 0 ? new String[]{"dish_sweet_bread", "菓子パン"}
+                    : foods.stream().filter(Cooking::isGrain).count() >= 3 ? new String[]{"dish_long_bread", "長いパン"}
+                    : new String[]{"dish_round_bread", "丸パン"};
+            case MEAT -> foods.stream().anyMatch(s -> any(s, net.minecraft.world.item.Items.CHICKEN, net.minecraft.world.item.Items.COOKED_CHICKEN))
+                    ? new String[]{"dish_roast_chicken", "鶏の香草焼き"}
+                    : foods.stream().anyMatch(s -> any(s, net.minecraft.world.item.Items.PORKCHOP, net.minecraft.world.item.Items.COOKED_PORKCHOP,
+                    net.minecraft.world.item.Items.RABBIT, net.minecraft.world.item.Items.COOKED_RABBIT))
+                    ? new String[]{"dish_bone_meat", "骨付き肉"} : new String[]{"dish_steak", "ステーキ"};
+            case FISH -> foods.stream().anyMatch(s -> isPlant(s) || any(s, net.minecraft.world.item.Items.SALMON, net.minecraft.world.item.Items.COOKED_SALMON))
+                    ? new String[]{"dish_herb_fish", "魚の香草焼き"} : new String[]{"dish_grilled_fish", "焼き魚"};
+            case SALAD -> foods.stream().filter(Cooking::isFruit).count() * 2 >= foods.size() ? new String[]{"dish_fruit_salad", "果物の盛り合わせ"}
+                    : foods.stream().anyMatch(Cooking::isHerb) ? new String[]{"dish_herb_salad", "香草のサラダ"}
+                    : new String[]{"dish_green_salad", "野菜のサラダ"};
+        };
+    }
+
+    /** 型の特性：甘・辛・酸・旨のうち一番強い味（同じなら旨を優先） */
+    static int traitOf(int[] taste) {
+        int best = 3;
+        for (int k = 0; k < 4; k++) {
+            if (taste[Course.FLAVOR_INDEX[k]] > taste[Course.FLAVOR_INDEX[best]]) {
+                best = k;
+            }
+        }
+        return best;
+    }
+
+    private static final String[] FLAVOR_ADJ = {"甘い", "ぴりっと辛い", "爽やかな", "旨みたっぷりの"};
 
     /** 食材一つの味（下ごしらえ・足された味・良質を含む） */
     public static Tastes taste(ItemStack stack) {
@@ -79,9 +200,12 @@ public final class Cooking {
     public record Result(Optional<ItemStack> dish, String reason) {
     }
 
-    public static Result cook(ServerPlayer player, List<ItemStack> ingredients, boolean hiddenFlavor, boolean supremeEffort) {
+    public static Result cook(ServerPlayer player, List<ItemStack> allItems, boolean hiddenFlavor, boolean supremeEffort) {
+        // 器は味にも数にも入れない。入っていればスープになる
+        boolean bowl = allItems.stream().anyMatch(s -> s.is(net.minecraft.world.item.Items.BOWL));
+        List<ItemStack> ingredients = allItems.stream().filter(s -> !s.is(net.minecraft.world.item.Items.BOWL)).toList();
         if (ingredients.isEmpty()) {
-            return new Result(Optional.empty(), "食材がありません");
+            return new Result(Optional.empty(), bowl ? "器だけではスープになりません。食材も入れてください" : "食材がありません");
         }
         // 隠し味：隠し味になる食材を一つ選び、味の足し合わせから外して小さな二つ目の効果にする
         ItemStack hidden = ItemStack.EMPTY;
@@ -177,14 +301,26 @@ public final class Cooking {
         }
         MealType type = MealType.ofTaste(top);
         String name = autoName(top, second >= 0 && a[second] >= a[top] * 0.6 ? second : -1, count);
+        // 料理の型と特性（2026-12-27）。苦は効き目を長くする（苦1につき+5%、+50%まで）
+        Optional<Course> course = courseOf(ingredients, bowl);
+        int trait = traitOf(a);
+        net.minecraft.world.item.Item dishItem = CookItems.DISH.get();
+        if (course.isPresent()) {
+            String[] v = variant(course.get(), ingredients, a);
+            dishItem = CookItems.dishFor(v[0]);
+            name = FLAVOR_ADJ[trait] + v[1];
+            minutes = (int) Math.round(minutes * (1 + Math.min(0.5, a[3] * 0.05)));
+        }
         MealData meal = new MealData(type, strength, quality, minutes, secondType, secondStrength,
                 player.getUUID(), player.getGameProfile().getName(), name, sum,
                 (Perks.cook(player, "hospitality") ? MealData.HOSPITALITY : 0) | (Perks.cook(player, "shared_table") ? MealData.SHARED_TABLE : 0)
-                        | (Perks.cook(player, "lasting_fullness") ? MealData.LASTING : 0));
-        ItemStack dish = new ItemStack(CookItems.DISH.get());
+                        | (Perks.cook(player, "lasting_fullness") ? MealData.LASTING : 0), course, trait);
+        ItemStack dish = new ItemStack(dishItem);
         dish.set(CookItems.MEAL.get(), meal);
-        int n = Math.max(2, Math.min(20, (int) Math.round(nutrition * 0.8)));
-        dish.set(DataComponents.FOOD, new FoodProperties.Builder().nutrition(n).saturationModifier(0.6f + 0.05f * quality).build());
+        double nMult = course.map(c -> c == Course.BREAD ? 1.5 : 1.0).orElse(1.0);
+        int n = Math.max(2, Math.min(20, (int) Math.round(nutrition * 0.8 * nMult)));
+        float sat = 0.6f + 0.05f * quality + (course.orElse(null) == Course.BREAD ? 0.2f : 0f);
+        dish.set(DataComponents.FOOD, new FoodProperties.Builder().nutrition(n).saturationModifier(sat).build());
         return new Result(Optional.of(dish), "");
     }
 

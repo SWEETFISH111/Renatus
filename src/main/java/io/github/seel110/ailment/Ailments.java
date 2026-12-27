@@ -250,6 +250,13 @@ public final class Ailments {
         if (io.github.seel110.artifice.CarriedDevices.prevents(entity, id, ailment.get(), difficulty, resistanceFor(id, ailment.get()))) {
             return false;
         }
+        // 料理（2026-12-27）：スープ（辛）で寒さの不調にかからない、サラダ（旨）で新しい病気を寄せつけない
+        if ((id.getPath().equals("cold") || id.getPath().equals("frostbite")) && io.github.seel110.cook.Meals.warm(entity)) {
+            return false;
+        }
+        if (!direct && ailment.get().category() == AilmentCategory.DISEASE && io.github.seel110.cook.Meals.wardsDisease(entity)) {
+            return false;
+        }
         // 医師のボーナス：病気にかかりにくい（就いている間だけ）
         if (!direct && ailment.get().category() == AilmentCategory.DISEASE
                 && entity.getRandom().nextDouble() < io.github.seel110.job.JobBonus.value(entity, io.github.seel110.job.JobBonus.Bonus.ILLNESS_RESIST)) {

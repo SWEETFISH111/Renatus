@@ -377,7 +377,7 @@ public final class CookSkills {
 
     static boolean applyPrep(ServerPlayer player, String prep) {
         ItemStack stack = player.getMainHandItem();
-        if (!Perks.cook(player, "prep") || !Cooking.isIngredient(stack) || stack.has(CookItems.PREP.get())) {
+        if (!Perks.cook(player, "prep") || !Cooking.isIngredient(stack) || stack.is(net.minecraft.world.item.Items.BOWL) || stack.has(CookItems.PREP.get())) {
             say(player, "利き手に、まだ下ごしらえしていない食材を持ってください");
             return false;
         }

@@ -23,9 +23,16 @@ import java.util.UUID;
  * @param name      料理の名（料理帳に残した名前。なければ自動の名前）
  * @param tastes    料理の味（味見で見える）
  * @param flags     作り手のマス（1＝もてなしの心、2＝囲む食卓、4＝腹持ち）。作り手がいないときも効くように、作ったときに記録する
+ * @param course    料理の型（スープ・パン・肉・魚・サラダ。2026-12-27）。前の料理にはない
+ * @param trait     型の特性（0〜3：甘・辛・酸・旨で決まる）
  */
 public record MealData(MealType type, int strength, int quality, int minutes, Optional<MealType> second, int secondStrength,
-                       UUID maker, String makerName, String name, Tastes tastes, int flags) {
+                       UUID maker, String makerName, String name, Tastes tastes, int flags, Optional<Course> course, int trait) {
+
+    public MealData(MealType type, int strength, int quality, int minutes, Optional<MealType> second, int secondStrength,
+                    UUID maker, String makerName, String name, Tastes tastes, int flags) {
+        this(type, strength, quality, minutes, second, secondStrength, maker, makerName, name, tastes, flags, Optional.empty(), 0);
+    }
 
     public static final int HOSPITALITY = 1;
     public static final int SHARED_TABLE = 2;
@@ -44,7 +51,9 @@ public record MealData(MealType type, int strength, int quality, int minutes, Op
             Codec.STRING.fieldOf("maker_name").forGetter(MealData::makerName),
             Codec.STRING.fieldOf("name").forGetter(MealData::name),
             Tastes.CODEC.fieldOf("tastes").forGetter(MealData::tastes),
-            Codec.INT.optionalFieldOf("flags", 0).forGetter(MealData::flags)
+            Codec.INT.optionalFieldOf("flags", 0).forGetter(MealData::flags),
+            Course.CODEC.optionalFieldOf("course").forGetter(MealData::course),
+            Codec.INT.optionalFieldOf("trait", 0).forGetter(MealData::trait)
     ).apply(i, MealData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MealData> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
@@ -54,7 +63,7 @@ public record MealData(MealType type, int strength, int quality, int minutes, Op
     }
 
     public MealData named(String newName) {
-        return new MealData(type, strength, quality, minutes, second, secondStrength, maker, makerName, newName, tastes, flags);
+        return new MealData(type, strength, quality, minutes, second, secondStrength, maker, makerName, newName, tastes, flags, course, trait);
     }
 
     public String qualityName() {
