@@ -49,7 +49,7 @@ public final class StatLimits {
         /** 跳ぶ高さ（獣人の兎の血など。2026-12-25） */
         JUMP("jump", "跳ぶ高さ", Attributes.JUMP_STRENGTH),
         /** 攻撃力（2026-12-27 ちびちゃん：自分で下げて暮らせるように） */
-        ATTACK("attack", "攻撃力", Attributes.ATTACK_DAMAGE);
+        ATTACK("attack", "攻撃力の伸び", Attributes.ATTACK_DAMAGE);
 
         public final String key;
         public final String label;
@@ -420,6 +420,7 @@ public final class StatLimits {
         }
         PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
         PacketDistributor.sendToPlayer(player, new Sync(SIZE_KEY, sizeFraction(player)));
+        Restraint.syncValues(player).forEach((k, v) -> PacketDistributor.sendToPlayer(player, new Sync(k, v)));
         for (String key : PEEK_HIDE.keySet()) {
             PacketDistributor.sendToPlayer(player, new Sync(key, hides(player, key) ? 1.0 : 0.0));
         }
@@ -451,6 +452,11 @@ public final class StatLimits {
                         player.removeEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
                     }
                     PacketDistributor.sendToPlayer(player, new Sync(GHOST_SLOW_FALL, ghostSlowFall(player) ? 1.0 : 0.0));
+                    return;
+                }
+                if (Restraint.isKey(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    Restraint.receive(player, payload.key(), payload.fraction());
+                    Restraint.syncValues(player).forEach((k, v) -> PacketDistributor.sendToPlayer(player, new Sync(k, v)));
                     return;
                 }
                 if (SIZE_KEY.equals(payload.key()) && context.player() instanceof ServerPlayer player) {
@@ -545,6 +551,10 @@ public final class StatLimits {
                 }
                 if (SIZE_KEY.equals(payload.key()) && context.player() != null) {
                     putRaw(context.player(), SIZE_KEY, Math.max(0, Math.min(1, payload.fraction())));
+                    return;
+                }
+                if (Restraint.isKey(payload.key()) && context.player() != null) {
+                    putRaw(context.player(), payload.key(), payload.fraction());
                     return;
                 }
                 if ((payload.key().startsWith("cap.") || payload.key().startsWith("off.")) && context.player() != null) {

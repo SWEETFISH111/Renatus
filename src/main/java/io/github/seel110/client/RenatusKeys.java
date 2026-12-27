@@ -51,6 +51,10 @@ public final class RenatusKeys {
     public static final KeyMapping INFO = new KeyMapping(
             "key.renatus.info", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
 
+    /** 手加減の切り替え（初期設定：割り当てなし） */
+    public static final KeyMapping TOGGLE_RESTRAINT = new KeyMapping(
+            "key.renatus.toggle_restraint", KeyConflictContext.IN_GAME, InputConstants.UNKNOWN, CATEGORY);
+
     public static final KeyMapping STOCK = new KeyMapping(
             "key.renatus.stock", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
@@ -90,6 +94,7 @@ public final class RenatusKeys {
         event.register(STOCK);
         event.register(ELEMENT_RING);
         event.register(INFO);
+        event.register(TOGGLE_RESTRAINT);
         for (KeyMapping key : SKILL_SLOTS) {
             event.register(key);
         }
@@ -130,6 +135,12 @@ public final class RenatusKeys {
         while (OPEN_NOTEBOOK.consumeClick()) {
             if (Minecraft.getInstance().screen == null) {
                 Minecraft.getInstance().setScreen(new NotebookScreen());
+            }
+        }
+        while (TOGGLE_RESTRAINT.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null) {
+                boolean next = !io.github.seel110.stats.Restraint.on(minecraft.player);
+                PacketDistributor.sendToServer(new io.github.seel110.stats.StatLimits.SetLimit(io.github.seel110.stats.Restraint.ON, next ? 1.0 : 0.0));
             }
         }
         while (STOCK.consumeClick()) {

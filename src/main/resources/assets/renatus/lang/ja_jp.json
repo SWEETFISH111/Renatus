@@ -3135,5 +3135,6 @@
   "skill.renatus.sm_phase": "位相細工",
   "skill.renatus.sm_phase.desc": "位相の部品を作る",
   "item.renatus.phase_seal_part": "位相の部品（転移封じ）",
-  "item.renatus.phase_gate_part": "位相の部品（内部転移）"
+  "item.renatus.phase_gate_part": "位相の部品（内部転移）",
+  "key.renatus.toggle_restraint": "手加減の切り替え"
 }

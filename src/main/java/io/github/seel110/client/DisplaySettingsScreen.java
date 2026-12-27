@@ -125,6 +125,46 @@ public class DisplaySettingsScreen extends Screen {
                 "大きさを数字で決める（人の大きさ＝1）。人の大きさと今の姿の大きさのあいだだけ。外れたら端で止まる")));
         rows.add(new Row(addRenderableWidget(sizeBox), null, y, 0));
         y += ROW_SLIDER;
+        // 手加減（与えるダメージのすべてに掛ける割合。切り替えキーでオン／オフ）
+        y += 8;
+        rows.add(new Row(null, Component.literal("手加減（与えるダメージすべてに掛ける。手下の分も）"), y, HEADER));
+        y += HEADER;
+        RestraintSlider restraint = new RestraintSlider(x, 0, 236, 20);
+        rows.add(new Row(addRenderableWidget(restraint), null, y, ROW_SLIDER));
+        net.minecraft.client.gui.components.EditBox restraintBox = new net.minecraft.client.gui.components.EditBox(font, x + 240, 0, 60, 20, Component.literal("手加減"));
+        restraintBox.setMaxLength(5);
+        restraintBox.setHint(Component.literal("％").withColor(0x707070));
+        restraintBox.setFilter(t -> t.matches("[0-9]*(\\.[0-9]*)?"));
+        restraintBox.setResponder(t -> {
+            double v;
+            try {
+                v = Double.parseDouble(t);
+            } catch (NumberFormatException e) {
+                return;
+            }
+            restraint.setFraction(Math.max(0, Math.min(100, v)) / 100.0);
+        });
+        restraintBox.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "与えるダメージの何％を出すか（0〜100）。100で手加減なし")));
+        rows.add(new Row(addRenderableWidget(restraintBox), null, y, 0));
+        y += ROW_SLIDER;
+        Button restraintOn = Button.builder(restraintOnLabel(), b -> {
+            boolean next = !io.github.seel110.stats.Restraint.on(minecraft.player);
+            sendLimit(io.github.seel110.stats.Restraint.ON, next ? 1.0 : 0.0);
+            b.setMessage(restraintOnLabel());
+        }).bounds(x, 0, 148, 18).build();
+        restraintOn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "オフにすると本気（100％）。操作設定の「手加減の切り替え」キーでも切り替えられる")));
+        rows.add(new Row(addRenderableWidget(restraintOn), null, y, ROW_BUTTON));
+        Button mine = Button.builder(mineLabel(), b -> {
+            boolean next = !io.github.seel110.stats.Restraint.mine(minecraft.player);
+            sendLimit(io.github.seel110.stats.Restraint.MINE, next ? 1.0 : 0.0);
+            b.setMessage(mineLabel());
+        }).bounds(x + 152, 0, 148, 18).build();
+        mine.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "手加減がオンのあいだ、自分（と手下）の一撃では相手の体力を1より下にしない")));
+        rows.add(new Row(addRenderableWidget(mine), null, y, 0));
+        y += ROW_BUTTON;
         y += 8;
         rows.add(new Row(null, Component.literal("その他"), y, HEADER));
         y += HEADER;
@@ -155,6 +195,60 @@ public class DisplaySettingsScreen extends Screen {
         // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
+    }
+
+    private void sendLimit(String key, double value) {
+        PacketDistributor.sendToServer(new StatLimits.SetLimit(key, value));
+        java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
+        map.put(key, value);
+        minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
+    }
+
+    private Component restraintOnLabel() {
+        boolean on = io.github.seel110.stats.Restraint.on(minecraft.player);
+        return Component.literal("手加減：").append(on
+                ? Component.literal("オン").withColor(0x7FD34E) : Component.literal("オフ（本気）").withColor(0xD06060));
+    }
+
+    private Component mineLabel() {
+        boolean on = io.github.seel110.stats.Restraint.mine(minecraft.player);
+        return Component.literal("峰打ち：").append(on
+                ? Component.literal("オン").withColor(0x7FD34E) : Component.literal("オフ").withColor(0xD06060));
+    }
+
+    /** 手加減のつまみ（0〜100％、5％きざみ） */
+    private class RestraintSlider extends AbstractSliderButton {
+
+        private double sent;
+
+        RestraintSlider(int x, int y, int w, int h) {
+            super(x, y, w, h, Component.empty(), io.github.seel110.stats.Restraint.pct(minecraft.player));
+            this.sent = value;
+            updateMessage();
+        }
+
+        void setFraction(double f) {
+            value = Math.max(0, Math.min(1, f));
+            send(value);
+            updateMessage();
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.literal(String.format("手加減：与えるダメージ %d％", Math.round(value * 100))));
+        }
+
+        @Override
+        protected void applyValue() {
+            send(Math.round(value * 20) / 20.0);
+        }
+
+        private void send(double v) {
+            if (Math.abs(v - sent) > 1e-6) {
+                sent = v;
+                sendLimit(io.github.seel110.stats.Restraint.PCT, v);
+            }
+        }
     }
 
     private static Component partySideLabel() {
