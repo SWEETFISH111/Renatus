@@ -26,6 +26,10 @@ public final class DeathItems {
     public static final DeferredItem<NotebookRecordItem> NOTEBOOK_RECORD = Renatus.ITEMS.register("notebook_record",
             () -> new NotebookRecordItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
 
+    /** 還魂の灯（1.0.51）：刻印を持たないときに、失った姿を一つ取り戻す儀式の品 */
+    public static final DeferredItem<SoulLampItem> SOUL_LAMP = Renatus.ITEMS.register("soul_lamp",
+            () -> new SoulLampItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Remains>> REMAINS = ENTITY_TYPES.register("remains",
             () -> EntityType.Builder.<Remains>of(Remains::new, MobCategory.MISC).sized(1.2f, 0.5f).clientTrackingRange(8)
                     .fireImmune().build("remains"));

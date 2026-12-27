@@ -60,6 +60,11 @@ public record SelectionPayload(ResourceLocation race, Optional<ResourceLocation>
             player.sendSystemMessage(Component.literal("[Renatus] その種族は選べません"));
             return;
         }
+        // 1.0.51：器が砕けて失った姿は選べない（刻印か還魂の灯で取り戻す）
+        if (io.github.seel110.death.FormLoss.isLost(profile.soul(), payload.race())) {
+            player.sendSystemMessage(Component.literal("[Renatus] その姿は失われている（/renatus_kokuin で取り戻せる）"));
+            return;
+        }
 
         // 職業を選べるのは、職業が未選択のときだけ（職業は魂側なので転生しても残る）
         boolean needsJob = profile.soul().job().isEmpty();

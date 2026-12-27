@@ -14,9 +14,9 @@ public final class DeathRules {
     public enum Penalty {
         /** 死んでも何も失わない */
         NONE,
-        /** 死ぬたびに器にひびが入るが、時間で少しずつ直る */
+        /** 死ぬたびに器にひびが入るが、1日でひとつ直る。砕けない（3つで止まる） */
         LIGHT,
-        /** ひびは自然には直らない。3つまでは耐えられ、4つ目で器が砕けて転生するしかなくなる */
+        /** ひびはゲーム内2日でひとつ癒える。3つまでは耐えられ、4つ目で器が砕けて今の姿を失う（1.0.51） */
         STANDARD,
         /** 死ぬたびに肉体を失い、そのまま転生 */
         BODY_LOSS,
@@ -33,6 +33,8 @@ public final class DeathRules {
     public static final double HEALTH_PER_CRACK = 2.0;
     /** 「軽い」でひびが1つ直るまでの時間（ゲーム内1日） */
     public static final long LIGHT_HEAL_TICKS = 24000L;
+    /** 「標準」でひびが1つ直るまでの時間（ゲーム内2日。1.0.51） */
+    public static final long STANDARD_HEAL_TICKS = 48000L;
     /** 標準で器が砕けたときに下がるレベル */
     public static final int SHATTER_LEVEL_LOSS = 10;
 

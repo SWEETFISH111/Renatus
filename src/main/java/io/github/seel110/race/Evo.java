@@ -73,6 +73,11 @@ public final class Evo {
         if (target.isEmpty() || Growth.level(entity) < appearLevel(current, target.get())) {
             return View.HIDDEN;
         }
+        // 1.0.51：器が砕けて失った姿には、失ったときの進化元からはもう進化できない
+        if (io.github.seel110.death.FormLoss.blockedFrom(Profiles.get(entity).soul(), evolution.target(),
+                Profiles.get(entity).body().race().orElse(null))) {
+            return View.HIDDEN;
+        }
         List<Requirement> reqs = evolution.requirements();
         // 血など、体の選びで分かれる進化先は、合わなければ見せない
         if (reqs.stream().anyMatch(r -> (r.type() == Requirement.Type.BODY_META

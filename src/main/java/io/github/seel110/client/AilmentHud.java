@@ -80,9 +80,12 @@ public final class AilmentHud {
         }
         int cracks = player.getData(RenatusAttachments.PROFILE).body().cracks();
         if (cracks > 0) {
-            var text = net.minecraft.network.chat.Component.literal("器のひび×" + cracks).withColor(0xC0A0FF);
-            graphics.fill(2, y - 1, 6 + font.width(text), y + 9, 0x60000000);
-            graphics.drawString(font, text, 4, y, 0xC0A0FF);
+            // 1.0.51：2つで警告の橙、3つ（次に砕ければ姿を失う）で赤
+            int color = cracks >= 3 ? 0xFF4040 : cracks >= 2 ? 0xFFA040 : 0xC0A0FF;
+            String tail = cracks >= 3 ? "　次で姿を失う" : "";
+            var text = net.minecraft.network.chat.Component.literal("器のひび×" + cracks + tail).withColor(color);
+            graphics.fill(2, y - 1, 6 + font.width(text), y + 9, cracks >= 3 ? 0x80400000 : 0x60000000);
+            graphics.drawString(font, text, 4, y, color);
         }
     }
 }

@@ -182,6 +182,15 @@ public final class Seethrough {
         showResistances(player, t, consented);
         showAttackPoints(player, t, consented);
         line(player, Component.literal("魂の格 ").append(hidden(t, consented, "hide.rank") ? HIDDEN : Component.literal(String.valueOf(rankOf(t)))));
+        // 1.0.51：歩き切った道（到達の印）。秘匿できる
+        if (t.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
+            var paths = io.github.seel110.death.Kokuin.walkedPaths(io.github.seel110.profile.Profiles.get(t).soul());
+            if (hidden(t, consented, "hide.paths")) {
+                line(player, Component.literal("歩き切った道 ").append(HIDDEN));
+            } else if (!paths.isEmpty()) {
+                line(player, Component.literal("歩き切った道：" + String.join("、", paths)));
+            }
+        }
         // 呪病は見透かせる
         io.github.seel110.curse.CursePlague.reveal(t).ifPresent(player::sendSystemMessage);
     }

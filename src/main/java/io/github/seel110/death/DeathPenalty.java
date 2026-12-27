@@ -132,29 +132,8 @@ public final class DeathPenalty {
         switch (penalty) {
             case NONE -> {
             }
-            case LIGHT -> {
-                int next = Math.min(DeathRules.SHATTER - 1, cracks + 1);
-                setCracks(player, next);
-                player.sendSystemMessage(Component.literal("《器にひびが入った（" + next + "）。時が経てば癒えるだろう》").withStyle(ChatFormatting.GRAY));
-            }
-            case STANDARD -> {
-                int next = cracks + 1;
-                if (next >= DeathRules.SHATTER) {
-                    // 器が砕けても、肉体は失わない（2026-12-25 ちびちゃん）。今の姿のレベルが10下がり（0より下にはならない）、ひびは消える。
-                    // 種族・姿・ステータス・到達の印・このいのちの記録はそのまま
-                    io.github.seel110.gift.GiftCounters.add(player, "cracks_taken", 1);
-                    int before = io.github.seel110.growth.Growth.level(player);
-                    int after = Math.max(0, before - DeathRules.SHATTER_LEVEL_LOSS);
-                    long ep = io.github.seel110.growth.EpLevels.required(after);
-                    Profiles.update(player, p -> p.withBody(p.body().withCracks(0).withEp(ep)));
-                    DeathRules.setState(player, state.withCrackHeal(0));
-                    player.sendSystemMessage(Component.literal("《器が砕けた。積み上げた力が抜けていく……（レベル " + before + " → " + after + "）》").withStyle(ChatFormatting.DARK_RED));
-                } else {
-                    setCracks(player, next);
-                    player.sendSystemMessage(Component.literal("《器にひびが入った（" + next + " / " + (DeathRules.SHATTER - 1)
-                            + "）。次に砕ければ、今の姿で積み上げた力を失う。時が経てば少しずつ癒える》").withStyle(ChatFormatting.RED));
-                }
-            }
+            case LIGHT -> addCrack(player, "death", false);
+            case STANDARD -> addCrack(player, "death", true);
             case BODY_LOSS -> {
                 DeathRules.setState(player, state.withReincarnate(true));
                 player.sendSystemMessage(Component.literal("《肉体を失った……》").withStyle(ChatFormatting.DARK_RED));
@@ -173,11 +152,82 @@ public final class DeathPenalty {
 
     /** 器にひびを一つ入れる（砕けるところまではいかない。蘇生の冠の代償） */
     public static void addCrackCapped(ServerPlayer player) {
-        int next = Math.min(DeathRules.SHATTER - 1, Profiles.get(player).body().cracks() + 1);
+        addCrack(player, "revive", false);
+    }
+
+    /**
+     * 器にひびを一つ入れる（1.0.51 のつなぎ口。騎士の「理を超える絆」の祈りなどもここを呼ぶ）。
+     * @param cause      ひびの出どころ（"death" "revive" "prayer" など。記録と文面に使う）
+     * @param mayShatter 砕けてよいか。false なら3つで止まる。ゲームルールが「軽い」なら、true でも砕けない
+     * @return 器が砕けたか（砕けたら、今の姿を失っている）
+     */
+    public static boolean addCrack(ServerPlayer player, String cause, boolean mayShatter) {
+        DeathRules.Penalty penalty = DeathRules.penalty(player.serverLevel());
+        boolean canShatter = mayShatter && penalty != DeathRules.Penalty.LIGHT && penalty != DeathRules.Penalty.NONE;
+        int next = Profiles.get(player).body().cracks() + 1;
+        if (next >= DeathRules.SHATTER) {
+            if (canShatter) {
+                return shatter(player, cause);
+            }
+            next = DeathRules.SHATTER - 1;
+        }
         setCracks(player, next);
         applyStats(player);
-        player.sendSystemMessage(Component.literal("《呼び戻した代わりに、器にひびが入った（" + next + " / " + (DeathRules.SHATTER - 1) + "）》")
-                .withStyle(ChatFormatting.RED));
+        String head = switch (cause) {
+            case "revive" -> "《呼び戻した代わりに、器にひびが入った（";
+            case "prayer" -> "《祈りの代わりに、器にひびが入った（";
+            default -> "《器にひびが入った（";
+        };
+        player.sendSystemMessage(Component.literal(head + next + " / " + (DeathRules.SHATTER - 1) + "）。時が経てば少しずつ癒える》")
+                .withStyle(next >= 2 ? ChatFormatting.RED : ChatFormatting.GRAY));
+        if (penalty == DeathRules.Penalty.STANDARD) {
+            warn(player, next);
+        }
+        return false;
+    }
+
+    /** ひびが2つ以上：一人称のささやき（死んだとき・入ったとき） */
+    public static void warn(ServerPlayer player, int cracks) {
+        if (cracks >= DeathRules.SHATTER - 1) {
+            player.sendSystemMessage(Component.literal("《……次に砕ければ、この姿を失う。癒えるのを待つか、神官を頼ろう》").withStyle(ChatFormatting.DARK_RED));
+        } else if (cracks >= 2) {
+            player.sendSystemMessage(Component.literal("《器が軋んでいる。無理をすれば、この姿を失いかねない》").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    /**
+     * 器を砕く（1.0.51）：今の姿を失う（FormLoss）。選べる姿が残っていれば転生、なければ魂まで失う転生。
+     * 死んでいる途中なら、リスポーンのときに転生する。生きているあいだ（祈りなど）なら、その場で転生する
+     * @return 砕けたか（姿がなければ false）
+     */
+    public static boolean shatter(ServerPlayer player, String cause) {
+        io.github.seel110.gift.GiftCounters.add(player, "cracks_taken", 1);
+        if (FormLoss.loseCurrent(player).isEmpty()) {
+            return false;
+        }
+        DeathState state = DeathRules.state(player).withCrackHeal(0);
+        boolean dying = player.isDeadOrDying();
+        if (!FormLoss.anySelectable(player)) {
+            player.sendSystemMessage(Component.literal("《もう宿れる姿がない。魂がほどけていく……》").withStyle(ChatFormatting.DARK_RED));
+            DeathRules.setState(player, state.withSoulLost(true));
+            io.github.seel110.gift.Crowns.onSoulLost(player);
+            ItemEntity notebook = new ItemEntity(player.serverLevel(), player.getX(), player.getY() + 0.5, player.getZ(),
+                    NotebookRecordItem.create(Knowledges.get(player), player.getDisplayName()));
+            notebook.setUnlimitedLifetime();
+            player.serverLevel().addFreshEntity(notebook);
+            if (!dying) {
+                player.setGameMode(GameType.SPECTATOR);
+                sendRebirthPrompt(player);
+            }
+            return true;
+        }
+        if (dying) {
+            DeathRules.setState(player, state.withReincarnate(true));
+        } else {
+            DeathRules.setState(player, state);
+            io.github.seel110.race.Evolutions.voluntaryRebirth(player);
+        }
+        return true;
     }
 
     private static void setCracks(ServerPlayer player, int cracks) {
@@ -227,7 +277,13 @@ public final class DeathPenalty {
         if (event.getEntity() instanceof ServerPlayer player && DeathRules.state(player).soulLost() && player.isSpectator()) {
             sendRebirthPrompt(player);
         }
+        // 1.0.51：ひびが2つ以上なら、入ったときに知らせる
+        if (event.getEntity() instanceof ServerPlayer player && DeathRules.penalty(player.serverLevel()) == DeathRules.Penalty.STANDARD) {
+            warn(player, Profiles.get(player).body().cracks());
+        }
     }
+
+
 
     /** 手記を拾うと、書かれた知識が写る */
     @SubscribeEvent
@@ -251,8 +307,8 @@ public final class DeathPenalty {
         }
         DeathState state = DeathRules.state(player);
         long progress = state.crackHeal() + 20;
-        // 軽い：1日でひとつ。標準：3日でひとつ（2026-12-25 ちびちゃん）
-        long need = penalty == DeathRules.Penalty.LIGHT ? DeathRules.LIGHT_HEAL_TICKS : DeathRules.LIGHT_HEAL_TICKS * 3;
+        // 軽い：ゲーム内1日でひとつ。標準：2日でひとつ（1.0.51 ちびちゃん）
+        long need = penalty == DeathRules.Penalty.LIGHT ? DeathRules.LIGHT_HEAL_TICKS : DeathRules.STANDARD_HEAL_TICKS; // 1.0.51：標準は2日でひとつ
         if (progress >= need) {
             progress = 0;
             setCracks(player, cracks - 1);

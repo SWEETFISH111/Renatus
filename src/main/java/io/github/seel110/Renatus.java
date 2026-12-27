@@ -63,6 +63,7 @@ public class Renatus {
             .icon(() -> io.github.seel110.item.RenatusItems.IRON_KNIFE.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 io.github.seel110.item.RenatusItems.ALL.forEach(item -> output.accept(item.get()));
+                output.accept(io.github.seel110.death.DeathItems.SOUL_LAMP.get());
                 io.github.seel110.medicine.MedicineItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.curse.CurseItems.all().forEach(item -> output.accept(item.get()));
                 io.github.seel110.hunter.HunterItems.all().forEach(item -> output.accept(item.get()));

@@ -129,7 +129,7 @@ public class JobSelectScreen extends Screen {
                         PacketDistributor.sendToServer(new ChangeJobPayload(target));
                     }
                     minecraft.setScreen(new SkillTreeScreen());
-                }, Component.literal("肉体の型が定まります"),
+                }, Component.literal("器の型が定まります"),
                         Component.literal("この職業になると、この肉体は「").append(jobs().flatMap(r -> r.getOptional(target))
                                         .flatMap(Job::lockingType).map(BodyType::sideName).orElse(Component.empty()))
                                 .append("」の型に定まります。\nこの姿では、反対側の上位職は選べなくなります。型は転生しても残ります（組み直すには「還りの雫」）。")));

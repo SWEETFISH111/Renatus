@@ -116,6 +116,7 @@ public final class StatLimits {
         PEEK_HIDE.put("hide.attack", "攻撃力");
         PEEK_HIDE.put("hide.armor", "守り");
         PEEK_HIDE.put("hide.rank", "魂の格");
+        PEEK_HIDE.put("hide.paths", "歩き切った道");
         for (io.github.seel110.resistance.ResistanceType type : io.github.seel110.resistance.ResistanceType.values()) {
             PEEK_HIDE.put(resistKey(type), type.id());
         }

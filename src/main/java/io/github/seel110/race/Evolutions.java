@@ -87,7 +87,7 @@ public final class Evolutions {
             }
             return updated;
         });
-        // 1.0.41（ちびちゃん）：進化先の姿は、進化元の体の型を受け継がない（その姿の記録がなければ空から）
+        // 1.0.41（ちびちゃん）：進化先の姿は、進化元の器の型を受け継がない（その姿の記録がなければ空から）
         RenatusStats.apply(player);
         player.setHealth(player.getMaxHealth());
         Mana.fill(player);
@@ -101,6 +101,8 @@ public final class Evolutions {
         // かつての姿として覚える（強いた進化は覚えない）
         if (!forced) {
             PastForms.record(player, targetId);
+            // 1.0.51：失った姿に、別の進化元からたどり着き直した → 刻み直され、また選べる
+            io.github.seel110.death.FormLoss.onReached(player, targetId);
         }
 
         // 3. 道の終点なら、到達の印

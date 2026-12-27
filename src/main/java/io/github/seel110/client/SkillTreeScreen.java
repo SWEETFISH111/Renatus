@@ -328,7 +328,7 @@ public class SkillTreeScreen extends Screen {
             }
             setTooltipForNextRenderPass(tip);
         }
-        // 型を持つ上位職なら、求める型とこの肉体の型を表示
+        // 型を持つ上位職なら、求める型とこの器の型を表示
         if (!job.get().lockingTypes().isEmpty()) {
             net.minecraft.network.chat.MutableComponent line = Component.empty();
             boolean firstType = true;
@@ -1053,7 +1053,7 @@ public class SkillTreeScreen extends Screen {
                     PacketDistributor.sendToServer(new LearnNodePayload(nodeId, jobId.toString()));
                 }
                 minecraft.setScreen(new SkillTreeScreen());
-            }, Component.literal("肉体の型が定まります"),
+            }, Component.literal("器の型が定まります"),
                     Component.literal("この技能を習得すると、この肉体は「").append(type.sideName())
                             .append("」の型に定まります。\nこの姿では、反対側の上位職は眠ったままになり、選べなくなります。\n型は姿ごとに魂へ刻まれ、転生しても残ります（組み直すには「還りの雫」で姿を作り直す）。\n習得しますか？")));
         } else {

@@ -1026,9 +1026,9 @@ public class StatusScreen extends Screen {
                 y += 10;
             }
         }
-        // --- 肉体の型（姿ごと、1.0.38）
+        // --- 器の型（姿ごと、1.0.38）
         y += 6;
-        graphics.drawString(font, Component.literal("肉体の型（姿ごと・転生しても残る）"), x, y, 0xFFD080);
+        graphics.drawString(font, Component.literal("器の型（姿ごと・転生しても残る）"), x, y, 0xFFD080);
         graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
         y += 14;
         var formTypes = io.github.seel110.job.FormTypes.all(profile().soul());
@@ -1060,6 +1060,28 @@ public class StatusScreen extends Screen {
         graphics.drawString(font, Component.literal("組み直すには「還りの雫」で姿を作り直す（Lv1に戻る）")
                 .withStyle(net.minecraft.ChatFormatting.DARK_GRAY), x, y, 0x707070);
         y += 10;
+
+        // --- 刻印と、失った姿（1.0.51）
+        y += 6;
+        graphics.drawString(font, Component.literal("使える刻印 " + io.github.seel110.death.Kokuin.count(profile().soul())
+                + "（到達の印。/renatus_kokuin で使う）"), x, y, 0xFFD080);
+        graphics.fill(x, y + 10, x + w, y + 11, 0x60FFD080);
+        y += 14;
+        var lostForms = io.github.seel110.death.FormLoss.lost(profile().soul());
+        if (lostForms.isEmpty()) {
+            graphics.drawString(font, Component.literal("失った姿はない").withStyle(net.minecraft.ChatFormatting.ITALIC), x, y, 0x808080);
+            y += 10;
+        } else {
+            for (ResourceLocation lid : lostForms) {
+                graphics.drawString(font, Component.literal("✕ ").append(Component.translatable("race." + lid.getNamespace() + "." + lid.getPath()))
+                        .append("（失った姿）"), x + 4, y, 0x707070);
+                y += 10;
+            }
+            for (var part : font.split(Component.literal("刻印を1つ使う（/renatus_kokuin）か、還魂の灯を灯すと、一つ取り戻せる（Lv1から）"), w - 6)) {
+                graphics.drawString(font, part, x + 4, y, 0x707070);
+                y += 10;
+            }
+        }
 
         if (!family.isEmpty()) {
             y += 2;

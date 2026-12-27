@@ -121,7 +121,7 @@ public final class JobTree {
         }
         ResourceLocation jobId = jobOpt.orElseThrow();
         JobNode node = entity.registryAccess().registry(RenatusRegistries.JOB).orElseThrow().get(jobId).node(nodeId).orElseThrow();
-        // 対立する系統の職業なら、技能を1つ習得した瞬間にこの肉体の型が決まる
+        // 対立する系統の職業なら、技能を1つ習得した瞬間にこの器の型が決まる
         PathLocks.lock(entity, jobId);
 
         Profiles.update(entity, profile -> {

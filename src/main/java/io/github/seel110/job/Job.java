@@ -47,7 +47,7 @@ import java.util.Optional;
  * @param category            "combat"（戦闘職）か "production"（生産職）。生産職は戦闘職とは別の枠に入る
  * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）、"trunk"（根本から幹を上がり、上で枝に分かれる。鍛冶師）
  * @param extraBodyTypes      ほかにも求める型（別の軸。1.0.39 踊り子の上位職の「舞の型」）
- * @param bodyType            この職業が求める肉体の型（軸と側）。上位職のときだけ効く：
+ * @param bodyType            この職業が求める器の型（軸と側）。上位職のときだけ効く：
  *                            反対側の型に定まった肉体では眠る。基本の職業は誰でも気軽に試せるように、型と無関係
  */
 public record Job(int proficiencyPerPoint,
@@ -95,7 +95,7 @@ public record Job(int proficiencyPerPoint,
         return count;
     }
 
-    /** 肉体の型を決める・型に縛られる職業なら、その型（上位職だけ。ちびちゃんの決定） */
+    /** 器の型を決める・型に縛られる職業なら、その型（上位職だけ。ちびちゃんの決定） */
     public Optional<BodyType> lockingType() {
         return isAdvanced() ? bodyType : Optional.empty();
     }

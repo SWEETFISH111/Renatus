@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 使うと、今の姿を一から作り直す：
  * - この姿のレベルが1に戻る（EPも、魂に記録した「この姿で鍛えたレベル」も1へ）
  * - この姿のレベルで伸びた分（鍛えた力）と、その振り分けポイントが魂から消える
- * - この姿の肉体の型が空に戻る（上位職で技能を覚え直すと、また型が決まる）
+ * - この姿の器の型が空に戻る（上位職で技能を覚え直すと、また型が決まる）
  * - 自由割り振りはすべて払い戻され、一から振り直せる
  * 職業・技能・熟練度・魂の格・ほかの姿の記録はそのまま。
  *
@@ -88,7 +88,7 @@ public class RemakeDropItem extends Item {
                 .append(raceName(raceId)).append("」を一から作り直します》"));
         player.sendSystemMessage(Component.literal("・この姿のレベル Lv" + Math.max(lv, banked) + " → Lv1（この姿で鍛えた伸びとポイントは消える）")
                 .withStyle(ChatFormatting.GRAY));
-        player.sendSystemMessage(Component.literal("・この姿の肉体の型を空に戻す").withStyle(ChatFormatting.GRAY));
+        player.sendSystemMessage(Component.literal("・この姿の器の型を空に戻す").withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(Component.literal("・自由割り振り " + spent + "ポイントをすべて払い戻す").withStyle(ChatFormatting.GRAY));
         player.sendSystemMessage(Component.literal("取り返しはつきません。10秒以内にもう一度使うと、儀式を行います")
                 .withStyle(ChatFormatting.RED));

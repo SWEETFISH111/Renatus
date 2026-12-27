@@ -229,6 +229,10 @@ public final class DamageCalculator {
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedArmor(target))) {
             wall = Math.max(wall, WALL_KEY);
         }
+        // 1.0.51：刻印（到達の印）を2つ使って開けた守りの壁（鍵の一つ。7まで、ほかの鍵とは重ならない）
+        if (io.github.seel110.death.Kokuin.wallOpened(target, type)) {
+            wall = Math.max(wall, WALL_KEY);
+        }
         // 格に釣り合う肉体：この姿が開く壁（鍛えた壁と重なると一つ上へ）
         return io.github.seel110.race.BodyWalls.combine(wall, io.github.seel110.race.BodyWalls.wall(target, false, type));
     }

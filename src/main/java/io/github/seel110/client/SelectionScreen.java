@@ -100,6 +100,11 @@ public class SelectionScreen extends Screen {
     private List<ResourceLocation> raceChoices() {
         List<ResourceLocation> all = new ArrayList<>(selectableRaces());
         all.addAll(pastForms());
+        // 1.0.51：器が砕けて失った姿は並べない
+        if (minecraft != null && minecraft.player != null) {
+            var soul = minecraft.player.getData(RenatusAttachments.PROFILE).soul();
+            all.removeIf(id -> io.github.seel110.death.FormLoss.isLost(soul, id));
+        }
         return all;
     }
 
