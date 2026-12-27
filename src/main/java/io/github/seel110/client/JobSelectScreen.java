@@ -98,6 +98,22 @@ public class JobSelectScreen extends Screen {
             y += ROW;
         }
 
+        // 開発中の上位職（1.0.41：舞の型＝神秘の側。まだ選べない。名前と短い説明だけ）
+        if (!SkillTreeScreen.isCraftView() && scroll + rows >= all.size()) {
+            for (String[] dev : DEV_JOBS) {
+                if (y + 20 > height - 50) {
+                    break;
+                }
+                Button b = Button.builder(Component.literal(dev[0] + "（開発中）"), x2 -> {
+                }).bounds(x, y, BUTTON_WIDTH, 20)
+                        .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(dev[0] + "（開発中）\n" + dev[1])))
+                        .build();
+                b.active = false;
+                addRenderableWidget(b);
+                y += ROW;
+            }
+        }
+
         Button change = Button.builder(Component.literal("この職業になる"), b -> {
             if (selected == null) {
                 return;
@@ -130,6 +146,12 @@ public class JobSelectScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("戻る"), b -> minecraft.setScreen(new SkillTreeScreen()))
                 .bounds(width / 2 - 170, height - 40, 60, 20).build());
     }
+
+    /** 開発中の上位職（名前・説明）。神秘の舞（舞の型＝神秘）の二つ */
+    private static final String[][] DEV_JOBS = {
+            {"祭の舞手", "踊り子の上位職・神秘の舞。舞台を広げて、仲間みんなを舞に巻き込む。まだ作っている途中で、選べない"},
+            {"巫", "踊り子と魔術師（または精霊術師）の上位職・神秘の舞。足運びがそのまま詠唱になる。まだ作っている途中で、選べない"},
+    };
 
     /** 「戻る」ボタンに重ならずに並べられる行数 */
     private int visibleRows() {

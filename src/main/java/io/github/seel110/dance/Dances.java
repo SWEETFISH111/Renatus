@@ -61,7 +61,11 @@ public final class Dances {
         DUEL("duel_dance", "果し合いの舞", ParticleTypes.CRIT),
         BLOODMIST("blood_mist_dance", "血煙の舞", ParticleTypes.DAMAGE_INDICATOR),
         BLOOM("mad_bloom_dance", "狂い咲きの舞", ParticleTypes.CHERRY_LEAVES),
-        CHALLENGE("challenge_dance", "挑みの舞", ParticleTypes.ANGRY_VILLAGER);
+        CHALLENGE("challenge_dance", "挑みの舞", ParticleTypes.ANGRY_VILLAGER),
+        // 影舞だけの舞（1.0.41。ShadowDance）
+        SCATTER("scatter_dance", "散華の舞", ParticleTypes.CHERRY_LEAVES),
+        DEEPSHADE("deep_shade_dance", "深影の舞", ParticleTypes.SMOKE),
+        FEAST("shade_feast_dance", "影喰いの舞", ParticleTypes.SOUL);
 
         public final String id;
         public final String label;
@@ -288,7 +292,7 @@ public final class Dances {
             }
         } else if (!stage) {
             addHeat(player, -1 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING)
-                    * BladeDance.coolingFactor(player));
+                    * BladeDance.coolingFactor(player) * ShadowDance.coolingFactor(player));
         }
         int shown = (int) Math.round(s.heat / 10);
         if (shown != s.lastHeatShown) {
@@ -311,7 +315,9 @@ public final class Dances {
             allies.add(player);
         }
         for (Dance d : active) {
-            level.sendParticles(d.particle, player.getX(), player.getY() + 1.8, player.getZ(), 3, 0.8, 0.3, 0.8, 0.02);
+            if (!ShadowDance.inShade(player)) {
+                level.sendParticles(d.particle, player.getX(), player.getY() + 1.8, player.getZ(), 3, 0.8, 0.3, 0.8, 0.02);
+            }
             switch (d) {
                 case LIGHT -> allies.forEach(a -> a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, power >= 1.1 ? 1 : 0, true, true)));
                 case HASTEN -> allies.forEach(a -> a.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 40, power >= 1.1 ? 2 : 1, true, true)));
@@ -354,7 +360,7 @@ public final class Dances {
                     }
                 }
                 case CHALLENGE -> BladeDance.challenge(player);
-                case DUEL, BLOODMIST, BLOOM -> {
+                case DUEL, BLOODMIST, BLOOM, SCATTER, DEEPSHADE, FEAST -> {
                     // 効き目は BladeDance（打ち合い・ダメージ）で
                 }
                 case CELEBRATION -> {

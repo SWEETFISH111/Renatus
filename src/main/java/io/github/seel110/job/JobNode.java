@@ -34,6 +34,7 @@ import java.util.function.Function;
  * @param exclusive      選び取りの組（1.0.39）。同じ組のマスは exclusiveMax 個までしか習得できない（1なら「どれか一つ」）
  * @param exclusiveMax   選び取りの組で習得できる数
  * @param requiresCount  数で開く（1.0.39）：この職業のマスを、いくつ以上習得していれば開くか
+ * @param excludes       相いれないマス（1.0.41）：このどれかを習得していると取れない。別の職業のマスも「職業ID/ノードID」で書ける（表と裏）
  */
 public record JobNode(List<String> requires,
                       int cost,
@@ -49,7 +50,8 @@ public record JobNode(List<String> requires,
                       List<String> links,
                       Optional<String> exclusive,
                       int exclusiveMax,
-                      int requiresCount) {
+                      int requiresCount,
+                      List<String> excludes) {
 
     public static final Codec<JobNode> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.listOf().optionalFieldOf("requires", List.of()).forGetter(JobNode::requires),
@@ -68,7 +70,8 @@ public record JobNode(List<String> requires,
             Codec.STRING.listOf().optionalFieldOf("links", List.of()).forGetter(JobNode::links),
             Codec.STRING.optionalFieldOf("exclusive").forGetter(JobNode::exclusive),
             Codec.intRange(1, 64).optionalFieldOf("exclusive_max", 1).forGetter(JobNode::exclusiveMax),
-            Codec.intRange(0, 999).optionalFieldOf("requires_count", 0).forGetter(JobNode::requiresCount)
+            Codec.intRange(0, 999).optionalFieldOf("requires_count", 0).forGetter(JobNode::requiresCount),
+            Codec.STRING.listOf().optionalFieldOf("excludes", List.of()).forGetter(JobNode::excludes)
     ).apply(instance, JobNode::new));
 
     private static boolean has(String requirement, ResourceLocation ownJob, Function<ResourceLocation, Set<String>> learned) {
@@ -105,6 +108,11 @@ public record JobNode(List<String> requires,
         }
         if (exclusive.isPresent() && exclusiveTaken(job, learned.apply(ownJob)) >= exclusiveMax) {
             return false;
+        }
+        for (String ex : excludes) {
+            if (has(ex, ownJob, learned)) {
+                return false;
+            }
         }
         return true;
     }

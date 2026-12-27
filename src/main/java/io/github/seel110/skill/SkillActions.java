@@ -423,6 +423,14 @@ public final class SkillActions {
         }
     }
 
+    /** その技能の再使用の時間をなくす（1.0.41：影舞の「連なる疾り」） */
+    public static void resetCooldown(ServerPlayer player, ResourceLocation skillId) {
+        Map<ResourceLocation, Long> map = COOLDOWNS.get(player.getUUID());
+        if (map != null && map.remove(skillId) != null) {
+            PacketDistributor.sendToPlayer(player, new SkillCooldownPayload(skillId, 0));
+        }
+    }
+
     public static void reduceCooldowns(ServerPlayer player, int ticks) {
         Map<ResourceLocation, Long> map = COOLDOWNS.get(player.getUUID());
         if (map == null || ticks <= 0) {

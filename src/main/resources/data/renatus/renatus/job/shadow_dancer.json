@@ -1,0 +1,588 @@
+{
+  "proficiency_per_point": 340,
+  "proficiency": [
+    {
+      "action": "attack",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "amount": 8
+    },
+    {
+      "action": "skill",
+      "amount": 3
+    }
+  ],
+  "inherits": [
+    "renatus:dancer",
+    "renatus:hunter"
+  ],
+  "requirements": [
+    {
+      "type": "job_node",
+      "job": "renatus:dancer",
+      "key": "shadow_step"
+    },
+    {
+      "type": "job_node",
+      "job": "renatus:hunter",
+      "key": "conceal"
+    },
+    {
+      "type": "counter",
+      "key": "shadow_dancer.runs",
+      "min": 60
+    },
+    {
+      "type": "counter",
+      "key": "shadow_dancer.shade_kills",
+      "min": 40
+    }
+  ],
+  "selectable": false,
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "graceful"
+  },
+  "extra_body_types": [
+    {
+      "axis": "renatus:dance_style",
+      "side": "physical"
+    }
+  ],
+  "layout": "x",
+  "nodes": {
+    "shade_root": {
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "renatus:dancer/shadow_step",
+        "renatus:hunter/conceal"
+      ],
+      "skill": "renatus:sd_run"
+    },
+    "r_heart": {
+      "x": 1,
+      "y": -1,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "shade_root"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      }
+    },
+    "r_hp": {
+      "x": 1,
+      "y": -2.2,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "r_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 4.0
+      }
+    },
+    "r_speed": {
+      "x": 2,
+      "y": -2,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "r_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.006
+      }
+    },
+    "r_long": {
+      "x": 3,
+      "y": -1.4,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "r_speed"
+      ]
+    },
+    "r_through": {
+      "x": 2,
+      "y": -3.2,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "r_speed"
+      ]
+    },
+    "r_count": {
+      "x": 3,
+      "y": -2.6,
+      "cost": 1,
+      "group": "run",
+      "requires": [
+        "r_speed"
+      ]
+    },
+    "r_chain": {
+      "x": 4,
+      "y": -1.8,
+      "cost": 2,
+      "group": "run",
+      "requires": [
+        "r_long"
+      ]
+    },
+    "r_scatter_dance": {
+      "x": 5,
+      "y": -2.6,
+      "cost": 2,
+      "group": "run",
+      "requires": [
+        "r_chain"
+      ],
+      "skill": "renatus:scatter_dance"
+    },
+    "r_wide": {
+      "x": 3.6,
+      "y": -3.8,
+      "cost": 2,
+      "group": "run",
+      "requires": [
+        "r_through",
+        "r_count"
+      ]
+    },
+    "r_master": {
+      "x": 4.8,
+      "y": -4.6,
+      "cost": 3,
+      "group": "run",
+      "requires": [
+        "r_wide"
+      ],
+      "requires_count": 14
+    },
+    "b_heart": {
+      "x": -1,
+      "y": -1,
+      "cost": 1,
+      "group": "bloom",
+      "requires": [
+        "shade_root"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      }
+    },
+    "b_cap": {
+      "x": -1,
+      "y": -2.2,
+      "cost": 1,
+      "group": "bloom",
+      "requires": [
+        "b_heart"
+      ]
+    },
+    "b_fast": {
+      "x": -2,
+      "y": -2,
+      "cost": 1,
+      "group": "bloom",
+      "requires": [
+        "b_heart"
+      ]
+    },
+    "b_chain": {
+      "x": -3,
+      "y": -1.2,
+      "cost": 2,
+      "group": "bloom",
+      "requires": [
+        "b_fast"
+      ],
+      "exclusive": "bloom_style",
+      "exclusive_max": 1
+    },
+    "b_spread": {
+      "x": -3.4,
+      "y": -2.2,
+      "cost": 2,
+      "group": "bloom",
+      "requires": [
+        "b_fast"
+      ],
+      "exclusive": "bloom_style",
+      "exclusive_max": 1
+    },
+    "b_stack": {
+      "x": -2.6,
+      "y": -3.2,
+      "cost": 2,
+      "group": "bloom",
+      "requires": [
+        "b_fast"
+      ],
+      "exclusive": "bloom_style",
+      "exclusive_max": 1
+    },
+    "b_deep": {
+      "x": -4.2,
+      "y": -1.8,
+      "cost": 1,
+      "group": "bloom",
+      "any_of": [
+        "b_chain",
+        "b_spread",
+        "b_stack"
+      ]
+    },
+    "b_petal": {
+      "x": -4.0,
+      "y": -3.2,
+      "cost": 1,
+      "group": "bloom",
+      "any_of": [
+        "b_chain",
+        "b_spread",
+        "b_stack"
+      ]
+    },
+    "b_master": {
+      "x": -5.2,
+      "y": -2.6,
+      "cost": 3,
+      "group": "bloom",
+      "requires": [
+        "b_deep",
+        "b_petal"
+      ],
+      "requires_count": 18
+    },
+    "s_heart": {
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "group": "shade",
+      "requires": [
+        "shade_root"
+      ]
+    },
+    "s_quiet": {
+      "x": 1,
+      "y": 2.2,
+      "cost": 1,
+      "group": "shade",
+      "requires": [
+        "s_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 4.0
+      }
+    },
+    "s_slip": {
+      "x": 2,
+      "y": 0.6,
+      "cost": 1,
+      "group": "shade",
+      "requires": [
+        "s_heart"
+      ]
+    },
+    "s_cloak": {
+      "x": 2.4,
+      "y": 1.6,
+      "cost": 1,
+      "group": "shade",
+      "requires": [
+        "s_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.armor": 2.0
+      }
+    },
+    "s_step": {
+      "x": 2,
+      "y": 2.6,
+      "cost": 1,
+      "group": "shade",
+      "requires": [
+        "s_heart",
+        "renatus:dancer/shadow_step"
+      ]
+    },
+    "rs_s": {
+      "x": 3.6,
+      "y": 2.4,
+      "cost": 1,
+      "group": "shade",
+      "any_of": [
+        "s_cloak",
+        "rs_w",
+        "rs_e"
+      ]
+    },
+    "rs_e": {
+      "x": 4.2,
+      "y": 3.4,
+      "cost": 1,
+      "group": "shade",
+      "any_of": [
+        "rs_s",
+        "rs_n"
+      ]
+    },
+    "rs_w": {
+      "x": 3.0,
+      "y": 3.4,
+      "cost": 1,
+      "group": "shade",
+      "any_of": [
+        "rs_s",
+        "rs_n"
+      ]
+    },
+    "rs_n": {
+      "x": 3.6,
+      "y": 4.4,
+      "cost": 2,
+      "group": "shade",
+      "any_of": [
+        "rs_e",
+        "rs_w"
+      ]
+    },
+    "s_deep_dance": {
+      "x": 4.4,
+      "y": 1.2,
+      "cost": 2,
+      "group": "shade",
+      "requires": [
+        "s_cloak"
+      ],
+      "skill": "renatus:deep_shade_dance"
+    },
+    "s_master": {
+      "x": 5.4,
+      "y": 2.0,
+      "cost": 3,
+      "group": "shade",
+      "requires": [
+        "s_deep_dance"
+      ],
+      "requires_count": 18
+    },
+    "t_heart": {
+      "x": -1,
+      "y": 1,
+      "cost": 1,
+      "group": "throat",
+      "requires": [
+        "shade_root"
+      ]
+    },
+    "t_hp": {
+      "x": -1,
+      "y": 2.2,
+      "cost": 1,
+      "group": "throat",
+      "requires": [
+        "t_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      }
+    },
+    "t_bleed": {
+      "x": -2,
+      "y": 2,
+      "cost": 1,
+      "group": "throat",
+      "requires": [
+        "t_heart"
+      ]
+    },
+    "t_feast_dance": {
+      "x": -1.6,
+      "y": 3.4,
+      "cost": 2,
+      "group": "throat",
+      "requires": [
+        "t_hp"
+      ],
+      "skill": "renatus:shade_feast_dance"
+    },
+    "t_crescent": {
+      "x": -3,
+      "y": 1.2,
+      "cost": 2,
+      "group": "throat",
+      "requires": [
+        "t_bleed"
+      ],
+      "exclusive": "throat",
+      "exclusive_max": 1,
+      "skill": "renatus:sd_crescent"
+    },
+    "t_hundred": {
+      "x": -3.2,
+      "y": 2.4,
+      "cost": 2,
+      "group": "throat",
+      "requires": [
+        "t_bleed"
+      ],
+      "exclusive": "throat",
+      "exclusive_max": 1,
+      "skill": "renatus:sd_hundred"
+    },
+    "t_oboro": {
+      "x": -2.6,
+      "y": 3.6,
+      "cost": 2,
+      "group": "throat",
+      "requires": [
+        "t_bleed"
+      ],
+      "exclusive": "throat",
+      "exclusive_max": 1,
+      "skill": "renatus:sd_oboro"
+    },
+    "t_echo": {
+      "x": -4.2,
+      "y": 1.8,
+      "cost": 1,
+      "group": "throat",
+      "any_of": [
+        "t_crescent",
+        "t_hundred",
+        "t_oboro"
+      ]
+    },
+    "t_mark": {
+      "x": -3.8,
+      "y": 3.4,
+      "cost": 1,
+      "group": "throat",
+      "any_of": [
+        "t_crescent",
+        "t_hundred",
+        "t_oboro"
+      ]
+    },
+    "t_keep": {
+      "x": -5.2,
+      "y": 2.6,
+      "cost": 3,
+      "group": "throat",
+      "requires": [
+        "t_echo",
+        "t_mark"
+      ],
+      "requires_count": 24
+    },
+    "m_run_bloom": {
+      "x": 0,
+      "y": -4.2,
+      "cost": 3,
+      "requires": [
+        "r_through",
+        "b_cap"
+      ]
+    },
+    "m_run_bloom2": {
+      "x": 0,
+      "y": -5.4,
+      "cost": 2,
+      "requires": [
+        "m_run_bloom"
+      ]
+    },
+    "m_bloom_throat": {
+      "x": -3.6,
+      "y": -0.2,
+      "cost": 2,
+      "requires": [
+        "b_fast",
+        "t_bleed"
+      ]
+    },
+    "m_run_shade": {
+      "x": 3.6,
+      "y": -0.2,
+      "cost": 2,
+      "requires": [
+        "r_long",
+        "s_slip"
+      ]
+    },
+    "m_finale": {
+      "x": 0,
+      "y": 4.4,
+      "cost": 3,
+      "requires": [
+        "t_echo",
+        "s_cloak"
+      ]
+    },
+    "m_crown": {
+      "x": 0,
+      "y": 5.6,
+      "cost": 3,
+      "requires": [
+        "m_finale",
+        "m_run_bloom2"
+      ],
+      "requires_count": 30,
+      "attributes": {
+        "minecraft:generic.attack_damage": 2.0,
+        "minecraft:generic.max_health": 6.0
+      },
+      "resistances": {
+        "physical": 1
+      }
+    },
+    "x_scatter": {
+      "x": -6.4,
+      "y": 0.6,
+      "cost": 2,
+      "requires": [
+        "b_deep",
+        "renatus:blade_dancer/partner"
+      ]
+    },
+    "x_bloom_scar": {
+      "x": -6.4,
+      "y": -1.0,
+      "cost": 2,
+      "requires": [
+        "b_petal",
+        "renatus:blade_dancer/ex_heart"
+      ]
+    },
+    "x_ura": {
+      "x": 6.4,
+      "y": 4.0,
+      "cost": 3,
+      "requires": [
+        "s_deep_dance",
+        "renatus:blade_dancer/duel_dance"
+      ],
+      "excludes": [
+        "renatus:blade_dancer/x_omote"
+      ]
+    },
+    "x_adabana": {
+      "x": -6.4,
+      "y": 4.0,
+      "cost": 3,
+      "requires": [
+        "t_keep",
+        "renatus:blade_dancer/fi_keep_scars"
+      ],
+      "skill": "renatus:adabana"
+    }
+  }
+}

@@ -382,6 +382,10 @@ public final class BladeDance {
                 }
             }
         }
+        // 刃に咲く（影舞との絡み合い）：打ち合うたびに、相方の足もとへ徒花が一つ
+        if (has(player, "x_blade_bloom") && ShadowDance.active(player)) {
+            ShadowDance.plant(player, partner.position().add(0, 0.3, 0), 16, 1.0);
+        }
         // 血煙の舞：打ち合うたびに重なる
         if (Dances.dancing(player, Dances.Dance.BLOODMIST)) {
             s.bloodStacks = Math.min(8, s.bloodStacks + 1);

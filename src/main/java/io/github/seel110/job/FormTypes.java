@@ -127,20 +127,6 @@ public final class FormTypes {
         Profiles.update(entity, p -> p.withSoul(withType(p.soul(), race.get(), axis, side)));
     }
 
-    /** 進化：行き先の姿にまだ記録がなければ、進化元の型を受け継ぐ */
-    public static void inherit(LivingEntity entity, ResourceLocation from, ResourceLocation to) {
-        Profiles.update(entity, p -> {
-            SoulData soul = p.soul();
-            if (!of(soul, to).isEmpty()) {
-                return p;
-            }
-            for (var e : of(soul, from).entrySet()) {
-                soul = withType(soul, to, e.getKey(), e.getValue());
-            }
-            return p.withSoul(soul);
-        });
-    }
-
     /** 古いセーブ：肉体に持っていた型を、今の姿の記録へ移す（ログインのたび。移したら肉体側は空に） */
     public static void migrate(ServerPlayer player) {
         var p = Profiles.get(player);

@@ -34,7 +34,9 @@ public final class DanceFx {
         ALLURE(0xB36BFF, 0xFF7AD9, ParticleTypes.CHERRY_LEAVES),
         STAGE(0xFF5FA2, 0x5FD3FF, ParticleTypes.HAPPY_VILLAGER),
         /** 剣舞姫の舞（1.0.39）：鋼と血の色 */
-        BLADE(0xC8102E, 0xE0E6F0, ParticleTypes.CRIT);
+        BLADE(0xC8102E, 0xE0E6F0, ParticleTypes.CRIT),
+        /** 影舞の舞（1.0.41）：夜と花の色。影の中では何も見せない */
+        SHADE(0x2A2238, 0xFFB0C8, ParticleTypes.CHERRY_LEAVES);
 
         final int from;
         final int to;
@@ -53,6 +55,7 @@ public final class DanceFx {
             case BEWILDER, ENTRANCE, FRENZY -> Motif.ALLURE;
             case CELEBRATION -> Motif.STAGE;
             case DUEL, BLOODMIST, BLOOM, CHALLENGE -> Motif.BLADE;
+            case SCATTER, DEEPSHADE, FEAST -> Motif.SHADE;
         };
     }
 
@@ -78,6 +81,10 @@ public final class DanceFx {
         ServerLevel level = player.serverLevel();
         RandomSource r = level.random;
         Motif m = motif(dance);
+        // 影の中で舞う影舞は、所在を悟らせない（舞の帯も跡も出さない）
+        if (ShadowDance.inShade(player) && (m == Motif.SHADE || ShadowDance.active(player))) {
+            return;
+        }
         double h = Math.max(0, Math.min(1, heat / 100));
         float scale = (float) (0.8 + 0.8 * h);
         DustColorTransitionOptions ribbon = new DustColorTransitionOptions(rgb(m.from), rgb(m.to), scale);

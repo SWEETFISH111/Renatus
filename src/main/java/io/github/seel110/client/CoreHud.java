@@ -52,12 +52,12 @@ public final class CoreHud {
     private static final Map<String, String> LABELS = Map.ofEntries(
             Map.entry("combo", "拍"), Map.entry("flow", "流"), Map.entry("root", "根"), Map.entry("aim", "照"), Map.entry("deposit", "預"),
             Map.entry("charge", "溜"), Map.entry("field", "場"), Map.entry("field_wood", "木"), Map.entry("field_water", "水"),
-            Map.entry("field_wind", "風"), Map.entry("field_earth", "土"), Map.entry("field_fire", "火"), Map.entry("heat", "熱"), Map.entry("residue", "澱"), Map.entry("scar", "痕"));
+            Map.entry("field_wind", "風"), Map.entry("field_earth", "土"), Map.entry("field_fire", "火"), Map.entry("heat", "熱"), Map.entry("residue", "澱"), Map.entry("scar", "痕"), Map.entry("shade", "影"), Map.entry("bloom", "花"));
     private static final Map<String, Integer> COLORS = Map.ofEntries(
             Map.entry("combo", 0xFFE8D27A), Map.entry("flow", 0xFF8FD3F0), Map.entry("root", 0xFFB58A5C), Map.entry("aim", 0xFFF07A7A),
             Map.entry("deposit", 0xFFC49AF0), Map.entry("charge", 0xFFF0A050), Map.entry("field", 0xFFD0F0C0), Map.entry("field_wood", 0xFF5FD35A),
             Map.entry("field_water", 0xFF4A9AF5), Map.entry("field_wind", 0xFFC8F5E4), Map.entry("field_earth", 0xFFB98A4E),
-            Map.entry("field_fire", 0xFFFF6A30), Map.entry("heat", 0xFFFF7AA8), Map.entry("residue", 0xFFB8A8E8), Map.entry("scar", 0xFFD02040));
+            Map.entry("field_fire", 0xFFFF6A30), Map.entry("heat", 0xFFFF7AA8), Map.entry("residue", 0xFFB8A8E8), Map.entry("scar", 0xFFD02040), Map.entry("shade", 0xFF8070A0), Map.entry("bloom", 0xFFFFB0C8));
 
     private static long lastAttack = -1000;
     private static float lastStrength = 1f;

@@ -970,6 +970,11 @@ public class SkillTreeScreen extends Screen {
                     + (node.exclusiveMax() == 1 ? "（同じ組のほかのマスは取れなくなる）" : "（同じ組から " + node.exclusiveMax() + " つまで）"))
                     .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
         });
+        if (!node.excludes().isEmpty()) {
+            lines.add(Component.literal("相いれない：" + String.join("、", node.excludes().stream()
+                    .map(r -> requirementName(r).getString()).toList()) + "（どちらか片方しか取れない）")
+                    .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        }
         lines.add(Component.literal(isLearned(nodeId) ? "習得済み"
                 : isAvailable(nodeId, node) ? "クリックで習得" : "まだ習得できない"));
         return lines;
