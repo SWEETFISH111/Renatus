@@ -75,6 +75,9 @@ public abstract class Skill {
     private Binding binding = Binding.SOUL;
     private final Set<ResistanceType> related = EnumSet.noneOf(ResistanceType.class);
     private final Map<ResistanceType, Integer> floors = new EnumMap<>(ResistanceType.class);
+    /** 攻めだけ・守りだけの壁を開く属性（境越えの魂の異能。2026-12-27） */
+    private final Set<ResistanceType> attackOnly = EnumSet.noneOf(ResistanceType.class);
+    private final Set<ResistanceType> defenseOnly = EnumSet.noneOf(ResistanceType.class);
     private int castTicks = 0;
     private boolean magical = false;
 
@@ -98,6 +101,16 @@ public abstract class Skill {
     }
 
     /** この技能が壁を上げる属性 */
+    public Skill attackWalls(ResistanceType... types) {
+        attackOnly.addAll(Set.of(types));
+        return this;
+    }
+
+    public Skill defenseWalls(ResistanceType... types) {
+        defenseOnly.addAll(Set.of(types));
+        return this;
+    }
+
     public Skill related(ResistanceType... types) {
         related.addAll(Set.of(types));
         return this;
@@ -195,6 +208,16 @@ public abstract class Skill {
     /** この属性の壁をいくつまで上げるか（関係なければ0） */
     public int wallFor(ResistanceType type) {
         return related.contains(type) ? rarity.wall : 0;
+    }
+
+    /** 攻めの壁（攻撃点）をいくつまで上げるか */
+    public int attackWallFor(ResistanceType type) {
+        return Math.max(wallFor(type), attackOnly.contains(type) ? rarity.wall : 0);
+    }
+
+    /** 守りの壁（耐性）をいくつまで上げるか */
+    public int defenseWallFor(ResistanceType type) {
+        return Math.max(wallFor(type), defenseOnly.contains(type) ? rarity.wall : 0);
     }
 
     /** この属性の耐性をいくつ以上に保証するか（なければ0） */

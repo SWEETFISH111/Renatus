@@ -79,11 +79,18 @@ public final class SoulGifts {
     }
 
     public record Power(String name, String description, List<ResistanceType> walls, Map<ResistanceType, Integer> floors,
-                        List<AttrMod> attributes) {
+                        List<AttrMod> attributes, List<ResistanceType> attackWalls, List<ResistanceType> defenseWalls) {
+    }
+
+    /**
+     * ひとりでに目覚める条件（境越えの魂の異能。2026-12-27）：魂の格が rank 以上で、type の stat（attack＝攻撃点・defense＝耐性）が
+     * すでに min 以上（素の値。壁で縮める前）
+     */
+    public record Awaken(int rank, ResistanceType type, String stat, int min) {
     }
 
     public record Def(String id, Power soul, List<String> absorbs, String masteryCounter, double masteryMin,
-                      double litDays, int rank, Power root) {
+                      double litDays, int rank, Power root, Optional<Awaken> awaken) {
     }
 
     private static final Map<String, Def> DEFS = new LinkedHashMap<>();
@@ -116,7 +123,7 @@ public final class SoulGifts {
                         mastery.has("min") ? mastery.get("min").getAsDouble() : 1000,
                         mastery.has("lit_days") ? mastery.get("lit_days").getAsDouble() : DEFAULT_LIT_DAYS,
                         mastery.has("rank") ? mastery.get("rank").getAsInt() : DEFAULT_ROOT_RANK,
-                        o.has("root") ? power(o.getAsJsonObject("root")) : null);
+                        o.has("root") ? power(o.getAsJsonObject("root")) : null, awaken(o));
                 DEFS.put(id, def);
                 register(SOUL_PREFIX + id, Skill.Rarity.SOUL_GIFT, def.soul());
                 if (def.root() != null) {
@@ -126,6 +133,23 @@ public final class SoulGifts {
         } catch (Exception e) {
             Renatus.LOGGER.error("魂の異能の定義（soul_gifts.json）を読めなかった", e);
         }
+    }
+
+    private static Optional<Awaken> awaken(JsonObject o) {
+        if (!o.has("awaken")) {
+            return Optional.empty();
+        }
+        JsonObject a = o.getAsJsonObject("awaken");
+        return type(a.get("type").getAsString()).map(t -> new Awaken(a.has("rank") ? a.get("rank").getAsInt() : 1, t,
+                a.has("stat") ? a.get("stat").getAsString() : "defense", a.has("min") ? a.get("min").getAsInt() : 3));
+    }
+
+    private static List<ResistanceType> types(JsonObject o, String key) {
+        List<ResistanceType> out = new ArrayList<>();
+        if (o.has(key)) {
+            o.getAsJsonArray(key).forEach(e -> type(e.getAsString()).ifPresent(out::add));
+        }
+        return List.copyOf(out);
     }
 
     private static Power power(JsonObject o) {
@@ -153,7 +177,7 @@ public final class SoulGifts {
         }
         return new Power(o.has("name") ? o.get("name").getAsString() : "",
                 o.has("description") ? o.get("description").getAsString() : "",
-                List.copyOf(walls), Map.copyOf(floors), List.copyOf(attributes));
+                List.copyOf(walls), Map.copyOf(floors), List.copyOf(attributes), types(o, "attack_walls"), types(o, "defense_walls"));
     }
 
     private static Optional<ResistanceType> type(String id) {
@@ -171,6 +195,12 @@ public final class SoulGifts {
         }.rarity(rarity);
         if (!power.walls().isEmpty()) {
             skill.related(power.walls().toArray(ResistanceType[]::new));
+        }
+        if (!power.attackWalls().isEmpty()) {
+            skill.attackWalls(power.attackWalls().toArray(ResistanceType[]::new));
+        }
+        if (!power.defenseWalls().isEmpty()) {
+            skill.defenseWalls(power.defenseWalls().toArray(ResistanceType[]::new));
         }
         power.floors().forEach(skill::floor);
         Skills.registerSkill(skill);
@@ -392,6 +422,19 @@ public final class SoulGifts {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || DEFS.isEmpty()) {
             return;
         }
+        if (player.tickCount % 100 == 0) {
+            for (Def def : DEFS.values()) {
+                if (def.awaken().isPresent() && canAwaken(player, def)) {
+                    player.sendSystemMessage(Component.literal("魂の奥で、閉ざされていた境がきしむ――").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+                    if (grant(player, def.id())) {
+                        player.sendSystemMessage(Component.literal("魂の異能に目覚めた：").withStyle(ChatFormatting.LIGHT_PURPLE)
+                                .append(name(Skills.id(SOUL_PREFIX + def.id())).copy().withColor(Skill.Rarity.SOUL_GIFT.color))
+                                .append(Component.literal(isLit(player, Skills.id(SOUL_PREFIX + def.id())) ? "（灯した）" : "（魂の器がいっぱい。寝床の近くで灯し替えられる）")
+                                        .withStyle(ChatFormatting.GRAY)));
+                    }
+                }
+            }
+        }
         for (Def def : DEFS.values()) {
             ResourceLocation soul = Skills.id(SOUL_PREFIX + def.id());
             ResourceLocation root = Skills.id(ROOT_PREFIX + def.id());
@@ -411,6 +454,26 @@ public final class SoulGifts {
                 }
             }
         }
+    }
+
+    /** ひとりでに目覚めるか（まだ持っていなくて、条件を満たしている） */
+    public static boolean canAwaken(LivingEntity entity, Def def) {
+        if (def.awaken().isEmpty()) {
+            return false;
+        }
+        var skills = Profiles.get(entity).skills();
+        if (skills.contains(Skills.id(SOUL_PREFIX + def.id())) || skills.contains(Skills.id(ROOT_PREFIX + def.id()))) {
+            return false;
+        }
+        Awaken a = def.awaken().get();
+        if (io.github.seel110.growth.Rank.of(entity) < a.rank()) {
+            return false;
+        }
+        var holder = a.stat().equals("attack")
+                ? (a.type().hasAttackPoint() ? io.github.seel110.RenatusAttributes.ATTACK_POINTS.get(a.type()) : null)
+                : io.github.seel110.RenatusAttributes.RESISTANCES.get(a.type());
+        AttributeInstance instance = holder == null ? null : entity.getAttribute(holder);
+        return instance != null && Math.floor(instance.getValue()) >= a.min();
     }
 
     /** 根源へ至る条件：灯し続けた日数・極め・魂の格（ちびちゃん：格も十分に高いこと） */

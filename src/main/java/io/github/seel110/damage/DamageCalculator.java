@@ -173,6 +173,9 @@ public final class DamageCalculator {
     /** 守りの壁：技能の鍵と、壁越えの防具（不壊の鎧を2つ以上）のうち高いほう */
     public static int defenseWall(LivingEntity target, ResistanceType type) {
         int wall = wall(target, type);
+        for (Skill skill : skillsOf(target)) {
+            wall = Math.max(wall, skill.defenseWallFor(type));
+        }
         if (io.github.seel110.smith.SmithEffects.armorWallBonus(target, type) > 0
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedArmor(target))) {
             wall = Math.max(wall, WALL_KEY);
@@ -183,6 +186,9 @@ public final class DamageCalculator {
     /** 攻めの壁：技能の鍵と、壁越えの武器（極の一振り）のうち高いほう */
     public static int attackWall(LivingEntity attacker, ResistanceType type) {
         int wall = wall(attacker, type);
+        for (Skill skill : skillsOf(attacker)) {
+            wall = Math.max(wall, skill.attackWallFor(type));
+        }
         if (io.github.seel110.smith.SmithEffects.weaponWallBonus(attacker, type) > 0
                 || (type == ResistanceType.PHYSICAL && io.github.seel110.artifice.Engravings.sealedWeapon(attacker))) {
             wall = Math.max(wall, WALL_KEY);

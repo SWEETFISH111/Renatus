@@ -1,4 +1,467 @@
 {
   "_comment": "魂の異能の定義（design/renatus-abilities-v2.md）。遊んでくれた一人ひとりの記録を見て、その人だけのものをここに足す。書き方は gift/SoulGifts.java の説明を見る",
-  "soul_gifts": []
+  "soul_gifts": [
+    {
+      "id": "wall_atk_physical",
+      "name": "鋼の攻めの境越え",
+      "description": "物理の攻撃点の壁を、3から7へ開く。魂の格1以上で、物理の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "physical"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "physical",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_physical",
+      "name": "鋼の守りの境越え",
+      "description": "物理の耐性の壁を、3から7へ開く。魂の格1以上で、物理の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "physical"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "physical",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_fire",
+      "name": "焔の攻めの境越え",
+      "description": "火の攻撃点の壁を、3から7へ開く。魂の格1以上で、火の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "fire"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "fire",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_fire",
+      "name": "焔の守りの境越え",
+      "description": "火の耐性の壁を、3から7へ開く。魂の格1以上で、火の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "fire"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "fire",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_water",
+      "name": "潮の攻めの境越え",
+      "description": "水の攻撃点の壁を、3から7へ開く。魂の格1以上で、水の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "water"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "water",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_water",
+      "name": "潮の守りの境越え",
+      "description": "水の耐性の壁を、3から7へ開く。魂の格1以上で、水の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "water"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "water",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_wind",
+      "name": "嵐の攻めの境越え",
+      "description": "風の攻撃点の壁を、3から7へ開く。魂の格1以上で、風の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "wind"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "wind",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_wind",
+      "name": "嵐の守りの境越え",
+      "description": "風の耐性の壁を、3から7へ開く。魂の格1以上で、風の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "wind"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "wind",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_lightning",
+      "name": "雷の攻めの境越え",
+      "description": "電流の攻撃点の壁を、3から7へ開く。魂の格1以上で、電流の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "lightning"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "lightning",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_lightning",
+      "name": "雷の守りの境越え",
+      "description": "電流の耐性の壁を、3から7へ開く。魂の格1以上で、電流の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "lightning"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "lightning",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_earth",
+      "name": "地の攻めの境越え",
+      "description": "土の攻撃点の壁を、3から7へ開く。魂の格1以上で、土の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "earth"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "earth",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_earth",
+      "name": "地の守りの境越え",
+      "description": "土の耐性の壁を、3から7へ開く。魂の格1以上で、土の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "earth"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "earth",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_holy",
+      "name": "聖の攻めの境越え",
+      "description": "聖の攻撃点の壁を、3から7へ開く。魂の格1以上で、聖の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "holy"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "holy",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_holy",
+      "name": "聖の守りの境越え",
+      "description": "聖の耐性の壁を、3から7へ開く。魂の格1以上で、聖の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "holy"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "holy",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_demonic",
+      "name": "魔の攻めの境越え",
+      "description": "魔の攻撃点の壁を、3から7へ開く。魂の格1以上で、魔の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "demonic"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "demonic",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_demonic",
+      "name": "魔の守りの境越え",
+      "description": "魔の耐性の壁を、3から7へ開く。魂の格1以上で、魔の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "demonic"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "demonic",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_spirit",
+      "name": "心の攻めの境越え",
+      "description": "精神の攻撃点の壁を、3から7へ開く。魂の格1以上で、精神の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "spirit"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "spirit",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_spirit",
+      "name": "心の守りの境越え",
+      "description": "精神の耐性の壁を、3から7へ開く。魂の格1以上で、精神の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "spirit"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "spirit",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_light",
+      "name": "光の攻めの境越え",
+      "description": "光の攻撃点の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、光の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "light"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "light",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_light",
+      "name": "光の守りの境越え",
+      "description": "光の耐性の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、光の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "light"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "light",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_dark",
+      "name": "闇の攻めの境越え",
+      "description": "闇の攻撃点の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、闇の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "dark"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "dark",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_dark",
+      "name": "闇の守りの境越え",
+      "description": "闇の耐性の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、闇の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "dark"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "dark",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_space",
+      "name": "空の攻めの境越え",
+      "description": "空間の攻撃点の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、空間の攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "space"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "space",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_space",
+      "name": "空の守りの境越え",
+      "description": "空間の耐性の壁を、3から7へ開く（もとの属性は4から数える）。魂の格1以上で、空間の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "space"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "space",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_poison",
+      "name": "毒の守りの境越え",
+      "description": "毒の耐性の壁を、3から7へ開く。魂の格1以上で、毒の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "poison"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "poison",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_corrosion",
+      "name": "腐の守りの境越え",
+      "description": "腐食の耐性の壁を、3から7へ開く。魂の格1以上で、腐食の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "corrosion"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "corrosion",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_paralysis",
+      "name": "痺れの守りの境越え",
+      "description": "麻痺の耐性の壁を、3から7へ開く。魂の格1以上で、麻痺の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "paralysis"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "paralysis",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_debility",
+      "name": "衰えの守りの境越え",
+      "description": "衰弱の耐性の壁を、3から7へ開く。魂の格1以上で、衰弱の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "debility"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "debility",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_blindness",
+      "name": "盲の守りの境越え",
+      "description": "盲目の耐性の壁を、3から7へ開く。魂の格1以上で、盲目の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "blindness"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "blindness",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_pain",
+      "name": "痛みの守りの境越え",
+      "description": "痛覚の耐性の壁を、3から7へ開く。魂の格1以上で、痛覚の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "pain"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "pain",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_disease",
+      "name": "病の守りの境越え",
+      "description": "病気の耐性の壁を、3から7へ開く。魂の格1以上で、病気の耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "disease"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "disease",
+        "stat": "defense",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_atk_curse",
+      "name": "呪の攻めの境越え",
+      "description": "呪いの攻撃点の壁を、3から7へ開く。魂の格1以上で、呪いの攻撃点をすでに3以上持つ魂に目覚める",
+      "attack_walls": [
+        "curse"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "curse",
+        "stat": "attack",
+        "min": 3
+      }
+    },
+    {
+      "id": "wall_def_curse",
+      "name": "呪の守りの境越え",
+      "description": "呪いの耐性の壁を、3から7へ開く。魂の格1以上で、呪いの耐性をすでに3以上持つ魂に目覚める",
+      "defense_walls": [
+        "curse"
+      ],
+      "awaken": {
+        "rank": 1,
+        "type": "curse",
+        "stat": "defense",
+        "min": 3
+      }
+    }
+  ]
 }

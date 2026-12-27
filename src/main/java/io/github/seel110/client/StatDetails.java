@@ -214,7 +214,7 @@ public final class StatDetails {
         }
         for (ResourceLocation id : player.getData(RenatusAttachments.PROFILE).skills()) {
             var skill = Skills.get(id);
-            if (skill.isPresent() && skill.get().wallFor(type) >= wall) {
+            if (skill.isPresent() && Math.max(skill.get().attackWallFor(type), skill.get().defenseWallFor(type)) >= wall) {
                 return Component.translatable("skill." + id.getNamespace() + "." + id.getPath()).getString();
             }
         }
