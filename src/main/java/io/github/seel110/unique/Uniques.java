@@ -164,12 +164,22 @@ public final class Uniques {
     }
 
     /** 段階を上げ、マスを取る。段階が上がったら true */
+    /** ユニークの体が最後に進化した時（呼ばれた魂の条件。2026-12-27） */
+    private static final Map<UUID, Long> LAST_EVOLVED = new HashMap<>();
+
+    public static long lastEvolved(UUID entity) {
+        return LAST_EVOLVED.getOrDefault(entity, Long.MIN_VALUE / 2);
+    }
+
     static boolean evolve(ServerLevel level, UniqueRecord r) {
         r.ep = Math.min(EP_CAP, r.ep);
         boolean up = false;
         while (r.stage < 4 && r.ep >= STAGE_EP[r.stage + 1]) {
             r.stage++;
             up = true;
+        }
+        if (up && r.entity != null) {
+            LAST_EVOLVED.put(r.entity, level.getGameTime());
         }
         learn(level, r);
         return up;

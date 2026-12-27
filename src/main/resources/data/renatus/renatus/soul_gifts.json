@@ -11,6 +11,163 @@
         "min": 10000,
         "lit_days": 30,
         "rank": 5
+      },
+      "road": {
+        "name": "殺戮の道",
+        "stages": [
+          100,
+          500,
+          2000,
+          5000,
+          10000
+        ]
+      }
+    },
+    {
+      "id": "kyushi",
+      "name": "九死の猫",
+      "description": "倒れる一撃を踏みとどまり（5分に1回）、そのあと10秒、攻撃と速さが大きく上がる",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.kyushi.road",
+        "min": 81,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "九死の道",
+        "stages": [
+          3,
+          9,
+          27,
+          81
+        ]
+      }
+    },
+    {
+      "id": "funeral",
+      "name": "葬送の舞",
+      "description": "どの舞でも、舞っているあいだ魂が5つ巡り、近くの敵へ飛ぶ（魂の属性）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.funeral.road",
+        "min": 5000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "葬送の道",
+        "stages": [
+          100,
+          500,
+          2000,
+          5000
+        ]
+      }
+    },
+    {
+      "id": "signpost",
+      "name": "屍の道標",
+      "description": "倒した場所に印が残る。印の上では攻撃・守り・回復がまとめて上がり、印は倒すほど広がる",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.signpost.road",
+        "min": 5000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "道標の道",
+        "stages": [
+          100,
+          500,
+          2000,
+          5000
+        ]
+      }
+    },
+    {
+      "id": "called",
+      "name": "呼ばれた魂",
+      "description": "倒した敵の魂が、30秒のあいだ味方として戦う（3体まで）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.called.road",
+        "min": 1000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "呼び声の道",
+        "stages": [
+          20,
+          100,
+          400,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "stray",
+      "name": "迷い猫",
+      "description": "拠点から遠いほど、速さ・攻撃・耐性が上がる（1万mで大きく）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.stray.road",
+        "min": 1000000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "迷い道",
+        "stages": [
+          20000,
+          100000,
+          300000,
+          1000000
+        ]
+      }
+    },
+    {
+      "id": "rainnight",
+      "name": "雨夜の殺め手",
+      "description": "雨や雷の夜、攻撃が大きく上がり、倒すたびに体力が戻る",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.rain.road",
+        "min": 2000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "雨夜の道",
+        "stages": [
+          50,
+          200,
+          800,
+          2000
+        ]
+      }
+    },
+    {
+      "id": "counter",
+      "name": "魂を数える者",
+      "description": "倒した命の数が見え、100体ごとに次の1分、攻撃が上がる（数が多いほど伸びる）",
+      "attributes": [],
+      "mastery": {
+        "counter": "sg.counter.kills",
+        "min": 30000,
+        "lit_days": 30,
+        "rank": 5
+      },
+      "road": {
+        "name": "数え道",
+        "stages": [
+          2000,
+          5000,
+          10000,
+          30000
+        ]
       }
     }
   ]

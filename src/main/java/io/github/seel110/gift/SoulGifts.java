@@ -90,8 +90,11 @@ public final class SoulGifts {
     }
 
     public record Def(String id, Power soul, List<String> absorbs, String masteryCounter, double masteryMin,
-                      double litDays, int rank, Power root, Optional<Awaken> awaken) {
+                      double litDays, int rank, Power root, Optional<Awaken> awaken, String roadName, double[] roadStages) {
     }
+
+    /** 道（その人の歩みで育つ。2026-12-27）の段のしきいの既定 */
+    static final double[] DEFAULT_ROAD = {100, 500, 2000, 5000};
 
     private static final Map<String, Def> DEFS = new LinkedHashMap<>();
 
@@ -123,7 +126,8 @@ public final class SoulGifts {
                         mastery.has("min") ? mastery.get("min").getAsDouble() : 1000,
                         mastery.has("lit_days") ? mastery.get("lit_days").getAsDouble() : DEFAULT_LIT_DAYS,
                         mastery.has("rank") ? mastery.get("rank").getAsInt() : DEFAULT_ROOT_RANK,
-                        o.has("root") ? power(o.getAsJsonObject("root")) : null, awaken(o));
+                        o.has("root") ? power(o.getAsJsonObject("root")) : null, awaken(o),
+                        road(o, "name", "道"), roadStages(o));
                 DEFS.put(id, def);
                 register(SOUL_PREFIX + id, Skill.Rarity.SOUL_GIFT, def.soul());
                 if (def.root() != null) {
@@ -133,6 +137,53 @@ public final class SoulGifts {
         } catch (Exception e) {
             Renatus.LOGGER.error("魂の異能の定義（soul_gifts.json）を読めなかった", e);
         }
+    }
+
+    private static String road(JsonObject o, String field, String fallback) {
+        if (o.has("road") && o.getAsJsonObject("road").has(field)) {
+            return o.getAsJsonObject("road").get(field).getAsString();
+        }
+        return fallback;
+    }
+
+    private static double[] roadStages(JsonObject o) {
+        if (o.has("road") && o.getAsJsonObject("road").has("stages")) {
+            JsonArray a = o.getAsJsonObject("road").getAsJsonArray("stages");
+            double[] out = new double[a.size()];
+            for (int i = 0; i < out.length; i++) {
+                out[i] = a.get(i).getAsDouble();
+            }
+            return out;
+        }
+        return DEFAULT_ROAD;
+    }
+
+    /** 道の段（0〜しきいの数）。道の数は極めの数（mastery counter） */
+    public static int roadStage(LivingEntity entity, String key) {
+        Optional<Def> d = def(key);
+        if (d.isEmpty()) {
+            return 0;
+        }
+        double v = Profiles.get(entity).soul().counter(d.get().masteryCounter());
+        int st = 0;
+        while (st < d.get().roadStages().length && v >= d.get().roadStages()[st]) {
+            st++;
+        }
+        return st;
+    }
+
+    /** その魂の異能を持っていて、灯しているか（効いているか） */
+    public static boolean activeKey(LivingEntity entity, String key) {
+        var skills = Profiles.get(entity).skills();
+        ResourceLocation soul = Skills.id(SOUL_PREFIX + key);
+        ResourceLocation root = Skills.id(ROOT_PREFIX + key);
+        ResourceLocation held = skills.contains(root) ? root : skills.contains(soul) ? soul : null;
+        return held != null && isLit(entity, held);
+    }
+
+    public static boolean ownsKey(LivingEntity entity, String key) {
+        var skills = Profiles.get(entity).skills();
+        return skills.contains(Skills.id(SOUL_PREFIX + key)) || skills.contains(Skills.id(ROOT_PREFIX + key));
     }
 
     private static Optional<Awaken> awaken(JsonObject o) {
@@ -302,6 +353,19 @@ public final class SoulGifts {
      * あたかもその先に伸びた力のように目覚める。灯せる枠が空いていれば、そのまま灯す
      */
     public static boolean grant(ServerPlayer player, String id) {
+        return grant(player, id, "魂の奥から");
+    }
+
+    /** how：目覚めたときのいきさつ（目覚めの銘に刻む） */
+    public static boolean grant(ServerPlayer player, String id, String how) {
+        boolean ok = grantInner(player, id);
+        if (ok) {
+            SoulMarks.onAwaken(player, id, how);
+        }
+        return ok;
+    }
+
+    private static boolean grantInner(ServerPlayer player, String id) {
         Optional<Def> def = def(id);
         if (def.isEmpty()) {
             return false;
@@ -433,7 +497,7 @@ public final class SoulGifts {
             for (Def def : DEFS.values()) {
                 if (def.awaken().isPresent() && canAwaken(player, def)) {
                     player.sendSystemMessage(Component.literal("魂の奥で、閉ざされていた境がきしむ――").withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
-                    if (grant(player, def.id())) {
+                    if (grant(player, def.id(), "閉ざされていた境をきしませて")) {
                         player.sendSystemMessage(Component.literal("魂の異能に目覚めた：").withStyle(ChatFormatting.LIGHT_PURPLE)
                                 .append(name(Skills.id(SOUL_PREFIX + def.id())).copy().withColor(Skill.Rarity.SOUL_GIFT.color))
                                 .append(Component.literal(isLit(player, Skills.id(SOUL_PREFIX + def.id())) ? "（灯した）" : "（魂の器がいっぱい。寝床の近くで灯し替えられる）")

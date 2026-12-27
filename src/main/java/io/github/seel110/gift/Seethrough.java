@@ -240,6 +240,11 @@ public final class Seethrough {
             atk.append("とくになし");
         }
         line(player, atk);
+        // 魂の異能（見る人の格が持ち主より低いと「？？？」。2026-12-27）
+        Component soulLine = SoulMarks.seethroughLine(player, t);
+        if (soulLine != null) {
+            line(player, soulLine);
+        }
     }
 
     private static void line(ServerPlayer player, Component text) {

@@ -78,24 +78,71 @@ public final class PersonalGifts {
         return DEFAULTS.getOrDefault(player.getUUID(), "");
     }
 
+    /**
+     * 目覚める時（2026-12-27 ちびちゃん）：魂の格1以上で紫（晩成）の道を最後まで歩いた人、
+     * または魂の格3以上で系統の最終進化（どの色でもいい）まで歩いた人。それまでは、ときどき魂の奥でささやく
+     */
+    static boolean lateRoadWalked(ServerPlayer player) {
+        // 晩成の道の終点の印は重み2（Evo.grantMark）
+        return Profiles.get(player).soul().counters().entrySet().stream()
+                .anyMatch(e -> e.getKey().startsWith("mark.") && e.getValue() >= 2.0);
+    }
+
+    static boolean anyRoadWalked(ServerPlayer player) {
+        return Profiles.get(player).soul().counters().entrySet().stream()
+                .anyMatch(e -> e.getKey().startsWith("mark.") && e.getValue() > 0);
+    }
+
+    public static boolean ready(ServerPlayer player) {
+        int rank = io.github.seel110.growth.Rank.of(player);
+        return (rank >= 1 && lateRoadWalked(player)) || (rank >= 3 && anyRoadWalked(player));
+    }
+
+    /** 最後にささやいた時（遊んだ時間で25分ごと） */
+    private static final Map<UUID, Long> WHISPERED = new HashMap<>();
+    private static final long WHISPER_EVERY = 25 * 60 * 20L;
+
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            // 入って5分ほどで、最初のささやき
+            WHISPERED.put(player.getUUID(), player.serverLevel().getGameTime() - WHISPER_EVERY + 5 * 60 * 20L);
+            check(player);
         }
+    }
+
+    @SubscribeEvent
+    public static void onTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 1200 == 600) {
+            check(player);
+        }
+    }
+
+    static void check(ServerPlayer player) {
         String key = assigned(player);
-        if (key.isEmpty() || SoulGifts.def(key).isEmpty()) {
+        if (key.isEmpty() || SoulGifts.def(key).isEmpty() || SoulGifts.ownsKey(player, key)) {
             return;
         }
         ResourceLocation id = Skills.id(SoulGifts.SOUL_PREFIX + key);
-        if (!Profiles.get(player).skills().contains(id) && !Profiles.get(player).skills().contains(Skills.id(SoulGifts.ROOT_PREFIX + key))) {
-            SoulGifts.grant(player, key);
+        if (ready(player)) {
+            SoulGifts.grant(player, key, lateRoadWalked(player) ? "紫の道を歩き切って" : "系統の果てまで歩いて");
             player.sendSystemMessage(Component.literal("《魂の奥で、あなただけの力が目を覚ました――").withStyle(ChatFormatting.LIGHT_PURPLE)
                     .append(SoulGifts.name(id).copy().withStyle(ChatFormatting.LIGHT_PURPLE)).append(Component.literal("》").withStyle(ChatFormatting.LIGHT_PURPLE)));
             if (NineLivesDance.KEY.equals(key)) {
                 NineLivesDance.status(player);
             }
+            return;
         }
+        long now = player.serverLevel().getGameTime();
+        Long last = WHISPERED.get(player.getUUID());
+        if (last != null && now - last < WHISPER_EVERY) {
+            return;
+        }
+        WHISPERED.put(player.getUUID(), now);
+        boolean walked = lateRoadWalked(player) || anyRoadWalked(player);
+        player.sendSystemMessage(Component.literal(walked
+                ? "《魂の奥で、何かが目覚めるのを待っている――今の私は、あまりに矮小だ》"
+                : "《魂の奥で、何かが目覚めるのを待っている――まだ道の途中だ》").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
     }
 
     @SubscribeEvent
@@ -120,7 +167,7 @@ public final class PersonalGifts {
                                             Store store = Store.get(target.server);
                                             store.map.put(target.getUUID(), id);
                                             store.setDirty();
-                                            SoulGifts.grant(target, id);
+                                            SoulGifts.grant(target, id, "世界に名を刻まれて");
                                             ctx.getSource().sendSuccess(() -> Component.literal("授けた：" + target.getName().getString() + " ← " + id), true);
                                             return 1;
                                         }))))

@@ -2737,5 +2737,19 @@
   "item.renatus.scale_boots": "鱗の靴",
   "skill.renatus.barrier_sight": "境目見",
   "skill.renatus.barrier_sight.desc": "近くの自分の結界と、手に持った通行証の波長の結界の境目を、10秒、自分にだけ見せる（大結界のマスでただで覚える）",
-  "item.renatus.barrier_pass": "通行証"
+  "item.renatus.barrier_pass": "通行証",
+  "skill.renatus.soulgift_kyushi": "九死の猫",
+  "skill.renatus.soulgift_kyushi.desc": "倒れる一撃を踏みとどまり（5分に1回）、そのあと10秒、攻撃と速さが大きく上がる",
+  "skill.renatus.soulgift_funeral": "葬送の舞",
+  "skill.renatus.soulgift_funeral.desc": "どの舞でも、舞っているあいだ魂が5つ巡り、近くの敵へ飛ぶ（魂の属性）",
+  "skill.renatus.soulgift_signpost": "屍の道標",
+  "skill.renatus.soulgift_signpost.desc": "倒した場所に印が残る。印の上では攻撃・守り・回復がまとめて上がり、印は倒すほど広がる",
+  "skill.renatus.soulgift_called": "呼ばれた魂",
+  "skill.renatus.soulgift_called.desc": "倒した敵の魂が、30秒のあいだ味方として戦う（3体まで）",
+  "skill.renatus.soulgift_stray": "迷い猫",
+  "skill.renatus.soulgift_stray.desc": "拠点から遠いほど、速さ・攻撃・耐性が上がる（1万mで大きく）",
+  "skill.renatus.soulgift_rainnight": "雨夜の殺め手",
+  "skill.renatus.soulgift_rainnight.desc": "雨や雷の夜、攻撃が大きく上がり、倒すたびに体力が戻る",
+  "skill.renatus.soulgift_counter": "魂を数える者",
+  "skill.renatus.soulgift_counter.desc": "倒した命の数が見え、100体ごとに次の1分、攻撃が上がる（数が多いほど伸びる）"
 }

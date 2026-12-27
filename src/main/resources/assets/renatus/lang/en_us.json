@@ -2700,5 +2700,19 @@
   "item.renatus.scale_boots": "Scale Boots",
   "skill.renatus.barrier_sight": "Boundary Sight",
   "skill.renatus.barrier_sight.desc": "Shows the boundary of your own barriers nearby, and of barriers matching a held pass, for 10 seconds (only to you). Free with the Great Barrier node.",
-  "item.renatus.barrier_pass": "Barrier Pass"
+  "item.renatus.barrier_pass": "Barrier Pass",
+  "skill.renatus.soulgift_kyushi": "Nine Deaths Cat",
+  "skill.renatus.soulgift_kyushi.desc": "Hold on through a lethal blow (once per 5 min), then gain big attack and speed for 10 s",
+  "skill.renatus.soulgift_funeral": "Funeral Dance",
+  "skill.renatus.soulgift_funeral.desc": "While dancing any dance, five souls circle you and strike nearby foes (soul element)",
+  "skill.renatus.soulgift_signpost": "Signpost of Corpses",
+  "skill.renatus.soulgift_signpost.desc": "Kills leave marks on the ground; fighting on your marks raises attack, defense and regeneration; marks grow with more kills",
+  "skill.renatus.soulgift_called": "Called Souls",
+  "skill.renatus.soulgift_called.desc": "Slain foes' souls fight for you for 30 s (up to 3)",
+  "skill.renatus.soulgift_stray": "Stray Cat",
+  "skill.renatus.soulgift_stray.desc": "The farther from your home, the faster and stronger you are (greatly at 10,000 m)",
+  "skill.renatus.soulgift_rainnight": "Rain-Night Slayer",
+  "skill.renatus.soulgift_rainnight.desc": "On rainy or stormy nights, your attacks hit much harder and each kill heals you",
+  "skill.renatus.soulgift_counter": "Soul Counter",
+  "skill.renatus.soulgift_counter.desc": "See how many lives you've taken; every 100 kills grants a one-minute attack boost that grows with your count"
 }

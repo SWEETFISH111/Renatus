@@ -112,6 +112,20 @@ public class GiftScreen extends Screen {
             List<Component> tip = new ArrayList<>();
             tip.add(name.copy().withColor(color).append(Component.literal(root ? "（根源の異能）" : "（魂の異能）").withStyle(s -> s.withColor(0xA0A0A0))));
             tip.add(io.github.seel110.gift.SoulGifts.description(id));
+            // 道（その人の歩みで育つ）と、目覚めの銘
+            {
+                String k = io.github.seel110.gift.SoulGifts.keyOf(id).orElse("");
+                io.github.seel110.gift.SoulGifts.def(k).ifPresent(d -> {
+                    int st = io.github.seel110.gift.SoulGifts.roadStage(minecraft.player, k);
+                    double v = profile().soul().counter(d.masteryCounter());
+                    String next = st >= d.roadStages().length ? "（道の果て）" : String.format("（%.0f / %.0f）", v, d.roadStages()[st]);
+                    tip.add(Component.literal(d.roadName() + " " + st + "段" + next).withStyle(s2 -> s2.withColor(0xC0A0FF)));
+                });
+                String ins = io.github.seel110.gift.SoulMarks.CLIENT.get(k);
+                if (ins != null) {
+                    tip.add(io.github.seel110.gift.SoulMarks.render(ins).copy().withStyle(s2 -> s2.withColor(0x9080B0).withItalic(true)));
+                }
+            }
             List<String> parents = Gifts.parents(minecraft.player, id.getPath());
             if (!parents.isEmpty()) {
                 tip.add(parentsLine(parents));

@@ -251,9 +251,13 @@ public final class NineLivesDance {
                 || io.github.seel110.dance.Dances.current(player) == null) {
             return;
         }
-        ServerLevel level = player.serverLevel();
         int s = stage(player);
-        int n = SOULS[s];
+        soulDance(player, SOULS[s], soulDamage(player, s));
+    }
+
+    /** 魂の舞の見た目と一撃（葬送の舞も使う）：n 個の魂が巡り、0.5秒ごとに近くの敵へ飛ぶ */
+    static void soulDance(ServerPlayer player, int n, float dmg) {
+        ServerLevel level = player.serverLevel();
         long t = level.getGameTime();
         // 周りを巡る魂（舞そのものが変わって見える）
         for (int i = 0; i < n; i++) {
@@ -276,7 +280,6 @@ public final class NineLivesDance {
         if (preys.isEmpty()) {
             return;
         }
-        float dmg = soulDamage(player, s);
         int shots = Math.max(1, (n + 3) / 4);
         for (int i = 0; i < shots; i++) {
             LivingEntity target = preys.get((int) ((t / 10 + i) % preys.size()));
