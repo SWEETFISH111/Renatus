@@ -430,6 +430,23 @@
       "group": "mount",
       "x": -0.6,
       "y": 10.2
+    },
+    "tandem": {
+      "x": -3.2,
+      "y": 6.4,
+      "cost": 1,
+      "requires": [
+        "horsemanship",
+        "horse_command"
+      ]
+    },
+    "herd_run": {
+      "x": -4.4,
+      "y": 7.4,
+      "cost": 2,
+      "requires": [
+        "tandem"
+      ]
     }
   }
 }

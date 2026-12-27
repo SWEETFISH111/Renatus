@@ -121,6 +121,12 @@ public final class SkillActions {
         return Math.max(0, readyAt - player.serverLevel().getGameTime());
     }
 
+    /** 準備ができていて、過剰充填を注いでいるところか（重ね充填） */
+    public static boolean isOvercharging(ServerPlayer player) {
+        Casting c = CASTING.get(player.getUUID());
+        return c != null && c.ready() && c.chargedMana() > 0;
+    }
+
     public static boolean isCasting(ServerPlayer player) {
         return CASTING.containsKey(player.getUUID());
     }
@@ -235,7 +241,13 @@ public final class SkillActions {
             CASTING.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
             // 魔素は準備完了のときに払ってある
-            fire(player, casting.skill(), casting.multiplier(), false, true);
+            // 重ね充填（虹色の魔導士）：重なった属性に差し替え、一層ごとに威力が上がる
+            double layerPower = io.github.seel110.magic.RainbowMage.beginRelease(player);
+            try {
+                fire(player, casting.skill(), casting.multiplier() * layerPower, false, true);
+            } finally {
+                io.github.seel110.magic.RainbowMage.endRelease(player);
+            }
         } else {
             cancel(player, "詠唱をやり直し");
         }
@@ -262,8 +274,12 @@ public final class SkillActions {
             // 魔素は準備完了のときに払ってある
             CASTING.remove(player.getUUID());
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
-            STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier(),
-                    java.util.Optional.of(io.github.seel110.magic.Elements.current(player))));
+            // 重ね充填の魔法も、重なった属性・威力のまましまえる
+            double layerPower = io.github.seel110.magic.RainbowMage.beginRelease(player);
+            io.github.seel110.magic.MagicElement stockedElement = io.github.seel110.magic.Elements.current(player);
+            io.github.seel110.magic.RainbowMage.endRelease(player);
+            STOCK.put(player.getUUID(), new Stocked(casting.skill(), casting.multiplier() * layerPower,
+                    java.util.Optional.of(stockedElement)));
             startCooldown(player, casting.skill());
             PacketDistributor.sendToPlayer(player, new StockPayload(Optional.of(casting.skill().id())));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
@@ -542,7 +558,8 @@ public final class SkillActions {
         if (player.tickCount % 20 != 0) {
             return false;
         }
-        double chance = Math.min(0.95, MISFIRE_CHANCE_PER_SAFE * (bonus - safe) / Math.max(0.1, safe));
+        double chance = Math.min(0.95, MISFIRE_CHANCE_PER_SAFE * (bonus - safe) / Math.max(0.1, safe)
+                * io.github.seel110.magic.RainbowMage.misfireFactor(player));
         if (player.getRandom().nextDouble() >= chance) {
             return false;
         }
@@ -553,6 +570,7 @@ public final class SkillActions {
     /** 暴発：自分の位置で爆発する。威力は注ぎ込んだ魔素に応じる。魔法は消える */
     private static void misfire(ServerPlayer player, Casting casting) {
         CASTING.remove(player.getUUID());
+        io.github.seel110.magic.RainbowMage.clearLayers(player);
         PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
         addCounter(player, Counters.OVERCHARGE_MISFIRES, 1);
         float radius = (float) Math.min(6.0, 1.5 + casting.chargedMana() / 10.0);
@@ -582,6 +600,7 @@ public final class SkillActions {
 
     private static void cancel(ServerPlayer player, String message) {
         Casting casting = CASTING.remove(player.getUUID());
+        io.github.seel110.magic.RainbowMage.clearLayers(player);
         if (casting != null) {
             PacketDistributor.sendToPlayer(player, new CastPayload(casting.skill().id(), 0));
             // 準備完了後なら、発動に払った魔素も過剰充填で注ぎ込んだ魔素も戻らない

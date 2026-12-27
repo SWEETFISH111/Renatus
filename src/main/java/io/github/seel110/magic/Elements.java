@@ -65,8 +65,19 @@ public final class Elements {
 
     // ===== 持っている属性・今の属性 =====
 
-    /** 持っている属性（得た順） */
+    /** 持っている属性（得た順）。虹色の魔導士のツリーで得た混ぜた属性も、働いているあいだは後ろに並ぶ（1.0.43） */
     public static List<MagicElement> owned(LivingEntity entity) {
+        List<MagicElement> list = ownedRaw(entity);
+        for (MagicElement e : RainbowMage.granted(entity)) {
+            if (!list.contains(e)) {
+                list.add(e);
+            }
+        }
+        return list;
+    }
+
+    /** 魂に刻まれた属性だけ（魔術師の受け取り。数え直しに使う） */
+    static List<MagicElement> ownedRaw(LivingEntity entity) {
         SoulData soul = Profiles.get(entity).soul();
         List<MagicElement> list = new ArrayList<>();
         for (MagicElement e : MagicElement.values()) {
@@ -79,7 +90,7 @@ public final class Elements {
     }
 
     public static boolean owns(LivingEntity entity, MagicElement element) {
-        return Profiles.get(entity).soul().counter(OWNED + element.id) > 0;
+        return Profiles.get(entity).soul().counter(OWNED + element.id) > 0 || RainbowMage.granted(entity).contains(element);
     }
 
     /** 今の属性（化身のあいだはその属性、魔法保存はしまったときの属性）。何も持っていなければ火 */
@@ -112,7 +123,10 @@ public final class Elements {
         if (!owns(player, element)) {
             return;
         }
+        MagicElement before = current(player);
         Profiles.update(player, p -> p.withSoul(p.soul().withCounter(CURRENT, element.ordinal() + 1)));
+        // 重ね充填（虹色の魔導士）：過剰充填のあいだに持ち替えると、属性が重なる
+        RainbowMage.onSelect(player, before, element);
         player.displayClientMessage(Component.literal("属性：" + element.label).withColor(element.color), true);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.4f, 1.2f);
     }
@@ -162,13 +176,13 @@ public final class Elements {
     /** マスを習得したときに呼ばれる */
     public static void onLearned(ServerPlayer player) {
         int guard = 0;
-        while (owned(player).size() < target(player) && Profiles.get(player).soul().counter(PENDING) <= 0 && guard++ < 5) {
+        while (ownedRaw(player).size() < target(player) && Profiles.get(player).soul().counter(PENDING) <= 0 && guard++ < 5) {
             acquireNext(player);
         }
     }
 
     private static void give(ServerPlayer player, MagicElement element) {
-        int order = owned(player).size() + 1;
+        int order = ownedRaw(player).size() + 1;
         Profiles.update(player, p -> {
             SoulData soul = p.soul().withCounter(OWNED + element.id, order).withCounter(PENDING, 0);
             if (soul.counter(CURRENT) <= 0) {
@@ -194,7 +208,7 @@ public final class Elements {
     }
 
     private static void acquireNext(ServerPlayer player) {
-        List<MagicElement> owned = owned(player);
+        List<MagicElement> owned = ownedRaw(player);
         // 5つ目（最後）は必ず空間
         if (owned.size() >= 4) {
             give(player, MagicElement.SPACE);
@@ -319,7 +333,7 @@ public final class Elements {
         if (Profiles.get(player).soul().counter(PENDING) <= 0) {
             return;
         }
-        if (owned(player).size() >= target(player) || candidates(player).size() < 2) {
+        if (ownedRaw(player).size() >= target(player) || candidates(player).size() < 2) {
             // もう要らない・選ぶまでもない：止まりを外して、ふつうに進める
             Profiles.update(player, p -> p.withSoul(p.soul().withCounter(PENDING, 0)));
             return;

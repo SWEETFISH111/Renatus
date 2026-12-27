@@ -34,6 +34,8 @@ public final class Missiles {
         Vec3 velocity = caster.getLookAngle().normalize().scale(speed);
         int life = (int) Math.ceil(range / speed);
         int[] age = {0};
+        boolean[] dyed = {false};
+        int layered = RainbowMage.releasingLayers(caster);
         Scheduler.every(() -> {
             if (!caster.isAlive() || caster.level() != level || age[0]++ > life) {
                 return false;
@@ -50,6 +52,10 @@ public final class Missiles {
                 level.sendParticles(element.dust(1.2f), p.x, p.y, p.z, 1, 0.02, 0.02, 0.02, 0);
             }
             level.sendParticles(element.particle(), end.x, end.y, end.z, 1, 0.05, 0.05, 0.05, 0.01);
+            // 混ぜ霧に入ったら、霧を染める（一発につき一度。弾はそのまま飛ぶ）
+            if (!dyed[0] && RainbowMage.hasMistAt(level, end)) {
+                dyed[0] = RainbowMage.intoMist(caster, element, end, layered);
+            }
             if (hit != null && hit.getEntity() instanceof LivingEntity target) {
                 MagicEffects.strike(caster, target, element, damage, MagicEffects.Form.BOLT);
                 return false;

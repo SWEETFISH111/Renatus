@@ -6,6 +6,8 @@
     "renatus:mana_flow",
     "renatus:soul_absolute",
     "renatus:poison",
-    "renatus:proxy"
+    "renatus:proxy",
+    "renatus:steel_magic",
+    "renatus:incandescence_magic"
   ]
 }

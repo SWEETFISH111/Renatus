@@ -1,0 +1,611 @@
+{
+  "proficiency_per_point": 390,
+  "proficiency": [
+    {
+      "action": "cast",
+      "amount": 5
+    },
+    {
+      "action": "kill",
+      "amount": 8
+    },
+    {
+      "action": "skill",
+      "amount": 3
+    }
+  ],
+  "inherits": [
+    "renatus:mage"
+  ],
+  "requirements": [
+    {
+      "type": "job_nodes",
+      "job": "renatus:mage",
+      "min": 21
+    },
+    {
+      "type": "counter",
+      "key": "rainbow.hits.fire",
+      "min": 150
+    },
+    {
+      "type": "counter",
+      "key": "rainbow.hits.wind",
+      "min": 150
+    },
+    {
+      "type": "counter",
+      "key": "rainbow.hits.earth",
+      "min": 150
+    },
+    {
+      "type": "counter",
+      "key": "rainbow.hits.water",
+      "min": 150
+    },
+    {
+      "type": "counter",
+      "key": "space_mage.magic_kills",
+      "min": 120
+    }
+  ],
+  "selectable": false,
+  "body_type": {
+    "axis": "renatus:spell_style",
+    "side": "cast"
+  },
+  "layout": "x",
+  "nodes": {
+    "root": {
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "attributes": {
+        "renatus:magic_power": 0.05,
+        "renatus:max_mana": 10
+      }
+    },
+    "c_fire": {
+      "x": 1.4,
+      "y": -1.4,
+      "cost": 1,
+      "group": "core",
+      "requires": [
+        "root"
+      ],
+      "attributes": {
+        "renatus:attack_point_fire": 1
+      }
+    },
+    "c_earth": {
+      "x": 1.4,
+      "y": 1.4,
+      "cost": 1,
+      "group": "core",
+      "requires": [
+        "root"
+      ],
+      "attributes": {
+        "renatus:attack_point_earth": 1
+      }
+    },
+    "c_water": {
+      "x": -1.4,
+      "y": 1.4,
+      "cost": 1,
+      "group": "core",
+      "requires": [
+        "root"
+      ],
+      "attributes": {
+        "renatus:attack_point_water": 1
+      }
+    },
+    "c_wind": {
+      "x": -1.4,
+      "y": -1.4,
+      "cost": 1,
+      "group": "core",
+      "requires": [
+        "root"
+      ],
+      "attributes": {
+        "renatus:attack_point_wind": 1
+      }
+    },
+    "rg_n": {
+      "x": 0,
+      "y": -1.2,
+      "cost": 1,
+      "group": "ring",
+      "any_of": [
+        "c_fire",
+        "c_wind",
+        "rg_e",
+        "rg_w"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "rg_e": {
+      "x": 1.2,
+      "y": 0,
+      "cost": 1,
+      "group": "ring",
+      "any_of": [
+        "c_fire",
+        "c_earth",
+        "rg_n",
+        "rg_s"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.03
+      }
+    },
+    "rg_s": {
+      "x": 0,
+      "y": 1.2,
+      "cost": 1,
+      "group": "ring",
+      "any_of": [
+        "c_earth",
+        "c_water",
+        "rg_e",
+        "rg_w"
+      ],
+      "attributes": {
+        "renatus:max_mana": 10
+      }
+    },
+    "rg_w": {
+      "x": -1.2,
+      "y": 0,
+      "cost": 1,
+      "group": "ring",
+      "any_of": [
+        "c_water",
+        "c_wind",
+        "rg_n",
+        "rg_s"
+      ],
+      "attributes": {
+        "renatus:magic_power": 0.03
+      }
+    },
+    "e_explosion": {
+      "x": 2.8,
+      "y": -2.8,
+      "cost": 2,
+      "group": "enhance",
+      "requires": [
+        "c_fire"
+      ]
+    },
+    "d_explosion": {
+      "x": 3.8,
+      "y": -3.8,
+      "cost": 1,
+      "group": "enhance",
+      "requires": [
+        "e_explosion"
+      ]
+    },
+    "e_ice": {
+      "x": -2.8,
+      "y": 2.8,
+      "cost": 2,
+      "group": "enhance",
+      "requires": [
+        "c_water"
+      ]
+    },
+    "d_ice": {
+      "x": -3.8,
+      "y": 3.8,
+      "cost": 1,
+      "group": "enhance",
+      "requires": [
+        "e_ice"
+      ]
+    },
+    "e_lightning": {
+      "x": -2.8,
+      "y": -2.8,
+      "cost": 2,
+      "group": "enhance",
+      "requires": [
+        "c_wind"
+      ]
+    },
+    "d_lightning": {
+      "x": -3.8,
+      "y": -3.8,
+      "cost": 1,
+      "group": "enhance",
+      "requires": [
+        "e_lightning"
+      ]
+    },
+    "e_steel": {
+      "x": 2.8,
+      "y": 2.8,
+      "cost": 2,
+      "group": "enhance",
+      "requires": [
+        "c_earth"
+      ]
+    },
+    "d_steel": {
+      "x": 3.8,
+      "y": 3.8,
+      "cost": 1,
+      "group": "enhance",
+      "requires": [
+        "e_steel"
+      ]
+    },
+    "m_magma": {
+      "x": 3.4,
+      "y": 0,
+      "cost": 2,
+      "group": "mix",
+      "requires": [
+        "c_fire",
+        "c_earth"
+      ]
+    },
+    "d_magma": {
+      "x": 4.6,
+      "y": 0,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_magma"
+      ]
+    },
+    "m_mire": {
+      "x": 0,
+      "y": 3.4,
+      "cost": 2,
+      "group": "mix",
+      "requires": [
+        "c_earth",
+        "c_water"
+      ]
+    },
+    "d_mire": {
+      "x": 0,
+      "y": 4.6,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_mire"
+      ]
+    },
+    "m_storm": {
+      "x": -3.4,
+      "y": 0,
+      "cost": 2,
+      "group": "mix",
+      "requires": [
+        "c_water",
+        "c_wind"
+      ]
+    },
+    "d_storm": {
+      "x": -4.6,
+      "y": 0,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_storm"
+      ]
+    },
+    "m_vortex": {
+      "x": 0,
+      "y": -3.4,
+      "cost": 2,
+      "group": "mix",
+      "requires": [
+        "c_wind",
+        "c_fire"
+      ]
+    },
+    "d_vortex": {
+      "x": 0,
+      "y": -4.6,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_vortex"
+      ]
+    },
+    "m_steam": {
+      "x": -1.6,
+      "y": -5.4,
+      "cost": 3,
+      "group": "mix",
+      "requires": [
+        "c_fire",
+        "c_water"
+      ],
+      "any_of": [
+        "m_storm",
+        "m_vortex"
+      ]
+    },
+    "d_steam": {
+      "x": -2.6,
+      "y": -6.2,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_steam"
+      ]
+    },
+    "m_dust": {
+      "x": -1.6,
+      "y": 5.4,
+      "cost": 3,
+      "group": "mix",
+      "requires": [
+        "c_earth",
+        "c_wind"
+      ],
+      "any_of": [
+        "m_mire",
+        "m_storm"
+      ]
+    },
+    "d_dust": {
+      "x": -2.6,
+      "y": 6.2,
+      "cost": 1,
+      "group": "mix",
+      "requires": [
+        "m_dust"
+      ]
+    },
+    "k_eruption": {
+      "x": 5.4,
+      "y": -1.6,
+      "cost": 3,
+      "group": "deep",
+      "requires": [
+        "m_magma",
+        "c_wind"
+      ],
+      "requires_count": 18,
+      "exclusive": "deep",
+      "exclusive_max": 2
+    },
+    "k_incand": {
+      "x": 5.4,
+      "y": 1.6,
+      "cost": 3,
+      "group": "deep",
+      "requires": [
+        "e_explosion",
+        "e_steel"
+      ],
+      "requires_count": 18,
+      "exclusive": "deep",
+      "exclusive_max": 2
+    },
+    "k_blizzard": {
+      "x": -5.4,
+      "y": 1.6,
+      "cost": 3,
+      "group": "deep",
+      "requires": [
+        "m_storm",
+        "e_ice"
+      ],
+      "requires_count": 18,
+      "exclusive": "deep",
+      "exclusive_max": 2
+    },
+    "k_thunder": {
+      "x": -5.4,
+      "y": -1.6,
+      "cost": 3,
+      "group": "deep",
+      "requires": [
+        "m_storm",
+        "e_lightning"
+      ],
+      "requires_count": 18,
+      "exclusive": "deep",
+      "exclusive_max": 2
+    },
+    "u_flow": {
+      "x": 0.9,
+      "y": -2.2,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "rg_n"
+      ]
+    },
+    "u_flow2": {
+      "x": -0.9,
+      "y": -2.2,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "u_flow"
+      ]
+    },
+    "u_rot": {
+      "x": 2.2,
+      "y": -0.9,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "rg_e"
+      ]
+    },
+    "u_rot2": {
+      "x": 2.2,
+      "y": 0.9,
+      "cost": 2,
+      "group": "util",
+      "requires": [
+        "u_rot"
+      ]
+    },
+    "f_field": {
+      "x": 0.9,
+      "y": 2.2,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "rg_s"
+      ]
+    },
+    "f_spread": {
+      "x": -0.9,
+      "y": 2.2,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "f_field"
+      ]
+    },
+    "s_mana": {
+      "x": -2.2,
+      "y": 0.9,
+      "cost": 1,
+      "group": "util",
+      "requires": [
+        "rg_w"
+      ],
+      "attributes": {
+        "renatus:max_mana": 20
+      }
+    },
+    "s_power": {
+      "x": -2.2,
+      "y": -0.9,
+      "cost": 2,
+      "group": "util",
+      "requires": [
+        "s_mana"
+      ],
+      "requires_count": 12,
+      "attributes": {
+        "renatus:magic_power": 0.1
+      }
+    },
+    "f_layer": {
+      "x": 4.4,
+      "y": 2.6,
+      "cost": 2,
+      "group": "form",
+      "requires": [
+        "m_magma",
+        "renatus:mage/flowing_mana"
+      ]
+    },
+    "f_layer2": {
+      "x": 5.2,
+      "y": 3.6,
+      "cost": 3,
+      "group": "form",
+      "requires": [
+        "f_layer"
+      ],
+      "requires_count": 16
+    },
+    "w_mist": {
+      "x": -4.4,
+      "y": -2.6,
+      "cost": 2,
+      "group": "form",
+      "requires": [
+        "m_storm"
+      ],
+      "skill": "renatus:rb_mist"
+    },
+    "w_mist_wide": {
+      "x": -5.2,
+      "y": -3.6,
+      "cost": 1,
+      "group": "form",
+      "requires": [
+        "w_mist"
+      ]
+    },
+    "w_mist_long": {
+      "x": -4.2,
+      "y": -4.0,
+      "cost": 1,
+      "group": "form",
+      "requires": [
+        "w_mist"
+      ]
+    },
+    "w_mist_cap": {
+      "x": -5.6,
+      "y": -4.8,
+      "cost": 2,
+      "group": "form",
+      "requires": [
+        "w_mist_wide",
+        "w_mist_long"
+      ],
+      "requires_count": 16
+    },
+    "x_mist_layer": {
+      "x": 0,
+      "y": 6.4,
+      "cost": 3,
+      "group": "form",
+      "requires": [
+        "w_mist",
+        "f_layer"
+      ]
+    },
+    "k_pure": {
+      "x": 1.6,
+      "y": -5.8,
+      "cost": 3,
+      "group": "keystone",
+      "requires": [
+        "d_vortex"
+      ],
+      "requires_count": 20,
+      "exclusive": "prism",
+      "exclusive_max": 1
+    },
+    "k_iris": {
+      "x": 3.0,
+      "y": -5.2,
+      "cost": 3,
+      "group": "keystone",
+      "requires": [
+        "d_vortex"
+      ],
+      "requires_count": 20,
+      "exclusive": "prism",
+      "exclusive_max": 1
+    },
+    "crown": {
+      "x": 7.2,
+      "y": 0,
+      "cost": 3,
+      "group": "crown",
+      "any_of": [
+        "k_eruption",
+        "k_incand",
+        "k_blizzard",
+        "k_thunder"
+      ],
+      "requires_count": 32,
+      "attributes": {
+        "renatus:magic_power": 0.1
+      }
+    }
+  }
+}

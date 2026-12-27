@@ -54,6 +54,9 @@ public final class MagicEffects {
     public static void strike(ServerPlayer caster, LivingEntity target, MagicElement element, float damage, Form form) {
         damage *= multiplier(element, target);
         damage *= Residue.amplifier(target, element);
+        damage *= RainbowMage.elementMultiplier(element) * RainbowMage.damageFactor(caster, element);
+        // 混ぜ霧：霧の中の相手に当てた魔法は、霧を染める
+        RainbowMage.intoMist(caster, element, target.position().add(0, target.getBbHeight() / 2, 0), RainbowMage.releasingLayers(caster));
         target.invulnerableTime = 0;
         target.hurt(element.damage(caster, null), damage);
         onHit(caster, target, element, form);
@@ -78,8 +81,13 @@ public final class MagicEffects {
             }
             case WATER -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, light ? 30 : 60, 0));
             case ICE -> {
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
-                target.setTicksFrozen(Math.max(target.getTicksFrozen(), 160));
+                // 鈍足の効果ではなく動く速さを下げる（視野が縮まないように。1.0.59）。はるかに格上には半分
+                double mine = io.github.seel110.dance.BladeDance.power(caster);
+                boolean far = mine > 0 && io.github.seel110.dance.BladeDance.power(target) / mine > 3.0;
+                RainbowMage.slow(target, far ? -0.25 : -0.5, 60);
+                if (!(target instanceof net.minecraft.world.entity.player.Player)) {
+                    target.setTicksFrozen(Math.max(target.getTicksFrozen(), 160));
+                }
             }
             case WIND -> {
                 Vec3 away = target.position().subtract(caster.position());
@@ -115,6 +123,7 @@ public final class MagicEffects {
                 }
             }
             case DARK -> target.addEffect(new MobEffectInstance(MobEffects.WITHER, 40, 0));
+            default -> RainbowMage.onHit(caster, target, element, form);
         }
         if (form == Form.IMBUE && element.family() == MagicElement.EARTH) {
             // 土を宿した武器は、剛の「崩し」が溜まる

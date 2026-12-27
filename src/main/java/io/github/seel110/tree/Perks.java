@@ -30,6 +30,8 @@ public final class Perks {
     public static final ResourceLocation BLADE_DANCER = id("blade_dancer");
     /** 影舞（1.0.41：踊り子＋狩人の上位職） */
     public static final ResourceLocation SHADOW_DANCER = id("shadow_dancer");
+    /** 虹色の魔導士（1.0.59） */
+    public static final ResourceLocation RAINBOW_MAGE = id("rainbow_mage");
     /** 小界の術師（1.0.43） */
     public static final ResourceLocation SPACE_MAGE = id("space_mage");
 

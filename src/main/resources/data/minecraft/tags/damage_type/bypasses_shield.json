@@ -15,6 +15,17 @@
     "renatus:soul_blow",
     "renatus:soul_absolute",
     "renatus:poison",
-    "renatus:proxy"
+    "renatus:proxy",
+    "renatus:steel_magic",
+    "renatus:magma_magic",
+    "renatus:mire_magic",
+    "renatus:storm_magic",
+    "renatus:vortex_magic",
+    "renatus:steam_magic",
+    "renatus:dust_magic",
+    "renatus:eruption_magic",
+    "renatus:blizzard_magic",
+    "renatus:thunder_magic",
+    "renatus:incandescence_magic"
   ]
 }

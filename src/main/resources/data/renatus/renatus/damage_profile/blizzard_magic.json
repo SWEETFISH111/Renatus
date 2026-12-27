@@ -1,0 +1,12 @@
+{
+  "components": {
+    "water": {
+      "point": 3,
+      "ratio": 0.6
+    },
+    "wind": {
+      "point": 3,
+      "ratio": 0.4
+    }
+  }
+}

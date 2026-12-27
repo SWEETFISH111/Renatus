@@ -1,0 +1,16 @@
+{
+  "components": {
+    "fire": {
+      "point": 3,
+      "ratio": 0.4
+    },
+    "earth": {
+      "point": 3,
+      "ratio": 0.3
+    },
+    "wind": {
+      "point": 3,
+      "ratio": 0.3
+    }
+  }
+}

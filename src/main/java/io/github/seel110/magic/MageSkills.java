@@ -70,6 +70,7 @@ public final class MageSkills {
                 if (column.equals("annihilation") && Perks.mage(player, "flowing_mana")) {
                     cost *= 0.8;
                 }
+                cost *= RainbowMage.costFactor(player, Elements.current(player));
             }
             return cost;
         }

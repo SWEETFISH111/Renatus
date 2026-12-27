@@ -1,0 +1,16 @@
+{
+  "components": {
+    "lightning": {
+      "point": 3,
+      "ratio": 0.4
+    },
+    "water": {
+      "point": 3,
+      "ratio": 0.3
+    },
+    "wind": {
+      "point": 3,
+      "ratio": 0.3
+    }
+  }
+}

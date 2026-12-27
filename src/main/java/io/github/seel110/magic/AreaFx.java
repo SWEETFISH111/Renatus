@@ -36,6 +36,8 @@ public final class AreaFx {
             case LIGHTNING -> ParticleTypes.ELECTRIC_SPARK;
             case HOLY -> ParticleTypes.END_ROD;
             case DARK -> ParticleTypes.FALLING_OBSIDIAN_TEAR;
+            // 混ぜた属性（虹色の魔導士）は、その属性らしい粒
+            default -> e.particle();
         };
     }
 
@@ -53,6 +55,7 @@ public final class AreaFx {
             case LIGHTNING -> ParticleTypes.WAX_OFF;
             case HOLY -> ParticleTypes.WAX_ON;
             case DARK -> ParticleTypes.SMOKE;
+            default -> e.particle();
         };
     }
 
@@ -76,6 +79,7 @@ public final class AreaFx {
             case LIGHTNING -> ParticleTypes.ELECTRIC_SPARK;
             case HOLY -> ParticleTypes.END_ROD;
             case DARK -> ParticleTypes.SQUID_INK;
+            default -> e.particle();
         };
     }
 
