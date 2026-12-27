@@ -324,19 +324,48 @@ public final class Barriers {
         return p;
     }
 
-    /** 球の形が分かるように、球の面にまばらな粒（2秒ごと） */
+    /**
+     * 範囲の見せ方（2026-12-27 ちびちゃん：ずっと出ていてうざい・分かりにくい）。
+     * ずっとは出さない。張った・置き直した・半径を変えたとき（張った人に10秒）と、画面の［範囲を見る］（押した人に10秒）だけ。
+     * 見せるのはその人にだけ：その人の高さで球を切った輪（足もとの境目）を濃く、縦の輪2本を薄く
+     */
+    private static final Map<UUID, Map<UUID, Long>> SHOW = new HashMap<>();
+
+    public static void showRange(ServerPlayer player, Formulae.Circle c, int seconds) {
+        SHOW.computeIfAbsent(c.id, k -> new HashMap<>()).put(player.getUUID(), player.serverLevel().getGameTime() + seconds * 20L);
+    }
+
     public static void sphereHint(ServerLevel level, Formulae.Circle c) {
-        if (!active(c)) {
+        Map<UUID, Long> viewers = SHOW.get(c.id);
+        if (viewers == null || viewers.isEmpty()) {
             return;
         }
+        long now = level.getGameTime();
+        viewers.values().removeIf(until -> until < now);
         Vec3 v = core(c);
-        var d = Formulae.dust(Formulae.Type.BARRIER.color, 1.2f);
-        int n = (int) Math.min(160, 24 + c.radius * 3);
-        for (int i = 0; i < n; i++) {
-            double u = level.random.nextDouble() * 2 - 1;
-            double a = level.random.nextDouble() * Math.PI * 2;
-            double k = Math.sqrt(1 - u * u);
-            level.sendParticles(d, v.x + c.radius * k * Math.cos(a), v.y + c.radius * u, v.z + c.radius * k * Math.sin(a), 1, 0, 0, 0, 0);
+        var bright = Formulae.dust(Formulae.Type.BARRIER.color, 1.6f);
+        var faint = Formulae.dust(Formulae.Type.BARRIER.color, 0.9f);
+        for (UUID id : viewers.keySet()) {
+            if (!(level.getPlayerByUUID(id) instanceof ServerPlayer p) || p.distanceToSqr(v) > (c.radius + 48) * (c.radius + 48)) {
+                continue;
+            }
+            // その人の高さ（目の少し下）で切った輪
+            double dy = p.getY() + 0.2 - v.y;
+            if (Math.abs(dy) < c.radius) {
+                double r = Math.sqrt(c.radius * c.radius - dy * dy);
+                int n = (int) Math.min(240, Math.max(32, r * 6));
+                for (int i = 0; i < n; i++) {
+                    double a = Math.PI * 2 * i / n;
+                    level.sendParticles(p, bright, true, v.x + r * Math.cos(a), v.y + dy, v.z + r * Math.sin(a), 1, 0, 0, 0, 0);
+                }
+            }
+            // 縦の輪2本（球の形）
+            int m = (int) Math.min(120, Math.max(24, c.radius * 3));
+            for (int i = 0; i < m; i++) {
+                double a = Math.PI * 2 * i / m;
+                level.sendParticles(p, faint, true, v.x + c.radius * Math.cos(a), v.y + c.radius * Math.sin(a), v.z, 1, 0, 0, 0, 0);
+                level.sendParticles(p, faint, true, v.x, v.y + c.radius * Math.sin(a), v.z + c.radius * Math.cos(a), 1, 0, 0, 0, 0);
+            }
         }
     }
 
@@ -384,6 +413,7 @@ public final class Barriers {
         level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 1f);
         if (by instanceof ServerPlayer sp) {
             say(sp, "結界の核を置いた。ここを真ん中に、半径" + (int) Math.round(c.radius) + "の結界が広がる", ChatFormatting.AQUA);
+            showRange(sp, c, 10);
         }
     }
 
@@ -600,6 +630,10 @@ public final class Barriers {
                 + (c.damage == 1 ? "・割れている" : c.damage >= 2 ? "・核が壊れている" : c.mana <= 0 ? "・止まっている" : "")).withStyle(ChatFormatting.AQUA);
         player.sendSystemMessage(head);
         player.sendSystemMessage(Component.literal("核に素手で右クリック：魔素を注ぐ　しゃがんで素手：魔石の枠を開く　").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal("[範囲を見る]").withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " show"))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("10秒、自分にだけ範囲の境目を見せる")))))
+                .append(" ")
                 .append(Component.literal("[結界を解く]").withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " dismiss")))));
         MutableComponent line = Component.literal("");
@@ -645,6 +679,11 @@ public final class Barriers {
             return true;
         }
         // 半径を変える（持ち主だけ）
+        if (power.equals("show") && c != null && c.type == Formulae.Type.BARRIER) {
+            showRange(player, c, 10);
+            say(player, "範囲の境目を10秒見せる（自分にだけ）", ChatFormatting.AQUA);
+            return true;
+        }
         if (power.startsWith("radius_") && c != null && c.type == Formulae.Type.BARRIER) {
             if (!c.owner.equals(player.getUUID())) {
                 say(player, "半径を変えられるのは張った人だけ", ChatFormatting.GRAY);
@@ -660,6 +699,7 @@ public final class Barriers {
                 return false;
             }
             c.radius = Math.max(MIN_RADIUS, Math.min(maxRadius(c), Math.round(want)));
+            showRange(player, c, 10);
             Formulae.Store.get(player.serverLevel()).setDirty();
             menu(player, c);
             return true;

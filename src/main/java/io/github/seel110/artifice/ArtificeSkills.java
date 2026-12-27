@@ -701,6 +701,7 @@ public final class ArtificeSkills {
         Formulae.Circle made = Formulae.create(player, type, at, stone, placed);
         if (type == Formulae.Type.BARRIER && made != null) {
             Barriers.setCoreBlock(player.serverLevel(), made);
+            Barriers.showRange(player, made, 10);
             say(player, "足もとに結界の核を置いた。右クリックで魔素・力・半径、しゃがんで叩くと拾える");
         }
         if (type != Formulae.Type.TELEPORT) {

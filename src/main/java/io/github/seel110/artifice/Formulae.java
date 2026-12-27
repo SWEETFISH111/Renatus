@@ -459,6 +459,8 @@ public final class Formulae {
             if (now % 40 == 0 && c.type == Type.BARRIER) {
                 // 前のセーブの大結界（核のブロックがない）：真ん中が空いていれば核を置く（ふさがっていれば今までどおり真ん中を叩く・右クリックする）
                 Barriers.setCoreBlock(level, c);
+            }
+            if (now % 10 == 0 && c.type == Type.BARRIER) {
                 Barriers.sphereHint(level, c);
             }
             if (now % 40 == 0) {
