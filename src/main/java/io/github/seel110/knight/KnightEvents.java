@@ -98,10 +98,15 @@ public final class KnightEvents {
             }
         }
 
+        // 不落の盾（大きな盾）：盾の前から来た攻撃は、盾の後ろにいる騎士と仲間に届かない（騎士の魔素で受け止める）
+        if (target instanceof Player && from != null && GreatShield.intercept(level, target, from, source, event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
+
         // 騎士自身の盾
         if (target instanceof ServerPlayer knight && from != null && blocking(knight) && KnightSkills.inFront(knight, from)) {
-            if (SkillStates.active(knight, KnightSkills.UNBREAKABLE)
-                    || (Perks.knight(knight, "ward_shield") && source.is(DamageTypeTags.BYPASSES_SHIELD) && isMagic(source))) {
+            if (Perks.knight(knight, "ward_shield") && source.is(DamageTypeTags.BYPASSES_SHIELD) && isMagic(source)) {
                 event.setCanceled(true);
                 level.playSound(null, knight.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1f, 1.2f);
                 return;
@@ -136,11 +141,6 @@ public final class KnightEvents {
         if (from != null) {
             for (ServerPlayer knight : level.getEntitiesOfClass(ServerPlayer.class, ally.getBoundingBox().inflate(10),
                     k -> k != ally && Party.isAlly(k, ally) && blocking(k))) {
-                if (SkillStates.active(knight, KnightSkills.UNBREAKABLE) && KnightSkills.inFront(knight, from)) {
-                    event.setCanceled(true);
-                    level.sendParticles(ParticleTypes.ENCHANTED_HIT, ally.getX(), ally.getY() + 1, ally.getZ(), 6, 0.3, 0.4, 0.3, 0.1);
-                    return;
-                }
                 if (Perks.has(knight, Perks.KNIGHT, "shield_bearer") && knight.distanceTo(ally) <= 3
                         && KnightSkills.inFront(knight, from) && !KnightSkills.inFront(knight, ally.position())) {
                     event.setAmount(event.getAmount() * 0.8f);
@@ -153,6 +153,21 @@ public final class KnightEvents {
         KnightSkills.Guard cover = KnightSkills.COVERED.get(ally.getUUID());
         KnightSkills.Guard aegis = KnightSkills.AEGIS.get(ally.getUUID());
         if (cover != null && cover.until() >= now && redirect(level, ally, cover, source, event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
+        // 身代わり（根本の技能）：選んだ仲間のダメージは、すべて騎士へ
+        ServerPlayer guard = Substitute.guardOf(level, ally);
+        if (guard != null) {
+            io.github.seel110.gift.GiftCounters.add(guard, "covers", 1);
+            redirecting = true;
+            try {
+                Substitute.take(guard, ally, source, event.getAmount(), 1f);
+            } finally {
+                redirecting = false;
+            }
+            LAST_REDIRECT.put(guard.getUUID(), now);
+            level.sendParticles(ParticleTypes.CRIT, guard.getX(), guard.getY() + 1, guard.getZ(), 4, 0.3, 0.4, 0.3, 0.1);
             event.setCanceled(true);
             return;
         }
@@ -171,15 +186,16 @@ public final class KnightEvents {
 
     /** 騎士へ流す。騎士がいない・遠い・倒れていれば false */
     private static boolean redirect(ServerLevel level, Player ally, KnightSkills.Guard guard, DamageSource source, float amount) {
-        if (!(level.getEntity(guard.knight()) instanceof ServerPlayer knight) || !knight.isAlive() || knight.distanceTo(ally) > 16 || knight == ally) {
+        if (!(level.getEntity(guard.knight()) instanceof ServerPlayer knight) || !knight.isAlive() || knight.distanceTo(ally) > 16 || knight == ally
+                || io.github.seel110.death.Downed.isDowned(knight)) {
             return false;
         }
-        float taken = amount * (Perks.knight(knight, "proxy_mastery") ? 0.8f : 1f);
+        // 肩代わりは「仲間が受けたら」の量で決まり、騎士の守りは貫かれる（2026-12-28）。身代わりの心得はかばうを×0.8に
+        float situational = guard.full() && Perks.knight(knight, "proxy_mastery") ? 0.8f : 1f;
         io.github.seel110.gift.GiftCounters.add(knight, "covers", 1);
         redirecting = true;
         try {
-            knight.invulnerableTime = 0;
-            knight.hurt(source, taken);
+            Substitute.take(knight, ally, source, amount, situational);
         } finally {
             redirecting = false;
         }
@@ -245,7 +261,7 @@ public final class KnightEvents {
         }
         long now = ally.level().getGameTime();
         for (ServerPlayer knight : ally.serverLevel().getEntitiesOfClass(ServerPlayer.class, ally.getBoundingBox().inflate(10),
-                k -> k != ally && k.isAlive() && Party.isAlly(k, ally) && Perks.knight(k, "devotion"))) {
+                k -> k != ally && k.isAlive() && !io.github.seel110.death.Downed.isDowned(k) && Party.isAlly(k, ally) && Perks.knight(k, "devotion"))) {
             if (now - DEVOTION_USED.getOrDefault(knight.getUUID(), -100000L) < 6000) {
                 continue;
             }
@@ -255,8 +271,7 @@ public final class KnightEvents {
             knight.teleportTo(ally.getX(), ally.getY(), ally.getZ());
             redirecting = true;
             try {
-                knight.invulnerableTime = 0;
-                knight.hurt(event.getSource(), amount);
+                Substitute.take(knight, ally, event.getSource(), amount, 1f);
             } finally {
                 redirecting = false;
             }

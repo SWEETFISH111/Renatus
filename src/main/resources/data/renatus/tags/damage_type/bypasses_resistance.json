@@ -7,6 +7,7 @@
     "minecraft:drown",
     "minecraft:outside_border",
     "minecraft:bad_respawn_point",
-    "renatus:mana_leak"
+    "renatus:mana_leak",
+    "renatus:proxy"
   ]
 }

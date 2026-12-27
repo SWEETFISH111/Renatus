@@ -41,7 +41,6 @@ import java.util.UUID;
 public final class KnightSkills {
 
     public static final String REFLECT = "knight_reflect";
-    public static final String UNBREAKABLE = "knight_unbreakable";
 
     /** かばう：かばわれている人 → (騎士, いつまで) */
     record Guard(UUID knight, long until, boolean full) {
@@ -72,6 +71,7 @@ public final class KnightSkills {
 
     public static void init() {
         HorseCare.init();
+        Substitute.init();
     }
 
     static void say(ServerPlayer player, String text) {
@@ -208,18 +208,14 @@ public final class KnightSkills {
         });
     }
 
-    /** 不落の盾：6秒、盾を構えているあいだ、正面からの攻撃（魔法も）をすべて防ぎ、盾を向けた方向から仲間（10ブロック）への攻撃も防ぐ */
-    public static final Skill UNBREAKABLE_SHIELD = Skills.registerSkill(new Skill(Skills.id("unbreakable_shield"), 30, 1200, false) {
+    /**
+     * 不落の盾（2026-12-28 作り直し）：盾に自分の魔素を流し込み、巨大な盾に変える（入れる・解く）。
+     * 構えているあいだ、正面の幅5・高さ4の壁になり、後ろの騎士と仲間を、飛び道具・攻撃・爆発から守る。中身は GreatShield
+     */
+    public static final Skill UNBREAKABLE_SHIELD = Skills.registerSkill(new Skill(Skills.id("unbreakable_shield"), 0, 20, false) {
         @Override
         public boolean activate(ServerPlayer player) {
-            if (!hasShield(player)) {
-                say(player, "盾を持っていない");
-                return false;
-            }
-            SkillStates.start(player, UNBREAKABLE, 120);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 0.8f);
-            player.displayClientMessage(Component.literal("《不落の盾》（6秒。盾を構えて）").withStyle(ChatFormatting.GOLD), true);
-            return true;
+            return GreatShield.toggle(player);
         }
     });
 
@@ -332,6 +328,11 @@ public final class KnightSkills {
     public static final Skill WHISTLE = Skills.registerSkill(new Skill(Skills.id("whistle"), 5, 200, false) {
         @Override
         public boolean activate(ServerPlayer player) {
+            // しゃがんで吹くと、馬の様子と指図（なつき度・レベル・振り分け・目覚め）
+            if (player.isShiftKeyDown()) {
+                HorseBond.openMenu(player);
+                return false;
+            }
             return KnightHorses.call(player);
         }
     });

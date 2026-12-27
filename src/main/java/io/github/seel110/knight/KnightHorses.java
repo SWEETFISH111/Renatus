@@ -265,7 +265,7 @@ public final class KnightHorses {
     }
 
     /** 同じ世界の中で、写しを作り直して移す（UUID・中身・付けたデータはそのまま。綱は外れる） */
-    private static Entity recreate(AbstractHorse horse, ServerLevel level, double x, double y, double z, float yRot) {
+    static Entity recreate(AbstractHorse horse, ServerLevel level, double x, double y, double z, float yRot) {
         Entity copy = horse.getType().create(level);
         if (copy == null) {
             horse.teleportTo(x, y, z);

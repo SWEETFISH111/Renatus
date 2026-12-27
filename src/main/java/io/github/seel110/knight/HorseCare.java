@@ -90,6 +90,9 @@ public final class HorseCare {
         }
         double cap = bondCap(player);
         double before = tag.getDouble(BOND);
+        if (amount >= 0.25) {
+            HorseBond.noteCare(horse); // 世話をした日（放っておいたかの判定）
+        }
         double after = Math.min(cap, before + amount);
         if (after > before) {
             tag.putDouble(BOND, after);
@@ -106,9 +109,13 @@ public final class HorseCare {
         return tag.hasUUID(BOND_OWNER) && tag.getUUID(BOND_OWNER).equals(player.getUUID()) ? tag.getDouble(BOND) : 0;
     }
 
-    /** 人馬一体の肩代わりの割合（素は0.7。絆100で0.49） */
+    /** 人馬一体の肩代わりの割合（素は0.7。なつき度100で0.49。分かち合う傷でさらに×0.85） */
     public static float absorbFactor(ServerPlayer rider, AbstractHorse horse) {
-        return (float) (0.7 * (1 - 0.3 * Math.min(100, bondFor(rider, horse)) / 100.0));
+        double f = 0.7 * (1 - 0.3 * Math.min(100, bondFor(rider, horse)) / 100.0);
+        if (Perks.knight(rider, "shared_burden")) {
+            f *= 0.85;
+        }
+        return (float) f;
     }
 
     /** 踏破に足すマスの数（絆50ごとに1。最大2） */
@@ -148,13 +155,25 @@ public final class HorseCare {
             if (horse == null) {
                 return false;
             }
-            double mult = 1 + bondFor(player, horse) / 100.0;
+            double mult = (1 + bondFor(player, horse) / 100.0) * (Perks.knight(player, "gentle_hands") ? 1.5 : 1.0);
             boolean hurt = horse.getHealth() < horse.getMaxHealth();
             if (hurt) {
                 horse.heal((float) (0.05 * mult)); // 毎秒 1HP（絆で2HPまで）
             }
             ServerLevel level = player.serverLevel();
-            if (ticks > 0 && ticks % 80 == 0) {
+            // 薬湯：病気も4秒ごとに一つずつ癒える
+            if (ticks > 0 && ticks % 80 == 40 && Perks.knight(player, "herb_care")) {
+                for (var e : Map.copyOf(Ailments.of(horse)).entrySet()) {
+                    var def = Ailments.definition(horse, e.getKey());
+                    if (def.isPresent() && def.get().category() == AilmentCategory.DISEASE) {
+                        Ailments.cure(horse, e.getKey());
+                        player.displayClientMessage(Component.literal("《愛馬の").append(Ailments.name(e.getKey())).append("が癒えた》")
+                                .withStyle(ChatFormatting.GREEN), true);
+                        break;
+                    }
+                }
+            }
+            if (ticks > 0 && ticks % (Perks.knight(player, "gentle_hands") ? 50 : 80) == 0) {
                 for (var e : Map.copyOf(Ailments.of(horse)).entrySet()) {
                     var def = Ailments.definition(horse, e.getKey());
                     if (def.isPresent() && def.get().category() == AilmentCategory.INJURY) {
@@ -215,6 +234,9 @@ public final class HorseCare {
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+        // なつき度60から、飼い葉の効きが1.5倍
+        double longer = bondFor(player, horse) >= 60 ? 1.5 : 1.0;
+        feed = new Feed(feed.regen(), (int) (feed.regenSeconds() * longer), feed.speed(), (int) (feed.speedSeconds() * longer));
         horse.addEffect(new MobEffectInstance(MobEffects.REGENERATION, feed.regenSeconds() * 20, feed.regen()));
         horse.heal(1);
         CompoundTag tag = horse.getPersistentData();
@@ -272,10 +294,13 @@ public final class HorseCare {
         }
         player.getCooldowns().addCooldown(comb.getItem(), 40);
         Component done = null;
-        for (var id : Ailments.of(horse).keySet()) {
+        int canCure = Perks.knight(player, "herb_care") ? 2 : 1; // 薬湯：手入れで二つまで
+        for (var id : List.copyOf(Ailments.of(horse).keySet())) {
             Ailments.cure(horse, id);
             done = Component.literal("《愛馬の").append(Ailments.name(id)).append("が取れた》");
-            break;
+            if (--canCure <= 0) {
+                break;
+            }
         }
         if (done == null) {
             ListTag borne = player.getPersistentData().getList(BORNE, 8);

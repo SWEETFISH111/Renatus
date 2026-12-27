@@ -36,7 +36,8 @@
         "minecraft:generic.armor": 1
       },
       "x": 0,
-      "y": 0
+      "y": 0,
+      "skill": "renatus:substitute"
     },
     "cover": {
       "requires": [
@@ -355,6 +356,80 @@
       "group": "mount",
       "x": -1,
       "y": 6
+    },
+    "loyalty_sense": {
+      "requires": [
+        "horse_tend"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": 0.4,
+      "y": 3.0
+    },
+    "horse_command": {
+      "requires": [
+        "loyalty_sense"
+      ],
+      "cost": 1,
+      "group": "mount",
+      "x": 1.3,
+      "y": 3.8
+    },
+    "horse_growth": {
+      "requires": [
+        "horse_command"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": 1.5,
+      "y": 5.1
+    },
+    "gentle_hands": {
+      "requires": [
+        "deep_bond"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -2.0,
+      "y": 7.0
+    },
+    "herb_care": {
+      "requires": [
+        "deep_bond"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": 0.0,
+      "y": 7.0
+    },
+    "shared_burden": {
+      "requires": [
+        "gentle_hands",
+        "herb_care"
+      ],
+      "cost": 2,
+      "group": "mount",
+      "x": -1.0,
+      "y": 8.0
+    },
+    "horse_awaken": {
+      "requires": [
+        "shared_burden",
+        "horse_growth"
+      ],
+      "cost": 3,
+      "group": "mount",
+      "x": 0.4,
+      "y": 9.0
+    },
+    "beyond_reason": {
+      "requires": [
+        "horse_awaken"
+      ],
+      "cost": 3,
+      "group": "mount",
+      "x": -0.6,
+      "y": 10.2
     }
   }
 }

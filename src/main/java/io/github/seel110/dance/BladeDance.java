@@ -124,7 +124,7 @@ public final class BladeDance {
 
     // ===== 強さ比べ =====
 
-    static double power(LivingEntity e) {
+    public static double power(LivingEntity e) {
         AttributeInstance atk = e.getAttribute(Attributes.ATTACK_DAMAGE);
         double attack = atk == null ? 1 : atk.getValue();
         return Math.max(1, e.getMaxHealth()) * (1 + attack) * (1 + e.getArmorValue() / 20.0);

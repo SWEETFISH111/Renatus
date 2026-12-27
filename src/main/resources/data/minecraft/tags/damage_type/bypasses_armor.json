@@ -5,6 +5,7 @@
     "renatus:space_magic",
     "renatus:mana_flow",
     "renatus:soul_absolute",
-    "renatus:poison"
+    "renatus:poison",
+    "renatus:proxy"
   ]
 }
