@@ -517,15 +517,20 @@ public final class WorldCrowns {
         return server.overworld().getDayTime() / 24000;
     }
 
+    /** 記録の窓の「今日」：現実の日（clock real）か、ゲーム内の日 */
+    private static long day(MinecraftServer server, Def def) {
+        return def.record().map(r -> r.realDays()).orElse(false) ? java.time.LocalDate.now().toEpochDay() : day(server);
+    }
+
     /** 記録を数える（いまの値） */
     static double recordValue(MinecraftServer server, Ledger l, Def def, UUID uuid) {
         var r = def.record().orElse(null);
         if (r == null) {
             return 0;
         }
-        if (r.tracker().equals("rolling_kills")) {
+        if (r.tracker().startsWith("rolling")) {
             CompoundTag days = l.rolling.getCompound(def.id()).getCompound(uuid.toString());
-            long today = day(server);
+            long today = day(server, def);
             double sum = 0;
             for (String k : days.getAllKeys()) {
                 long d = Long.parseLong(k);
@@ -551,7 +556,8 @@ public final class WorldCrowns {
         Ledger l = ledger(server);
         CompoundTag all = l.rolling.getCompound(id);
         CompoundTag days = all.getCompound(uuid.toString());
-        String today = Long.toString(day(server));
+        Def def = WorldCrownDefs.def(id).orElse(null);
+        String today = Long.toString(def == null ? day(server) : day(server, def));
         days.putDouble(today, days.getDouble(today) + amount);
         all.put(uuid.toString(), days);
         l.rolling.put(id, all);
@@ -570,9 +576,9 @@ public final class WorldCrowns {
                     report(server, def.id(), p.getUUID(), v);
                 }
             }
-        } else if (r.tracker().equals("rolling_kills")) {
+        } else if (r.tracker().startsWith("rolling")) {
             // 古い日を捨てる
-            long today = day(server);
+            long today = day(server, def);
             CompoundTag all = l.rolling.getCompound(def.id());
             for (String u : all.getAllKeys()) {
                 CompoundTag days = all.getCompound(u);

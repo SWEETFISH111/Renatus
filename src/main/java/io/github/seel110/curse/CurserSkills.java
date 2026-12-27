@@ -90,7 +90,7 @@ public final class CurserSkills {
     public static int cursePower(LivingEntity caster) {
         // 呪いの攻撃点（かかりやすさ）。前は魔の攻撃点で数えていたので、高いほうを使う（2026-12-27）
         int point = Math.max(DamageCalculator.attackPoint(caster, ResistanceType.CURSE), DamageCalculator.attackPoint(caster, ResistanceType.DEMONIC));
-        return 1 + point + karma(caster);
+        return 1 + point + karma(caster) + io.github.seel110.crown.LastCrowns.curseBonus(caster);
     }
 
     /** 相手の格（金縛りが短くなる） */

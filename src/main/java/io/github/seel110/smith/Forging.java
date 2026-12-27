@@ -341,6 +341,10 @@ public final class Forging {
         if (hits > 0 && player.getRandom().nextDouble() < io.github.seel110.race.RaceMechanics.param(player, "craft_quality", 0)) {
             quality++;
         }
+        // 匠の冠：極みの手（2026-12-28）
+        if (hits > 0) {
+            quality = io.github.seel110.crown.LastCrowns.takumiQuality(player, quality, Integer.MAX_VALUE);
+        }
         ForgeData old = data(main).orElse(ForgeData.of(1));
         ForgeData data = new ForgeData(Math.min(ForgeData.MAX_QUALITY + wall(player), quality), Map.copyOf(props),
                 Optional.of(player.getName().getString()), Optional.of(player.getUUID()), true, List.of(), old.fitted(),
@@ -360,6 +364,7 @@ public final class Forging {
         }
         data = data.withFlag("beyond", beyond);
         apply(main, data);
+        io.github.seel110.crown.LastCrowns.onForged(player, main, data.quality() >= ForgeData.BEYOND_QUALITY || beyond);
         String result = "一点打ち：" + hits + "/" + STRIKES + "回、ちょうどいい間合いで叩けた → 質「" + data.qualityName() + "」"
                 + (beyond ? (kind == Kind.WEAPON ? "《極の一振り》" : "《不壊の鎧》") : "");
         player.displayClientMessage(Component.literal(result).withStyle(beyond ? ChatFormatting.GOLD : ChatFormatting.YELLOW), false);
@@ -552,7 +557,8 @@ public final class Forging {
         if (!forged && !vanilla) {
             return;
         }
-        int per = Math.max(1, (int) Math.round(left.getMaxDamage() * (quick ? 0.5 : 0.25) / Math.pow(2, shortBy)));
+        int per = Math.max(1, (int) Math.round(left.getMaxDamage() * (quick ? 0.5 : 0.25) / Math.pow(2, shortBy)
+                * io.github.seel110.crown.LastCrowns.repairFactor(event.getPlayer())));
         int damage = left.getDamageValue();
         int used = 0;
         ItemStack out = left.copy();

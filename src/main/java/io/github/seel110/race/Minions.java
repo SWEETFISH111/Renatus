@@ -57,6 +57,26 @@ public final class Minions {
         return mob;
     }
 
+    /**
+     * いるモブを手下にする（群主の冠の号令。2026-12-28）。ticks のあいだ持ち主に従う。
+     * 号令：FOCUS（その相手を狙う）・HOLD（その時刻まで、狙いを捨てて持ち主のもとへ）
+     */
+    public static void bind(Mob mob, ServerPlayer owner, String kind, int ticks) {
+        CompoundTag tag = mob.getPersistentData();
+        tag.putUUID(OWNER, owner.getUUID());
+        tag.putLong(UNTIL, mob.level().getGameTime() + ticks);
+        tag.putString(KIND, kind);
+        mob.setTarget(null);
+    }
+
+    /** 従う時間を延ばす */
+    public static void extend(Mob mob, int ticks) {
+        mob.getPersistentData().putLong(UNTIL, Math.max(mob.getPersistentData().getLong(UNTIL), mob.level().getGameTime() + ticks));
+    }
+
+    public static final String FOCUS = "renatus_minion_focus";
+    public static final String HOLD = "renatus_minion_hold";
+
     public static boolean isMinion(Entity e) {
         return e.getPersistentData().hasUUID(OWNER);
     }
@@ -109,6 +129,23 @@ public final class Minions {
         // 魔女が使い魔の目で動かしているあいだは、狙いも呼び戻しもしない
         if (FamiliarControl.isControlled(mob)) {
             return;
+        }
+        // 号令（群主の冠）：集まれ＝狙いを捨てて持ち主のもとへ／その相手を襲え
+        CompoundTag order = mob.getPersistentData();
+        if (order.getLong(HOLD) > level.getGameTime()) {
+            mob.setTarget(null);
+            if (mob.distanceToSqr(owner) > 3 * 3) {
+                mob.getNavigation().moveTo(owner, 1.3);
+            }
+            return;
+        }
+        if (order.hasUUID(FOCUS)) {
+            Entity f = level.getEntity(order.getUUID(FOCUS));
+            if (f instanceof LivingEntity fl && fl.isAlive() && fl != owner) {
+                mob.setTarget(fl);
+                return;
+            }
+            order.remove(FOCUS);
         }
         // 持ち主が戦っている相手を狙う。離れすぎたら持ち主のそばへ
         LivingEntity foe = owner.getLastHurtMob() != null && owner.getLastHurtMob().isAlive() ? owner.getLastHurtMob()

@@ -55,9 +55,7 @@ public final class Crowns {
     public static final Map<String, Double> HIGH_USE = new HashMap<>();
 
     static {
-        crown("horde", 1000);        // まだ作っていない
-        crown("curse_source", 1000); // まだ作っていない
-        crown("harvest", 1000);      // まだ作っていない
+        // 群主・呪源・豊穣も世界の冠の仕組みへ移した（2026-12-28。crown/LastCrowns）。古い台帳に残る冠はない
     }
 
     private static void crown(String key, double use) {
@@ -166,7 +164,7 @@ public final class Crowns {
      * 古い呼び出し（holds・isHigh）は、そのまま新しい仕組みに問い合わせる
      */
     public static final java.util.Set<String> MIGRATED = java.util.Set.of("bulwark", "flame_lord", "mana_mastery", "true_eye",
-            "skywalk", "instant", "resurrection");
+            "skywalk", "instant", "resurrection", "horde", "curse_source", "harvest");
 
     /** この冠を持っているか（台帳で排他にしてあるので、技能を持っていればよい）。移した冠は、真の冠・王冠・写しのどれか */
     public static boolean holds(LivingEntity entity, String key) {

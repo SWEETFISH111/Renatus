@@ -59,6 +59,11 @@ public final class Contribution {
     /** いま技能・舞いを使っている人（そのあいだに付いた効果・癒しは、この人のしたこと） */
     private static ServerPlayer actor;
 
+    /** いま技能・舞いを使っている人（いなければ null） */
+    public static ServerPlayer actor() {
+        return actor;
+    }
+
     private Contribution() {
     }
 

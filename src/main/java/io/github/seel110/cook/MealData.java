@@ -37,6 +37,10 @@ public record MealData(MealType type, int strength, int quality, int minutes, Op
     public static final int HOSPITALITY = 1;
     public static final int SHARED_TABLE = 2;
     public static final int LASTING = 4;
+    /** 豊穣の冠の持ち主が作った（真の冠・王冠）。効き目が上がる（2026-12-28） */
+    public static final int BOUNTY = 8;
+    /** 豊穣の冠の写しの持ち主が作った */
+    public static final int BOUNTY_COPY = 16;
 
     public static final String[] QUALITY = {"粗", "並", "良", "上", "極"};
 

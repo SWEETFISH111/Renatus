@@ -3217,5 +3217,17 @@
   "skill.renatus.crown_skyroam": "天翔け",
   "skill.renatus.crown_skyroam.desc": "【空渡の冠】灯しているあいだ、空を地面のように歩ける。跳ぶと上がり、しゃがむと下りる。毎秒魔素を払い、尽きると消える",
   "skill.renatus.crown_waymark": "道しるべ",
-  "skill.renatus.crown_waymark.desc": "【空渡の冠】しゃがんで使うと今の場所を覚える（3つまで。古いものから置き換わる）。使うと覚えた場所の一覧が出て、選ぶとそこへ還る（ゲーム内一日に一度・戦いのさなかは不可・結界の決まりに従う）"
+  "skill.renatus.crown_waymark.desc": "【空渡の冠】しゃがんで使うと今の場所を覚える（3つまで。古いものから置き換わる）。使うと覚えた場所の一覧が出て、選ぶとそこへ還る（ゲーム内一日に一度・戦いのさなかは不可・結界の決まりに従う）",
+  "skill.renatus.crown_horde_call": "号令",
+  "skill.renatus.crown_horde_call.desc": "【群主の冠】まわり12ブロックの、群れの種類のモンスターを配下にする（真8・写し4・王冠12まで。魔素15、30秒に一度。強さ比べ、ボスは従わない）。しゃがんで使うと群れの声：見ている相手を襲え／何も見ていなければ集まれ／2秒以内にもう一度で散れ",
+  "skill.renatus.crown_curse_spring": "湧き出る呪い",
+  "skill.renatus.crown_curse_spring.desc": "【呪源の冠】切り替え。まわりの敵に蝕みの呪いを少しずつ刻む（真6ブロック・3秒ごと／写し5ブロック・4秒ごと／王冠9ブロック・2秒ごと）。魔素を毎秒1",
+  "skill.renatus.crown_harvest_prayer": "実りの祈り",
+  "skill.renatus.crown_harvest_prayer.desc": "【豊穣の冠】まわり（真8・写し6・王冠14ブロック）の作物を一気に数段育て、生き物の繁殖の待ちをなくし、子どもを早く育てる。魔素20、2分に一度",
+  "skill.renatus.crown_way_home": "帰り道",
+  "skill.renatus.crown_way_home.desc": "【踏破の冠】ゲーム内1日に一度、ベッド（なければ初めの地）へ帰る。戦いのさなかと、結界に拒まれたときは使えない",
+  "counter.renatus.horde.best": "一つの種類でいちばん多く倒した数",
+  "counter.renatus.curses_engraved": "刻んだ呪い",
+  "counter.renatus.animals_bred": "育てて増やした生き物",
+  "counter.renatus.farthest_distance": "初めの地からいちばん遠くへ行った距離"
 }

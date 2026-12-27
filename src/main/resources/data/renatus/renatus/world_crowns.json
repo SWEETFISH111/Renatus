@@ -314,6 +314,164 @@
       }
     },
     {
+      "id": "horde",
+      "name": "群主の冠",
+      "description": "ひとつの種類のモンスターを誰よりも多く倒した者の冠。いちばん多く倒した種類が「群れ」になる。号令（まわり12ブロックの群れの種類を配下に。真8・写し4。強さ比べ、ボスは従わない）・群れの長（配下は持ち主のレベルで強くなり、強化の一部を分け合う）・群れの声（しゃがんで使う：見ている相手を襲え／何も見ていなければ集まれ／続けてもう一度で散れ）。精神の攻めの壁を越える。代わりに、ほかの種類のモンスターから遠くからでも狙われる",
+      "flavor": "千を屠れば、残りは膝を折る。群れとは、いちばん多く殺した者に従うものだ。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "counter",
+        "key": "horde.best",
+        "min": 2000
+      },
+      "attack_walls": [
+        "spirit"
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.horde",
+        "use_min": 200,
+        "name": "万軍の王冠",
+        "description": "群主の冠が一段上に変わった姿。精神の攻めの壁が10まで開き、配下の上限が1.5倍、二番目に多く倒した種類も群れになる"
+      }
+    },
+    {
+      "id": "curse_source",
+      "name": "呪源の冠",
+      "description": "呪いを誰よりも深く扱った者の冠。呪いの壁を越え、攻めも守りも7まで伸ばせる。湧き出る呪い（切り替え：まわりの敵に蝕みの呪いが少しずつ刻まれる。魔素を毎秒1）・呪いを喰らう器（向けられた呪いを吸い込み、しばらく呪いの強さ+1、真3・写し2まで。強すぎる呪いは喰らいきれない）。代わりに聖にとても弱く、ほかの人の技能や舞いで受ける癒しが半分",
+      "flavor": "呪いはどこから来るのか、と人は問う。答えは簡単だ。私から湧く。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "job_nodes",
+            "job": "renatus:curser",
+            "min": 24
+          },
+          {
+            "type": "job_node",
+            "job": "renatus:curser",
+            "key": "karma"
+          },
+          {
+            "type": "counter",
+            "key": "curses_engraved",
+            "min": 500
+          }
+        ]
+      },
+      "walls": [
+        "curse"
+      ],
+      "attributes": [
+        {
+          "attribute": "renatus:resistance_holy",
+          "amount": -1.5,
+          "operation": "add_value"
+        }
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.curse_source",
+        "use_min": 300,
+        "name": "呪泉の王冠",
+        "description": "呪源の冠が一段上に変わった姿。呪いの壁が10まで開き、湧き出る呪いの範囲が9ブロック、刻む間が2秒"
+      }
+    },
+    {
+      "id": "harvest",
+      "name": "豊穣の冠",
+      "description": "誰よりも多く実らせ、育てた者の冠。土の壁を越え、耐性を7まで伸ばせる。実りの祈り（まわりの作物を一気に育て、生き物の繁殖の待ちをなくす）・大地の恵み（近くの作物がよく育ち、骨粉の効き目が倍、実った作物からもう一つ実りが落ちる）・育む手（作物のそばでゆっくり癒え、自分の作った料理の効き目が上がる）。代わりに火に弱い",
+      "flavor": "剣で守れるものは少ない。けれど畑は、季節ごとに誰かを生かしてきた。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "crops_harvested",
+            "min": 10000
+          },
+          {
+            "type": "counter",
+            "key": "animals_bred",
+            "min": 500
+          }
+        ]
+      },
+      "walls": [
+        "earth"
+      ],
+      "attributes": [
+        {
+          "attribute": "renatus:resistance_fire",
+          "amount": -1.5,
+          "operation": "add_value"
+        }
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.harvest",
+        "use_min": 5000,
+        "name": "大地の王冠",
+        "description": "豊穣の冠が一段上に変わった姿。土の壁が10まで開き、実りの祈りが14ブロック、まわりの作物は明るさを問わず育つ"
+      }
+    },
+    {
+      "id": "slaughter",
+      "name": "殺戮の冠",
+      "description": "この7日、誰よりも多く命を奪った者の冠（500体から）。血の匂い（倒すたび10秒のあいだ与える傷+2%、20まで重なる）・屠る者（倒すと最大体力の5%癒える）・怯え（自分よりずっと弱いモンスターは逃げていく）。代わりに村人が怯え、取引の値が上がる。もっと多く倒した者が現れれば、冠は移る",
+      "flavor": "数えるのをやめたころ、世界のほうが数えはじめた。",
+      "kind": "record",
+      "record": {
+        "tracker": "rolling_kills",
+        "days": 7,
+        "clock": "real",
+        "min": 500
+      }
+    },
+    {
+      "id": "traverse",
+      "name": "踏破の冠",
+      "description": "初めの地から、誰よりも遠くへ行った者の冠（1万mから。記録はずっと残る）。果てを知る（走っても腹が減りにくい）・道なき道（段差を楽に越え、ソウルサンドなどに足を取られにくい）・帰り道（ゲーム内1日に一度、ベッドか初めの地へ帰れる。戦いのさなかは使えない）・遠い地の強いモンスターから受ける傷が1割軽い。もっと遠くへ行った者が現れれば、冠は移る",
+      "flavor": "地図の端は、いつも私の足もとにあった。",
+      "kind": "record",
+      "record": {
+        "tracker": "soul_counter",
+        "key": "farthest_distance",
+        "min": 10000
+      },
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.step_height",
+          "amount": 0.5,
+          "operation": "add_value"
+        },
+        {
+          "attribute": "minecraft:generic.movement_efficiency",
+          "amount": 1.0,
+          "operation": "add_value"
+        }
+      ]
+    },
+    {
+      "id": "takumi",
+      "name": "匠の冠",
+      "description": "この30日、誰よりも多く極の品を作った者の冠（30個から。鍛冶の極と、極の料理を数える）。極みの手（作る品の質が一段上がりやすい）・名入れ（鍛えた品に名が刻まれ、耐久が5%増える）・匠の眼（品の質・使い込み・目覚めまでがひと目で分かり、修理で一つの素材が直す量が4割増し）。もっと多く作った者が現れれば、冠は移る",
+      "flavor": "手は嘘をつかない。千の失敗を覚えた手だけが、一つの極みにたどり着く。",
+      "kind": "record",
+      "record": {
+        "tracker": "rolling",
+        "days": 30,
+        "clock": "real",
+        "min": 30
+      }
+    },
+    {
       "id": "trial",
       "name": "試しの冠",
       "description": "冠の仕組みを確かめるための、名もない冠。体力の上限が少し上がる",

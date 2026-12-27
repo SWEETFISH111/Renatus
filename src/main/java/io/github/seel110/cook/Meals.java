@@ -317,6 +317,8 @@ public final class Meals {
 
     /** もてなしの心：作り手がマスを持っていて（作ったときに記録）、食べた人が別の人なら効き目+15% */
     public static double hospitality(ServerPlayer eater, MealData meal) {
-        return !meal.maker().equals(eater.getUUID()) && meal.has(MealData.HOSPITALITY) ? 1.15 : 1.0;
+        double h = !meal.maker().equals(eater.getUUID()) && meal.has(MealData.HOSPITALITY) ? 1.15 : 1.0;
+        // 豊穣の冠：育む手（持ち主が作った料理は効き目が上がる。写しは控えめ）
+        return h * (meal.has(MealData.BOUNTY) ? 1.25 : meal.has(MealData.BOUNTY_COPY) ? 1.15 : 1.0);
     }
 }

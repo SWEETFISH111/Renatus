@@ -3180,5 +3180,17 @@
   "skill.renatus.crown_skyroam": "Skyroam",
   "skill.renatus.crown_skyroam.desc": "[Skywalk Crown] While lit, walk on air as if on ground. Jump to rise, crouch to descend. Costs mana every second",
   "skill.renatus.crown_waymark": "Waymark",
-  "skill.renatus.crown_waymark.desc": "[Skywalk Crown] Crouch-use to remember this place (up to 3). Use to list them and return to one, once per in-game day (not in combat; barriers apply)"
+  "skill.renatus.crown_waymark.desc": "[Skywalk Crown] Crouch-use to remember this place (up to 3). Use to list them and return to one, once per in-game day (not in combat; barriers apply)",
+  "skill.renatus.crown_horde_call": "Rallying Cry",
+  "skill.renatus.crown_horde_call.desc": "[Horde Crown] Turn nearby mobs of your horde type (12 blocks) into minions (true 8 / copy 4 / high crown 12; 15 mana, once per 30s; strength check, bosses never obey). Crouch-use to command: attack what you look at / gather if looking at nothing / use again within 2s to dismiss",
+  "skill.renatus.crown_curse_spring": "Welling Curse",
+  "skill.renatus.crown_curse_spring.desc": "[Curse Source Crown] Toggle. Slowly engraves erosion curses on enemies around you (true 6 blocks every 3s / copy 5 every 4s / high crown 9 every 2s). 1 mana per second",
+  "skill.renatus.crown_harvest_prayer": "Prayer of Plenty",
+  "skill.renatus.crown_harvest_prayer.desc": "[Harvest Crown] Crops around you (true 8 / copy 6 / high crown 14 blocks) grow several stages at once; animals' breeding cooldown resets and young grow faster. 20 mana, once per 2 min",
+  "skill.renatus.crown_way_home": "Way Home",
+  "skill.renatus.crown_way_home.desc": "[Traverse Crown] Once per in-game day, return to your bed (or world spawn). Not in combat or when a barrier refuses it",
+  "counter.renatus.horde.best": "Most kills of a single kind",
+  "counter.renatus.curses_engraved": "Curses engraved",
+  "counter.renatus.animals_bred": "Animals bred",
+  "counter.renatus.farthest_distance": "Farthest distance from spawn"
 }

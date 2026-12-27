@@ -41,7 +41,8 @@ import java.util.Optional;
  *              | { "type": "counter", "key": "…", "min": 100 }
  *              | { "type": "requirements", "requirements": [ …いつもの条件… ] },
  *   "record": { "tracker": "soul_counter", "key": "…", "min": 500 }
- *           | { "tracker": "rolling_kills", "days": 7, "min": 500 },
+ *           | { "tracker": "rolling_kills", "days": 7, "min": 500, "clock": "real" }
+ *           | { "tracker": "rolling", "days": 30, "min": 30, "clock": "real" }（WorldCrowns.addRolling で足す）,
  *   "walls": [...], "floors": {...}, "attributes": [...], "attack_walls": [...], "defense_walls": [...],
  *   "high": { "days": 20, "use_key": "…", "use_min": 100, "name": "…", "description": "…", "walls": [...], "attributes": [...] }
  * } ] }
@@ -68,7 +69,11 @@ public final class WorldCrownDefs {
     public record Condition(String type, Optional<ResourceLocation> job, String key, double min, List<Requirement> requirements) {
     }
 
-    public record RecordRule(String tracker, String key, double min, int days) {
+    /**
+     * @param realDays 窓（days）を現実の日で数えるか（"clock": "real"。2026-12-28：殺戮・匠は現実の7日・30日）。既定はゲーム内の日
+     * tracker：soul_counter（魂の数え値）・rolling_kills（倒した数の窓）・rolling（ほかの仕組みが WorldCrowns.addRolling で足す窓）
+     */
+    public record RecordRule(String tracker, String key, double min, int days, boolean realDays) {
     }
 
     public record High(long days, String useKey, double useMin, SoulGifts.Power power) {
@@ -127,7 +132,8 @@ public final class WorldCrownDefs {
             JsonObject r = o.getAsJsonObject("record");
             record = Optional.of(new RecordRule(r.has("tracker") ? r.get("tracker").getAsString() : "soul_counter",
                     r.has("key") ? r.get("key").getAsString() : "", r.has("min") ? r.get("min").getAsDouble() : 1,
-                    r.has("days") ? r.get("days").getAsInt() : 7));
+                    r.has("days") ? r.get("days").getAsInt() : 7,
+                    r.has("clock") && r.get("clock").getAsString().equals("real")));
         }
         Optional<High> high = Optional.empty();
         if (o.has("high")) {

@@ -105,6 +105,10 @@ public final class CurseMarks {
         if (caster != target && io.github.seel110.knight.KnightOaths.resistsCurse(target)) {
             return 0;
         }
+        // 呪源の冠：向けられた呪いを喰らい、自分の呪いの強さに変える（2026-12-28）
+        if (caster != null && caster != target && io.github.seel110.crown.LastCrowns.absorbCurse(target, power)) {
+            return 0;
+        }
         if (caster != target) {
             io.github.seel110.gift.GiftCounters.add(target, "curses_taken", 1);
         }
@@ -152,6 +156,7 @@ public final class CurseMarks {
                 if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
                     exposeCurse(target, 10 + 5 * power);
                 }
+                countEngraved(caster, target);
                 if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
                     io.github.seel110.resistance.AttackGrowth.use(sp, ResistanceType.CURSE, 5 + power);
                     if (target instanceof net.minecraft.server.level.ServerPlayer tp) {
@@ -173,10 +178,18 @@ public final class CurseMarks {
         if (caster != target && curseFactor(target, curseAttack(caster, power)) > 0) {
             exposeCurse(target, 10 + 5 * power);
         }
+        countEngraved(caster, target);
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.SQUID_INK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.01);
         }
         return stacks;
+    }
+
+    /** 刻めた呪いを数える（呪源の冠の条件。2026-12-28） */
+    private static void countEngraved(LivingEntity caster, LivingEntity target) {
+        if (caster instanceof net.minecraft.server.level.ServerPlayer sp && caster != target) {
+            io.github.seel110.gift.GiftCounters.add(sp, "curses_engraved", 1);
+        }
     }
 
     /**

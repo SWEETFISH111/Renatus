@@ -272,6 +272,8 @@ public final class Cooking {
         long kinds = ingredients.stream().filter(s -> s != hidden0(ingredients, hiddenFlavor)).map(ItemStack::getItem).distinct().count();
         double score = harmony * 2.0 + Math.max(-0.5, Math.min(1.0, (richness - 2.5) * 0.4)) + fine * 0.4 + (steady ? 0.5 : 0) + (kinds >= 3 ? 0.3 : 0);
         int quality = (int) Math.max(0, Math.min(4, Math.round(score)));
+        // 匠の冠：極みの手（質が一段上がりやすい。2026-12-28）
+        quality = io.github.seel110.crown.LastCrowns.takumiQuality(player, quality, 4);
         // 食材の数で質の上限：1つ＝並まで、2つ＝良まで、3つ＝上まで、4つ以上で極まで
         quality = Math.min(quality, Math.max(1, Math.min(4, count)));
         int strength = quality >= 4 ? 3 : quality >= 2 ? 2 : 1;
@@ -314,7 +316,9 @@ public final class Cooking {
         MealData meal = new MealData(type, strength, quality, minutes, secondType, secondStrength,
                 player.getUUID(), player.getGameProfile().getName(), name, sum,
                 (Perks.cook(player, "hospitality") ? MealData.HOSPITALITY : 0) | (Perks.cook(player, "shared_table") ? MealData.SHARED_TABLE : 0)
-                        | (Perks.cook(player, "lasting_fullness") ? MealData.LASTING : 0), course, trait);
+                        | (Perks.cook(player, "lasting_fullness") ? MealData.LASTING : 0)
+                        | io.github.seel110.crown.LastCrowns.bountyFlag(player), course, trait);
+        io.github.seel110.crown.LastCrowns.onCooked(player, quality >= 4);
         ItemStack dish = new ItemStack(dishItem);
         dish.set(CookItems.MEAL.get(), meal);
         double nMult = course.map(c -> c == Course.BREAD ? 1.5 : 1.0).orElse(1.0);
