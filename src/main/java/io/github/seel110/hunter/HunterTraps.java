@@ -255,7 +255,8 @@ public final class HunterTraps {
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1f, 0.6f);
             level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 0.2, victim.getZ(), 10, 0.3, 0.1, 0.3, 0.05);
             if (hunter != null && Perks.hunter(hunter, "barbs")) {
-                HunterEvents.bleed(victim, hunter, 5, 1f);
+                // 返しの出血も狩人の攻撃力で伸びる（攻撃力×0.15、1以上。2026-12-27）
+                HunterEvents.bleed(victim, hunter, 5, Math.max(1f, (float) hunter.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.15f));
             }
         } else {
             int ticks = ground ? 400 : 200;

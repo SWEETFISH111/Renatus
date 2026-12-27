@@ -511,7 +511,9 @@ public final class Beastfolk {
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && RaceMechanics.has(player, "landing_shock") && event.getDistance() > 4) {
-            float power = Math.min(12, event.getDistance() * 0.8f);
+            // 自分の攻撃力で伸びる（2026-12-27）：攻撃力×0.5＋落ちた高さ×0.4（高さの分は6まで）
+            float power = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 0.5f
+                    + Math.min(6, event.getDistance() * 0.4f);
             for (LivingEntity e : io.github.seel110.combat.Targets.enemiesNear(player, 4)) {
                 e.hurt(player.damageSources().playerAttack(player), power);
                 e.setDeltaMovement(e.getDeltaMovement().add(0, 0.5, 0));

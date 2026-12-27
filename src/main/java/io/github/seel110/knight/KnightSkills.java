@@ -163,16 +163,38 @@ public final class KnightSkills {
      * 突っ込む（盾の突進・突撃）。mover（自分か馬）を前へ押し出し、ticks のあいだ、通り道の敵に一度ずつ damage を与えて押しのける。
      */
     static void dash(ServerPlayer player, LivingEntity mover, double speed, int ticks, float damage, double push) {
+        dash(player, mover, speed, ticks, damage, push, 1.6);
+    }
+
+    /**
+     * reach：通り道の当たりの広さ（中心からの半径＋乗り物の幅の半分）。前のtickの位置から今の位置までを、間をあけずに調べる
+     * （速く動くと間を飛び越えて当たらなかった。2026-12-27）
+     */
+    static void dash(ServerPlayer player, LivingEntity mover, double speed, int ticks, float damage, double push, double reach) {
         Vec3 dir = player.getLookAngle().multiply(1, 0, 1).normalize();
         Set<UUID> hit = new HashSet<>();
         int[] left = {ticks};
+        Vec3[] last = {mover.position()};
         Scheduler.every(() -> {
             if (!mover.isAlive() || left[0]-- <= 0) {
                 return false;
             }
             mover.setDeltaMovement(dir.x * speed, Math.min(mover.getDeltaMovement().y, 0.1), dir.z * speed);
             mover.hurtMarked = true;
-            for (LivingEntity e : Targets.enemiesAround(player, mover.position().add(0, mover.getBbHeight() / 2, 0), 1.6 + mover.getBbWidth() / 2)) {
+            Vec3 now = mover.position();
+            java.util.List<LivingEntity> found = new java.util.ArrayList<>();
+            double r = reach + mover.getBbWidth() / 2;
+            int steps = (int) Math.ceil(now.distanceTo(last[0]) / Math.max(0.5, r * 0.5)) + 1;
+            for (int i = 0; i <= steps; i++) {
+                Vec3 at = last[0].lerp(now, i / (double) steps).add(0, mover.getBbHeight() / 2, 0);
+                for (LivingEntity e : Targets.enemiesAround(player, at, r)) {
+                    if (!found.contains(e)) {
+                        found.add(e);
+                    }
+                }
+            }
+            last[0] = now;
+            for (LivingEntity e : found) {
                 if (e == mover || e.getVehicle() == player || !hit.add(e.getUUID())) {
                     continue;
                 }
@@ -317,7 +339,10 @@ public final class KnightSkills {
         return player.getVehicle() instanceof AbstractHorse horse ? Optional.of(horse) : Optional.empty();
     }
 
-    /** 突撃：馬を駆って10ブロック一直線に駆け抜け、通り道の敵をなぎ倒す（3＋馬の速さ×20。速いほど強い） */
+    /**
+     * 突撃：馬を駆って一直線に駆け抜け、通り道の敵をなぎ倒す（2026-12-27 作り直し：よく当たるように・自分の攻撃力で伸びる）。
+     * およそ20ブロック、通り道の左右2.6ブロックに当たる。ダメージ＝攻撃力×1.0＋2＋馬の速さ×12（速いほど強い）
+     */
     public static final Skill MOUNTED_CHARGE = Skills.registerSkill(new Skill(Skills.id("mounted_charge"), 10, 200, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -332,12 +357,12 @@ public final class KnightSkills {
     });
 
     static void charge(ServerPlayer player, AbstractHorse horse) {
-        float damage = 3 + (float) horse.getAttributeValue(Attributes.MOVEMENT_SPEED) * 20;
-        dash(player, horse, 1.2, 10, damage, 1.8);
+        float damage = attack(player) * 1.0f + 2 + (float) horse.getAttributeValue(Attributes.MOVEMENT_SPEED) * 12;
+        dash(player, horse, 1.3, 16, damage, 1.8, 2.6);
         player.serverLevel().playSound(null, horse.blockPosition(), SoundEvents.HORSE_GALLOP, SoundSource.PLAYERS, 1.5f, 0.8f);
     }
 
-    /** 蹄の一撃：馬を立ち上がらせ、周り（4ブロック）を踏みつけて押し返す（4、2秒鈍く） */
+    /** 蹄の一撃：馬を立ち上がらせ、周り（4ブロック）を踏みつけて押し返す（攻撃力×0.5＋1、2秒鈍く） */
     public static final Skill HOOF_STRIKE = Skills.registerSkill(new Skill(Skills.id("hoof_strike"), 8, 200, false) {
         @Override
         public boolean activate(ServerPlayer player) {
@@ -354,7 +379,7 @@ public final class KnightSkills {
                         continue;
                     }
                     e.invulnerableTime = 0;
-                    e.hurt(player.damageSources().mobAttack(h), 4);
+                    e.hurt(player.damageSources().mobAttack(h), attack(player) * 0.5f + 1);
                     push(h, e, 1.2);
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                 }

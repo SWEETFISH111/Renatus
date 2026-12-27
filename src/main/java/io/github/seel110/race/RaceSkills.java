@@ -90,6 +90,11 @@ public final class RaceSkills {
         player.serverLevel().playSound(null, player.blockPosition(), sound, SoundSource.PLAYERS, 1f, pitch);
     }
 
+    /** 自分の攻撃力（武器・振り分け・鍛冶の割合も入る）。物理の技能はこれで伸びる（2026-12-27） */
+    private static float attack(ServerPlayer player) {
+        return (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+    }
+
     private static int rank(ServerPlayer player) {
         return io.github.seel110.growth.Rank.of(player);
     }
@@ -380,7 +385,7 @@ public final class RaceSkills {
     public static final Skill GROUND_SLAM = skill("race_ground_slam", 0, 300, p -> {
         for (LivingEntity e : foes(p, 5)) {
             Vec3 d = e.position().subtract(p.position()).normalize();
-            e.hurt(p.damageSources().playerAttack(p), 6);
+            e.hurt(p.damageSources().playerAttack(p), attack(p) * 0.75f + 1);
             e.setDeltaMovement(d.x * 1.4, 0.6, d.z * 1.4);
             e.hurtMarked = true;
         }
@@ -706,7 +711,7 @@ public final class RaceSkills {
             if (!e.onGround()) {
                 continue;
             }
-            e.hurt(p.damageSources().playerAttack(p), 2 + rank(p) * 0.5f);
+            e.hurt(p.damageSources().playerAttack(p), attack(p) * 0.3f + 1 + rank(p) * 0.5f);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
             blockBurst(p, e, under, 12);
@@ -754,7 +759,7 @@ public final class RaceSkills {
     public static final Skill ROCK_SPIKES = skill("race_rock_spikes", 20, 300, p -> {
         boolean high = RaceConditions.test(p, "high");
         for (LivingEntity e : foes(p, 6)) {
-            e.hurt(p.damageSources().playerAttack(p), (6 + rank(p)) * (high ? 1.3f : 1f));
+            e.hurt(p.damageSources().playerAttack(p), (attack(p) * 0.75f + rank(p)) * (high ? 1.3f : 1f));
             e.setDeltaMovement(e.getDeltaMovement().x, 0.8, e.getDeltaMovement().z);
             e.hurtMarked = true;
             blockBurst(p, e, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 20);
