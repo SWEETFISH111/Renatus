@@ -8,10 +8,31 @@
       "flavor": "千の刃を交わした者だけが知っている。斬り合いのさなかにだけ、世界はふたりぶんの広さになる。",
       "kind": "achievement",
       "copy_multiplier": 0.6,
-      "condition": { "type": "job_mastery", "job": "renatus:blade_dancer" },
-      "attributes": [ { "attribute": "minecraft:generic.attack_damage", "amount": 2, "operation": "add_value" } ],
-      "high": { "days": 20, "use_key": "wcrown_senjin.duels", "use_min": 50, "name": "千刃の王冠", "description": "千刃の冠が一段上に変わった姿。攻撃力がさらに+2",
-                "attributes": [ { "attribute": "minecraft:generic.attack_damage", "amount": 2, "operation": "add_value" } ] }
+      "condition": {
+        "type": "job_mastery",
+        "job": "renatus:blade_dancer"
+      },
+      "attributes": [
+        {
+          "attribute": "minecraft:generic.attack_damage",
+          "amount": 2,
+          "operation": "add_value"
+        }
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "wcrown_senjin.duels",
+        "use_min": 50,
+        "name": "千刃の王冠",
+        "description": "千刃の冠が一段上に変わった姿。攻撃力がさらに+2",
+        "attributes": [
+          {
+            "attribute": "minecraft:generic.attack_damage",
+            "amount": 2,
+            "operation": "add_value"
+          }
+        ]
+      }
     },
     {
       "id": "hakoniwa",
@@ -35,7 +56,262 @@
       "flavor": "血の色の花が散るたび、ひとつ命が終わる。夜が明けるころ、そこには花びらしか残っていない。",
       "kind": "achievement",
       "copy_multiplier": 0.6,
-      "condition": { "type": "job_mastery", "job": "renatus:shadow_dancer" }
+      "condition": {
+        "type": "job_mastery",
+        "job": "renatus:shadow_dancer"
+      }
+    },
+    {
+      "id": "bulwark",
+      "name": "不壊の冠",
+      "description": "最も多く傷を受け、倒れなかった者の冠。物理の壁を越え、耐性を7まで伸ばせる（物理・痛覚を最低4に保証）。受け止め（5秒のあいだ受けた物理の傷をため、衝撃波として返す）・不動（のけぞらず、立ち止まっているあいだ受ける傷が15%軽い）・不壊の誓い（ゲーム内1日に一度、物理の致命傷を体力1で耐える）。代わりに魔法にとても弱い",
+      "flavor": "砕けなかったのではない。砕けるたびに、砕けないと決め直しただけだ。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "damage_taken.physical",
+            "min": 8000
+          },
+          {
+            "type": "level",
+            "min": 30
+          }
+        ]
+      },
+      "defense_walls": [
+        "physical",
+        "pain"
+      ],
+      "floors": {
+        "physical": 4,
+        "pain": 4
+      },
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.bulwark",
+        "use_min": 5000,
+        "name": "金剛の王冠",
+        "description": "不壊の冠が一段上に変わった姿。物理の壁が10まで開き、物理の傷をさらに15%減らす。不壊の誓いがゲーム内1日に二度"
+      }
+    },
+    {
+      "id": "flame_lord",
+      "name": "烈火の冠",
+      "description": "火に最も多く焼かれ、生き延びた者の冠。火の壁を越え、耐性と攻撃点を7まで伸ばせる（火の耐性を最低4に保証）。劫火招来（まわり6ブロックを8秒の火の海に）・纏う焔（殴ってきた相手を焼く）・焔の心臓（燃えているあいだ、火の傷で癒え、攻撃力+15%）。代わりに水と凍えにとても弱い",
+      "flavor": "焼かれ尽くした先で、炎は敵であることをやめた。今では、私の鼓動と同じ拍で燃えている。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "damage_taken.fire",
+            "min": 5000
+          },
+          {
+            "type": "level",
+            "min": 30
+          }
+        ]
+      },
+      "walls": [
+        "fire"
+      ],
+      "floors": {
+        "fire": 4
+      },
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.flame_lord",
+        "use_min": 200,
+        "name": "劫火の王冠",
+        "description": "烈火の冠が一段上に変わった姿。火の壁が10まで開き、殴ってきた相手を焼く時間が倍（6秒）"
+      }
+    },
+    {
+      "id": "mana_mastery",
+      "name": "掌握の冠",
+      "description": "暴発を何度もくぐり抜けた者の冠。精神の壁を越え、耐性を7まで伸ばせる。過剰充填で暴発しない・最大魔素1.3倍・奪魔（まわり10ブロックの敵から魔素を奪う。魔力と魔素の大きさで比べる）。代わりに魔素の自然回復が遅い",
+      "flavor": "溢れる力に何度も裂かれた。だから知っている。魔素は、手綱を握る者にだけ頭を垂れる。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "overcharge_misfires",
+            "min": 15
+          },
+          {
+            "type": "attribute",
+            "attribute": "renatus:magic_power",
+            "min": 4.0
+          }
+        ]
+      },
+      "walls": [
+        "spirit"
+      ],
+      "attributes": [
+        {
+          "attribute": "renatus:max_mana",
+          "amount": 0.3,
+          "operation": "add_multiplied_base"
+        }
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.mana_mastery",
+        "use_min": 50,
+        "name": "支配の王冠",
+        "description": "掌握の冠が一段上に変わった姿。精神の壁が10まで開き、魔素の回復の遅れが半分、安全に溜められる量が1.5倍"
+      }
+    },
+    {
+      "id": "true_eye",
+      "name": "真眼の冠",
+      "description": "最も多くを倒してきた者の冠。暴き（まわりの隠れた相手を暴き、しゃがんで見ると耐性が分かる）・弱点を穿つ（暴いた相手への攻撃は耐性を1点すり抜ける）・見切り（30秒に一度、見ている敵の最初の一撃をかわす）。代わりに盲目と暗闇が倍の長さになる",
+      "flavor": "見えすぎる目は、闇に弱い。それでも、隠れたものを見逃す夜よりはましだ。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "kills",
+            "min": 2000
+          },
+          {
+            "type": "level",
+            "min": 30
+          }
+        ]
+      },
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.true_eye",
+        "use_min": 300,
+        "name": "天眼の王冠",
+        "description": "真眼の冠が一段上に変わった姿。隠れた相手を暴く範囲が倍（48ブロック）"
+      }
+    },
+    {
+      "id": "skywalk",
+      "name": "空渡の冠",
+      "description": "誰よりも遠くを歩き、炎の国と果ての地を渡り歩いた者の冠。風の壁を越え、耐性を7まで伸ばせる。天翔け（灯すと空を地面のように歩ける。跳ぶと上がり、しゃがむと下りる。魔素を払い続ける）・渡り鳥（落ちても傷を負わず、高みから落ちると翼なしで滑空する）・道しるべ（しゃがんで使うと場所を3つまで覚え、ゲーム内一日に一度そこへ還る）・空渡り（見ている場所へ短く跳ぶ）。代わりに、どれも魔素がとても重い",
+      "flavor": "道がないなら、空に敷けばいい。歩いてきた距離のぶんだけ、空は私を受け止める。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "stat",
+            "key": "minecraft:walk_one_cm",
+            "min": 15000000
+          },
+          {
+            "type": "counter",
+            "key": "time_nether",
+            "min": 900
+          },
+          {
+            "type": "counter",
+            "key": "time_end",
+            "min": 900
+          }
+        ]
+      },
+      "defense_walls": [
+        "wind"
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.skywalk",
+        "use_min": 500,
+        "name": "界渡の王冠",
+        "description": "空渡の冠が一段上に変わった姿。風の壁が10まで開き、跳べる距離が倍（24ブロック）、跳ぶ魔素は6割、天翔けの魔素は7割"
+      }
+    },
+    {
+      "id": "instant",
+      "name": "刹那の冠",
+      "description": "幾度も死の淵に立ち、戻ってきた者の冠。痛覚の壁を越え、耐性を7まで伸ばせる。刹那（周りの時の流れを遅くする。敵は移動・攻撃・掘る速さが鈍り、飛び道具は止まりかける）・走馬灯（体力が2割を切ると、短い刹那がひとりでに起きる。5分に一度）・一瞬の太刀（刹那を起こしてから最初の一撃が1.5倍）。代わりに刹那を使うたび体に負担が残る",
+      "flavor": "死の淵では、世界がゆっくりになる。何度もそこへ落ちるうちに、私はその遅さを持ち帰れるようになった。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "counter",
+            "key": "near_death",
+            "min": 75
+          },
+          {
+            "type": "level",
+            "min": 25
+          }
+        ]
+      },
+      "defense_walls": [
+        "pain"
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.instant",
+        "use_min": 30,
+        "name": "永劫の王冠",
+        "description": "刹那の冠が一段上に変わった姿。痛覚の壁が10まで開き、刹那が5秒・12ブロックに広がる"
+      }
+    },
+    {
+      "id": "resurrection",
+      "name": "蘇生の冠",
+      "description": "神官の道を深く進み、多くの魂を呼び戻した者の冠。聖の壁を越え、耐性を7まで伸ばせる。呼び戻し（亡骸から死者を呼び戻す。大量の魔素と、自分の器にひび）・魂の灯（24ブロック以内の倒れた仲間は、瀕死の時間が倍に延びる）・命の継ぎ手（呼び戻した者に30秒の守り、自分は体力が2割戻る）",
+      "flavor": "死は終わりではない。ただ、遠くへ行ってしまうだけだ。私は、その背中に声が届く場所を知っている。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": {
+        "type": "requirements",
+        "requirements": [
+          {
+            "type": "job_nodes",
+            "job": "renatus:cleric",
+            "min": 24
+          },
+          {
+            "type": "counter",
+            "key": "recalls",
+            "min": 25
+          },
+          {
+            "type": "level",
+            "min": 40
+          },
+          {
+            "type": "rank",
+            "min": 3
+          }
+        ]
+      },
+      "defense_walls": [
+        "holy"
+      ],
+      "high": {
+        "days": 20,
+        "use_key": "crown_use.resurrection",
+        "use_min": 10,
+        "name": "輪廻の王冠",
+        "description": "蘇生の冠が一段上に変わった姿。聖の壁が10まで開き、呼び戻しの魔素が半分（150）"
+      }
     },
     {
       "id": "trial",

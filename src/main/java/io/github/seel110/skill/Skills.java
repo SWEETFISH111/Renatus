@@ -301,13 +301,15 @@ public final class Skills {
         public boolean activate(ServerPlayer player) {
             boolean done = io.github.seel110.death.Resurrection.cast(player);
             if (done) {
-                // 代償：一回ごとに自分の器にひび
-                io.github.seel110.death.DeathPenalty.addCrackCapped(player);
+                // 代償：一回ごとに自分の器にひび（砕けるところまではいかない）
+                io.github.seel110.death.DeathPenalty.addCrack(player, "revive", false);
+                // 蘇生の冠：命の継ぎ手（自分の体力を2割戻す）
+                io.github.seel110.crown.ReworkedCrowns.onRecall(player);
                 io.github.seel110.gift.GiftCounters.add(player, "crown_use.resurrection", 1);
             }
             return done;
         }
-    }.rarity(Skill.Rarity.CROWN).magical().cast(60));
+    }.magical().cast(60));
 
     // 職業の技能（JobSkills）もここで登録させる
     static {
@@ -325,6 +327,7 @@ public final class Skills {
         io.github.seel110.dance.ShadowDancerSkills.init();
         io.github.seel110.space.SpaceMageSkills.init();
         io.github.seel110.crown.SenjinCrown.init();
+        io.github.seel110.crown.ReworkedCrowns.init();
         io.github.seel110.race.RaceSkills.init();
         io.github.seel110.smith.SmithSkills.init();
         io.github.seel110.artifice.ArtificeSkills.init();

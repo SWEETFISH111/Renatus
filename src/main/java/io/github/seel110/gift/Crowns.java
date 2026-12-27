@@ -55,13 +55,6 @@ public final class Crowns {
     public static final Map<String, Double> HIGH_USE = new HashMap<>();
 
     static {
-        crown("mana_mastery", 50);   // 過剰充填で暴発せずに放った回数
-        crown("resurrection", 10);   // 呼び戻した人数
-        crown("bulwark", 5000);      // 受けたダメージ
-        crown("flame_lord", 200);    // 焼いた相手
-        crown("true_eye", 300);      // 暴いた相手
-        crown("skywalk", 500);       // 跳んだ回数
-        crown("instant", 30);        // 時を遅くした回数
         crown("horde", 1000);        // まだ作っていない
         crown("curse_source", 1000); // まだ作っていない
         crown("harvest", 1000);      // まだ作っていない
@@ -168,9 +161,44 @@ public final class Crowns {
         return CROWNS.containsKey(skill.getPath()) ? Optional.of(skill.getPath()) : Optional.empty();
     }
 
-    /** この冠を持っているか（台帳で排他にしてあるので、技能を持っていればよい） */
+    /**
+     * 世界の冠の仕組みへ移した冠（2026-12-28：不壊・烈火・掌握・真眼。真の冠・写し・王冠は crown/WorldCrowns）。
+     * 古い呼び出し（holds・isHigh）は、そのまま新しい仕組みに問い合わせる
+     */
+    public static final java.util.Set<String> MIGRATED = java.util.Set.of("bulwark", "flame_lord", "mana_mastery", "true_eye",
+            "skywalk", "instant", "resurrection");
+
+    /** この冠を持っているか（台帳で排他にしてあるので、技能を持っていればよい）。移した冠は、真の冠・王冠・写しのどれか */
     public static boolean holds(LivingEntity entity, String key) {
+        if (MIGRATED.contains(key)) {
+            return io.github.seel110.crown.WorldCrowns.variant(entity, key).isPresent();
+        }
         return Profiles.get(entity).skills().contains(skillId(key));
+    }
+
+    /** 移した冠の強さ（真・王冠1、写しは倍率、なし0）。古い冠は持っていれば1 */
+    public static double strength(LivingEntity entity, String key) {
+        if (MIGRATED.contains(key)) {
+            return io.github.seel110.crown.WorldCrowns.strength(entity, key);
+        }
+        return holds(entity, key) ? 1.0 : 0.0;
+    }
+
+    /** 移した冠の持ち主を古い台帳から取り出す（一度だけ。新しい台帳へ移すため） */
+    public static Map<String, Ledger.Entry> takeMigrated(MinecraftServer server) {
+        Ledger ledger = ledger(server);
+        Map<String, Ledger.Entry> out = new HashMap<>();
+        for (String key : MIGRATED) {
+            Ledger.Entry e = ledger.holders.remove(key);
+            if (e != null) {
+                out.put(key, e);
+            }
+        }
+        ledger.revoked.values().removeIf(MIGRATED::contains);
+        if (!out.isEmpty()) {
+            ledger.setDirty();
+        }
+        return out;
     }
 
     /** 持っている冠（なければ空） */
@@ -185,6 +213,10 @@ public final class Crowns {
 
     /** 王冠に変わっているか */
     public static boolean isHigh(LivingEntity entity, String key) {
+        if (MIGRATED.contains(key)) {
+            return io.github.seel110.crown.WorldCrowns.variant(entity, key)
+                    .filter(v -> v == io.github.seel110.crown.WorldCrownDefs.Variant.HIGH).isPresent();
+        }
         if (!holds(entity, key)) {
             return false;
         }

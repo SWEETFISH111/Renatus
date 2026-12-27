@@ -199,6 +199,10 @@ public final class Downed {
         if (state == null) {
             return;
         }
+        // 蘇生の冠：魂の灯（近くの冠の持ち主が、瀕死の時間をゆっくりにする）
+        if (player.isAlive() && io.github.seel110.crown.ReworkedCrowns.holdsDowned(player)) {
+            return;
+        }
         int ticks = state.ticks() - 1;
         if (ticks <= 0 || !player.isAlive()) {
             die(player);

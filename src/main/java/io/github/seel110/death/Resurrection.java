@@ -58,6 +58,7 @@ public final class Resurrection {
             PENDING.put(ownerId, new Pending(remains.getUUID(), level.dimension(), level.getGameTime() + Remains.LIFETIME,
                     caster.getGameProfile().getName()));
             effects(level, remains.position());
+            io.github.seel110.crown.ReworkedCrowns.markProtect(caster, ownerId);
             ServerPlayer owner = caster.server.getPlayerList().getPlayer(ownerId);
             if (owner != null && owner.isAlive()) {
                 sendPrompt(owner);
@@ -70,6 +71,9 @@ public final class Resurrection {
         if (entity == null) {
             caster.displayClientMessage(Component.literal("この亡骸は、もう戻らない……"), true);
             return false;
+        }
+        if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+            io.github.seel110.crown.ReworkedCrowns.protectRevived(caster, living);
         }
         caster.sendSystemMessage(Component.empty().append(entity.getDisplayName()).append(" が生き返った").withStyle(ChatFormatting.GOLD));
         return true;
@@ -163,6 +167,7 @@ public final class Resurrection {
         io.github.seel110.gift.GiftCounters.add(player, "resurrected", 1);
         player.teleportTo(level, remains.getX(), remains.getY(), remains.getZ(), remains.getYRot(), 0);
         player.setHealth(player.getMaxHealth() / 2);
+        io.github.seel110.crown.ReworkedCrowns.onAccepted(player);
         effects(level, remains.position());
         remains.discard();
         io.github.seel110.network.RenatusNetwork.closeSelection(player);

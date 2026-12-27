@@ -289,7 +289,7 @@ public final class SkillActions {
     public static boolean fireScroll(ServerPlayer player, Skill skill, double multiplier, java.util.Optional<io.github.seel110.magic.MagicElement> element) {
         element.ifPresent(e -> io.github.seel110.magic.Elements.override(player, e));
         CURRENT_MULTIPLIER.put(player.getUUID(), multiplier);
-        if (multiplier > 1.0 && has(player, Skills.MANA_MASTERY)) {
+        if (multiplier > 1.0 && io.github.seel110.gift.Crowns.holds(player, "mana_mastery")) {
             io.github.seel110.gift.GiftCounters.add(player, "crown_use.mana_mastery", 1);
         }
         if (skill.isMagical()) {
@@ -527,7 +527,7 @@ public final class SkillActions {
      * 危険圏ではパチパチと音を鳴らして知らせる。
      */
     private static boolean checkMisfire(ServerPlayer player, Casting casting) {
-        if (has(player, Skills.MANA_MASTERY)) {
+        if (io.github.seel110.gift.Crowns.holds(player, "mana_mastery")) {
             return false;
         }
         double bonus = casting.multiplier() - 1.0;

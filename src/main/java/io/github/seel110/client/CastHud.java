@@ -70,8 +70,7 @@ public final class CastHud {
         graphics.fill(left - 1, top - 1, left + width + 1, top + 4, 0xFF000000);
         // 準備完了なら点滅させて「離すと発射」を知らせる。過剰充填が安全圏を超えたら赤（暴発の危険）
         boolean danger = ready && bonus > 0 && minecraft.player != null
-                && !minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).skills()
-                        .contains(io.github.seel110.skill.Skills.MANA_MASTERY.id())
+                && !io.github.seel110.gift.Crowns.holds(minecraft.player, "mana_mastery")
                 && bonus > io.github.seel110.skill.SkillActions.safeOvercharge(minecraft.player);
         boolean blink = ready && (minecraft.level.getGameTime() / 4) % 2 == 0;
         int color = danger ? (blink ? 0xFFFF3030 : 0xFFAA0000) : ready ? (blink ? 0xFFFFFFFF : 0xFFFFD080) : 0xFFB98CFF;

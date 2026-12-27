@@ -343,6 +343,8 @@ public final class DamageCalculator {
             int own = Math.max(component.point(), attackPoint(attacker, type));
             int attack = Math.max(own, type.minTier());
             int resist = effectiveResistance(target, type);
+            // 真眼の冠：暴いた相手の耐性を1点すり抜ける（2026-12-28）
+            resist = io.github.seel110.crown.ReworkedCrowns.pierce(attacker, target, resist);
             int gapAttack = own >= type.minTier() ? own : 0;
             float over = overpowerMultiplier(resist, gapAttack);
             float multiplier = damageMultiplier(resist, attack, gapAttack);

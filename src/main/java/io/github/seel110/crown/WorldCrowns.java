@@ -286,6 +286,34 @@ public final class WorldCrowns {
         syncAll(server);
     }
 
+    /**
+     * 古い冠の台帳から移す（2026-12-28：不壊・烈火・掌握・真眼）。知らせは出さない。持っていた時から数え、王冠ならそのまま王冠。
+     * もう誰かが真の冠を持っていれば何もしない
+     */
+    public static boolean migrateHolder(MinecraftServer server, String id, UUID uuid, String name, long since, boolean high) {
+        Ledger l = ledger(server);
+        if (l.holder(id).isPresent() || WorldCrownDefs.def(id).isEmpty()) {
+            return false;
+        }
+        CompoundTag c = l.crown(id);
+        c.putUUID("holder", uuid);
+        c.putString("holder_name", name);
+        c.putLong("since", since);
+        c.putLong("moved", now(server) - PROTECT_TICKS);
+        c.putBoolean("high", high);
+        String ins = LocalDate.now() + "・この冠は、世界の冠の理が定まるより前から、" + name + "の身に宿っていた";
+        addHistory(l, id, ins);
+        applyVariant(server, l, uuid, id, Optional.of(high ? Variant.HIGH : Variant.TRUE));
+        CompoundTag rec = l.player(uuid).getCompound(id);
+        if (!rec.contains("ins")) {
+            rec.putString("ins", ins);
+        }
+        l.player(uuid).put(id, rec);
+        l.setDirty();
+        syncAll(server);
+        return true;
+    }
+
     /** 写しに目覚める */
     public static void awakenCopy(ServerPlayer player, Def def, String how) {
         MinecraftServer server = player.server;

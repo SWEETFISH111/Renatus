@@ -90,7 +90,7 @@ public final class CrownSkills {
             GiftCounters.add(player, "crown_use.skywalk", 1);
             return true;
         }
-    }.rarity(Skill.Rarity.CROWN));
+    });
 
     /**
      * 刹那の冠：3秒（王冠で5秒）、周り8ブロック（王冠で12）の時の流れを遅くする。敵は鈍り、飛び道具は止まりかける。
@@ -100,37 +100,18 @@ public final class CrownSkills {
         @Override
         public boolean activate(ServerPlayer player) {
             boolean high = Crowns.isHigh(player, "instant");
-            int ticks = high ? 100 : 60;
-            double radius = high ? 12 : 8;
-            ServerLevel level = player.serverLevel();
-            long until = level.getGameTime() + ticks;
-            level.playSound(null, player.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.5f);
-            Scheduler.every(() -> {
-                if (!player.isAlive() || level.getGameTime() > until) {
-                    return false;
-                }
-                Vec3 c = player.position();
-                AABB box = new AABB(c.x - radius, c.y - radius, c.z - radius, c.x + radius, c.y + radius, c.z + radius);
-                for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != player)) {
-                    p.setDeltaMovement(p.getDeltaMovement().scale(0.5));
-                }
-                if (level.getGameTime() % 10 == 0) {
-                    for (LivingEntity e : Targets.enemiesNear(player, radius)) {
-                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 4, false, false));
-                        e.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 15, 4, false, false));
-                    }
-                    for (int i = 0; i < 24; i++) {
-                        double a = i * Math.PI / 12;
-                        level.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * radius, c.y + 0.2, c.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
-                    }
-                }
-                return true;
-            });
+            double st = Crowns.strength(player, "instant");
+            if (st <= 0) {
+                return false;
+            }
+            int ticks = (int) Math.round((high ? 100 : 60) * (st < 1 ? 0.7 : 1.0));
+            double radius = (high ? 12 : 8) * (st < 1 ? 0.75 : 1.0);
+            io.github.seel110.crown.ReworkedCrowns.timeSlow(player, ticks, radius);
             io.github.seel110.ailment.Ailments.inflict(player, io.github.seel110.ailment.Ailments.STRAIN);
             GiftCounters.add(player, "crown_use.instant", 1);
             return true;
         }
-    }.rarity(Skill.Rarity.CROWN));
+    });
 
     /** まだ作っていない冠（名前と説明だけ。目覚めの条件もまだない） */
     public static final Skill HORDE = Skills.registerSkill(new Skill(Skills.id("horde"), 0, 0, true) {
@@ -170,12 +151,14 @@ public final class CrownSkills {
             for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
                     e -> e != player && e.isInvisible())) {
                 PacketDistributor.sendToPlayer(player, new HunterPayloads.Highlight(e.getId(), ChatFormatting.LIGHT_PURPLE.getId(), 30));
+                io.github.seel110.crown.ReworkedCrowns.markRevealed(player, e);
                 if (player.tickCount % 200 == 0) {
                     GiftCounters.add(player, "crown_use.true_eye", 1);
                 }
             }
             if (player.isShiftKeyDown()) {
                 Skills.lookedAt(player, 16).ifPresent(target -> {
+                    io.github.seel110.crown.ReworkedCrowns.markRevealed(player, target);
                     MutableComponent text = Component.literal("《真眼》").append(target.getDisplayName()).append("：");
                     boolean any = false;
                     for (ResistanceType type : ResistanceType.values()) {
