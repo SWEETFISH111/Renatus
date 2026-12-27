@@ -26,6 +26,7 @@ import java.util.Optional;
  * { "type": "attribute", "attribute": "renatus:magic_power", "min": 1.5 }  ステータスが一定以上
  * { "type": "job_nodes", "job": "renatus:swordsman", "min": 3 }        その職業のツリーで3マス以上習得
  * { "type": "counter", "key": "damage_taken.physical", "min": 500 }    魂に刻まれた経験の記録が一定以上（Counters）
+ * { "type": "job_node", "job": "renatus:swordsman", "key": "rhythm" }  その職業の、そのマスを習得している（1.0.39）
  * </pre>
  */
 public record Requirement(Type type,
@@ -61,7 +62,9 @@ public record Requirement(Type type,
         /** その属性の攻撃点（key に属性の id。壁で頭打ちにする前の値）。2026-12-27 */
         ATTACK_POINT("attack_point"),
         /** その属性の耐性（key に属性の id。壁で頭打ちにする前の値）。2026-12-27 */
-        RESISTANCE("resistance");
+        RESISTANCE("resistance"),
+        /** その職業の、そのマスを習得している（job と key＝マスID。1.0.39） */
+        JOB_NODE("job_node");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -118,6 +121,7 @@ public record Requirement(Type type,
                 return eq > 0 && io.github.seel110.race.Evo.body(entity).meta(k.substring(0, eq)).equals(k.substring(eq + 1));
             }).orElse(false);
             case ATTACK_POINT, RESISTANCE -> rawPoint(entity) >= minValue();
+            case JOB_NODE -> job.isPresent() && key.isPresent() && profile.soul().learnedIn(job.get()).contains(key.get());
         };
     }
 
@@ -144,6 +148,7 @@ public record Requirement(Type type,
             case JOBS_LEARNED -> Component.literal("職業を " + number + " つ以上学んでいる");
             case BODY_META -> Component.literal("体の選び：" + key.orElse("?"));
             case ATTACK_POINT, RESISTANCE -> pointName().append(" " + number + " 以上");
+            case JOB_NODE -> Component.literal("職業「").append(jobName()).append("」の「").append(nodeName()).append("」を習得");
         };
     }
 
@@ -168,7 +173,17 @@ public record Requirement(Type type,
             case JOBS_LEARNED -> Component.literal("いろいろな職業を学ぶ");
             case BODY_META -> null;
             case ATTACK_POINT, RESISTANCE -> pointName().append("を伸ばす");
+            case JOB_NODE -> Component.literal("職業「").append(jobName()).append("」のある技を身につける");
         };
+    }
+
+    private Component jobName() {
+        return job.map(id -> (Component) Component.translatable("job." + id.getNamespace() + "." + id.getPath())).orElse(Component.literal("?"));
+    }
+
+    private Component nodeName() {
+        return job.map(id -> (Component) Component.translatable("job." + id.getNamespace() + "." + id.getPath() + ".node." + key.orElse("?")))
+                .orElse(Component.literal("?"));
     }
 
     private java.util.Optional<io.github.seel110.resistance.ResistanceType> resType() {

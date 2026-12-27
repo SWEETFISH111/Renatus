@@ -70,51 +70,68 @@ public final class PathLocks {
         return lockedSide(entity, axis);
     }
 
-    /** その職業が眠っているか（型を持つ上位職で、今の型と違う。または型が未定） */
-    public static boolean isDormant(LivingEntity entity, ResourceLocation jobId) {
-        Optional<BodyType> type = lockingType(entity, jobId);
-        if (type.isEmpty()) {
-            return false;
-        }
-        return !activeSide(entity, type.get().axis()).map(type.get().side()::equals).orElse(false);
+    private static List<BodyType> lockingTypes(LivingEntity entity, ResourceLocation jobId) {
+        return job(entity, jobId).map(Job::lockingTypes).orElse(List.of());
     }
 
-    /** この人生では、その職業を選べないか（同じ軸で反対側の型に定まっている） */
-    public static boolean isBlocked(LivingEntity entity, ResourceLocation jobId) {
-        Optional<BodyType> type = lockingType(entity, jobId);
-        if (type.isEmpty()) {
-            return false;
+    /** その職業が眠っているか（型を持つ上位職で、今の型と違う。または型が未定）。二重の縛りなら、どれか一つでも違えば眠る */
+    public static boolean isDormant(LivingEntity entity, ResourceLocation jobId) {
+        for (BodyType type : lockingTypes(entity, jobId)) {
+            if (!activeSide(entity, type.axis()).map(type.side()::equals).orElse(false)) {
+                return true;
+            }
         }
-        return lockedSide(entity, type.get().axis()).map(side -> !side.equals(type.get().side())).orElse(false);
+        return false;
+    }
+
+    /** この姿では、その職業を選べないか（どれかの軸で反対側の型に定まっている） */
+    public static boolean isBlocked(LivingEntity entity, ResourceLocation jobId) {
+        for (BodyType type : lockingTypes(entity, jobId)) {
+            if (lockedSide(entity, type.axis()).map(side -> !side.equals(type.side())).orElse(false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** その職業で技能を習得すると、型が決まるか（警告を出すため。クライアントでも使える） */
     public static boolean wouldLock(LivingEntity entity, ResourceLocation jobId) {
-        Optional<BodyType> type = lockingType(entity, jobId);
-        return type.isPresent() && lockedSide(entity, type.get().axis()).isEmpty();
+        for (BodyType type : lockingTypes(entity, jobId)) {
+            if (lockedSide(entity, type.axis()).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    /** 型を決める（まだ決まっていなければ）。決まったら true */
+    /** 型を決める（まだ決まっていない軸だけ）。決まったら true */
     public static boolean lock(LivingEntity entity, ResourceLocation jobId) {
         if (!wouldLock(entity, jobId)) {
             return false;
         }
-        BodyType type = lockingType(entity, jobId).orElseThrow();
-        FormTypes.set(entity, type.axis(), type.side());
-        if (entity instanceof ServerPlayer player) {
-            player.sendSystemMessage(Component.literal("《この肉体は「").withStyle(net.minecraft.ChatFormatting.GRAY)
-                    .append(type.sideName())
-                    .append("」の型に定まりました。この姿では、反対側の道は眠ったままになります（転生しても、この姿の型は残ります）》"));
+        boolean any = false;
+        for (BodyType type : lockingTypes(entity, jobId)) {
+            if (lockedSide(entity, type.axis()).isPresent()) {
+                continue;
+            }
+            FormTypes.set(entity, type.axis(), type.side());
+            any = true;
+            if (entity instanceof ServerPlayer player) {
+                player.sendSystemMessage(Component.literal("《この肉体の").withStyle(net.minecraft.ChatFormatting.GRAY)
+                        .append(BodyType.axisName(type.axis())).append("は「")
+                        .append(type.sideName())
+                        .append("」の型に定まりました。この姿では、反対側の道は眠ったままになります（転生しても、この姿の型は残ります）》"));
+            }
         }
-        return true;
+        return any;
     }
 
     /** その軸の、指定した側以外の側（上位職が持っている側から集める） */
     public static List<String> otherSides(LivingEntity entity, ResourceLocation axis, String side) {
         List<String> result = new ArrayList<>();
         entity.registryAccess().registry(RenatusRegistries.JOB).ifPresent(reg -> reg.forEach(job ->
-                job.lockingType().filter(t -> t.axis().equals(axis) && !t.side().equals(side)
-                        && !result.contains(t.side())).ifPresent(t -> result.add(t.side()))));
+                job.lockingTypes().stream().filter(t -> t.axis().equals(axis) && !t.side().equals(side)
+                        && !result.contains(t.side())).forEach(t -> result.add(t.side()))));
         return result;
     }
 

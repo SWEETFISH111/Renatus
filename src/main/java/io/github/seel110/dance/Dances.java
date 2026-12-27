@@ -56,7 +56,12 @@ public final class Dances {
         BEWILDER("bewilder_dance", "惑わしの舞", ParticleTypes.WITCH),
         ENTRANCE("entrance_dance", "見とれの舞", ParticleTypes.HEART),
         FRENZY("frenzy_dance", "狂騒の舞", ParticleTypes.ANGRY_VILLAGER),
-        CELEBRATION("celebration_dance", "祝いの舞", ParticleTypes.HAPPY_VILLAGER);
+        CELEBRATION("celebration_dance", "祝いの舞", ParticleTypes.HAPPY_VILLAGER),
+        // 剣舞姫だけの舞（1.0.39。BladeDance）
+        DUEL("duel_dance", "果し合いの舞", ParticleTypes.CRIT),
+        BLOODMIST("blood_mist_dance", "血煙の舞", ParticleTypes.DAMAGE_INDICATOR),
+        BLOOM("mad_bloom_dance", "狂い咲きの舞", ParticleTypes.CHERRY_LEAVES),
+        CHALLENGE("challenge_dance", "挑みの舞", ParticleTypes.ANGRY_VILLAGER);
 
         public final String id;
         public final String label;
@@ -282,7 +287,8 @@ public final class Dances {
                 }
             }
         } else if (!stage) {
-            addHeat(player, -1 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING));
+            addHeat(player, -1 * io.github.seel110.job.JobBonus.reduce(player, io.github.seel110.job.JobBonus.Bonus.HEAT_COOLING)
+                    * BladeDance.coolingFactor(player));
         }
         int shown = (int) Math.round(s.heat / 10);
         if (shown != s.lastHeatShown) {
@@ -346,6 +352,10 @@ public final class Dances {
                             SkillStates.start(e, FRENZIED, 30);
                         }
                     }
+                }
+                case CHALLENGE -> BladeDance.challenge(player);
+                case DUEL, BLOODMIST, BLOOM -> {
+                    // 効き目は BladeDance（打ち合い・ダメージ）で
                 }
                 case CELEBRATION -> {
                     for (LivingEntity a : allies) {

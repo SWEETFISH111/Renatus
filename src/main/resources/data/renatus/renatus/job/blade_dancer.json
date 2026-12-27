@@ -1,0 +1,597 @@
+{
+  "proficiency_per_point": 100,
+  "proficiency": [
+    {
+      "action": "attack",
+      "amount": 2
+    },
+    {
+      "action": "kill",
+      "amount": 8
+    },
+    {
+      "action": "skill",
+      "amount": 3
+    }
+  ],
+  "inherits": [
+    "renatus:dancer",
+    "renatus:swordsman"
+  ],
+  "requirements": [
+    {
+      "type": "job_node",
+      "job": "renatus:dancer",
+      "key": "spin_slash"
+    },
+    {
+      "type": "job_node",
+      "job": "renatus:swordsman",
+      "key": "rhythm"
+    },
+    {
+      "type": "counter",
+      "key": "blade_dancer.exchanges",
+      "min": 150
+    },
+    {
+      "type": "counter",
+      "key": "blade_dancer.duel_kills",
+      "min": 20
+    }
+  ],
+  "selectable": false,
+  "body_type": {
+    "axis": "renatus:physique",
+    "side": "graceful"
+  },
+  "extra_body_types": [
+    {
+      "axis": "renatus:dance_style",
+      "side": "physical"
+    }
+  ],
+  "layout": "x",
+  "nodes": {
+    "partner": {
+      "x": 0,
+      "y": 0,
+      "cost": 1,
+      "requires": [
+        "renatus:dancer/spin_slash",
+        "renatus:swordsman/rhythm"
+      ],
+      "skill": "renatus:bd_partner"
+    },
+    "ex_heart": {
+      "x": 1,
+      "y": -1,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "partner"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      }
+    },
+    "ex_hp": {
+      "x": 1,
+      "y": -2.2,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_heart"
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 4.0
+      }
+    },
+    "ex_window": {
+      "x": 2,
+      "y": -2,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_heart"
+      ],
+      "kind": "stat"
+    },
+    "ex_wound": {
+      "x": 3,
+      "y": -1.4,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_window"
+      ],
+      "kind": "stat"
+    },
+    "ex_scar_deep": {
+      "x": 2,
+      "y": -3.2,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_window"
+      ],
+      "kind": "stat"
+    },
+    "ex_vigor": {
+      "x": 3,
+      "y": -2.6,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_window"
+      ],
+      "kind": "stat"
+    },
+    "ex_steel": {
+      "x": 4,
+      "y": -1.8,
+      "cost": 1,
+      "group": "exchange",
+      "requires": [
+        "ex_wound"
+      ],
+      "attributes": {
+        "minecraft:generic.armor": 2.0
+      },
+      "resistances": {
+        "physical": 1
+      }
+    },
+    "ex_bloodmist": {
+      "x": 5,
+      "y": -2.6,
+      "cost": 2,
+      "group": "exchange",
+      "requires": [
+        "ex_steel"
+      ],
+      "skill": "renatus:blood_mist_dance"
+    },
+    "ex_twice": {
+      "x": 3.6,
+      "y": -3.8,
+      "cost": 2,
+      "group": "exchange",
+      "requires": [
+        "ex_scar_deep",
+        "ex_vigor"
+      ],
+      "kind": "stat"
+    },
+    "ex_two_partners": {
+      "x": 4.8,
+      "y": -4.6,
+      "cost": 3,
+      "group": "exchange",
+      "requires": [
+        "ex_twice"
+      ],
+      "kind": "stat",
+      "requires_count": 14
+    },
+    "ci_step": {
+      "x": -1,
+      "y": -1,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "partner"
+      ],
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.008
+      }
+    },
+    "ci_agile": {
+      "x": -1,
+      "y": -2.2,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "ci_step"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_speed": 0.15
+      }
+    },
+    "ci_wide": {
+      "x": -2,
+      "y": -2,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "ci_step"
+      ],
+      "kind": "stat"
+    },
+    "ci_back": {
+      "x": -3,
+      "y": -1.4,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "ci_wide"
+      ],
+      "kind": "stat"
+    },
+    "ci_wind": {
+      "x": -2,
+      "y": -3.2,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "ci_wide"
+      ],
+      "attributes": {
+        "minecraft:generic.movement_speed": 0.008
+      }
+    },
+    "ci_flow": {
+      "x": -3,
+      "y": -2.6,
+      "cost": 1,
+      "group": "circle",
+      "requires": [
+        "ci_wide"
+      ],
+      "kind": "stat"
+    },
+    "ci_challenge": {
+      "x": -4.8,
+      "y": -1.4,
+      "cost": 2,
+      "group": "circle",
+      "requires": [
+        "ci_back"
+      ],
+      "skill": "renatus:challenge_dance"
+    },
+    "ring_s": {
+      "x": -4,
+      "y": -2.6,
+      "cost": 1,
+      "group": "circle",
+      "any_of": [
+        "ci_flow",
+        "ring_w",
+        "ring_e"
+      ],
+      "kind": "stat"
+    },
+    "ring_e": {
+      "x": -3.4,
+      "y": -3.6,
+      "cost": 1,
+      "group": "circle",
+      "any_of": [
+        "ring_s",
+        "ring_n"
+      ],
+      "kind": "stat"
+    },
+    "ring_w": {
+      "x": -4.6,
+      "y": -3.6,
+      "cost": 1,
+      "group": "circle",
+      "any_of": [
+        "ring_s",
+        "ring_n"
+      ],
+      "kind": "stat"
+    },
+    "ring_n": {
+      "x": -4,
+      "y": -4.6,
+      "cost": 2,
+      "group": "circle",
+      "any_of": [
+        "ring_e",
+        "ring_w"
+      ],
+      "kind": "stat"
+    },
+    "duel_dance": {
+      "x": 0,
+      "y": -4.2,
+      "cost": 3,
+      "requires": [
+        "ex_scar_deep",
+        "ci_wind"
+      ],
+      "skill": "renatus:duel_dance"
+    },
+    "duel_oath": {
+      "x": 0,
+      "y": -5.4,
+      "cost": 2,
+      "requires": [
+        "duel_dance"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.5,
+        "minecraft:generic.max_health": 4.0
+      }
+    },
+    "st_entry": {
+      "x": 1,
+      "y": 1,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "partner"
+      ],
+      "kind": "stat"
+    },
+    "st_grip": {
+      "x": 1,
+      "y": 2.2,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "st_entry"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.0
+      }
+    },
+    "st_katana": {
+      "x": 2,
+      "y": 0.6,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "st_entry",
+        "renatus:swordsman/rhythm"
+      ],
+      "kind": "stat",
+      "exclusive": "style",
+      "exclusive_max": 2
+    },
+    "st_great": {
+      "x": 2.4,
+      "y": 1.6,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "st_entry",
+        "renatus:swordsman/charge_slash"
+      ],
+      "kind": "stat",
+      "exclusive": "style",
+      "exclusive_max": 2
+    },
+    "st_parry": {
+      "x": 2,
+      "y": 2.6,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "st_entry",
+        "renatus:swordsman/parry"
+      ],
+      "kind": "stat",
+      "exclusive": "style",
+      "exclusive_max": 2
+    },
+    "st_spin": {
+      "x": 1.6,
+      "y": 3.4,
+      "cost": 1,
+      "group": "style",
+      "requires": [
+        "st_entry",
+        "renatus:dancer/spin_slash"
+      ],
+      "kind": "stat",
+      "exclusive": "style",
+      "exclusive_max": 2
+    },
+    "st_edge": {
+      "x": 3.4,
+      "y": 2.4,
+      "cost": 1,
+      "group": "style",
+      "any_of": [
+        "st_katana",
+        "st_great",
+        "st_parry",
+        "st_spin"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 1.5
+      }
+    },
+    "st_heavy": {
+      "x": 4.4,
+      "y": 1.6,
+      "cost": 2,
+      "group": "style",
+      "requires": [
+        "st_edge"
+      ],
+      "kind": "stat"
+    },
+    "st_bloom": {
+      "x": 4.4,
+      "y": 3.4,
+      "cost": 2,
+      "group": "style",
+      "requires": [
+        "st_edge"
+      ],
+      "skill": "renatus:mad_bloom_dance"
+    },
+    "st_master": {
+      "x": 5.4,
+      "y": 2.4,
+      "cost": 3,
+      "group": "style",
+      "requires": [
+        "st_heavy"
+      ],
+      "kind": "stat",
+      "requires_count": 18
+    },
+    "ex_style": {
+      "x": 3.6,
+      "y": -0.2,
+      "cost": 2,
+      "requires": [
+        "ex_wound"
+      ],
+      "any_of": [
+        "st_katana",
+        "st_great",
+        "st_parry",
+        "st_spin"
+      ],
+      "kind": "stat"
+    },
+    "fi_entry": {
+      "x": -1,
+      "y": 1,
+      "cost": 1,
+      "group": "finale",
+      "requires": [
+        "partner"
+      ],
+      "kind": "stat"
+    },
+    "fi_breath": {
+      "x": -1,
+      "y": 2.2,
+      "cost": 1,
+      "group": "finale",
+      "requires": [
+        "fi_entry"
+      ],
+      "attributes": {
+        "minecraft:generic.max_health": 4.0
+      }
+    },
+    "fi_heatkeep": {
+      "x": -2,
+      "y": 2,
+      "cost": 1,
+      "group": "finale",
+      "requires": [
+        "fi_entry"
+      ],
+      "kind": "stat"
+    },
+    "fi_thousand": {
+      "x": -3,
+      "y": 1.2,
+      "cost": 2,
+      "group": "finale",
+      "requires": [
+        "fi_heatkeep"
+      ],
+      "skill": "renatus:thousand_blades",
+      "exclusive": "finale",
+      "exclusive_max": 1
+    },
+    "fi_cut": {
+      "x": -3.2,
+      "y": 2.4,
+      "cost": 2,
+      "group": "finale",
+      "requires": [
+        "fi_heatkeep"
+      ],
+      "skill": "renatus:final_cut",
+      "exclusive": "finale",
+      "exclusive_max": 1
+    },
+    "fi_scent": {
+      "x": -2.6,
+      "y": 3.4,
+      "cost": 2,
+      "group": "finale",
+      "requires": [
+        "fi_heatkeep"
+      ],
+      "skill": "renatus:lingering_scent",
+      "exclusive": "finale",
+      "exclusive_max": 1
+    },
+    "fi_echo": {
+      "x": -4.2,
+      "y": 1.8,
+      "cost": 1,
+      "group": "finale",
+      "any_of": [
+        "fi_thousand",
+        "fi_cut",
+        "fi_scent"
+      ],
+      "kind": "stat"
+    },
+    "fi_mark": {
+      "x": -3.8,
+      "y": 3.4,
+      "cost": 1,
+      "group": "finale",
+      "any_of": [
+        "fi_thousand",
+        "fi_cut",
+        "fi_scent"
+      ],
+      "kind": "stat"
+    },
+    "fi_keep_scars": {
+      "x": -5.2,
+      "y": 2.6,
+      "cost": 3,
+      "group": "finale",
+      "requires": [
+        "fi_echo",
+        "fi_mark"
+      ],
+      "kind": "stat",
+      "requires_count": 24
+    },
+    "ci_finale": {
+      "x": -3.6,
+      "y": -0.2,
+      "cost": 2,
+      "requires": [
+        "ci_back",
+        "fi_heatkeep"
+      ],
+      "kind": "stat"
+    },
+    "blade_finale": {
+      "x": 0,
+      "y": 4.4,
+      "cost": 3,
+      "requires": [
+        "fi_echo",
+        "st_heavy"
+      ],
+      "kind": "stat"
+    },
+    "blade_crown": {
+      "x": 0,
+      "y": 5.6,
+      "cost": 3,
+      "requires": [
+        "blade_finale",
+        "duel_oath"
+      ],
+      "attributes": {
+        "minecraft:generic.attack_damage": 2.0,
+        "minecraft:generic.max_health": 6.0
+      },
+      "resistances": {
+        "physical": 1
+      },
+      "requires_count": 30
+    }
+  }
+}

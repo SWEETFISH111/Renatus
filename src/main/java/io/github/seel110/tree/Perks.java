@@ -26,6 +26,8 @@ public final class Perks {
     public static final ResourceLocation ARTIFICER = id("artificer");
     public static final ResourceLocation COOK = id("cook");
     public static final ResourceLocation ALCHEMIST = id("alchemist");
+    /** 剣舞姫（1.0.39：踊り子＋剣士の上位職） */
+    public static final ResourceLocation BLADE_DANCER = id("blade_dancer");
 
     private Perks() {
     }
@@ -87,6 +89,10 @@ public final class Perks {
 
     public static boolean alchemist(Entity entity, String node) {
         return has(entity, ALCHEMIST, node);
+    }
+
+    public static boolean bladeDancer(Entity entity, String node) {
+        return has(entity, BLADE_DANCER, node);
     }
 
     public static boolean artificer(Entity entity, String node) {

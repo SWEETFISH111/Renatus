@@ -46,6 +46,7 @@ import java.util.Optional;
  * @param selectable          最初の選択画面で選べるか。上位職は false
  * @param category            "combat"（戦闘職）か "production"（生産職）。生産職は戦闘職とは別の枠に入る
  * @param layout              ツリー画面の形："tree"（上から下へ）、"x"（根本から✕字に4方向）、"leaf"（葉っぱと葉脈。医師）、"trunk"（根本から幹を上がり、上で枝に分かれる。鍛冶師）
+ * @param extraBodyTypes      ほかにも求める型（別の軸。1.0.39 踊り子の上位職の「舞の型」）
  * @param bodyType            この職業が求める肉体の型（軸と側）。上位職のときだけ効く：
  *                            反対側の型に定まった肉体では眠る。基本の職業は誰でも気軽に試せるように、型と無関係
  */
@@ -57,7 +58,8 @@ public record Job(int proficiencyPerPoint,
                   boolean selectable,
                   Optional<BodyType> bodyType,
                   String layout,
-                  String category) {
+                  String category,
+                  List<BodyType> extraBodyTypes) {
 
     public static final Codec<Job> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("proficiency_per_point", 100).forGetter(Job::proficiencyPerPoint),
@@ -68,7 +70,8 @@ public record Job(int proficiencyPerPoint,
             Codec.BOOL.optionalFieldOf("selectable", true).forGetter(Job::selectable),
             BodyType.CODEC.optionalFieldOf("body_type").forGetter(Job::bodyType),
             Codec.STRING.optionalFieldOf("layout", "tree").forGetter(Job::layout),
-            Codec.STRING.optionalFieldOf("category", "combat").forGetter(Job::category)
+            Codec.STRING.optionalFieldOf("category", "combat").forGetter(Job::category),
+            BodyType.CODEC.listOf().optionalFieldOf("extra_body_types", List.of()).forGetter(Job::extraBodyTypes)
     ).apply(instance, Job::new));
 
     public Optional<JobNode> node(String id) {
@@ -95,6 +98,17 @@ public record Job(int proficiencyPerPoint,
     /** 肉体の型を決める・型に縛られる職業なら、その型（上位職だけ。ちびちゃんの決定） */
     public Optional<BodyType> lockingType() {
         return isAdvanced() ? bodyType : Optional.empty();
+    }
+
+    /** 求める型をすべて（1.0.39：踊り子の上位職は「体つき」と「舞の型」の二重の縛り） */
+    public List<BodyType> lockingTypes() {
+        if (!isAdvanced() || bodyType.isEmpty()) {
+            return List.of();
+        }
+        java.util.List<BodyType> all = new java.util.ArrayList<>();
+        all.add(bodyType.get());
+        all.addAll(extraBodyTypes);
+        return all;
     }
 
     /** 上位職か（継承元がある） */

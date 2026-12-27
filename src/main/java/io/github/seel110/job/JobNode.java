@@ -31,6 +31,9 @@ import java.util.function.Function;
  * @param anyOf          このうちどれか1つを習得していればよい（requires と両方あれば、両方を満たす）
  * @param requiresGroups 分野ごとに、習得済みのマスがいくつ以上要るか（例：{"pharmacy": 3, "surgery": 3}）
  * @param links          画面に線を引くだけの相手（前提ではない。合わせ技のマスを葉脈につなぐのに使う）
+ * @param exclusive      選び取りの組（1.0.39）。同じ組のマスは exclusiveMax 個までしか習得できない（1なら「どれか一つ」）
+ * @param exclusiveMax   選び取りの組で習得できる数
+ * @param requiresCount  数で開く（1.0.39）：この職業のマスを、いくつ以上習得していれば開くか
  */
 public record JobNode(List<String> requires,
                       int cost,
@@ -43,7 +46,10 @@ public record JobNode(List<String> requires,
                       Optional<String> group,
                       List<String> anyOf,
                       Map<String, Integer> requiresGroups,
-                      List<String> links) {
+                      List<String> links,
+                      Optional<String> exclusive,
+                      int exclusiveMax,
+                      int requiresCount) {
 
     public static final Codec<JobNode> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.listOf().optionalFieldOf("requires", List.of()).forGetter(JobNode::requires),
@@ -59,7 +65,10 @@ public record JobNode(List<String> requires,
             Codec.STRING.optionalFieldOf("group").forGetter(JobNode::group),
             Codec.STRING.listOf().optionalFieldOf("any_of", List.of()).forGetter(JobNode::anyOf),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("requires_groups", Map.of()).forGetter(JobNode::requiresGroups),
-            Codec.STRING.listOf().optionalFieldOf("links", List.of()).forGetter(JobNode::links)
+            Codec.STRING.listOf().optionalFieldOf("links", List.of()).forGetter(JobNode::links),
+            Codec.STRING.optionalFieldOf("exclusive").forGetter(JobNode::exclusive),
+            Codec.intRange(1, 64).optionalFieldOf("exclusive_max", 1).forGetter(JobNode::exclusiveMax),
+            Codec.intRange(0, 999).optionalFieldOf("requires_count", 0).forGetter(JobNode::requiresCount)
     ).apply(instance, JobNode::new));
 
     private static boolean has(String requirement, ResourceLocation ownJob, Function<ResourceLocation, Set<String>> learned) {
@@ -91,7 +100,28 @@ public record JobNode(List<String> requires,
                 return false;
             }
         }
+        if (requiresCount > 0 && learned.apply(ownJob).size() < requiresCount) {
+            return false;
+        }
+        if (exclusive.isPresent() && exclusiveTaken(job, learned.apply(ownJob)) >= exclusiveMax) {
+            return false;
+        }
         return true;
+    }
+
+    /** 選び取りの組で、もう習得しているマスの数（1.0.39） */
+    public int exclusiveTaken(Job job, Set<String> learned) {
+        if (exclusive.isEmpty()) {
+            return 0;
+        }
+        int n = 0;
+        for (String id : learned) {
+            JobNode other = job.nodes().get(id);
+            if (other != null && other.exclusive().equals(exclusive)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** 画面で技能のマス（青・◆）として見せるか */

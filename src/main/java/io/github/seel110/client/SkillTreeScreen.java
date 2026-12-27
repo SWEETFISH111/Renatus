@@ -329,15 +329,23 @@ public class SkillTreeScreen extends Screen {
             setTooltipForNextRenderPass(tip);
         }
         // 型を持つ上位職なら、求める型とこの肉体の型を表示
-        job.get().lockingType().ifPresent(type -> {
-            Optional<String> side = PathLocks.activeSide(minecraft.player, type.axis());
-            Component line = BodyType.axisName(type.axis()).copy().append("：この職業は「").append(type.sideName())
-                    .append("」　この姿は「").append(side.map(s -> BodyType.sideName(type.axis(), s))
-                            .orElse(Component.literal("未定"))).append("」");
+        if (!job.get().lockingTypes().isEmpty()) {
+            net.minecraft.network.chat.MutableComponent line = Component.empty();
+            boolean firstType = true;
+            for (BodyType type : job.get().lockingTypes()) {
+                Optional<String> side = PathLocks.activeSide(minecraft.player, type.axis());
+                if (!firstType) {
+                    line.append("　");
+                }
+                firstType = false;
+                line.append(BodyType.axisName(type.axis())).append("：「").append(type.sideName())
+                        .append("」／この姿「").append(side.map(s2 -> BodyType.sideName(type.axis(), s2))
+                                .orElse(Component.literal("未定"))).append("」");
+            }
             boolean dormant = PathLocks.isDormant(minecraft.player, id);
-            graphics.drawCenteredString(font, dormant ? line.copy().append("（この職業の技能は眠っています）") : line,
+            graphics.drawCenteredString(font, dormant ? line.copy().append("（技能は眠っています）") : line,
                     width / 2, 40, dormant ? 0xD06060 : 0xA0D0FF);
-        });
+        }
 
         // ツリーを見る窓（はみ出す分は切り取る。ドラッグで動かし、ホイールで拡大・縮小）
         graphics.fill(viewLeft(), viewTop(), viewRight(), viewBottom(), 0x40000000);
@@ -950,6 +958,18 @@ public class SkillTreeScreen extends Screen {
                     + " " + job.countInGroup(group, profile().soul().learnedIn(jobId().orElseThrow())) + "/" + count));
             lines.add(Component.literal("前提（分野のマス）：" + String.join("、", parts)));
         }
+        if (node.requiresCount() > 0) {
+            lines.add(Component.literal("数で開く：この職業のマス " + profile().soul().learnedIn(jobId().orElseThrow()).size()
+                    + "/" + node.requiresCount()));
+        }
+        node.exclusive().ifPresent(group -> {
+            Job job = job().orElseThrow();
+            int taken = node.exclusiveTaken(job, profile().soul().learnedIn(jobId().orElseThrow()));
+            lines.add(Component.literal((node.exclusiveMax() == 1 ? "どれか一つ「" : "選び取り「")
+                    + Component.translatable(nodeKey("pick." + group)).getString() + "」：" + taken + "/" + node.exclusiveMax()
+                    + (node.exclusiveMax() == 1 ? "（同じ組のほかのマスは取れなくなる）" : "（同じ組から " + node.exclusiveMax() + " つまで）"))
+                    .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        });
         lines.add(Component.literal(isLearned(nodeId) ? "習得済み"
                 : isAvailable(nodeId, node) ? "クリックで習得" : "まだ習得できない"));
         return lines;

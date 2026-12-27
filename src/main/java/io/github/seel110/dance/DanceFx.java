@@ -32,7 +32,9 @@ public final class DanceFx {
     enum Motif {
         RALLY(0xFFD24A, 0xFFF1A8, ParticleTypes.NOTE),
         ALLURE(0xB36BFF, 0xFF7AD9, ParticleTypes.CHERRY_LEAVES),
-        STAGE(0xFF5FA2, 0x5FD3FF, ParticleTypes.HAPPY_VILLAGER);
+        STAGE(0xFF5FA2, 0x5FD3FF, ParticleTypes.HAPPY_VILLAGER),
+        /** 剣舞姫の舞（1.0.39）：鋼と血の色 */
+        BLADE(0xC8102E, 0xE0E6F0, ParticleTypes.CRIT);
 
         final int from;
         final int to;
@@ -50,6 +52,7 @@ public final class DanceFx {
             case LIGHT, HASTEN, CYCLE -> Motif.RALLY;
             case BEWILDER, ENTRANCE, FRENZY -> Motif.ALLURE;
             case CELEBRATION -> Motif.STAGE;
+            case DUEL, BLOODMIST, BLOOM, CHALLENGE -> Motif.BLADE;
         };
     }
 
