@@ -67,6 +67,43 @@ public final class DamageCalculator {
         return 0.75f - 0.25f * g;
     }
 
+    /** 壁越しの差（2026-12-27）：差1あたりの上乗せ（差3から）。数値は調整用 */
+    public static float OVERPOWER_STEP = 0.15f;
+    /** 壁越しの差が始まる差 */
+    public static int OVERPOWER_MIN_GAP = 3;
+    /** 壁を1つ隔てたときの上限 */
+    public static float OVERPOWER_CAP_ONE = 1.5f;
+    /** 壁を2つ隔てたときの上限 */
+    public static float OVERPOWER_CAP_TWO = 2.0f;
+
+    /** 点の領域：3以下は0、4〜7は1、8以上は2（壁 3 / 7 / 10） */
+    public static int band(int point) {
+        if (point <= WALL_COMMON) {
+            return 0;
+        }
+        return point <= WALL_KEY ? 1 : 2;
+    }
+
+    /**
+     * 壁越しの差：攻撃点と耐性が壁を隔て、差が3以上なら攻撃側のダメージが100%を超える。
+     * 1 + 0.15 ×（差 − 2）。壁1つ隔てなら1.5倍まで、2つなら2倍まで。耐性のマイナス（弱点）はここでは0として数える
+     */
+    public static float overpowerMultiplier(int resist, int attack) {
+        int r = Math.max(resist, 0);
+        int bands = band(attack) - band(r);
+        int gap = attack - r;
+        if (bands <= 0 || gap < OVERPOWER_MIN_GAP) {
+            return 1.0f;
+        }
+        float m = 1.0f + OVERPOWER_STEP * (gap - (OVERPOWER_MIN_GAP - 1));
+        return Math.min(m, bands >= 2 ? OVERPOWER_CAP_TWO : OVERPOWER_CAP_ONE);
+    }
+
+    /** ダメージに掛ける倍率の全部：段階の表 × 壁越しの差 × 弱点 */
+    public static float damageMultiplier(int resist, int attack) {
+        return tierMultiplier(resist, attack) * overpowerMultiplier(resist, attack) * weaknessMultiplier(resist);
+    }
+
     /** 弱点（マイナスの耐性）による追加倍率。数値は仮 */
     public static float weaknessMultiplier(int resist) {
         if (resist >= 0) {
@@ -293,10 +330,12 @@ public final class DamageCalculator {
             float part = amount * component.ratio() / totalRatio;
             int attack = Math.max(Math.max(component.point(), attackPoint(attacker, type)), type.minTier());
             int resist = effectiveResistance(target, type);
-            float multiplier = tierMultiplier(resist, attack) * weaknessMultiplier(resist);
+            float over = overpowerMultiplier(resist, attack);
+            float multiplier = damageMultiplier(resist, attack);
             total += part * multiplier;
-            breakdown.add(String.format("%s：%.1f × %.0f%%（攻撃点%d / 耐性%d）",
-                    type.id(), part, multiplier * 100, attack, resist));
+            breakdown.add(String.format("%s：%.1f × %.0f%%（攻撃点%d / 耐性%d）%s",
+                    type.id(), part, multiplier * 100, attack, resist,
+                    over > 1.0f ? String.format("・壁越しの差 ×%.2f", over) : ""));
         }
         return new Result(total, breakdown);
     }

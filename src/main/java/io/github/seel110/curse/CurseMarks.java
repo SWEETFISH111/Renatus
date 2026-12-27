@@ -185,7 +185,8 @@ public final class CurseMarks {
      */
     public static float curseFactor(LivingEntity target, int curseAttack) {
         int res = io.github.seel110.damage.DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.CURSE);
-        return io.github.seel110.damage.DamageCalculator.tierMultiplier(res, curseAttack);
+        return io.github.seel110.damage.DamageCalculator.tierMultiplier(res, curseAttack)
+                * io.github.seel110.damage.DamageCalculator.overpowerMultiplier(res, curseAttack);
     }
 
     public static int curseAttack(LivingEntity caster, int fallbackPower) {

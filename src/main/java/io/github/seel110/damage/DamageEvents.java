@@ -121,7 +121,7 @@ public final class DamageEvents {
             int attack = Math.max(DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL),
                     io.github.seel110.resistance.ResistanceType.SOUL.minTier());
             int resist = DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.SOUL);
-            float result = event.getAmount() * DamageCalculator.tierMultiplier(resist, attack) * DamageCalculator.weaknessMultiplier(resist);
+            float result = event.getAmount() * DamageCalculator.damageMultiplier(resist, attack);
             if (result <= 0) {
                 event.setCanceled(true);
             } else {
@@ -169,7 +169,7 @@ public final class DamageEvents {
             int attack = Math.max(DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL),
                     io.github.seel110.resistance.ResistanceType.SOUL.minTier());
             int resist = DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.SOUL);
-            float soulDealt = soulPart * DamageCalculator.tierMultiplier(resist, attack) * DamageCalculator.weaknessMultiplier(resist);
+            float soulDealt = soulPart * DamageCalculator.damageMultiplier(resist, attack);
             finalAmount = Math.max(0, finalAmount - soulDealt);
             var direct = event.getSource().getDirectEntity();
             io.github.seel110.skill.Scheduler.later(1, () -> {
