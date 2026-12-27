@@ -302,10 +302,42 @@ public final class Elements {
         }
     }
 
+    /**
+     * 属性の取りこぼしを拾う（2026-12-27）：マスを覚えた道すじ（最初の振り分け・転生の引き継ぎ・かつての姿など）によっては
+     * onLearned が呼ばれず、属性がもらえないことがあった。入ったときと5秒ごとに数え直す。
+     * 選ぶ途中で止まっていたら（選択の文を見逃した・候補が変わった）、選び直しの文をもう一度出す
+     */
+    @SubscribeEvent
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            repairPending(player);
+            onLearned(player);
+        }
+    }
+
+    private static void repairPending(ServerPlayer player) {
+        if (Profiles.get(player).soul().counter(PENDING) <= 0) {
+            return;
+        }
+        if (owned(player).size() >= target(player) || candidates(player).size() < 2) {
+            // もう要らない・選ぶまでもない：止まりを外して、ふつうに進める
+            Profiles.update(player, p -> p.withSoul(p.soul().withCounter(PENDING, 0)));
+            return;
+        }
+        Profiles.update(player, p -> p.withSoul(p.soul().withCounter(PENDING, 0)));
+        acquireNext(player);
+    }
+
     /** ネザーで過ごした → 火、雨に打たれた・水に潜った → 水、高いところで風に吹かれた → 風（1分ごと） */
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 1200 != 0) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.tickCount % 100 == 50 && Profiles.get(player).soul().counter(PENDING) <= 0) {
+            onLearned(player);
+        }
+        if (player.tickCount % 1200 != 0) {
             return;
         }
         if (player.level().dimension() == Level.NETHER) {
