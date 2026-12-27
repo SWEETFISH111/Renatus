@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_physical",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "physical",
+      "min": 3
+    }
+  ]
+}

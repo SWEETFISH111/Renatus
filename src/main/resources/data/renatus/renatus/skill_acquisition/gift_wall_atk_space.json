@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_atk_space",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "attack_point",
+      "key": "space",
+      "min": 3
+    }
+  ]
+}

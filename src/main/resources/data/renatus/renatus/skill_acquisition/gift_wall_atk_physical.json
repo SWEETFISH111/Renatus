@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_atk_physical",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "attack_point",
+      "key": "physical",
+      "min": 3
+    }
+  ]
+}

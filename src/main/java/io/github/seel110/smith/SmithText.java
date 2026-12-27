@@ -23,7 +23,8 @@ public final class SmithText {
             "flame_ward", "火よけ", "blast_ward", "爆ぜよけ", "light", "軽さ");
 
     private static final Map<String, String> AWAKENED_NAMES = Map.of(
-            "sharp", "鋭さ", "banish", "退魔", "sturdy", "堅牢", "familiar", "馴染み");
+            "sharp", "鋭さ", "banish", "退魔", "sturdy", "堅牢", "familiar", "馴染み",
+            "dragonslayer", "竜殺し", "lifedrink", "吸命", "heavy", "重撃", "gale", "疾風", "magic", "魔通し");
 
     private SmithText() {
     }

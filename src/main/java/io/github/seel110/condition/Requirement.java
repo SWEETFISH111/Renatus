@@ -57,7 +57,11 @@ public record Requirement(Type type,
         /** 技能を1つ以上習得した職業の数 */
         JOBS_LEARNED("jobs_learned"),
         /** 体の選び（key に "blood=wolf" など。獣人の血で分かれる進化先。満たさなければ進化先に出ない） */
-        BODY_META("body_meta");
+        BODY_META("body_meta"),
+        /** その属性の攻撃点（key に属性の id。壁で頭打ちにする前の値）。2026-12-27 */
+        ATTACK_POINT("attack_point"),
+        /** その属性の耐性（key に属性の id。壁で頭打ちにする前の値）。2026-12-27 */
+        RESISTANCE("resistance");
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
@@ -103,6 +107,7 @@ public record Requirement(Type type,
                 int eq = k.indexOf('=');
                 return eq > 0 && io.github.seel110.race.Evo.body(entity).meta(k.substring(0, eq)).equals(k.substring(eq + 1));
             }).orElse(false);
+            case ATTACK_POINT, RESISTANCE -> rawPoint(entity) >= minValue();
         };
     }
 
@@ -128,6 +133,7 @@ public record Requirement(Type type,
             case STAT -> Component.literal(key.orElse("?") + " " + number + " 以上");
             case JOBS_LEARNED -> Component.literal("職業を " + number + " つ以上学んでいる");
             case BODY_META -> Component.literal("体の選び：" + key.orElse("?"));
+            case ATTACK_POINT, RESISTANCE -> pointName().append(" " + number + " 以上");
         };
     }
 
@@ -151,7 +157,28 @@ public record Requirement(Type type,
             case STAT -> Component.literal("「").append(Component.translatable("stat." + key.orElse("?").replace(':', '.'))).append("」がまだ足りない");
             case JOBS_LEARNED -> Component.literal("いろいろな職業を学ぶ");
             case BODY_META -> null;
+            case ATTACK_POINT, RESISTANCE -> pointName().append("を伸ばす");
         };
+    }
+
+    private java.util.Optional<io.github.seel110.resistance.ResistanceType> resType() {
+        return key.flatMap(k -> java.util.Arrays.stream(io.github.seel110.resistance.ResistanceType.values()).filter(t -> t.id().equals(k)).findFirst());
+    }
+
+    private net.minecraft.network.chat.MutableComponent pointName() {
+        return resType().map(t -> Component.translatable("attribute.renatus." + (type == Type.ATTACK_POINT ? t.attackAttributeName() : t.attributeName())))
+                .orElse(Component.literal("?"));
+    }
+
+    /** 壁で頭打ちにする前の攻撃点・耐性（Attribute の値） */
+    private double rawPoint(LivingEntity entity) {
+        return resType().map(t -> {
+            var holder = type == Type.ATTACK_POINT
+                    ? (t.hasAttackPoint() ? io.github.seel110.RenatusAttributes.ATTACK_POINTS.get(t) : null)
+                    : io.github.seel110.RenatusAttributes.RESISTANCES.get(t);
+            AttributeInstance instance = holder == null ? null : entity.getAttribute(holder);
+            return instance == null ? 0.0 : Math.floor(instance.getValue());
+        }).orElse(0.0);
     }
 
     public static boolean testAll(List<Requirement> requirements, LivingEntity entity) {

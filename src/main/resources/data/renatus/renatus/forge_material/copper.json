@@ -8,5 +8,6 @@
   ],
   "properties": {
     "conductive": 1
-  }
+  },
+  "tier": 1
 }

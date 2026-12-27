@@ -440,6 +440,8 @@ public final class Crowns {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        // 1.0.4 の境越えの魂の異能を、通常の異能に置き換える（2026-12-27）
+        Gifts.migrateWallGifts(player);
         Ledger ledger = ledger(player.server);
         String revoked = ledger.revoked.remove(player.getUUID());
         if (revoked != null) {

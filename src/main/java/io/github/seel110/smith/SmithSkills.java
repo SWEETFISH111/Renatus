@@ -165,6 +165,77 @@ public final class SmithSkills {
         }
     });
 
+    /**
+     * 意思の目覚め（2026-12-27 ちびちゃん：生きた武具）：利き手の武器に意思を宿し、使う人を持ち主として覚えさせる。
+     * 持ち主がしゃがんで使うと、手放す儀式（持ち主がいなくなり、次に手に取った人が持ち主になる）
+     */
+    public static final Skill WILL_AWAKEN = Skills.registerSkill(new Skill(Skills.id("will_awaken"), 20, 1200, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ItemStack weapon = player.getMainHandItem();
+            if (Forging.kind(weapon) != Forging.Kind.WEAPON) {
+                say(player, "利き手に武器を持ってください");
+                return false;
+            }
+            var will = LivingWeapons.will(weapon);
+            if (player.isShiftKeyDown()) {
+                if (will.isEmpty() || will.get().owner().filter(player.getUUID()::equals).isEmpty()) {
+                    say(player, "自分を持ち主に選んだ武器に使う");
+                    return false;
+                }
+                LivingWeapons.release(weapon);
+                player.displayClientMessage(Component.literal("武器の意思を解き放った。次に手に取った人が、新しい持ち主になる").withStyle(ChatFormatting.GRAY), false);
+                return true;
+            }
+            if (will.isPresent() && will.get().owner().isPresent() && !will.get().owner().get().equals(player.getUUID())) {
+                say(player, "この武器は、もう" + will.get().name() + "を持ち主に選んでいる");
+                return false;
+            }
+            if (will.isPresent() && will.get().owner().isPresent()) {
+                say(player, "この武器は、もうあなたを持ち主に選んでいる");
+                return false;
+            }
+            LivingWeapons.bind(player, weapon);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.6f, 1.6f);
+            player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.2, player.getZ(),
+                    20, 0.4, 0.4, 0.4, 0.2);
+            player.displayClientMessage(Component.literal("").append(weapon.getHoverName()).append("に意思が目覚めた。あなただけに従う")
+                    .withStyle(ChatFormatting.GOLD), false);
+            return true;
+        }
+    });
+
+    /** 砥石で研いだときの回数（技能の20回より長い。2026-12-27） */
+    static final int GRINDSTONE_SHARPEN = 30;
+
+    /**
+     * バニラの砥石を広げる（2026-12-27 ちびちゃん）：研ぎの技能を持つ人が、刃物を持ってしゃがんで砥石を右クリックすると研ぐ。
+     * 魔素も再使用の待ちも要らない（拠点で研ぐ）。ふつうの右クリックは今までどおりバニラの画面
+     */
+    @SubscribeEvent
+    public static void onGrindstone(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isShiftKeyDown()
+                || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !player.serverLevel().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.GRINDSTONE)) {
+            return;
+        }
+        ItemStack weapon = player.getMainHandItem();
+        if (!bladed(weapon) || !io.github.seel110.profile.Profiles.get(player).skills().contains(SHARPEN.id())) {
+            return;
+        }
+        event.setCanceled(true);
+        Integer now = weapon.get(SmithItems.SHARPENED.get());
+        if (now != null && now >= GRINDSTONE_SHARPEN) {
+            say(player, "もう十分に研いである（" + now + "回）");
+            return;
+        }
+        weapon.set(SmithItems.SHARPENED.get(), GRINDSTONE_SHARPEN);
+        player.serverLevel().playSound(null, event.getPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.9f, 1.0f);
+        player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, event.getPos().getX() + 0.5, event.getPos().getY() + 1.0,
+                event.getPos().getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0.05);
+        player.displayClientMessage(Component.literal("砥石で刃を研いだ（" + GRINDSTONE_SHARPEN + "回）").withStyle(ChatFormatting.AQUA), true);
+    }
+
     /** 研げる刃物 */
     static boolean bladed(ItemStack stack) {
         return stack.is(net.minecraft.tags.ItemTags.SWORDS) || stack.is(net.minecraft.tags.ItemTags.AXES)

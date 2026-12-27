@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_atk_water",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "attack_point",
+      "key": "water",
+      "min": 3
+    }
+  ]
+}

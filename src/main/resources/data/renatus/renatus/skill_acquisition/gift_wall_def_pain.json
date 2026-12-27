@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_pain",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "pain",
+      "min": 3
+    }
+  ]
+}

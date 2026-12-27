@@ -77,7 +77,8 @@ public final class Forging {
         if (item instanceof ShieldItem) {
             return Kind.SHIELD;
         }
-        if (item instanceof TieredItem || item instanceof TridentItem || item instanceof MaceItem) {
+        // 杖も鍛冶師が打てる（質で魔法の倍率が上がる。2026-12-27）
+        if (item instanceof TieredItem || item instanceof TridentItem || item instanceof MaceItem || item instanceof io.github.seel110.item.StaffItem) {
             return Kind.WEAPON;
         }
         return Kind.NONE;
@@ -321,6 +322,9 @@ public final class Forging {
         return map;
     }
 
+    /** 極の一振り・不壊の鎧に要る素材の段 */
+    public static final int BEYOND_TIER = 4;
+
     static boolean oneOff(ServerPlayer player, ItemStack main, ItemStack off, Kind kind, int hits) {
         var access = player.registryAccess();
         boolean good = good(off);
@@ -343,8 +347,16 @@ public final class Forging {
         data = data.withFlag("masterwork", Perks.smith(player, "master_mark"));
         io.github.seel110.gift.GiftCounters.add(player, "masterworks", 1);
         data = withArmorFlags(player, kind, data);
-        boolean beyond = hits == STRIKES && good && ((kind == Kind.WEAPON && Perks.smith(player, "ultimate_blade"))
-                || (kind == Kind.ARMOR && Perks.smith(player, "unbreakable_armor")));
+        boolean skilled = (kind == Kind.WEAPON && Perks.smith(player, "ultimate_blade"))
+                || (kind == Kind.ARMOR && Perks.smith(player, "unbreakable_armor"));
+        // 極の一振り・不壊の鎧は、段4以上の素材が要る（2026-12-27 ちびちゃん。大物の素材・幻の金属・いまはネザライトも）
+        int tier = ForgeMaterial.tierOf(access, off);
+        // 前の「良質な素材」の条件は、段4以上の素材に置き換えた（段4以上はそれだけで上等）
+        boolean beyond = hits == STRIKES && skilled && tier >= BEYOND_TIER;
+        if (hits == STRIKES && skilled && tier < BEYOND_TIER) {
+            player.displayClientMessage(Component.literal("壁を越える一振りには、段" + BEYOND_TIER + "以上の素材が要る（この素材は段" + tier + "）")
+                    .withStyle(ChatFormatting.GRAY), false);
+        }
         data = data.withFlag("beyond", beyond);
         apply(main, data);
         String result = "一点打ち：" + hits + "/" + STRIKES + "回、ちょうどいい間合いで叩けた → 質「" + data.qualityName() + "」"
@@ -396,18 +408,36 @@ public final class Forging {
         return true;
     }
 
+    /**
+     * 目覚めの性質（2026-12-27：8種）。使われ方の記録が、それぞれの目安に届いたもののうち、いちばん超えたものが目覚める。
+     * どれも届かなければ「馴染み」
+     */
+    static final java.util.LinkedHashMap<String, Integer> AWAKEN_NEED = new java.util.LinkedHashMap<>();
+    static {
+        AWAKEN_NEED.put("crit", 100);    // 鋭さ：会心を多く出した
+        AWAKEN_NEED.put("undead", 40);   // 退魔：アンデッドを多く斬った
+        AWAKEN_NEED.put("dragon", 10);   // 竜殺し：竜（エンダードラゴン・竜人）を斬った
+        AWAKEN_NEED.put("lowhp", 100);   // 吸命：追い詰められても戦い続けた（体力半分以下で当てた）
+        AWAKEN_NEED.put("heavy", 100);   // 重撃：溜めきった重い一撃を多く当てた
+        AWAKEN_NEED.put("swift", 300);   // 疾風：溜めずに素早く多く振った
+        AWAKEN_NEED.put("guard", 100);   // 堅牢：多く受け止めた（防具・盾）
+        AWAKEN_NEED.put("magic", 100);   // 魔通し：魔法と一緒に使った（杖）
+    }
+    static final Map<String, String> AWAKEN_OF = Map.of("crit", "sharp", "undead", "banish", "dragon", "dragonslayer", "lowhp", "lifedrink",
+            "heavy", "heavy", "swift", "gale", "guard", "sturdy", "magic", "magic");
+
     static String chooseAwakening(ForgeData data) {
         var usage = data.usage();
-        if (usage.getOrDefault("crit", 0) >= 100) {
-            return "sharp";
+        String best = null;
+        double bestRatio = 1.0;
+        for (var e : AWAKEN_NEED.entrySet()) {
+            double ratio = usage.getOrDefault(e.getKey(), 0) / (double) e.getValue();
+            if (ratio >= bestRatio) {
+                bestRatio = ratio;
+                best = e.getKey();
+            }
         }
-        if (usage.getOrDefault("undead", 0) >= 40) {
-            return "banish";
-        }
-        if (usage.getOrDefault("guard", 0) >= 100) {
-            return "sturdy";
-        }
-        return "familiar";
+        return best == null ? "familiar" : AWAKEN_OF.get(best);
     }
 
     /** 呪いの強さ：バニラの呪い1、呪詛師の呪物はその強さ、呪具は3＋差し出したHP÷4 */
@@ -478,19 +508,53 @@ public final class Forging {
         return true;
     }
 
-    /** 手早い修理：金床で素材を使って直すとき、素材1つで耐久の半分が戻り（ふつうは4分の1）、経験値は素材の数だけ */
+    /**
+     * 修理に要る素材の段（2026-12-27 ちびちゃん：質の高い品ほど、同じ段の素材が要る）。
+     * 品の素材の段と、質の段（粗・並1、良・上2、特3、極4）の高いほう。壁越えの品（極の一振り・不壊の鎧）は4
+     */
+    public static int repairTier(net.minecraft.core.RegistryAccess access, ItemStack gear) {
+        int gearTier = ForgeMaterial.tierOfGear(access, gear);
+        return data(gear).map(d -> {
+            int q = d.quality() >= ForgeData.BEYOND_QUALITY || d.has("beyond") ? BEYOND_TIER
+                    : d.quality() >= 4 ? 3 : d.quality() >= 2 ? 2 : 1;
+            return Math.max(gearTier, q);
+        }).orElse(gearTier);
+    }
+
+    /**
+     * 金床での修理。
+     * - 鍛冶師が打った品：要る段（{@link #repairTier}）以上の鍛冶の素材なら、どの素材でも直せる。段の足りない素材では直せない
+     * - 手早い修理（マス）：素材1つで耐久の半分（ふつうは4分の1）、経験値は素材の数だけ
+     */
     @SubscribeEvent
     public static void onAnvil(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
         ItemStack left = event.getLeft();
         ItemStack right = event.getRight();
-        if (event.getPlayer() == null || !Perks.smith(event.getPlayer(), "quick_repair") || !left.isDamageableItem()
-                || !left.isDamaged() || right.isEmpty() || !left.getItem().isValidRepairItem(left, right)) {
+        if (event.getPlayer() == null || !left.isDamageableItem() || !left.isDamaged() || right.isEmpty()) {
             return;
         }
         if (event.getName() != null && !event.getName().isBlank() && !event.getName().equals(left.getHoverName().getString())) {
             return;
         }
-        int per = Math.max(1, left.getMaxDamage() / 2);
+        var access = event.getPlayer().registryAccess();
+        boolean forged = data(left).isPresent();
+        boolean material = ForgeMaterial.ofMaterial(access, right).isPresent() || right.is(io.github.seel110.hunter.HunterItems.TROPHY.get());
+        boolean vanilla = left.getItem().isValidRepairItem(left, right);
+        boolean quick = Perks.smith(event.getPlayer(), "quick_repair");
+        if (forged && material) {
+            int need = repairTier(access, left);
+            if (ForgeMaterial.tierOf(access, right) < need) {
+                // 段の足りない素材では直らない（出来上がりを出さない）
+                event.setCanceled(true);
+                return;
+            }
+        } else if (!(vanilla && quick)) {
+            return;
+        }
+        if (!forged && !vanilla) {
+            return;
+        }
+        int per = Math.max(1, left.getMaxDamage() / (quick ? 2 : 4));
         int damage = left.getDamageValue();
         int used = 0;
         ItemStack out = left.copy();
@@ -500,7 +564,7 @@ public final class Forging {
         }
         out.setDamageValue(damage);
         event.setOutput(out);
-        event.setCost(Math.max(1, used));
+        event.setCost(Math.max(1, quick ? used : used * 2));
         event.setMaterialCost(used);
     }
 

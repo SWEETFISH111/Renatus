@@ -27,6 +27,13 @@ public final class Gifts {
      */
     public static final String[] GROWN = {"flamecloak","frostheart","thunderbody","steelbody","bedrock","allpoison","unbowed","deathground","manaspring","heatwind","ironfist","ironcleave","unfallen","resonance","lonewolf","earthvein"};
 
+    /**
+     * 境越えの異能（2026-12-27。1.0.4 では魂の異能だったものを、通常の異能に移した）。
+     * 魂の格1以上で、その攻撃点（攻め）・耐性（守り）がすでに3以上だと目覚める。その壁だけを3から7へ開く。魂の属性はない（8から数える）
+     */
+    public static final String[] WALL_ATK = {"physical","fire","water","wind","lightning","earth","holy","demonic","spirit","light","dark","space","curse"};
+    public static final String[] WALL_DEF = {"physical","fire","water","wind","lightning","earth","holy","demonic","spirit","light","dark","space","poison","corrosion","paralysis","debility","blindness","pain","disease","curse"};
+
     private static final Map<String, Skill> GIFTS = new LinkedHashMap<>();
 
     private Gifts() {
@@ -44,6 +51,35 @@ public final class Gifts {
             // 異能は壁を越えない（2026-12-25 の作り直し。壁を開く鍵は魂の異能・冠など）
             GIFTS.put(id, Skills.registerSkill(skill));
         }
+        for (String t : WALL_ATK) {
+            resType(t).ifPresent(type -> GIFTS.put("wall_atk_" + t, Skills.registerSkill(new Skill(Skills.id("gift_wall_atk_" + t), 0, 0, true) {
+            }.rarity(Skill.Rarity.GIFT).openWall(7).attackWalls(type))));
+        }
+        for (String t : WALL_DEF) {
+            resType(t).ifPresent(type -> GIFTS.put("wall_def_" + t, Skills.registerSkill(new Skill(Skills.id("gift_wall_def_" + t), 0, 0, true) {
+            }.rarity(Skill.Rarity.GIFT).openWall(7).defenseWalls(type))));
+        }
+    }
+
+    private static java.util.Optional<io.github.seel110.resistance.ResistanceType> resType(String id) {
+        return java.util.Arrays.stream(io.github.seel110.resistance.ResistanceType.values()).filter(x -> x.id().equals(id)).findFirst();
+    }
+
+    /**
+     * 1.0.4 で魂の異能として持っていた境越えを、通常の異能に置き換える（灯しも外す）
+     */
+    public static void migrateWallGifts(net.minecraft.server.level.ServerPlayer player) {
+        var skills = Profiles.get(player).skills();
+        for (String kind : new String[]{"atk", "def"}) {
+            for (String t : kind.equals("atk") ? WALL_ATK : WALL_DEF) {
+                ResourceLocation old = Skills.id("soulgift_wall_" + kind + "_" + t);
+                if (skills.contains(old)) {
+                    ResourceLocation now = Skills.id("gift_wall_" + kind + "_" + t);
+                    String litKey = "soul_lit.wall_" + kind + "_" + t;
+                    Profiles.update(player, p -> p.withoutSkill(old).withSkill(now).withSoul(p.soul().withCounter(litKey, 0)));
+                }
+            }
+        }
     }
 
     public static ResourceLocation id(String gift) {
@@ -57,7 +93,7 @@ public final class Gifts {
     }
 
     public static int total() {
-        return IDS.length + GROWN.length;
+        return IDS.length + GROWN.length + WALL_ATK.length + WALL_DEF.length;
     }
 
     /**

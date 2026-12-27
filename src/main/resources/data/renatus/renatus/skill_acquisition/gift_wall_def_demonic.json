@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_demonic",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "demonic",
+      "min": 3
+    }
+  ]
+}

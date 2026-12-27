@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_corrosion",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "corrosion",
+      "min": 3
+    }
+  ]
+}

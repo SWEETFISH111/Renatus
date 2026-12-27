@@ -12,6 +12,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -182,7 +183,15 @@ public final class SkillActions {
             return;
         }
 
-        int castTicks = (int) Math.round(skill.get().castTicks(player) * io.github.seel110.race.RaceMechanics.castMultiplier(player));
+        int castTicks = (int) Math.round(skill.get().castTicks(player) * io.github.seel110.race.RaceMechanics.castMultiplier(player)
+                * io.github.seel110.smith.StaffPower.castFactor(player));
+        // 杖と一緒に魔法を使った（目覚め「魔通し」の記録）
+        if (skill.get().castTicks(player) > 0) {
+            ItemStack staffStack = io.github.seel110.smith.StaffPower.staff(player);
+            if (!staffStack.isEmpty()) {
+                io.github.seel110.smith.SmithEffects.record(player, staffStack, 1, "magic");
+            }
+        }
         if (castTicks <= 0) {
             fire(player, skill.get(), 1.0, true, true);
             return;

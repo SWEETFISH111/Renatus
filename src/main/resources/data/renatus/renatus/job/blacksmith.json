@@ -298,6 +298,16 @@
       ],
       "kind": "skill",
       "group": "care"
+    },
+    "will_awaken": {
+      "requires": [
+        "curse_sight"
+      ],
+      "cost": 3,
+      "group": "care",
+      "x": 8,
+      "y": -12,
+      "skill": "renatus:will_awaken"
     }
   },
   "layout": "trunk",

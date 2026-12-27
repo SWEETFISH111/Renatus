@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_spirit",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "spirit",
+      "min": 3
+    }
+  ]
+}

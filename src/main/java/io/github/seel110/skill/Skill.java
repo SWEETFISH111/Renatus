@@ -100,6 +100,14 @@ public abstract class Skill {
         return this;
     }
 
+    /** attackWalls・defenseWalls で開く壁の高さ（0＝珍しさの壁。境越えの異能は7。2026-12-27） */
+    private int openWall;
+
+    public Skill openWall(int wall) {
+        this.openWall = wall;
+        return this;
+    }
+
     /** この技能が壁を上げる属性 */
     public Skill attackWalls(ResistanceType... types) {
         attackOnly.addAll(Set.of(types));
@@ -212,12 +220,12 @@ public abstract class Skill {
 
     /** 攻めの壁（攻撃点）をいくつまで上げるか */
     public int attackWallFor(ResistanceType type) {
-        return Math.max(wallFor(type), attackOnly.contains(type) ? rarity.wall : 0);
+        return Math.max(wallFor(type), attackOnly.contains(type) ? Math.max(rarity.wall, openWall) : 0);
     }
 
     /** 守りの壁（耐性）をいくつまで上げるか */
     public int defenseWallFor(ResistanceType type) {
-        return Math.max(wallFor(type), defenseOnly.contains(type) ? rarity.wall : 0);
+        return Math.max(wallFor(type), defenseOnly.contains(type) ? Math.max(rarity.wall, openWall) : 0);
     }
 
     /** この属性の耐性をいくつ以上に保証するか（なければ0） */

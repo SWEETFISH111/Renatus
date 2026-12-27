@@ -21,14 +21,33 @@ import java.util.Optional;
  * @param items      素材として使えるアイテム（インゴット・原石・宝石など）
  * @param prefixes   この素材で作られた道具のIDの頭（"iron_" なら iron_sword などをこの素材の品とみなす）
  * @param properties 打った品に残る性質（性質ID → 強さ）
+ * @param tier       素材の段（1〜5。design/renatus-blacksmith-content.md の素材の段。2026-12-27）。
+ *                   極の一振り・不壊の鎧は段4以上が要る。質の高い品の修理にも同じ段が要る
  */
-public record ForgeMaterial(HolderSet<Item> items, List<String> prefixes, Map<String, Integer> properties) {
+public record ForgeMaterial(HolderSet<Item> items, List<String> prefixes, Map<String, Integer> properties, int tier) {
 
     public static final Codec<ForgeMaterial> CODEC = RecordCodecBuilder.create(i -> i.group(
             RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("items").forGetter(ForgeMaterial::items),
             Codec.STRING.listOf().optionalFieldOf("prefixes", List.of()).forGetter(ForgeMaterial::prefixes),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("properties", Map.of()).forGetter(ForgeMaterial::properties)
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("properties", Map.of()).forGetter(ForgeMaterial::properties),
+            Codec.INT.optionalFieldOf("tier", 1).forGetter(ForgeMaterial::tier)
     ).apply(i, ForgeMaterial::new));
+
+    /**
+     * 手に持った素材の段。大物の素材（狩人の獲物の証）は5。素材でなければ0。
+     * 段4の上位種の素材はまだないので、いまはネザライトを段4として扱う（仮。2026-12-27）
+     */
+    public static int tierOf(RegistryAccess access, ItemStack stack) {
+        if (stack.is(io.github.seel110.hunter.HunterItems.TROPHY.get())) {
+            return 5;
+        }
+        return ofMaterial(access, stack).map(ForgeMaterial::tier).orElse(0);
+    }
+
+    /** この道具を作った素材の段（素材が分からなければ1） */
+    public static int tierOfGear(RegistryAccess access, ItemStack stack) {
+        return ofGear(access, stack).map(ForgeMaterial::tier).orElse(1);
+    }
 
     /** このアイテムは素材か */
     public static Optional<ForgeMaterial> ofMaterial(RegistryAccess access, ItemStack stack) {

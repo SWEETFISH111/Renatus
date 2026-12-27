@@ -100,12 +100,14 @@ public final class Dragonkin {
         return race.get().depth() >= 2 ? 2 : 1;
     }
 
-    /** 竜装の力に耐えられる武器か：壁を越えられる品（鍛冶師の極の一振り、封魔の刻印で壁を越えたもの） */
+    /**
+     * 竜装の力に耐えられる品か（2026-12-27 ちびちゃん：両方そろって初めて耐える）：
+     * 鍛冶師の壁越えの品（武器は極の一振り・防具は不壊の鎧）**かつ**封魔の刻印が4以上
+     */
     public static boolean canBear(ItemStack stack) {
-        if (io.github.seel110.smith.Forging.data(stack).filter(d -> d.has("beyond")).isPresent()) {
-            return true;
-        }
-        return io.github.seel110.artifice.Engravings.list(stack).stream().anyMatch(e -> e.strength() > io.github.seel110.damage.DamageCalculator.WALL_COMMON);
+        boolean beyond = io.github.seel110.smith.Forging.data(stack).filter(d -> d.has("beyond")).isPresent();
+        return beyond && io.github.seel110.artifice.Engravings.strengthOf(stack, io.github.seel110.artifice.EngravingKind.SEAL.id)
+                > io.github.seel110.damage.DamageCalculator.WALL_COMMON;
     }
 
     // =====================================================================

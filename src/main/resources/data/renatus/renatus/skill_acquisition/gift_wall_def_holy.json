@@ -1,0 +1,14 @@
+{
+  "skill": "renatus:gift_wall_def_holy",
+  "requirements": [
+    {
+      "type": "rank",
+      "min": 1
+    },
+    {
+      "type": "resistance",
+      "key": "holy",
+      "min": 3
+    }
+  ]
+}

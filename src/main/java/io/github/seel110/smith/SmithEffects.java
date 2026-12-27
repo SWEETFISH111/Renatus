@@ -74,7 +74,8 @@ public final class SmithEffects {
                 double damage = (data.quality() - 1) * 0.5 + data.property("keen") * 0.5
                         + (data.has("masterwork") ? 0.5 : 0) + (awakenedSharp ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ATTACK_DAMAGE, "damage", damage, slot);
-                add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1, slot);
+                add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1
+                        + (data.awakened().filter("gale"::equals).isPresent() ? 0.3 : 0), slot);
                 add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.04, slot);
                 if (data.has("beyond")) {
                     add(event, RenatusAttributes.ATTACK_POINTS.get(ResistanceType.PHYSICAL), "point", 4, slot);
@@ -129,6 +130,23 @@ public final class SmithEffects {
     // 戦いでの効き目
     // =====================================================================
 
+    /** 攻撃の溜め（重撃・疾風の記録に使う。攻撃の直前に読む） */
+    private static final Map<UUID, Float> LAST_CHARGE = new HashMap<>();
+
+    /** 振る前の溜め（攻撃を始めたとき。攻撃の中ではもう0に戻っているので、ここで読む） */
+    @SubscribeEvent
+    public static void onAttackEntity(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        LAST_CHARGE.put(event.getEntity().getUUID(), event.getEntity().getAttackStrengthScale(0.5f));
+    }
+
+    /** 竜（エンダードラゴンと、竜人の系統） */
+    static boolean isDragon(LivingEntity e) {
+        if (e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon) {
+            return true;
+        }
+        return e instanceof Player p && io.github.seel110.race.Dragonkin.isDragonkin(p);
+    }
+
     @SubscribeEvent
     public static void onIncoming(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
@@ -139,6 +157,19 @@ public final class SmithEffects {
             if (data.isPresent() && target.getType().is(EntityTypeTags.UNDEAD)) {
                 int pure = data.get().property("pure") + (data.get().awakened().filter("banish"::equals).isPresent() ? 2 : 0);
                 amount *= 1 + 0.15f * pure;
+            }
+            if (data.isPresent()) {
+                var aw = data.get().awakened();
+                if (aw.filter("dragonslayer"::equals).isPresent() && isDragon(target)) {
+                    amount *= 1.5f;
+                }
+                if (aw.filter("heavy"::equals).isPresent() && attacker instanceof Player p && LAST_CHARGE.getOrDefault(p.getUUID(), 0f) >= 0.95f) {
+                    amount += 1.5f;
+                }
+            }
+            // 生きた武具：持ち主でない人が振ると、ほとんど通らない（持ち主より魂の格が上なら無理やり使える）
+            if (!LivingWeapons.obeys(attacker, weapon)) {
+                amount *= LivingWeapons.REFUSE_FACTOR;
             }
             Integer sharp = weapon.get(SmithItems.SHARPENED.get());
             if (sharp != null && sharp > 0 && !attacker.level().isClientSide()) {
@@ -258,7 +289,25 @@ public final class SmithEffects {
             return;
         }
         if (event.getSource().getEntity() instanceof Player attacker && event.getSource().getDirectEntity() == attacker) {
-            record(attacker, attacker.getMainHandItem(), 1, "use");
+            ItemStack weapon = attacker.getMainHandItem();
+            record(attacker, weapon, 1, "use");
+            LivingEntity target = event.getEntity();
+            if (isDragon(target)) {
+                record(attacker, weapon, 0, "dragon");
+            }
+            if (attacker.getHealth() <= attacker.getMaxHealth() * 0.5f) {
+                record(attacker, weapon, 0, "lowhp");
+            }
+            float charge = LAST_CHARGE.getOrDefault(attacker.getUUID(), 1f);
+            if (charge >= 0.95f && event.getNewDamage() >= 6) {
+                record(attacker, weapon, 0, "heavy");
+            } else if (charge < 0.7f) {
+                record(attacker, weapon, 0, "swift");
+            }
+            // 吸命：与えたダメージの5%を戻す（1回に1まで）
+            if (Forging.data(weapon).flatMap(ForgeData::awakened).filter("lifedrink"::equals).isPresent()) {
+                attacker.heal(Math.min(1f, event.getNewDamage() * 0.05f));
+            }
         }
         if (event.getEntity() instanceof Player player) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
