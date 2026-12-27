@@ -2,7 +2,9 @@
   "items": [
     "renatus:alchemic_cloth"
   ],
-  "prefixes": [],
+  "prefixes": [
+    "alchemic_cloth_"
+  ],
   "properties": {
     "light": 2,
     "conductive": 1

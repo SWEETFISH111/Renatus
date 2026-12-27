@@ -56,11 +56,12 @@ public final class StaffPower {
     }
 
     public static double castFactor(LivingEntity caster) {
+        double cloth = GearEffects.castFactor(caster); // 錬成布の衣の揃い ×0.9
         ItemStack staff = staff(caster);
         if (staff.isEmpty()) {
-            return 1.0;
+            return cloth;
         }
-        return Forging.data(staff).filter(d -> d.quality() >= 5).isPresent() ? 0.85 : 0.9;
+        return cloth * (Forging.data(staff).filter(d -> d.quality() >= 5).isPresent() ? 0.85 : 0.9);
     }
 
     /** 魔法の属性（ダメージの種類の id の「〇〇_magic」の〇〇） */

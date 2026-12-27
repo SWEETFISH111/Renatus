@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "renatus:alchemic_cloth"
+    }
+  },
+  "result": {
+    "id": "renatus:alchemic_cloth_helmet",
+    "count": 1
+  }
+}

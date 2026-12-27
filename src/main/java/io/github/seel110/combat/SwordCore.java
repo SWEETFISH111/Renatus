@@ -140,7 +140,7 @@ public final class SwordCore {
 
     @SubscribeEvent
     public static void onCritical(CriticalHitEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !Perks.sword(player, "rhythm")) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !Perks.sword(player, "rhythm") || !katana(player)) {
             return;
         }
         if (state(player).combo >= 3) {
@@ -163,7 +163,11 @@ public final class SwordCore {
         s.lastStrength = player.getAttackStrengthScale(0.5f);
         s.lastStrengthAt = now(player);
         if (Perks.sword(player, "rhythm")) {
-            rhythm(player);
+            if (katana(player)) {
+                rhythm(player);
+            } else if (state(player).combo > 0) {
+                setCombo(player, 0);
+            }
         }
         if (s.flow > 0 && !s.marks.isEmpty() && now(player) >= s.stanceUntil) {
             counterSlash(player, 0.6 + 0.25 * s.flow, target);
@@ -347,9 +351,19 @@ public final class SwordCore {
         return b != null && now(target) < b.brokenUntil;
     }
 
-    /** 崩しを加える（1で満タン）。崩しは「溜め斬り」のマスを持っている人だけが溜められる */
+    /** 閃（拍子）は刀を持っているときだけ（2026-12-27 ちびちゃん） */
+    public static boolean katana(LivingEntity entity) {
+        return io.github.seel110.smith.GearTypes.weapon(entity.getMainHandItem()) == io.github.seel110.smith.GearTypes.Weapon.KATANA;
+    }
+
+    /** 崩し（剛）は大剣を持っているときだけ溜まる（2026-12-27 ちびちゃん） */
+    public static boolean greatsword(LivingEntity entity) {
+        return io.github.seel110.smith.GearTypes.weapon(entity.getMainHandItem()) == io.github.seel110.smith.GearTypes.Weapon.GREATSWORD;
+    }
+
+    /** 崩しを加える（1で満タン）。崩しは「溜め斬り」のマスを持っている人が、大剣を持っているときだけ溜められる */
     public static void addBreak(ServerPlayer attacker, LivingEntity target, float amount) {
-        if (!Perks.sword(attacker, "charge_slash")) {
+        if (!Perks.sword(attacker, "charge_slash") || !greatsword(attacker)) {
             return;
         }
         addBreakForced(attacker, target, amount);

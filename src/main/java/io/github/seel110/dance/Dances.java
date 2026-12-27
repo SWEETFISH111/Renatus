@@ -149,7 +149,7 @@ public final class Dances {
         return s != null && (s.dance == dance || (s.second == dance && onStage(player, s)));
     }
 
-    static void addHeat(Player player, double amount) {
+    public static void addHeat(Player player, double amount) {
         State s = state(player);
         s.heat = Math.max(0, Math.min(100, s.heat + amount));
     }

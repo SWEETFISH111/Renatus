@@ -554,7 +554,7 @@ public final class Engravings {
         for (EquipmentSlot slot : List.of(EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST)) {
             s = Math.max(s, strengthOf(entity.getItemBySlot(slot), EngravingKind.SILENT.id));
         }
-        return s;
+        return s + io.github.seel110.smith.GearEffects.quietBonus(entity);
     }
 
     @SubscribeEvent
