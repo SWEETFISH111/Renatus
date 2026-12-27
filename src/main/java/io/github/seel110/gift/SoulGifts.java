@@ -270,12 +270,19 @@ public final class SoulGifts {
     }
 
     public static boolean isLit(LivingEntity entity, ResourceLocation skillId) {
+        // その人だけの魂の異能はいつも灯っていて、器の枠も使わない（2026-12-27）
+        if (keyOf(skillId).filter(PersonalGifts::isPersonal).isPresent()) {
+            return true;
+        }
         return keyOf(skillId).map(k -> Profiles.get(entity).soul().counter("soul_lit." + k) > 0).orElse(false);
     }
 
     public static int litCount(LivingEntity entity) {
         int n = 0;
         for (ResourceLocation id : owned(entity)) {
+            if (keyOf(id).filter(PersonalGifts::isPersonal).isPresent()) {
+                continue;
+            }
             if (isLit(entity, id)) {
                 n++;
             }

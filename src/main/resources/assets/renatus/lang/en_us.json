@@ -1,4 +1,6 @@
 {
+  "skill.renatus.soulgift_kusho": "Dance of Nine Lives",
+  "skill.renatus.soulgift_kusho.desc": "[Personal soul gift: MELKIA] While performing any dance, the souls you have slain circle you and fly at nearby foes, dealing soul damage (never runs out; /renatus_personal souls off to rest them). Kills build up spare lives (up to 9): a lethal blow burns one and you hold on. Your lifetime kills (the Road of Slaughter: 100/500/2000/5000/10000) raise soul count, soul strength and how fast lives build. /renatus_personal status to check.",
   "item.renatus.dish_vegetable_soup": "Vegetable Soup",
   "item.renatus.dish_mushroom_soup": "Mushroom Soup",
   "item.renatus.dish_stew": "Hearty Stew",

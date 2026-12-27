@@ -1,4 +1,17 @@
 {
   "_comment": "魂の異能の定義（design/renatus-abilities-v2.md）。遊んでくれた一人ひとりの記録を見て、その人だけのものをここに足す。書き方は gift/SoulGifts.java の説明を見る",
-  "soul_gifts": []
+  "soul_gifts": [
+    {
+      "id": "kusho",
+      "name": "九生の舞",
+      "description": "殺してきた魂を舞にまとい、九つの命を燃やして歩む",
+      "attributes": [],
+      "mastery": {
+        "counter": "kusho.kills",
+        "min": 10000,
+        "lit_days": 30,
+        "rank": 5
+      }
+    }
+  ]
 }

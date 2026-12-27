@@ -1,4 +1,6 @@
 {
+  "skill.renatus.soulgift_kusho": "九生の舞",
+  "skill.renatus.soulgift_kusho.desc": "【その人だけの魂の異能・メルキア】どの舞でも、舞っているあいだ殺してきた魂が周りを巡り、近くの敵へ飛んで魂の属性で削る（尽きない。/renatus_personal souls off で眠らせられる）。倒した数が溜まると命のストックが増え（9まで）、倒れるはずの一撃を一つ燃やして踏みとどまる。これまでに倒した生き物の数（殺戮の道）で、魂の数・魂の強さ・命の溜まり方が伸びる（100・500・2000・5000・10000）。/renatus_personal status でようすを見る",
   "item.renatus.dish_vegetable_soup": "野菜のスープ",
   "item.renatus.dish_mushroom_soup": "茸のスープ",
   "item.renatus.dish_stew": "煮込みシチュー",
