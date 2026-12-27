@@ -83,6 +83,13 @@ public final class SmithText {
                         .withStyle(ChatFormatting.DARK_PURPLE));
             }
         }
+        // 素材の段（誰にでも見える。2026-12-27：段が分かりにくい）
+        if (viewer != null) {
+            var access = viewer.level().registryAccess();
+            if (ForgeMaterial.ofMaterial(access, stack).isPresent() || stack.is(io.github.seel110.hunter.HunterItems.TROPHY.get())) {
+                lines.add(Component.literal("素材の段 " + ForgeMaterial.tierOf(access, stack)).withStyle(ChatFormatting.DARK_AQUA));
+            }
+        }
         ForgeData data = stack.get(SmithItems.FORGED.get());
         if (data == null) {
             return;
@@ -99,6 +106,10 @@ public final class SmithText {
             head += Forging.kind(stack) == Forging.Kind.ARMOR ? "　《不壊》" : "　《極》";
         }
         lines.add(Component.literal(head).withStyle(color));
+        if (viewer != null && stack.isDamageableItem()) {
+            int need = Forging.repairTier(viewer.level().registryAccess(), stack);
+            lines.add(Component.literal("修理に向く素材：段" + need + "以上（下の段でも、1段ごとに半分だけ直る）").withStyle(ChatFormatting.DARK_AQUA));
+        }
         if (Forging.kind(stack) == Forging.Kind.WEAPON) {
             lines.add(Component.literal("持ち主の攻撃力 +" + Math.round(SmithEffects.attackPercent(data.quality()) * 100) + "%（質で上がる）")
                     .withStyle(ChatFormatting.DARK_GREEN));

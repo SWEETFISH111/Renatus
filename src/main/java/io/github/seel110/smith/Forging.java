@@ -524,7 +524,7 @@ public final class Forging {
 
     /**
      * 金床での修理。
-     * - 鍛冶師が打った品：要る段（{@link #repairTier}）以上の鍛冶の素材なら、どの素材でも直せる。段の足りない素材では直せない
+     * - 鍛冶師が打った品：要る段（{@link #repairTier}）以上の鍛冶の素材なら、どの素材でも直せる。段が足りない素材は、1段ごとに直る量が半分
      * - 手早い修理（マス）：素材1つで耐久の半分（ふつうは4分の1）、経験値は素材の数だけ
      */
     @SubscribeEvent
@@ -542,20 +542,17 @@ public final class Forging {
         boolean material = ForgeMaterial.ofMaterial(access, right).isPresent() || right.is(io.github.seel110.hunter.HunterItems.TROPHY.get());
         boolean vanilla = left.getItem().isValidRepairItem(left, right);
         boolean quick = Perks.smith(event.getPlayer(), "quick_repair");
+        // 段が足りない素材でも直る。1段足りないごとに直る量が半分（2026-12-27 ちびちゃん：強い品が直せなくならないように）
+        int shortBy = 0;
         if (forged && material) {
-            int need = repairTier(access, left);
-            if (ForgeMaterial.tierOf(access, right) < need) {
-                // 段の足りない素材では直らない（出来上がりを出さない）
-                event.setCanceled(true);
-                return;
-            }
+            shortBy = Math.max(0, repairTier(access, left) - ForgeMaterial.tierOf(access, right));
         } else if (!(vanilla && quick)) {
             return;
         }
         if (!forged && !vanilla) {
             return;
         }
-        int per = Math.max(1, left.getMaxDamage() / (quick ? 2 : 4));
+        int per = Math.max(1, (int) Math.round(left.getMaxDamage() * (quick ? 0.5 : 0.25) / Math.pow(2, shortBy)));
         int damage = left.getDamageValue();
         int used = 0;
         ItemStack out = left.copy();
