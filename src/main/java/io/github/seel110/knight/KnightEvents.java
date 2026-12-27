@@ -112,6 +112,12 @@ public final class KnightEvents {
             return;
         }
 
+        // 騎乗の枝を4つ以上：乗っているあいだ、低い天井で頭がつかえても息が詰まらない（馬で通れる所は通れる）
+        if (target instanceof ServerPlayer rp && rp.getVehicle() instanceof AbstractHorse
+                && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL) && KnightHorses.mountedNodes(rp) >= 4) {
+            event.setCanceled(true);
+            return;
+        }
         // 人馬一体（2026-12-27 ちびちゃん）：乗っている馬が受けるダメージは、乗り手が肩代わりする（3割減らして）
         if (target instanceof AbstractHorse horse && horse.getControllingPassenger() instanceof ServerPlayer rider && Perks.knight(rider, "centaur")
                 && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {

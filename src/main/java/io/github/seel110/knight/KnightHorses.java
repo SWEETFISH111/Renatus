@@ -76,6 +76,7 @@ public final class KnightHorses {
             }
         } else {
             bond(horse, false);
+            traverse(horse, 0);
             if (isOwn(player, horse)) {
                 remember(player, horse);
             }
@@ -105,6 +106,7 @@ public final class KnightHorses {
         boolean mounted = player.getVehicle() instanceof AbstractHorse;
         if (player.getVehicle() instanceof AbstractHorse horse) {
             bond(horse, Perks.knight(player, "horse_bond"));
+            traverse(horse, mountedNodes(player));
             if (player.tickCount % 100 == 0 && isOwn(player, horse)) {
                 remember(player, horse);
             }
@@ -117,6 +119,50 @@ public final class KnightHorses {
             } else if (!want && reach.hasModifier(REACH)) {
                 reach.removeModifier(REACH);
             }
+        }
+    }
+
+    /** 騎乗の枝のマス（7つ） */
+    private static final String[] MOUNTED = {"whistle", "horse_bond", "mounted_charge", "horsemanship", "hoof_strike", "centaur", "march"};
+    private static final ResourceLocation TRAVERSE = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "horse_traverse");
+
+    static int mountedNodes(ServerPlayer player) {
+        int n = 0;
+        for (String id : MOUNTED) {
+            if (Perks.knight(player, id)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /**
+     * 馬の踏破（2026-12-27 ちびちゃん：人馬一体にふさわしく。取り切れば、家の中や洞窟の採掘でなければ降りなくていいくらい）。
+     * 騎乗の枝のマス n（0〜7）ごとに：段差 +0.25（7で2.75＝2段を登る）、跳ぶ力 +0.04、落下に強い +2ブロック、
+     * 足もとの悪さ（ソウルサンド・粉雪など）に強い +0.14、水の中の動き +0.12
+     */
+    static void traverse(AbstractHorse horse, int n) {
+        put(horse.getAttribute(Attributes.STEP_HEIGHT), 0.25 * n);
+        put(horse.getAttribute(Attributes.JUMP_STRENGTH), 0.04 * n);
+        put(horse.getAttribute(Attributes.SAFE_FALL_DISTANCE), 2.0 * n);
+        put(horse.getAttribute(Attributes.MOVEMENT_EFFICIENCY), Math.min(1.0, 0.14 * n));
+        put(horse.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), Math.min(1.0, 0.12 * n));
+    }
+
+    private static void put(AttributeInstance inst, double value) {
+        if (inst == null) {
+            return;
+        }
+        AttributeModifier now = inst.getModifier(TRAVERSE);
+        if (value <= 0) {
+            if (now != null) {
+                inst.removeModifier(TRAVERSE);
+            }
+            return;
+        }
+        if (now == null || now.amount() != value) {
+            inst.removeModifier(TRAVERSE);
+            inst.addTransientModifier(new AttributeModifier(TRAVERSE, value, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
