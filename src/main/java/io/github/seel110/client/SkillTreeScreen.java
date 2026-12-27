@@ -262,6 +262,18 @@ public class SkillTreeScreen extends Screen {
                 b -> zoomAt((viewLeft() + viewRight()) / 2.0, (viewTop() + viewBottom()) / 2.0, zoom / 1.25f)).bounds(30, 8, 18, 18).build());
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("中央"),
                 b -> job().ifPresent(this::centerView)).bounds(50, 8, 34, 18).build());
+        // 迷いやすい生産職には「手引き」（2026-12-27）
+        jobId().ifPresent(id -> {
+            String title = switch (id.getPath()) {
+                case "blacksmith" -> "鍛冶師の手引き";
+                case "artificer" -> "魔道具師の手引き";
+                default -> null;
+            };
+            if (title != null) {
+                addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal("手引き"),
+                        b -> GuideScreen.open(title)).bounds(width - 210, 8, 46, 18).build());
+            }
+        });
         job().ifPresent(this::resetViewIfNeeded);
     }
 

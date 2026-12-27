@@ -58,6 +58,13 @@ public final class SmithEffects {
                 AttributeModifier.Operation.ADD_VALUE), slot);
     }
 
+    /** 質ごとの、持ち主の攻撃力の伸び（粗2%・並5%・良8%・上12%・特16%・極25%） */
+    public static final double[] ATTACK_PERCENT = {0.02, 0.05, 0.08, 0.12, 0.16, 0.25};
+
+    public static double attackPercent(int quality) {
+        return ATTACK_PERCENT[Math.max(0, Math.min(ATTACK_PERCENT.length - 1, quality))];
+    }
+
     @SubscribeEvent
     public static void onModifiers(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
@@ -74,6 +81,12 @@ public final class SmithEffects {
                 double damage = (data.quality() - 1) * 0.5 + data.property("keen") * 0.5
                         + (data.has("masterwork") ? 0.5 : 0) + (awakenedSharp ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ATTACK_DAMAGE, "damage", damage, slot);
+                // 持ち主の攻撃力を割合で伸ばす（2026-12-27 ちびちゃん。質で上がる）。ADD_MULTIPLIED_TOTAL：素の攻撃力・武器・力の効果などを足した合計に掛かる
+                double pct = attackPercent(data.quality());
+                if (pct > 0) {
+                    event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(id("damage_pct_" + slot.getSerializedName()), pct,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
+                }
                 add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1
                         + (data.awakened().filter("gale"::equals).isPresent() ? 0.3 : 0), slot);
                 add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.04, slot);

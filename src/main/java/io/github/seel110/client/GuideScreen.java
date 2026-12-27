@@ -58,6 +58,19 @@ public class GuideScreen extends Screen {
         Minecraft.getInstance().setScreen(new GuideScreen());
     }
 
+    /** 題名の章を開く（技能ツリーの「手引き」ボタンから。2026-12-27） */
+    public static void open(String title) {
+        List<Chapter> list = load();
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).title().equals(title)) {
+                lastChapter = i;
+                lastPage = 0;
+                break;
+            }
+        }
+        Minecraft.getInstance().setScreen(new GuideScreen());
+    }
+
     private static List<Chapter> load() {
         List<Chapter> list = new ArrayList<>();
         var manager = Minecraft.getInstance().getResourceManager();

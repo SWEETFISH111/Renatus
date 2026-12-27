@@ -10,6 +10,7 @@ import io.github.seel110.stats.Mana;
 import io.github.seel110.tree.Perks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -217,12 +218,14 @@ public final class Barriers {
         return e.getUUID().equals(c.owner) || (e instanceof Player && Party.sameParty(c.owner, e.getUUID()));
     }
 
+    /** 結界の真ん中（核のブロックのまん中の高さ） */
+    public static Vec3 core(Formulae.Circle c) {
+        return Vec3.atCenterOf(c.center);
+    }
+
+    /** 球の中か（2026-12-27：前は円柱で上下16まで。いまは核を真ん中にした球） */
     public static boolean inside(Formulae.Circle c, Vec3 pos) {
-        Vec3 v = c.centerVec();
-        double dx = pos.x - v.x;
-        double dz = pos.z - v.z;
-        double dy = pos.y - v.y;
-        return dx * dx + dz * dz <= c.radius * c.radius && dy >= -16 && dy <= 16;
+        return pos.distanceToSqr(core(c)) <= c.radius * c.radius;
     }
 
     /** pos を含む、その力が動いている結界 */
@@ -283,6 +286,118 @@ public final class Barriers {
         }
     }
 
+    private static final Map<UUID, Long> MENU_SHOWN = new HashMap<>();
+
+    /** 核のブロックを右クリックした（BarrierCoreBlock から） */
+    public static void useCore(ServerPlayer player, BlockPos pos) {
+        Formulae.Circle c = atCore(player.serverLevel(), pos);
+        if (c == null) {
+            say(player, "記録の消えた結界の核。しゃがんで叩くと崩れる", ChatFormatting.DARK_GRAY);
+            return;
+        }
+        rightClickCore(player, c);
+    }
+
+    /** その場所に核がある大結界 */
+    public static Formulae.Circle atCore(ServerLevel level, BlockPos pos) {
+        for (Formulae.Circle c : Formulae.all(level)) {
+            if (c.type == Formulae.Type.BARRIER && c.center.equals(pos)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isCoreBlock(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).is(ArtificeItems.BARRIER_CORE.get());
+    }
+
+    /** 核を置く場所：立っている足もと（ふさがっていれば上へ3つまで） */
+    public static BlockPos feet(ServerPlayer player) {
+        BlockPos p = player.blockPosition();
+        for (int i = 0; i < 4; i++) {
+            BlockPos q = p.above(i);
+            if (player.serverLevel().getBlockState(q).canBeReplaced()) {
+                return q;
+            }
+        }
+        return p;
+    }
+
+    /** 球の形が分かるように、球の面にまばらな粒（2秒ごと） */
+    public static void sphereHint(ServerLevel level, Formulae.Circle c) {
+        if (!active(c)) {
+            return;
+        }
+        Vec3 v = core(c);
+        var d = Formulae.dust(Formulae.Type.BARRIER.color, 1.2f);
+        int n = (int) Math.min(160, 24 + c.radius * 3);
+        for (int i = 0; i < n; i++) {
+            double u = level.random.nextDouble() * 2 - 1;
+            double a = level.random.nextDouble() * Math.PI * 2;
+            double k = Math.sqrt(1 - u * u);
+            level.sendParticles(d, v.x + c.radius * k * Math.cos(a), v.y + c.radius * u, v.z + c.radius * k * Math.sin(a), 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** 核のブロックを置く（張ったとき・前のセーブの結界に） */
+    public static void setCoreBlock(ServerLevel level, Formulae.Circle c) {
+        if (level.isLoaded(c.center) && !isCoreBlock(level, c.center) && level.getBlockState(c.center).canBeReplaced()) {
+            level.setBlock(c.center, ArtificeItems.BARRIER_CORE.get().defaultBlockState(), 3);
+        }
+    }
+
+    /**
+     * 張った人がしゃがんで叩く：核を拾う。結界の記録ごと品になり、結界は消える（置き直すとまた広がる）。
+     * 核が壊れていても拾える（直すのは置き直してから）
+     */
+    public static void pickUp(ServerPlayer player, Formulae.Circle c) {
+        ServerLevel level = player.serverLevel();
+        Formulae.Store store = Formulae.Store.get(level);
+        CompoundTag rec = c.save(level.registryAccess());
+        store.circles.remove(c);
+        store.setDirty();
+        SEEN.remove(c.id);
+        if (isCoreBlock(level, c.center)) {
+            level.setBlock(c.center, Blocks.AIR.defaultBlockState(), 3);
+        }
+        ItemStack item = new ItemStack(ArtificeItems.BARRIER_CORE_ITEM.get());
+        CompoundTag tag = new CompoundTag();
+        tag.put(BarrierCoreItem.TAG, rec);
+        item.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+        if (!player.getInventory().add(item)) {
+            player.drop(item, false);
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1f, 1.2f);
+        say(player, "結界の核を拾った。置いた場所が新しい真ん中になる（拾っているあいだ、結界は消えている）", ChatFormatting.AQUA);
+        notify(level, c, "《結界》" + player.getName().getString() + "が結界の核を拾った", ChatFormatting.GRAY);
+    }
+
+    /** 拾った核を置いた（BarrierCoreItem から）：記録から結界を戻し、置いた場所を真ん中にする */
+    public static void placeCore(ServerLevel level, BlockPos pos, CompoundTag rec, Player by) {
+        Formulae.Circle c = Formulae.Circle.load(rec, level.registryAccess());
+        c.center = pos.immutable();
+        Formulae.Store store = Formulae.Store.get(level);
+        store.circles.removeIf(o -> o.id.equals(c.id));
+        store.circles.add(c);
+        store.setDirty();
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 1f);
+        if (by instanceof ServerPlayer sp) {
+            say(sp, "結界の核を置いた。ここを真ん中に、半径" + (int) Math.round(c.radius) + "の結界が広がる", ChatFormatting.AQUA);
+        }
+    }
+
+    /** 核のブロックは、ふつうには壊せない（クリエイティブでも、張った人以外は。張った人はしゃがんで叩いて拾う） */
+    @SubscribeEvent
+    public static void onBreakCore(BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !isCoreBlock(level, event.getPos())) {
+            return;
+        }
+        if (atCore(level, event.getPos()) != null) {
+            event.setCanceled(true);
+        }
+    }
+
     private static final Map<UUID, Long> POUR_LAST = new HashMap<>();
     private static final Map<UUID, Double> POUR_CARRY = new HashMap<>();
 
@@ -301,6 +416,25 @@ public final class Barriers {
      */
     static void rightClickCore(ServerPlayer player, Formulae.Circle c) {
         ServerLevel level = player.serverLevel();
+        ItemStack held = player.getMainHandItem();
+        // ほかの品を持って右クリック：操作の画面（力・半径・魔素・解く）。持ち主と仲間だけ
+        if (!held.isEmpty() && !Stones.is(held)) {
+            if (ally(c, player)) {
+                menu(player, c);
+            } else {
+                say(player, "結界の核（張った人：" + c.ownerName + "）。素手で右クリックすると魔素を注げる", ChatFormatting.GRAY);
+            }
+            return;
+        }
+        // 持ち主と仲間には、右クリックしたとき操作の画面も出す（長押しで何度も出ないよう、3秒に1回）
+        if (!player.isShiftKeyDown() && ally(c, player)) {
+            long now = level.getGameTime();
+            Long last = MENU_SHOWN.get(player.getUUID());
+            if (last == null || now - last > 60) {
+                MENU_SHOWN.put(player.getUUID(), now);
+                menu(player, c);
+            }
+        }
         if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (!ally(c, player)) {
                 say(player, "魔石の枠を開けるのは、張った人と仲間だけ", ChatFormatting.GRAY);
@@ -380,11 +514,22 @@ public final class Barriers {
             return;
         }
         ServerLevel level = player.serverLevel();
+        if (isCoreBlock(level, event.getPos()) && atCore(level, event.getPos()) == null) {
+            // 記録の消えた核（拾われた結界の名残など）は崩れる
+            if (player.isShiftKeyDown()) {
+                level.setBlock(event.getPos(), Blocks.AIR.defaultBlockState(), 3);
+            }
+            return;
+        }
         for (Formulae.Circle c : List.copyOf(Formulae.all(level))) {
             if (c.type != Formulae.Type.BARRIER || !(event.getPos().equals(c.center) || event.getPos().equals(c.center.below()))) {
                 continue;
             }
             event.setCanceled(true);
+            if (player.getUUID().equals(c.owner) && player.isShiftKeyDown()) {
+                pickUp(player, c);
+                return;
+            }
             if (ally(c, player) || c.damage >= 2) {
                 return;
             }
@@ -563,8 +708,8 @@ public final class Barriers {
             SEEN.remove(c.id);
             return;
         }
-        Vec3 v = c.centerVec();
-        AABB box = new AABB(v, v).inflate(c.radius + 2, 16, c.radius + 2);
+        Vec3 v = core(c);
+        AABB box = new AABB(v, v).inflate(c.radius + 2);
         if (now % 2 == 0 && c.powers.contains(Power.INTRUDE.id)) {
             intrude(level, c, box, now);
         }
@@ -604,16 +749,17 @@ public final class Barriers {
     }
 
     private static void intrude(ServerLevel level, Formulae.Circle c, AABB box, long now) {
-        Vec3 v = c.centerVec();
+        Vec3 v = core(c);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !Formulae.allowed(c, e))) {
             if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
                 continue;
             }
-            Vec3 flat = new Vec3(e.getX() - v.x, 0, e.getZ() - v.z);
-            double d = flat.length();
-            if (d >= c.radius + 0.5 || Math.abs(e.getY() - v.y) > 16) {
+            Vec3 mid = e.position().add(0, e.getBbHeight() * 0.5, 0);
+            if (mid.distanceTo(v) >= c.radius + 0.5) {
                 continue;
             }
+            Vec3 flat = new Vec3(e.getX() - v.x, 0, e.getZ() - v.z);
+            double d = flat.length();
             int lv = level(c, force(e));
             if (lv >= 2) {
                 shatter(level, c, e);
@@ -623,8 +769,11 @@ public final class Barriers {
             double push = lv == 1 ? 0.25 : 0.6;
             e.setDeltaMovement(dir.x * push, 0.15, dir.z * push);
             e.hurtMarked = true;
-            if (lv == 0 && d < c.radius - 0.5) {
-                e.teleportTo(v.x + dir.x * (c.radius + 0.8), e.getY(), v.z + dir.z * (c.radius + 0.8));
+            if (lv == 0 && mid.distanceTo(v) < c.radius - 0.5) {
+                // 球の外まで、横に押し出す（その高さでの球の幅の外へ）
+                double dy = mid.y - v.y;
+                double out = Math.sqrt(Math.max(0, (c.radius + 0.8) * (c.radius + 0.8) - dy * dy));
+                e.teleportTo(v.x + dir.x * out, e.getY(), v.z + dir.z * out);
             }
             if (now % 20 == 0) {
                 level.sendParticles(Formulae.dust(Formulae.Type.BARRIER.color, 1.4f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.6, 0.3, 0);
@@ -633,9 +782,9 @@ public final class Barriers {
     }
 
     private static void wall(ServerLevel level, Formulae.Circle c, AABB box) {
-        Vec3 v = c.centerVec();
+        Vec3 v = core(c);
         for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !Formulae.allowed(c, p.getOwner()))) {
-            double d = new Vec3(p.getX() - v.x, 0, p.getZ() - v.z).length();
+            double d = p.position().distanceTo(v);
             if (d >= c.radius + 0.5) {
                 continue;
             }
@@ -690,7 +839,9 @@ public final class Barriers {
                 if (x * x + z * z > r * r) {
                     continue;
                 }
-                for (int y = -12; y <= 12; y++) {
+                // 球の中だけ。上下は重くならないよう16まで
+                int h = (int) Math.min(16, Math.floor(Math.sqrt(Math.max(0, r * r - x * x - z * z))));
+                for (int y = -h; y <= h; y++) {
                     m.set(o.getX() + x, o.getY() + y, o.getZ() + z);
                     if (level.isLoaded(m) && level.getBlockState(m).getBlock() instanceof BaseFireBlock) {
                         level.setBlock(m, Blocks.AIR.defaultBlockState(), 3);

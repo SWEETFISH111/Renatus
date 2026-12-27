@@ -318,6 +318,9 @@ public final class Formulae {
         if (c.type == Type.LIGHT && level.getBlockState(c.center).is(Blocks.LIGHT)) {
             level.setBlock(c.center, Blocks.AIR.defaultBlockState(), 3);
         }
+        if (c.type == Type.BARRIER && Barriers.isCoreBlock(level, c.center)) {
+            level.setBlock(c.center, Blocks.AIR.defaultBlockState(), 3);
+        }
         for (Circle other : store.circles) {
             if (other.link.map(c.id::equals).orElse(false)) {
                 other.link = Optional.empty();
@@ -453,6 +456,11 @@ public final class Formulae {
                 default -> {
                 }
             }
+            if (now % 40 == 0 && c.type == Type.BARRIER) {
+                // 前のセーブの大結界（核のブロックがない）：真ん中が空いていれば核を置く（ふさがっていれば今までどおり真ん中を叩く・右クリックする）
+                Barriers.setCoreBlock(level, c);
+                Barriers.sphereHint(level, c);
+            }
             if (now % 40 == 0) {
                 if (c.type == Type.BARRIER && !Barriers.active(c)) {
                     Vec3 v = c.centerVec();
@@ -559,6 +567,9 @@ public final class Formulae {
         }
         ServerLevel level = player.serverLevel();
         BlockPos clicked = event.getPos();
+        if (Barriers.isCoreBlock(level, clicked)) {
+            return; // 結界の核のブロックは、ブロックの側（BarrierCoreBlock）で受ける
+        }
         boolean bare = player.getMainHandItem().isEmpty();
         boolean stone = Stones.is(player.getMainHandItem());
         for (Circle c : all(level)) {

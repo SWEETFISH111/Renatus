@@ -1,4 +1,5 @@
 {
+  "block.renatus.barrier_core": "Barrier Core",
   "itemGroup.renatus": "Renatus",
   "renatus.configuration.title": "Renatus Configs",
   "renatus.configuration.section.renatus.common.toml": "Renatus Configs",

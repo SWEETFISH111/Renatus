@@ -99,6 +99,10 @@ public final class SmithText {
             head += Forging.kind(stack) == Forging.Kind.ARMOR ? "　《不壊》" : "　《極》";
         }
         lines.add(Component.literal(head).withStyle(color));
+        if (Forging.kind(stack) == Forging.Kind.WEAPON) {
+            lines.add(Component.literal("持ち主の攻撃力 +" + Math.round(SmithEffects.attackPercent(data.quality()) * 100) + "%（質で上がる）")
+                    .withStyle(ChatFormatting.DARK_GREEN));
+        }
         data.maker().ifPresent(name -> lines.add(Component.literal("銘：" + name + (data.has("masterwork") ? "（名工）" : ""))
                 .withStyle(ChatFormatting.YELLOW)));
         if (!data.properties().isEmpty()) {

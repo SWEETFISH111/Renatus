@@ -83,6 +83,15 @@ public final class ArtificeItems {
     public static final DeferredItem<DeviceItem> WARD_CHARM = Renatus.ITEMS.registerItem("spell_ward",
             p -> new DeviceItem(p, DeviceItem.Kind.WARD_CHARM), new Item.Properties().stacksTo(16));
 
+    /** 結界の核（2026-12-27）：大結界を張ると立っていた場所に置かれる装置。ふつうの手段では壊れない */
+    public static final net.neoforged.neoforge.registries.DeferredBlock<BarrierCoreBlock> BARRIER_CORE = Renatus.BLOCKS.register("barrier_core",
+            () -> new BarrierCoreBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_LIGHT_BLUE).strength(-1.0f, 3600000.0f).noLootTable()
+                    .sound(net.minecraft.world.level.block.SoundType.AMETHYST).lightLevel(s -> 10)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).noOcclusion()));
+    public static final DeferredItem<BarrierCoreItem> BARRIER_CORE_ITEM = Renatus.ITEMS.registerItem("barrier_core",
+            p -> new BarrierCoreItem(BARRIER_CORE.get(), p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+
     /** 携帯する魔道具（CarriedDevices） */
     public static List<DeferredItem<? extends DeviceItem>> carried() {
         return List.of(COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM);

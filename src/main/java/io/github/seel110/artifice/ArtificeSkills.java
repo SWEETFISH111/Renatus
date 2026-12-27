@@ -696,8 +696,13 @@ public final class ArtificeSkills {
         } else {
             stoneStack.shrink(1);
         }
-        BlockPos at = spot(player);
-        Formulae.create(player, type, at, stone, placed);
+        // 大結界は立っている場所に核（ブロック）を置き、そこを真ん中にする（2026-12-27）
+        BlockPos at = type == Formulae.Type.BARRIER ? Barriers.feet(player) : spot(player);
+        Formulae.Circle made = Formulae.create(player, type, at, stone, placed);
+        if (type == Formulae.Type.BARRIER && made != null) {
+            Barriers.setCoreBlock(player.serverLevel(), made);
+            say(player, "足もとに結界の核を置いた。右クリックで魔素・力・半径、しゃがんで叩くと拾える");
+        }
         if (type != Formulae.Type.TELEPORT) {
             say(player, type.label + "を描いた");
         }
