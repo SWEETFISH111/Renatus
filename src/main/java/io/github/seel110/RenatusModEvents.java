@@ -18,6 +18,12 @@ public class RenatusModEvents {
         event.add(EntityType.PLAYER, RenatusAttributes.MANA_TRANSFER);
 
         for (var entityType : event.getTypes()) {
+            // 魔素と魔力はモブにも（2026-12-27：魔法の鋭さで、魔素のある敵は魔法を弱めて受ける。monster/MobPower）
+            if (entityType != EntityType.PLAYER) {
+                event.add(entityType, RenatusAttributes.MAX_MANA);
+                event.add(entityType, RenatusAttributes.MAGIC_POWER);
+                event.add(entityType, RenatusAttributes.MANA_REGEN);
+            }
             for (var resistance : RenatusAttributes.RESISTANCES.values()) {
                 event.add(entityType, resistance);
             }

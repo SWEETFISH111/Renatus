@@ -220,6 +220,10 @@ public final class DamageCalculator {
     }
 
     private static boolean isDepleted(LivingEntity target) {
+        // モブは魔素を持たされた敵（monster/MobPower）だけ。ほかのモブは最大魔素があっても今の魔素を持たないので数えない
+        if (!(target instanceof net.minecraft.world.entity.player.Player) && !target.getPersistentData().contains("renatus_mob_power")) {
+            return false;
+        }
         return target.hasData(RenatusAttachments.PROFILE) && Mana.max(target) > 0 && Mana.isDepleted(target);
     }
 

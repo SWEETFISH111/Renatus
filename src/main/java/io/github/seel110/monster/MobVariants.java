@@ -123,11 +123,29 @@ public final class MobVariants {
         int bonus = Math.max(0, (int) Math.floor(v - 0.75));
         int tier = of(mob).map(MobVariant::tier).orElse(0);
         int cap = tier >= 4 ? 7 : tier == 3 ? (bonus >= 4 ? 5 : 4) : 3;
+        // 守りを厚く（2026-12-27 ちびちゃん：敵がもろすぎる）：2段目以上の上位種は耐性だけさらに+1（壁は上と同じ）
+        int defBonus = bonus + (tier >= 2 ? 1 : 0);
         for (ResistanceType type : ResistanceType.values()) {
-            distanceMod(mob, RenatusAttributes.RESISTANCES.get(type), type, bonus, cap);
+            distanceMod(mob, RenatusAttributes.RESISTANCES.get(type), type, defBonus, cap);
             if (type.hasAttackPoint()) {
                 distanceMod(mob, RenatusAttributes.ATTACK_POINTS.get(type), type, bonus, cap);
             }
+        }
+        // 遠いほど防具も厚く：防具 +1.5×(個体差−1)（8まで）、防具の強さ +0.75×(個体差−1)（6まで）
+        armorMod(mob, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, Math.min(8, 1.5 * (v - 1)));
+        armorMod(mob, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, Math.min(6, 0.75 * (v - 1)));
+    }
+
+    private static final ResourceLocation VIGOR_ARMOR = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "vigor_armor");
+
+    private static void armorMod(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        instance.removeModifier(VIGOR_ARMOR);
+        if (amount > 0) {
+            instance.addPermanentModifier(new AttributeModifier(VIGOR_ARMOR, amount, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -417,7 +435,7 @@ public final class MobVariants {
                     }
                 }
                 case "root_burst" -> {
-                    if (target != null && mob.distanceTo(target) < 8 && mob.tickCount % 120 < 20) {
+                    if (target != null && mob.distanceTo(target) < 8 && mob.tickCount % 120 < 20 && MobPower.spend(mob, 6)) {
                         Vec3 p = target.position();
                         level.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.2, p.z, 3, 0.6, 0.1, 0.6, 0);
                         level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
@@ -440,7 +458,8 @@ public final class MobVariants {
                 }
                 case "blink" -> {
                     // 影渡り：相手のそばへ跳ぶ
-                    if (target != null && mob.distanceTo(target) > 6 && mob.distanceTo(target) < 24 && mob.getRandom().nextFloat() < 0.2f) {
+                    if (target != null && mob.distanceTo(target) > 6 && mob.distanceTo(target) < 24 && mob.getRandom().nextFloat() < 0.2f
+                            && MobPower.spend(mob, 5)) {
                         double a = mob.getRandom().nextDouble() * Math.PI * 2;
                         if (mob.randomTeleport(target.getX() + Math.cos(a) * 2, target.getY(), target.getZ() + Math.sin(a) * 2, true)) {
                             level.playSound(null, mob.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.6f, 0.8f);
@@ -477,7 +496,7 @@ public final class MobVariants {
                 }
                 case "frost_nova" -> {
                     // 凍てつく息：まわりを凍えさせる
-                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 120 < 20) {
+                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 120 < 20 && MobPower.spend(mob, 6)) {
                         level.sendParticles(ParticleTypes.SNOWFLAKE, mob.getX(), mob.getY() + 1, mob.getZ(), 40, 2, 0.5, 2, 0.05);
                         level.playSound(null, mob.blockPosition(), SoundEvents.POWDER_SNOW_STEP, SoundSource.HOSTILE, 1f, 0.6f);
                         for (LivingEntity e : foes(mob, 4)) {
@@ -495,7 +514,8 @@ public final class MobVariants {
                 }
                 case "fire_bolt" -> {
                     // 火の玉を続けて撃つ
-                    if (target != null && mob.distanceTo(target) < 16 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 60 < 20) {
+                    if (target != null && mob.distanceTo(target) < 16 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 60 < 20
+                            && MobPower.spend(mob, 4)) {
                         Vec3 d = target.getEyePosition().subtract(mob.getEyePosition()).normalize();
                         var ball = new net.minecraft.world.entity.projectile.SmallFireball(level, mob, d);
                         ball.setPos(mob.getX() + d.x, mob.getEyeY() - 0.2, mob.getZ() + d.z);
@@ -536,7 +556,7 @@ public final class MobVariants {
                 }
                 case "heal_allies" -> {
                     // 癒しの術：まわりのモンスターを治す
-                    if ((mob.tickCount + mob.getId()) % 100 < 20) {
+                    if ((mob.tickCount + mob.getId()) % 100 < 20 && MobPower.spend(mob, 8)) {
                         for (Mob ally : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(8),
                                 m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive() && m.getHealth() < m.getMaxHealth())) {
                             ally.heal(4.0f);
@@ -546,7 +566,8 @@ public final class MobVariants {
                 }
                 case "curse_bolt" -> {
                     // 呪いを飛ばす：弱らせ、足を鈍らせる
-                    if (target != null && mob.distanceTo(target) < 14 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 100 < 20) {
+                    if (target != null && mob.distanceTo(target) < 14 && mob.hasLineOfSight(target) && (mob.tickCount + mob.getId()) % 100 < 20
+                            && MobPower.spend(mob, 6)) {
                         line(level, mob, target, ParticleTypes.SCULK_SOUL);
                         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 120, 0));
                         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
@@ -566,7 +587,7 @@ public final class MobVariants {
                 }
                 case "sandstorm" -> {
                     // 砂嵐：まわりに砂を巻き上げ、足を鈍らせて削る
-                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 60 < 20) {
+                    if (target != null && mob.distanceTo(target) < 5 && (mob.tickCount + mob.getId()) % 60 < 20 && MobPower.spend(mob, 5)) {
                         level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
                                 net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), mob.getX(), mob.getY() + 1, mob.getZ(), 40, 2, 0.8, 2, 0.1);
                         for (LivingEntity e : foes(mob, 4)) {
