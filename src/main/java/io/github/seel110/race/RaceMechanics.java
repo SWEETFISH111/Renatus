@@ -473,11 +473,18 @@ public final class RaceMechanics {
     static final double SUN_WEAKEN_ATTACK = 2.0;
     static final double SUN_MINING_SLOW = 0.2;
 
+    /** 隠し（説明には書かない。2026-12-27 ちびちゃん）：アンデッドでも生肉は食べられる */
+    static boolean rawMeat(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(net.minecraft.world.item.Items.BEEF) || stack.is(net.minecraft.world.item.Items.PORKCHOP)
+                || stack.is(net.minecraft.world.item.Items.CHICKEN) || stack.is(net.minecraft.world.item.Items.MUTTON)
+                || stack.is(net.minecraft.world.item.Items.RABBIT) || stack.is(net.minecraft.world.item.Items.ROTTEN_FLESH);
+    }
+
     /** アンデッド：ふつうの食べ物は食べられない */
     @SubscribeEvent
     public static void onUndeadEat(net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Start event) {
         if (event.getEntity() instanceof Player player && has(player, "undead_body")
-                && event.getItem().has(net.minecraft.core.component.DataComponents.FOOD)) {
+                && event.getItem().has(net.minecraft.core.component.DataComponents.FOOD) && !rawMeat(event.getItem())) {
             event.setCanceled(true);
             if (player instanceof ServerPlayer sp) {
                 sp.displayClientMessage(Component.literal("死んだ体は、ふつうの食べ物を受けつけない。生き物を襲って満たす"), true);
