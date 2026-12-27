@@ -325,6 +325,8 @@ public final class Treatments {
 
     /** 相手を診察する：不調を一覧で見せ、症状を手帳に記録する。医師の技能「診断」があれば病名も分かる */
     public static void diagnose(ServerPlayer doctor, LivingEntity patient) {
+        // 見透の異能の目覚め：診察・見立てを重ねた数（2026-12-27）
+        io.github.seel110.gift.GiftCounters.add(doctor, "examinations", 1);
         Map<ResourceLocation, AilmentInstance> ailments = Ailments.of(patient);
         // 医師の根本のマス「診察」があれば、病名まで分かる
         boolean diagnosis = hasDoctorNode(doctor, "examination");

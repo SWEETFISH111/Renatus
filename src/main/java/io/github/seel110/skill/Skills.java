@@ -250,6 +250,7 @@ public final class Skills {
                         && (held.has(net.minecraft.core.component.DataComponents.FOOD) || held.is(net.minecraft.world.item.Items.POTION)
                         || held.getItem() instanceof io.github.seel110.medicine.MedicineItem)) {
                     int laced = io.github.seel110.medicine.DoctorPerks.lacedStrength(held);
+                    io.github.seel110.gift.GiftCounters.add(player, "examinations", 1);
                     player.sendSystemMessage(Component.literal("《見立て：").append(held.getHoverName())
                             .append(laced > 0 ? "に毒が仕込まれている（強さ" + laced + "）》" : "に怪しいところはない》")
                             .withStyle(laced > 0 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.AQUA));
@@ -265,6 +266,7 @@ public final class Skills {
                 return false;
             }
             ResourceLocation herbId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(herb.getItem());
+            io.github.seel110.gift.GiftCounters.add(player, "examinations", 1);
             var profile = io.github.seel110.medicine.HerbTable.profile(player.level(), herb.getItem());
             Component list = Component.empty();
             boolean first = true;

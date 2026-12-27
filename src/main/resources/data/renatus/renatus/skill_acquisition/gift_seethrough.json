@@ -4,12 +4,17 @@
     {
       "type": "counter",
       "key": "peek_targets",
-      "min": 10
+      "min": 25
     },
     {
       "type": "counter",
       "key": "peek_seconds",
       "min": 120
+    },
+    {
+      "type": "counter",
+      "key": "examinations",
+      "min": 20
     }
   ]
 }
