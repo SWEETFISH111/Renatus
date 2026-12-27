@@ -3132,6 +3132,8 @@
   "skill.renatus.sm_cut.desc": "楔2つのあいだの空間を断つ",
   "skill.renatus.sm_grasp": "掌握",
   "skill.renatus.sm_grasp.desc": "楔で囲った空間を掴む",
+  "skill.renatus.senjin_stage": "刃の舞台",
+  "skill.renatus.senjin_stage.desc": "相方と自分を、宙に浮かぶ刃の輪で囲う。二人だけの舞台。もう一度使うと閉じる",
   "skill.renatus.sm_tear": "裂界",
   "skill.renatus.sm_tear.desc": "掌握した空間ごと、中の敵を引き裂く",
   "skill.renatus.sm_phase": "位相細工",

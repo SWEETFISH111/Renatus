@@ -324,6 +324,7 @@ public final class Skills {
         io.github.seel110.dance.BladeDancerSkills.init();
         io.github.seel110.dance.ShadowDancerSkills.init();
         io.github.seel110.space.SpaceMageSkills.init();
+        io.github.seel110.crown.SenjinCrown.init();
         io.github.seel110.race.RaceSkills.init();
         io.github.seel110.smith.SmithSkills.init();
         io.github.seel110.artifice.ArtificeSkills.init();

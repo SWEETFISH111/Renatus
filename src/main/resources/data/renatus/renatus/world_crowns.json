@@ -2,6 +2,7 @@
   "_comment": "世界の冠（design/renatus-crowns.md）。中身はこれから一緒に決める。いまは試し用の隠し冠だけ（自然には目覚めない）",
   "crowns": [
     {
+<<<<<<< Updated upstream
       "id": "hakoniwa",
       "name": "箱庭の冠",
       "description": "小界の術師を極めた者の冠。いつまでも残る自分の世界を持ち、「小界へ還る」で出入りする。掌握した空間で「箱庭開き」を使うと、闇の球が広がり、中の者を自分の世界へ引き込む。中では法と染めが働き、空間の術は縛りを失う。終幕は「砕界」か「閉幕」。重い一撃を一度だけすり抜ける「位相のずれ」も持つ",
@@ -15,6 +16,18 @@
       "walls": [
         "space"
       ]
+=======
+      "id": "senjin",
+      "name": "千刃の冠",
+      "description": "剣舞姫を極め尽くした者の冠。刃の舞台（相方と二人だけの輪。外からは届かず、二人は出られない。持ち主は舞台の中では死なず、体力1で踏みとどまって舞台が解ける）・加速する拍子（舞台の中の交刃で8重までは攻撃の速さ、その先は威力）・斬り取り（同格以上の相方を一騎打ちで倒すと、相手のいちばん高い攻撃点+1をしばらく。3つまで）・満開（刃痕が満ちた瞬間、終の舞が熱気を問わず放たれる）。攻撃力+2",
+      "flavor": "千の刃を交わした者だけが知っている。斬り合いのさなかにだけ、世界はふたりぶんの広さになる。",
+      "kind": "achievement",
+      "copy_multiplier": 0.6,
+      "condition": { "type": "job_mastery", "job": "renatus:blade_dancer" },
+      "attributes": [ { "attribute": "minecraft:generic.attack_damage", "amount": 2, "operation": "add_value" } ],
+      "high": { "days": 20, "use_key": "wcrown_senjin.duels", "use_min": 50, "name": "千刃の王冠", "description": "千刃の冠が一段上に変わった姿。攻撃力がさらに+2",
+                "attributes": [ { "attribute": "minecraft:generic.attack_damage", "amount": 2, "operation": "add_value" } ] }
+>>>>>>> Stashed changes
     },
     {
       "id": "trial",

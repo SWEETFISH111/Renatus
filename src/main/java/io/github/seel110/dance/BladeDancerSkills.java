@@ -67,16 +67,38 @@ public final class BladeDancerSkills {
             Dances.say(player, "相方が近くにいない");
             return null;
         }
-        if (Dances.heat(player) < BladeDance.finaleHeat(player)) {
+        if (FORCED <= 0 && Dances.heat(player) < BladeDance.finaleHeat(player)) {
             Dances.say(player, "熱気が足りない（" + (int) BladeDance.finaleHeat(player) + "以上）");
             return null;
         }
         return partner;
     }
 
+    /** 満開（千刃の冠）：熱気を問わずに終の舞を放つあいだの威力の倍率。0なら使っていない */
+    static double FORCED = 0;
+
+    /**
+     * 満開：選んだ終の舞を、熱気の条件なしに放つ（1.0.55）。power は威力の倍率（熱気が足りないときは0.5）。
+     * 終の舞を選んでいなければ何もしない。放てたら true
+     */
+    public static boolean forceFinale(ServerPlayer player, double power) {
+        Skill skill = BladeDance.has(player, "fi_thousand") ? THOUSAND_BLADES
+                : BladeDance.has(player, "fi_cut") ? FINAL_CUT
+                : BladeDance.has(player, "fi_scent") ? LINGERING_SCENT : null;
+        if (skill == null) {
+            return false;
+        }
+        FORCED = Math.max(0.01, power);
+        try {
+            return skill.activate(player);
+        } finally {
+            FORCED = 0;
+        }
+    }
+
     /** 終の舞の倍率（舞と刃・巡り納め） */
     static double finaleMul(ServerPlayer player) {
-        double mul = 1;
+        double mul = FORCED > 0 ? FORCED : 1;
         if (BladeDance.has(player, "blade_finale")) {
             mul *= 1.3;
         }

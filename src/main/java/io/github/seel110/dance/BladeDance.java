@@ -266,7 +266,12 @@ public final class BladeDance {
         int whole = (int) Math.floor(frac);
         s.scarFrac.put(partner.getUUID(), frac - whole);
         if (whole > 0) {
-            setScars(player, partner.getUUID(), scars(player, partner.getUUID()) + whole);
+            int before = scars(player, partner.getUUID());
+            setScars(player, partner.getUUID(), before + whole);
+            int cap = scarCap(player);
+            if (before < cap && scars(player, partner.getUUID()) >= cap) {
+                SCAR_CAP_LISTENERS.forEach(l -> l.onCap(player, partner));
+            }
         }
     }
 
@@ -335,8 +340,45 @@ public final class BladeDance {
         exchange(player, s, partner);
     }
 
+    /** 交刃がそろったときに呼ばれる（千刃の冠の加速する拍子など。1.0.55） */
+    @FunctionalInterface
+    public interface ExchangeListener {
+        void onExchange(ServerPlayer dancer, LivingEntity partner);
+    }
+
+    private static final List<ExchangeListener> EXCHANGE = new ArrayList<>();
+
+    public static void onExchange(ExchangeListener listener) {
+        EXCHANGE.add(listener);
+    }
+
+    /** 刃痕が上限に届いた瞬間に呼ばれる（千刃の冠の満開。1.0.55） */
+    @FunctionalInterface
+    public interface ScarCapListener {
+        void onCap(ServerPlayer dancer, LivingEntity partner);
+    }
+
+    private static final List<ScarCapListener> SCAR_CAP_LISTENERS = new ArrayList<>();
+
+    public static void onScarCap(ScarCapListener listener) {
+        SCAR_CAP_LISTENERS.add(listener);
+    }
+
+    /** 一騎打ちで、同格以上の相方を倒したときに呼ばれる（千刃の冠の斬り取り。1.0.55） */
+    @FunctionalInterface
+    public interface DuelKillListener {
+        void onDuelKill(ServerPlayer dancer, LivingEntity partner);
+    }
+
+    private static final List<DuelKillListener> DUEL_KILL = new ArrayList<>();
+
+    public static void onDuelKill(DuelKillListener listener) {
+        DUEL_KILL.add(listener);
+    }
+
     static void exchange(ServerPlayer player, State s, LivingEntity partner) {
         s.lastExchange = now(player);
+        EXCHANGE.forEach(l -> l.onExchange(player, partner));
         Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded(EXCHANGES, 1)));
         io.github.seel110.playlog.PlayLog.count(player, "blade_dancer", "exchange", 1);
         if (!active(player)) {
@@ -669,6 +711,7 @@ public final class BladeDance {
                 && damagers != null && damagers.stream().allMatch(killer.getUUID()::equals) && worthy(killer, dead)) {
             Profiles.update(killer, p -> p.withSoul(p.soul().withCounterAdded(DUEL_KILLS, 1)));
             io.github.seel110.playlog.PlayLog.count(killer, "blade_dancer", "duel_kill", 1);
+            DUEL_KILL.forEach(l -> l.onDuelKill(killer, dead));
         }
         Map<UUID, Integer> scarred = SCARS.remove(dead.getUUID());
         if (scarred != null && dead.level() instanceof ServerLevel level) {

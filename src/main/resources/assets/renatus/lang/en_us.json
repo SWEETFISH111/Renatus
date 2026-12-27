@@ -3095,6 +3095,8 @@
   "skill.renatus.sm_cut.desc": "Cut the space between two wedges",
   "skill.renatus.sm_grasp": "Grasp",
   "skill.renatus.sm_grasp.desc": "Grasp the space enclosed by wedges",
+  "skill.renatus.senjin_stage": "Stage of Blades",
+  "skill.renatus.senjin_stage.desc": "Ring yourself and your partner with floating blades: a stage for two. Use again to close it",
   "skill.renatus.sm_tear": "Tear",
   "skill.renatus.sm_tear.desc": "Tear the grasped space apart",
   "skill.renatus.sm_phase": "Phase Craft",
