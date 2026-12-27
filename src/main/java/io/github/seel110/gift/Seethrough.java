@@ -58,10 +58,8 @@ public final class Seethrough {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) {
             return;
         }
-        if (!player.isShiftKeyDown()) {
-            GAZES.remove(player.getUUID());
-            return;
-        }
+        // 2026-12-27 ちびちゃん：目覚めの数え（見つめた相手と秒数）はしゃがまなくても数える。見透かす（覗く）のはしゃがんだときだけ
+        boolean crouching = player.isShiftKeyDown();
         var target = Skills.lookedAt(player, RANGE);
         if (target.isEmpty()) {
             GAZES.remove(player.getUUID());
@@ -89,7 +87,7 @@ public final class Seethrough {
             }
             GAZES.put(player.getUUID(), new Gaze(g.target(), g.start(), (int) seconds));
         }
-        if (held != GAZE_TICKS || !Gifts.has(player, GIFT)) {
+        if (!crouching || held < GAZE_TICKS || !Gifts.has(player, GIFT)) {
             return;
         }
         String key = player.getUUID() + ">" + t.getUUID();
