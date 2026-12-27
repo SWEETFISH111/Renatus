@@ -92,6 +92,10 @@ public final class ArtificeItems {
     public static final DeferredItem<BarrierCoreItem> BARRIER_CORE_ITEM = Renatus.ITEMS.registerItem("barrier_core",
             p -> new BarrierCoreItem(BARRIER_CORE.get(), p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
 
+    /** 通行証（2026-12-27）：結界の波長と、受けない力を書き込む */
+    public static final DeferredItem<PassItem> PASS = Renatus.ITEMS.registerItem("barrier_pass",
+            PassItem::new, new Item.Properties().stacksTo(1));
+
     /** 携帯する魔道具（CarriedDevices） */
     public static List<DeferredItem<? extends DeviceItem>> carried() {
         return List.of(COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM);
@@ -104,6 +108,6 @@ public final class ArtificeItems {
     }
 
     public static List<DeferredItem<?>> all() {
-        return List.of(LAMP, IGNITER, WATER_VIAL, MANA_FLASK, SCROLL_ITEM, PAIR_CRYSTAL, COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM);
+        return List.of(LAMP, IGNITER, WATER_VIAL, MANA_FLASK, SCROLL_ITEM, PAIR_CRYSTAL, COMPASS, PENDULUM, FLOAT_BOARD, BREATH_ORB, GOGGLES, POUCH, TALK_STONE, SIGNAL, ANTIDOTE, THERMAL, BELL, DOLL, SHACKLE, SMOKE, WARD_CHARM, PASS);
     }
 }

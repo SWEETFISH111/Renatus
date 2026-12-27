@@ -674,6 +674,51 @@ public final class ArtificeSkills {
         }
     });
 
+    /**
+     * 境目見（2026-12-27）：大結界のマスを覚えると、ただでついてくる。
+     * 近く（64ブロック）の自分の結界と、手に持った通行証の波長の結界の境目を、10秒、自分にだけ見せる
+     */
+    public static final Skill BARRIER_SIGHT = Skills.registerSkill(new Skill(Skills.id("barrier_sight"), 0, 40, false) {
+        @Override
+        public boolean activate(ServerPlayer player) {
+            ItemStack pass = Barriers.heldPass(player);
+            var pd = pass.isEmpty() ? null : Barriers.passData(pass);
+            String passKey = pd == null ? null : pd.getString("key");
+            int shown = 0;
+            for (Formulae.Circle c : Formulae.all(player.serverLevel())) {
+                if (c.type != Formulae.Type.BARRIER || Barriers.core(c).distanceTo(player.position()) > c.radius + 64) {
+                    continue;
+                }
+                if (c.owner.equals(player.getUUID()) || (passKey != null && passKey.equals(c.key))) {
+                    Barriers.showRange(player, c, 10);
+                    shown++;
+                }
+            }
+            say(player, shown == 0 ? "近くに、見える結界はない" : "結界の境目を10秒見せる（" + shown + "つ・自分にだけ）");
+            return shown > 0;
+        }
+    });
+
+    /** 大結界のマスを持っていれば、境目見を持たせる（マスを覚えたとき・入ったとき） */
+    public static void grantSight(ServerPlayer player) {
+        boolean has = Perks.artificer(player, "great_barrier");
+        var profile = io.github.seel110.profile.Profiles.get(player);
+        boolean owns = profile.skills().contains(BARRIER_SIGHT.id());
+        if (has && !owns) {
+            io.github.seel110.profile.Profiles.update(player, p -> p.withSkill(BARRIER_SIGHT.id()));
+            player.sendSystemMessage(Component.literal("《技能「境目見」を覚えた――結界の境目が見える》").withStyle(ChatFormatting.AQUA));
+        } else if (!has && owns) {
+            io.github.seel110.profile.Profiles.update(player, p -> p.withoutSkill(BARRIER_SIGHT.id()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLoginSight(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            grantSight(player);
+        }
+    }
+
     /** 陣を描く（反対の手の魔石を陣に使う） */
     static boolean circle(ServerPlayer player, Formulae.Type type) {
         String node = switch (type) {
@@ -733,6 +778,15 @@ public final class ArtificeSkills {
                             try {
                                 return Barriers.toggle(ctx.getSource().getPlayerOrException(), java.util.UUID.fromString(StringArgumentType.getString(ctx, "id")),
                                         StringArgumentType.getString(ctx, "power")) ? 1 : 0;
+                            } catch (IllegalArgumentException e) {
+                                return 0;
+                            }
+                        }))))
+                .then(Commands.literal("barrier_key").then(Commands.argument("id", StringArgumentType.word())
+                        .then(Commands.argument("key", StringArgumentType.greedyString()).executes(ctx -> {
+                            try {
+                                return Barriers.setKey(ctx.getSource().getPlayerOrException(), java.util.UUID.fromString(StringArgumentType.getString(ctx, "id")),
+                                        StringArgumentType.getString(ctx, "key")) ? 1 : 0;
                             } catch (IllegalArgumentException e) {
                                 return 0;
                             }

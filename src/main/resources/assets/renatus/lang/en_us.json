@@ -2678,5 +2678,8 @@
   "item.renatus.scale_helmet": "Scale Helmet",
   "item.renatus.scale_chestplate": "Scale Chestplate",
   "item.renatus.scale_leggings": "Scale Leggings",
-  "item.renatus.scale_boots": "Scale Boots"
+  "item.renatus.scale_boots": "Scale Boots",
+  "skill.renatus.barrier_sight": "Boundary Sight",
+  "skill.renatus.barrier_sight.desc": "Shows the boundary of your own barriers nearby, and of barriers matching a held pass, for 10 seconds (only to you). Free with the Great Barrier node.",
+  "item.renatus.barrier_pass": "Barrier Pass"
 }

@@ -37,6 +37,10 @@ public final class TreeEvents {
         if (!(entity instanceof ServerPlayer player)) {
             return;
         }
+        // 魔道具師の大結界：境目見をただでつける
+        if (jobId.equals(Perks.ARTIFICER)) {
+            io.github.seel110.artifice.ArtificeSkills.grantSight(player);
+        }
         // 魔術師と、魔術師から続く上位職：7マスごとに属性を得る
         io.github.seel110.magic.Elements.onLearned(player);
         // 鍛冶師・魔道具師：迷いやすいマスを覚えたら、使い方をひとこと（一度だけ。2026-12-27）

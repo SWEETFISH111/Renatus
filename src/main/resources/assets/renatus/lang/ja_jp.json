@@ -2715,5 +2715,8 @@
   "item.renatus.scale_helmet": "鱗の兜",
   "item.renatus.scale_chestplate": "鱗の胸当て",
   "item.renatus.scale_leggings": "鱗の脚当て",
-  "item.renatus.scale_boots": "鱗の靴"
+  "item.renatus.scale_boots": "鱗の靴",
+  "skill.renatus.barrier_sight": "境目見",
+  "skill.renatus.barrier_sight.desc": "近くの自分の結界と、手に持った通行証の波長の結界の境目を、10秒、自分にだけ見せる（大結界のマスでただで覚える）",
+  "item.renatus.barrier_pass": "通行証"
 }

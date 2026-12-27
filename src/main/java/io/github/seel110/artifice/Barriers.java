@@ -218,6 +218,182 @@ public final class Barriers {
         return e.getUUID().equals(c.owner) || (e instanceof Player && Party.sameParty(c.owner, e.getUUID()));
     }
 
+    // =====================================================================
+    // 魔力の波長（キー）・通行証・まとった波長（2026-12-27 ちびちゃん）
+    // =====================================================================
+
+    /** 波長を新しく作る（ほかと重ならない長いもの） */
+    public static String newKey() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+    }
+
+    /** 新しく描く陣の波長：結界は新しく。ほかの陣は、そこを覆う自分の結界の波長を受け継ぐ（なければ新しく） */
+    public static String inheritKey(ServerLevel level, ServerPlayer owner, BlockPos center, Formulae.Type type) {
+        if (type != Formulae.Type.BARRIER) {
+            Vec3 at = Vec3.atCenterOf(center);
+            for (Formulae.Circle c : Formulae.all(level)) {
+                if (c.type == Formulae.Type.BARRIER && c.owner.equals(owner.getUUID()) && inside(c, at) && c.key != null && !c.key.isEmpty()) {
+                    return c.key;
+                }
+            }
+        }
+        return newKey();
+    }
+
+    /** 波長が短いと、よその結界とたまたま同じになりやすい（止めはしない） */
+    public static final int WEAK_KEY = 6;
+
+    /** 陣を通った・陣が生んだもの：しばらくその陣の波長をまとう。同じ波長の結界はそれを邪魔しない */
+    private record Carried(String key, long until) {
+    }
+
+    private static final Map<UUID, Carried> CARRIED = new HashMap<>();
+
+    public static void carry(Entity e, String key, int ticks) {
+        if (key != null && !key.isEmpty() && e.level() instanceof ServerLevel l) {
+            CARRIED.put(e.getUUID(), new Carried(key, l.getGameTime() + ticks));
+        }
+    }
+
+    private static boolean carries(Entity e, Formulae.Circle c) {
+        Carried k = CARRIED.get(e.getUUID());
+        if (k == null || !(e.level() instanceof ServerLevel l)) {
+            return false;
+        }
+        if (k.until() < l.getGameTime()) {
+            CARRIED.remove(e.getUUID());
+            return false;
+        }
+        return k.key().equals(c.key);
+    }
+
+    /** 通行証の中身（手に持っているあいだ、その波長の結界の、書き込まれた力を受けない） */
+    public static final String PASS_TAG = "renatus_pass";
+
+    static net.minecraft.nbt.CompoundTag passData(ItemStack stack) {
+        if (!stack.is(ArtificeItems.PASS.get())) {
+            return null;
+        }
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (data == null) {
+            return null;
+        }
+        net.minecraft.nbt.CompoundTag tag = data.copyTag();
+        return tag.contains(PASS_TAG) ? tag.getCompound(PASS_TAG) : null;
+    }
+
+    static void setPassData(ItemStack stack, net.minecraft.nbt.CompoundTag pass) {
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, t -> t.put(PASS_TAG, pass));
+    }
+
+    static Set<String> passPowers(net.minecraft.nbt.CompoundTag pass) {
+        Set<String> out = new HashSet<>();
+        for (net.minecraft.nbt.Tag t : pass.getList("powers", net.minecraft.nbt.Tag.TAG_STRING)) {
+            out.add(t.getAsString());
+        }
+        return out;
+    }
+
+    /** 通行証で外せない力（仲間への恵み） */
+    static boolean passable(Power p) {
+        return p != Power.HEAL && p != Power.SPRING;
+    }
+
+    /** 手に持った通行証で、この結界のこの力を受けないか */
+    static boolean holdsPass(Entity e, Formulae.Circle c, Power p) {
+        if (!(e instanceof LivingEntity le) || c.key == null || c.key.isEmpty()) {
+            return false;
+        }
+        for (ItemStack s : new ItemStack[]{le.getMainHandItem(), le.getOffhandItem()}) {
+            var pass = passData(s);
+            if (pass != null && c.key.equals(pass.getString("key")) && passPowers(pass).contains(p.id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** この相手には、この結界のこの力が働かない（同じ波長をまとっている・通行証を持っている） */
+    public static boolean exempt(Formulae.Circle c, Entity e, Power p) {
+        return e != null && (carries(e, c) || holdsPass(e, c, p));
+    }
+
+    // =====================================================================
+    // 知らせ（一人称。同じ種類は数秒に一度）・触れたところの壁
+    // =====================================================================
+
+    private static final Map<String, Long> NOTICED = new HashMap<>();
+
+    /** 打ち消された・出入りしたなどを、本人に一人称で（kind ごとに seconds 秒に一度） */
+    static void notice(Entity who, String kind, String text, ChatFormatting color, int seconds) {
+        if (!(who instanceof ServerPlayer p)) {
+            return;
+        }
+        long now = p.serverLevel().getGameTime();
+        String k = p.getUUID() + "|" + kind;
+        Long last = NOTICED.get(k);
+        if (last != null && now - last < seconds * 20L) {
+            return;
+        }
+        NOTICED.put(k, now);
+        p.displayClientMessage(Component.literal(text).withStyle(color), true);
+    }
+
+    /** 触れたところに、壁の一部（球の面の小さな円）を見せる。近くの人みんなに見える */
+    static void patch(ServerLevel level, Formulae.Circle c, Vec3 at) {
+        Vec3 v = core(c);
+        Vec3 n = at.subtract(v);
+        if (n.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        n = n.normalize();
+        Vec3 point = v.add(n.scale(c.radius));
+        Vec3 a = Math.abs(n.y) < 0.9 ? new Vec3(0, 1, 0).cross(n).normalize() : new Vec3(1, 0, 0).cross(n).normalize();
+        Vec3 b = n.cross(a).normalize();
+        var dust = Formulae.dust(Formulae.Type.BARRIER.color, 1.3f);
+        for (int ring = 1; ring <= 3; ring++) {
+            double r = 0.45 * ring;
+            int count = 6 * ring + 2;
+            for (int i = 0; i < count; i++) {
+                double t = Math.PI * 2 * i / count;
+                Vec3 q = point.add(a.scale(Math.cos(t) * r)).add(b.scale(Math.sin(t) * r));
+                level.sendParticles(dust, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+            }
+        }
+        level.sendParticles(dust, point.x, point.y, point.z, 2, 0.05, 0.05, 0.05, 0);
+    }
+
+    /** 出入りの知らせ：入っている結界の覚え（プレイヤーごと） */
+    private static final Map<UUID, Set<UUID>> INSIDE = new HashMap<>();
+
+    static void enterExit(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Set<UUID> now = new HashSet<>();
+        Map<UUID, Formulae.Circle> byId = new HashMap<>();
+        for (Formulae.Circle c : Formulae.all(level)) {
+            if (c.type == Formulae.Type.BARRIER && active(c) && inside(c, p.position())) {
+                now.add(c.id);
+                byId.put(c.id, c);
+            }
+        }
+        Set<UUID> before = INSIDE.put(p.getUUID(), now);
+        if (before == null) {
+            return;
+        }
+        for (UUID id : now) {
+            if (!before.contains(id)) {
+                Formulae.Circle c = byId.get(id);
+                String whose = c.owner.equals(p.getUUID()) ? "自分の" : c.ownerName + "の";
+                notice(p, "in." + id, "《" + whose + "結界に入った》", ChatFormatting.AQUA, 5);
+            }
+        }
+        for (UUID id : before) {
+            if (!now.contains(id)) {
+                notice(p, "out." + id, "《結界を出た》", ChatFormatting.GRAY, 5);
+            }
+        }
+    }
+
     /** 結界の真ん中（核のブロックのまん中の高さ） */
     public static Vec3 core(Formulae.Circle c) {
         return Vec3.atCenterOf(c.center);
@@ -658,6 +834,79 @@ public final class Barriers {
         }
         rad.append(Component.literal("（数を指定： /renatus_artifice barrier <id> radius_<数>）").withStyle(ChatFormatting.DARK_GRAY));
         player.sendSystemMessage(rad);
+        if (!c.owner.equals(player.getUUID())) {
+            return;
+        }
+        // 魔力の波長（張った人にだけ見える）
+        boolean random = !c.keyChosen;
+        MutableComponent keyLine = Component.literal("魔力の波長：" + (random ? "まだ決めていない（でたらめな波長）" : "「" + c.key + "」"
+                + (c.key.length() < WEAK_KEY ? "（短い――よその結界と重なりやすい）" : ""))).withStyle(ChatFormatting.LIGHT_PURPLE);
+        keyLine.append(" ").append(Component.literal("[波長を決める]").withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/renatus_artifice barrier_key " + c.id + " "))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(
+                        "同じ波長の結界・陣どうしは邪魔しない。変えると、前の波長の通行証は使えなくなる。短い波長は、よその人の結界とたまたま同じになることがある")))));
+        player.sendSystemMessage(keyLine);
+        // 通行証（手に持った通行証に書き込む）
+        ItemStack pass = heldPass(player);
+        var pd = pass.isEmpty() ? null : passData(pass);
+        Set<String> written = pd != null && c.key.equals(pd.getString("key")) ? passPowers(pd) : Set.of();
+        MutableComponent passLine = Component.literal(pass.isEmpty() ? "通行証：手に持つと、外す力を書き込める　" : "通行証に書き込む（持つ人が受けない力）：").withStyle(ChatFormatting.GOLD);
+        if (!pass.isEmpty()) {
+            for (Power p : Power.values()) {
+                if (!passable(p)) {
+                    continue;
+                }
+                boolean on = written.contains(p.id);
+                passLine.append(Component.literal("[" + (on ? "■" : "□") + p.label + "]").withStyle(Style.EMPTY
+                                .withColor(on ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY)
+                                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " pass_" + p.id))))
+                        .append(" ");
+            }
+            passLine.append(Component.literal("[消す]").withStyle(Style.EMPTY.withColor(ChatFormatting.RED)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/renatus_artifice barrier " + c.id + " pass_clear"))));
+        }
+        player.sendSystemMessage(passLine);
+    }
+
+    /** 手に持った通行証（利き手が先） */
+    static ItemStack heldPass(Player player) {
+        if (player.getMainHandItem().is(ArtificeItems.PASS.get())) {
+            return player.getMainHandItem();
+        }
+        return player.getOffhandItem().is(ArtificeItems.PASS.get()) ? player.getOffhandItem() : ItemStack.EMPTY;
+    }
+
+    /** 波長を決める（張った人だけ。/renatus_artifice barrier_key <id> <波長>） */
+    public static boolean setKey(ServerPlayer player, UUID id, String text) {
+        Formulae.Circle c = Formulae.all(player.serverLevel()).stream().filter(x -> x.id.equals(id)).findFirst().orElse(null);
+        if (c == null || c.type != Formulae.Type.BARRIER) {
+            return false;
+        }
+        if (!c.owner.equals(player.getUUID())) {
+            say(player, "波長を決められるのは張った人だけ", ChatFormatting.GRAY);
+            return false;
+        }
+        String key = text == null ? "" : text.strip();
+        if (key.isEmpty() || key.length() > 32) {
+            say(player, "波長は1〜32文字", ChatFormatting.GRAY);
+            return false;
+        }
+        // 同じ波長を受け継いでいた自分の陣（結界の中の転移陣など）も、いっしょに合わせ直す
+        String old = c.key;
+        for (Formulae.Circle o : Formulae.all(player.serverLevel())) {
+            if (o != c && o.owner.equals(c.owner) && o.key != null && o.key.equals(old) && o.type != Formulae.Type.BARRIER) {
+                o.key = key;
+            }
+        }
+        c.key = key;
+        c.keyChosen = true;
+        Formulae.Store.get(player.serverLevel()).setDirty();
+        player.sendSystemMessage(Component.literal("《結界の波長を「" + key + "」に合わせた。前の波長の通行証は、もう通じない》").withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (key.length() < WEAK_KEY) {
+            player.sendSystemMessage(Component.literal("《短い波長だ――よその誰かの結界と、たまたま響き合ってしまうかもしれない》").withStyle(ChatFormatting.RED));
+        }
+        menu(player, c);
+        return true;
     }
 
     public static boolean toggle(ServerPlayer player, UUID id, String power) {
@@ -679,6 +928,46 @@ public final class Barriers {
             return true;
         }
         // 半径を変える（持ち主だけ）
+        // 通行証に書き込む（張った人だけ）
+        if (power.startsWith("pass_") && c != null && c.type == Formulae.Type.BARRIER) {
+            if (!c.owner.equals(player.getUUID())) {
+                say(player, "通行証に書き込めるのは張った人だけ", ChatFormatting.GRAY);
+                return false;
+            }
+            ItemStack pass = heldPass(player);
+            if (pass.isEmpty()) {
+                say(player, "通行証を手に持ってください", ChatFormatting.GRAY);
+                return false;
+            }
+            var pd = passData(pass);
+            Set<String> powers = pd != null && c.key.equals(pd.getString("key")) ? passPowers(pd) : new HashSet<>();
+            String what = power.substring(5);
+            if (what.equals("clear")) {
+                powers.clear();
+            } else {
+                Optional<Power> p = Power.byId(what);
+                if (p.isEmpty() || !passable(p.get())) {
+                    return false;
+                }
+                if (!powers.remove(what)) {
+                    powers.add(what);
+                }
+            }
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("key", c.key);
+            tag.putString("owner_name", c.ownerName);
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            for (Power p : Power.values()) {
+                if (powers.contains(p.id)) {
+                    list.add(net.minecraft.nbt.StringTag.valueOf(p.id));
+                }
+            }
+            tag.put("powers", list);
+            setPassData(pass, tag);
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.2f);
+            menu(player, c);
+            return true;
+        }
         if (power.equals("show") && c != null && c.type == Formulae.Type.BARRIER) {
             showRange(player, c, 10);
             say(player, "範囲の境目を10秒見せる（自分にだけ）", ChatFormatting.AQUA);
@@ -790,7 +1079,7 @@ public final class Barriers {
 
     private static void intrude(ServerLevel level, Formulae.Circle c, AABB box, long now) {
         Vec3 v = core(c);
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !Formulae.allowed(c, e))) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && !Formulae.allowed(c, e) && !exempt(c, e, Power.INTRUDE))) {
             if (e instanceof Player pl && (pl.isCreative() || pl.isSpectator())) {
                 continue;
             }
@@ -815,15 +1104,17 @@ public final class Barriers {
                 double out = Math.sqrt(Math.max(0, (c.radius + 0.8) * (c.radius + 0.8) - dy * dy));
                 e.teleportTo(v.x + dir.x * out, e.getY(), v.z + dir.z * out);
             }
-            if (now % 20 == 0) {
-                level.sendParticles(Formulae.dust(Formulae.Type.BARRIER.color, 1.4f), e.getX(), e.getY() + 1, e.getZ(), 10, 0.3, 0.6, 0.3, 0);
+            if (now % 10 == 0) {
+                patch(level, c, mid);
             }
+            notice(e, "intrude", lv == 1 ? "《結界に押し返される――押せば抜けられそうだ》" : "《結界に阻まれて、入れない》", ChatFormatting.GRAY, 3);
         }
     }
 
     private static void wall(ServerLevel level, Formulae.Circle c, AABB box) {
         Vec3 v = core(c);
-        for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !Formulae.allowed(c, p.getOwner()))) {
+        for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != null && !Formulae.allowed(c, p.getOwner())
+                && !exempt(c, p.getOwner(), Power.WALL) && !carries(p, c))) {
             double d = p.position().distanceTo(v);
             if (d >= c.radius + 0.5) {
                 continue;
@@ -844,6 +1135,8 @@ public final class Barriers {
                 }
             }
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, p.getX(), p.getY(), p.getZ(), 6, 0.1, 0.1, 0.1, 0.1);
+            patch(level, c, p.position());
+            notice(p.getOwner(), "wall", "《撃ったものが、結界の防壁に止められた》", ChatFormatting.GRAY, 3);
             p.discard();
         }
     }
@@ -851,7 +1144,8 @@ public final class Barriers {
     private static void watch(ServerLevel level, Formulae.Circle c, AABB box) {
         Set<UUID> seen = SEEN.computeIfAbsent(c.id, k -> new HashSet<>());
         Set<UUID> now = new HashSet<>();
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box, p -> !ally(c, p) && !p.isSpectator() && inside(c, p.position()))) {
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, box, p -> !ally(c, p) && !p.isSpectator() && inside(c, p.position())
+                && !exempt(c, p, Power.WATCH))) {
             now.add(p.getUUID());
             if (seen.contains(p.getUUID())) {
                 continue;
@@ -899,12 +1193,12 @@ public final class Barriers {
     /** 技能を禁じる（SkillActions から）：仲間以外。弱まると半分の確率で乱れる */
     public static boolean blocksSkill(ServerPlayer player) {
         for (Formulae.Circle c : covering(player.serverLevel(), player.position(), Power.SKILLS)) {
-            if (ally(c, player)) {
+            if (ally(c, player) || exempt(c, player, Power.SKILLS)) {
                 continue;
             }
             int lv = level(c, force(player));
             if (lv == 0 || (lv == 1 && player.getRandom().nextBoolean())) {
-                say(player, lv == 0 ? "結界に技能を禁じられている" : "結界に技能を乱された", ChatFormatting.GRAY);
+                notice(player, "skills", lv == 0 ? "《技能が結界に打ち消された》" : "《結界に技能を乱された》", ChatFormatting.GRAY, 2);
                 return true;
             }
         }
@@ -931,10 +1225,14 @@ public final class Barriers {
         int power = source instanceof LivingEntity le ? force(le) : 0;
         for (Formulae.Circle c : list) {
             int lv = level(c, power);
-            if (lv >= 2) {
+            if (lv >= 2 || exempt(c, source, Power.EXPLOSION)) {
                 continue;
             }
+            int before = event.getAffectedBlocks().size();
             event.getAffectedBlocks().removeIf(pos -> inside(c, Vec3.atCenterOf(pos)));
+            if (event.getAffectedBlocks().size() != before || inside(c, ex.center())) {
+                notice(source, "explosion", "《この中では爆ぜない――結界に抑えられた》", ChatFormatting.GRAY, 3);
+            }
             if (lv == 0) {
                 event.getAffectedEntities().removeIf(e -> inside(c, e.position()));
             }
@@ -994,12 +1292,12 @@ public final class Barriers {
             return false;
         }
         for (Formulae.Circle c : covering(player.serverLevel(), Vec3.atCenterOf(pos), Power.GRIEF)) {
-            if (ally(c, player)) {
+            if (ally(c, player) || exempt(c, player, Power.GRIEF)) {
                 continue;
             }
             int lv = level(c, force(player));
             if (lv == 0 || (lv == 1 && player.getRandom().nextBoolean())) {
-                say(player, "結界が荒らしを止めた", ChatFormatting.GRAY);
+                notice(player, "grief", "《手が止まった――結界がここを荒らさせない》", ChatFormatting.GRAY, 2);
                 return true;
             }
         }
@@ -1017,14 +1315,18 @@ public final class Barriers {
             list = covering(attacker.serverLevel(), attacker.position(), Power.PEACE);
         }
         for (Formulae.Circle c : list) {
+            if (exempt(c, attacker, Power.PEACE)) {
+                continue;
+            }
             int lv = level(c, force(attacker));
             if (lv == 0) {
                 event.setCanceled(true);
-                say(attacker, "結界の中では戦えない", ChatFormatting.GRAY);
+                notice(attacker, "peace", "《攻撃が結界に打ち消された――ここでは戦えない》", ChatFormatting.GRAY, 2);
                 return;
             }
             if (lv == 1) {
                 event.setAmount(event.getAmount() * 0.5f);
+                notice(attacker, "peace", "《結界に攻撃を鈍らされた》", ChatFormatting.GRAY, 3);
                 return;
             }
         }
@@ -1040,7 +1342,7 @@ public final class Barriers {
             return false;
         }
         for (Formulae.Circle c : covering(level, target.position(), Power.WALL)) {
-            if (inside(c, from.position()) || Formulae.allowed(c, from)) {
+            if (inside(c, from.position()) || Formulae.allowed(c, from) || exempt(c, from, Power.WALL)) {
                 continue;
             }
             int lv = from instanceof LivingEntity le ? level(c, force(le)) : 0;
@@ -1050,9 +1352,8 @@ public final class Barriers {
             }
             if (lv == 0 || level.random.nextBoolean()) {
                 level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
-                if (from instanceof ServerPlayer sp) {
-                    say(sp, "結界の防壁に阻まれた", ChatFormatting.GRAY);
-                }
+                patch(level, c, from.position());
+                notice(from, "wall", "《結界の防壁に阻まれた》", ChatFormatting.GRAY, 2);
                 return true;
             }
         }
@@ -1079,8 +1380,14 @@ public final class Barriers {
         }
         int power = bolt.getCause() != null ? force(bolt.getCause()) : 0;
         for (Formulae.Circle c : covering(level, bolt.position(), Power.FIRE)) {
+            if (bolt.getCause() != null && exempt(c, bolt.getCause(), Power.FIRE)) {
+                continue;
+            }
             if (level(c, power) <= 1) {
                 event.setCanceled(true);
+                if (bolt.getCause() != null) {
+                    notice(bolt.getCause(), "fire", "《雷が結界に打ち消された》", ChatFormatting.GRAY, 3);
+                }
                 return;
             }
         }
@@ -1121,13 +1428,11 @@ public final class Barriers {
             return false;
         }
         for (Formulae.Circle c : covering(level, to, Power.TELEPORT)) {
-            if (ally(c, e) || inside(c, from)) {
+            if (ally(c, e) || inside(c, from) || exempt(c, e, Power.TELEPORT)) {
                 continue;
             }
             if (DamageCalculator.attackPoint(e, ResistanceType.SPACE) <= c.spaceDef) {
-                if (e instanceof ServerPlayer p) {
-                    say(p, "結界に転移を阻まれた（空間の強さ " + c.spaceDef + "）", ChatFormatting.GRAY);
-                }
+                notice(e, "teleport", "《転移が結界に打ち消された（空間の強さ " + c.spaceDef + "）》", ChatFormatting.GRAY, 2);
                 return true;
             }
         }
@@ -1149,7 +1454,11 @@ public final class Barriers {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        boolean check = event.getServer().getTickCount() % 10 == 0;
         for (ServerPlayer p : event.getServer().getPlayerList().getPlayers()) {
+            if (check && !p.isSpectator()) {
+                enterExit(p);
+            }
             Vec3 now = p.position();
             Vec3 before = LAST.put(p.getUUID(), now);
             if (before == null || p.isPassenger() || before.distanceToSqr(now) < 64) {

@@ -89,6 +89,10 @@ public final class Formulae {
         public ItemStack stone = ItemStack.EMPTY;
         /** 張ったときの半径（大結界の魔素の物差し。半径を変えてもこれは変わらない） */
         public double baseRadius;
+        /** 魔力の波長（キー。2026-12-27）。同じ波長の結界・陣どうしは邪魔しない。誰とでも同じになりうる（弱い波長はお仕置きでつながる） */
+        public String key = "";
+        /** 張った人が自分で波長を決めたか（決めていなければ、でたらめな波長） */
+        public boolean keyChosen;
         /** 大結界の魔石の枠（2026-12-27）。魔素が減ると、ここの魔石から吸う */
         public final net.minecraft.world.SimpleContainer stoneBox = new net.minecraft.world.SimpleContainer(BarrierStoneMenu.SIZE);
         public int passage;
@@ -115,6 +119,8 @@ public final class Formulae {
             tag.putLong("center", center.asLong());
             tag.putDouble("radius", radius);
             tag.putDouble("base_radius", baseRadius);
+            tag.putString("key", key == null ? "" : key);
+            tag.putBoolean("key_chosen", keyChosen);
             tag.putInt("strength", strength);
             tag.putBoolean("guard", guard);
             tag.putBoolean("steady", steady);
@@ -155,6 +161,11 @@ public final class Formulae {
             c.center = BlockPos.of(tag.getLong("center"));
             c.radius = tag.getDouble("radius");
             c.baseRadius = tag.contains("base_radius") ? tag.getDouble("base_radius") : c.radius;
+            c.key = tag.getString("key");
+            c.keyChosen = tag.getBoolean("key_chosen");
+            if (c.key.isEmpty()) {
+                c.key = Barriers.newKey();
+            }
             c.strength = tag.getInt("strength");
             c.guard = tag.getBoolean("guard");
             c.steady = tag.getBoolean("steady");
@@ -271,6 +282,8 @@ public final class Formulae {
             case BARRIER -> 24 * wide;
         };
         c.baseRadius = c.radius;
+        // 波長：結界は新しく作る。ほかの陣は、そこを覆う自分の結界の波長を受け継ぐ（なければ新しく）
+        c.key = Barriers.inheritKey(level, owner, center, type);
         c.strength = Math.max(1, Math.min(stone.tier(), Math.min(Engravings.reach(owner), Engravings.wall(owner))));
         c.guard = Perks.artificer(owner, "circle_guard");
         c.steady = Perks.artificer(owner, "steady_brush");
@@ -519,6 +532,8 @@ public final class Formulae {
             TELEPORT_COOLDOWN.put(player.getUUID(), now + 60);
             level.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.5);
             Vec3 dest = to.centerVec();
+            // 同じ波長の結界は、この陣の転移を邪魔しない（2秒のあいだ、陣の波長をまとう）
+            Barriers.carry(player, c.key, 40);
             player.teleportTo(dest.x, dest.y, dest.z);
             level.playSound(null, to.center, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.2f);
             level.sendParticles(ParticleTypes.PORTAL, dest.x, dest.y + 1, dest.z, 40, 0.4, 0.8, 0.4, 0.5);
