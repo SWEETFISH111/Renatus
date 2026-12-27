@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:shadow_shard"
+  ],
+  "properties": {
+    "conductive": 1,
+    "ward_space": 1
+  },
+  "tier": 4
+}

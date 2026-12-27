@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:hollow_shard"
+  ],
+  "properties": {
+    "ward_space": 2,
+    "edge_space": 1,
+    "reach": 2
+  },
+  "tier": 4
+}

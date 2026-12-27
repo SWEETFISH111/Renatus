@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:frost_fletch"
+  ],
+  "properties": {
+    "light": 1,
+    "ward_water": 1,
+    "chill": 1
+  },
+  "tier": 4
+}

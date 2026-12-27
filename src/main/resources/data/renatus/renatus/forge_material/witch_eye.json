@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:witch_eye"
+  ],
+  "properties": {
+    "conductive": 4,
+    "ward_poison": 2
+  },
+  "tier": 4
+}

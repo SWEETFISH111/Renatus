@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:tide_scale"
+  ],
+  "properties": {
+    "hard": 1,
+    "ward_water": 1
+  },
+  "tier": 4
+}

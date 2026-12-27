@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:abyss_shell"
+  ],
+  "properties": {
+    "hard": 2,
+    "ward_water": 2,
+    "breath": 2
+  },
+  "tier": 4
+}

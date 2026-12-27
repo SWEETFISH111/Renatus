@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:frost_core"
+  ],
+  "properties": {
+    "ward_water": 2,
+    "chill": 2,
+    "edge_water": 1
+  },
+  "tier": 4
+}

@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:dry_bandage"
+  ],
+  "properties": {
+    "light": 1,
+    "ward_earth": 1,
+    "ward_curse": 1
+  },
+  "tier": 4
+}

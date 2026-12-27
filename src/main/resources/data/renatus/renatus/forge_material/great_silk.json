@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:great_silk"
+  ],
+  "properties": {
+    "light": 3,
+    "edge_poison": 1
+  },
+  "tier": 4
+}

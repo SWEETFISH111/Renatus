@@ -80,6 +80,9 @@ public final class SmithEffects {
                 if (data.has("beyond")) {
                     add(event, RenatusAttributes.ATTACK_POINTS.get(ResistanceType.PHYSICAL), "point", 4, slot);
                 }
+                // 段4の素材の性質（2026-12-27）：属性の刃（edge_属性）＝その属性の攻撃点、届く手（reach）
+                elementProps(event, data, "edge_", slot, true);
+                add(event, Attributes.ENTITY_INTERACTION_RANGE, "reach", data.property("reach") * 0.25, slot);
             }
             case ARMOR -> {
                 EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(((ArmorItem) stack.getItem()).getEquipmentSlot());
@@ -93,8 +96,31 @@ public final class SmithEffects {
                 if (data.has("beyond")) {
                     add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.PHYSICAL), "physical", 0.5, slot);
                 }
+                // 段4の素材の性質：属性の守り（ward_属性）＝その属性の耐性、息の長さ（breath）
+                elementProps(event, data, "ward_", slot, false);
+                add(event, Attributes.OXYGEN_BONUS, "breath", data.property("breath") * 0.5, slot);
             }
             default -> {
+            }
+        }
+    }
+
+    /** edge_属性（武器：攻撃点 +0.5×強さ）・ward_属性（防具：耐性 +0.25×強さ。火よけと同じ量） */
+    private static void elementProps(ItemAttributeModifierEvent event, ForgeData data, String prefix, EquipmentSlotGroup slot, boolean attack) {
+        for (var e : data.properties().entrySet()) {
+            if (!e.getKey().startsWith(prefix)) {
+                continue;
+            }
+            String id = e.getKey().substring(prefix.length());
+            for (ResistanceType type : ResistanceType.values()) {
+                if (!type.getSerializedName().equals(id)) {
+                    continue;
+                }
+                if (attack && type.hasAttackPoint() && RenatusAttributes.ATTACK_POINTS.containsKey(type)) {
+                    add(event, RenatusAttributes.ATTACK_POINTS.get(type), "edge_" + id, e.getValue() * 0.5, slot);
+                } else if (!attack && RenatusAttributes.RESISTANCES.containsKey(type)) {
+                    add(event, RenatusAttributes.RESISTANCES.get(type), "ward_" + id, e.getValue() * 0.25, slot);
+                }
             }
         }
     }
@@ -157,6 +183,10 @@ public final class SmithEffects {
             if (data.isPresent() && target.getType().is(EntityTypeTags.UNDEAD)) {
                 int pure = data.get().property("pure") + (data.get().awakened().filter("banish"::equals).isPresent() ? 2 : 0);
                 amount *= 1 + 0.15f * pure;
+            }
+            // 砕き（crush）：硬い相手（防具8以上）に強い
+            if (data.isPresent() && data.get().property("crush") > 0 && target.getArmorValue() >= 8) {
+                amount *= 1 + 0.08f * data.get().property("crush");
             }
             if (data.isPresent()) {
                 var aw = data.get().awakened();
@@ -303,6 +333,16 @@ public final class SmithEffects {
                 record(attacker, weapon, 0, "heavy");
             } else if (charge < 0.7f) {
                 record(attacker, weapon, 0, "swift");
+            }
+            Optional<ForgeData> wd = Forging.data(weapon);
+            // 啜り（drain）：与えたダメージの2%×強さを戻す（1回に1まで）
+            if (wd.isPresent() && wd.get().property("drain") > 0) {
+                attacker.heal(Math.min(1f, event.getNewDamage() * 0.02f * wd.get().property("drain")));
+            }
+            // 凍え（chill）：当てた相手を少し鈍らせる（1秒×強さ）
+            if (wd.isPresent() && wd.get().property("chill") > 0) {
+                event.getEntity().addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 20 * wd.get().property("chill"), 0));
             }
             // 吸命：与えたダメージの5%を戻す（1回に1まで）
             if (Forging.data(weapon).flatMap(ForgeData::awakened).filter("lifedrink"::equals).isPresent()) {

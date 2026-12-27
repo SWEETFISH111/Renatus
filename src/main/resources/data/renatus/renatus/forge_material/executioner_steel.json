@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:executioner_steel"
+  ],
+  "properties": {
+    "hard": 3,
+    "keen": 2,
+    "edge_demonic": 2
+  },
+  "tier": 4
+}

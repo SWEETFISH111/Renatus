@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:searing_core"
+  ],
+  "properties": {
+    "flame_ward": 3,
+    "edge_fire": 3
+  },
+  "tier": 4
+}

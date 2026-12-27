@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:general_bone"
+  ],
+  "properties": {
+    "hard": 2,
+    "crush": 2
+  },
+  "tier": 4
+}

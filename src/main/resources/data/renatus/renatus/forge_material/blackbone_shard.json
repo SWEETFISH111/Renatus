@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:blackbone_shard"
+  ],
+  "properties": {
+    "hard": 1,
+    "ward_demonic": 1
+  },
+  "tier": 4
+}

@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:spore_dust"
+  ],
+  "properties": {
+    "blast_ward": 1,
+    "hard": 1
+  },
+  "tier": 4
+}

@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:tomb_gold"
+  ],
+  "properties": {
+    "pure": 2,
+    "ward_earth": 2,
+    "ward_curse": 2
+  },
+  "tier": 4
+}

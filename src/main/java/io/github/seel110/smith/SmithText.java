@@ -18,9 +18,18 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class SmithText {
 
-    private static final Map<String, String> PROPERTY_NAMES = Map.of(
-            "keen", "鋭さ", "hard", "硬さ", "conductive", "魔素の通り", "pure", "清らかさ",
-            "flame_ward", "火よけ", "blast_ward", "爆ぜよけ", "light", "軽さ");
+    private static final Map<String, String> PROPERTY_NAMES = Map.ofEntries(
+            Map.entry("keen", "鋭さ"), Map.entry("hard", "硬さ"), Map.entry("conductive", "魔素の通り"), Map.entry("pure", "清らかさ"),
+            Map.entry("flame_ward", "火よけ"), Map.entry("blast_ward", "爆ぜよけ"), Map.entry("light", "軽さ"),
+            Map.entry("drain", "啜り"), Map.entry("crush", "砕き"), Map.entry("chill", "凍え"), Map.entry("breath", "息の長さ"),
+            Map.entry("reach", "届く手"));
+
+    private static final Map<String, String> ELEMENT_NAMES = Map.ofEntries(
+            Map.entry("physical", "物理"), Map.entry("fire", "火"), Map.entry("water", "水"), Map.entry("wind", "風"),
+            Map.entry("lightning", "雷"), Map.entry("earth", "土"), Map.entry("holy", "聖"), Map.entry("demonic", "魔"),
+            Map.entry("spirit", "精神"), Map.entry("light", "光"), Map.entry("dark", "闇"), Map.entry("space", "空間"),
+            Map.entry("poison", "毒"), Map.entry("corrosion", "腐食"), Map.entry("paralysis", "麻痺"), Map.entry("debility", "衰弱"),
+            Map.entry("blindness", "盲目"), Map.entry("pain", "痛覚"), Map.entry("disease", "病気"), Map.entry("curse", "呪い"));
 
     private static final Map<String, String> AWAKENED_NAMES = Map.of(
             "sharp", "鋭さ", "banish", "退魔", "sturdy", "堅牢", "familiar", "馴染み",
@@ -30,6 +39,12 @@ public final class SmithText {
     }
 
     public static String propertyName(String id) {
+        if (id.startsWith("edge_")) {
+            return ELEMENT_NAMES.getOrDefault(id.substring(5), id.substring(5)) + "の刃";
+        }
+        if (id.startsWith("ward_")) {
+            return ELEMENT_NAMES.getOrDefault(id.substring(5), id.substring(5)) + "よけ";
+        }
         return PROPERTY_NAMES.getOrDefault(id, id);
     }
 

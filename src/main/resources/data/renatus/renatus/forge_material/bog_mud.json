@@ -1,0 +1,9 @@
+{
+  "items": [
+    "renatus:bog_mud"
+  ],
+  "properties": {
+    "ward_poison": 2
+  },
+  "tier": 4
+}

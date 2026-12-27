@@ -1,0 +1,11 @@
+{
+  "items": [
+    "renatus:blasttree_bark"
+  ],
+  "properties": {
+    "blast_ward": 3,
+    "hard": 2,
+    "flame_ward": -1
+  },
+  "tier": 4
+}

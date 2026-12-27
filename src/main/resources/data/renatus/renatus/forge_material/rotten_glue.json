@@ -1,0 +1,10 @@
+{
+  "items": [
+    "renatus:rotten_glue"
+  ],
+  "properties": {
+    "hard": 1,
+    "drain": 1
+  },
+  "tier": 4
+}

@@ -35,11 +35,15 @@ public record ForgeMaterial(HolderSet<Item> items, List<String> prefixes, Map<St
 
     /**
      * 手に持った素材の段。大物の素材（狩人の獲物の証）は5。素材でなければ0。
-     * 段4の上位種の素材はまだないので、いまはネザライトを段4として扱う（仮。2026-12-27）
+     * 段4：上位種の素材（VariantMaterials）・核の石・ネザライト
      */
     public static int tierOf(RegistryAccess access, ItemStack stack) {
         if (stack.is(io.github.seel110.hunter.HunterItems.TROPHY.get())) {
             return 5;
+        }
+        // 核の石（魔石の強さ5。4段目の上位種・ボスが落とす）は段4の素材として使える
+        if (io.github.seel110.artifice.Stones.is(stack) && io.github.seel110.artifice.Stones.get(stack).tier() >= 5) {
+            return 4;
         }
         return ofMaterial(access, stack).map(ForgeMaterial::tier).orElse(0);
     }

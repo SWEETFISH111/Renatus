@@ -45,11 +45,12 @@ public final class StaffPower {
             m += 0.1;
         }
         if (element != null && data.isPresent()) {
-            String prop = switch (element) {
-                case "fire" -> "flame_ward";
-                default -> element + "_affinity";
-            };
-            m += 0.05 * data.get().property(prop);
+            // 素材の属性：火よけ（火）・その属性の刃（edge_属性）・その属性よけ（ward_属性）の高いもの
+            int aff = Math.max(data.get().property("edge_" + element), data.get().property("ward_" + element));
+            if ("fire".equals(element)) {
+                aff = Math.max(aff, data.get().property("flame_ward"));
+            }
+            m += 0.05 * aff;
         }
         return m;
     }
