@@ -75,7 +75,7 @@ public final class MobElements {
 
     /** 生まれたとき（MobVariants.onFinalizeSpawn から）。属性と割合を決めて体に残す */
     public static void roll(Mob mob, double d) {
-        if (!(mob instanceof Enemy) || mob.getPersistentData().contains(ELEM) || isBoss(mob)) {
+        if (!(mob instanceof Enemy) || mob.getPersistentData().contains(ELEM) || isBoss(mob) || mob.getType() == EntityType.ENDERMAN) {
             return;
         }
         double sh = share(d);
@@ -184,7 +184,65 @@ public final class MobElements {
         if (e instanceof Mob && io.github.seel110.unique.Uniques.record(e).map(r -> r.stage >= 4).orElse(false)) {
             return 10;
         }
+        // 種類ごとの点（1.0.70）：エンダーマンの空間は8まで、アイアンゴーレムの物理は4まで届くように
+        if (e.getType() == EntityType.ENDERMAN) {
+            return 8;
+        }
+        if (e.getType() == EntityType.IRON_GOLEM) {
+            return 4;
+        }
         return 0;
+    }
+
+    // ===== 種類ごとのもとの点（1.0.70） =====
+
+    private static final ResourceLocation DISTANCE_POINTS = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "distance_points");
+    private static final ResourceLocation TYPE_BASE = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "type_base_points");
+
+    /**
+     * アイアンゴーレム：攻撃 物理4（ほか0）／耐性 物理4・精神−2・魂−2（魂に弱い）・ほか3。
+     * エンダーマン：攻撃 空間4（距離で7まで。ほかの属性は持たない）／耐性 空間6（距離で8まで）・ダメージ系2・状態異常1。
+     * 距離の点は、湧いた個体ならこの上に乗る（MobVariants の距離の点）
+     */
+    static void applyTypeBase(Mob mob) {
+        EntityType<?> t = mob.getType();
+        if (t != EntityType.IRON_GOLEM && t != EntityType.ENDERMAN) {
+            return;
+        }
+        int bonus = Math.max(0, (int) Math.floor(MobVariants.vigor(mob) - 0.75));
+        for (ResistanceType r : ResistanceType.values()) {
+            int res;
+            int atk;
+            if (t == EntityType.IRON_GOLEM) {
+                res = r == ResistanceType.PHYSICAL ? 4 : (r == ResistanceType.SPIRIT || r == ResistanceType.SOUL) ? -2 : 3;
+                atk = r == ResistanceType.PHYSICAL ? 4 : 0;
+            } else {
+                res = r == ResistanceType.SPACE ? Math.min(8, 6 + bonus) : r.isDamageType() ? 2 : 1;
+                atk = r == ResistanceType.SPACE ? Math.min(7, 4 + bonus) : 0;
+            }
+            base(mob, RenatusAttributes.RESISTANCES.get(r), res);
+            if (r.hasAttackPoint()) {
+                base(mob, RenatusAttributes.ATTACK_POINTS.get(r), atk);
+            }
+        }
+    }
+
+    private static void base(Mob mob, Holder<Attribute> attribute, int target) {
+        if (attribute == null) {
+            return;
+        }
+        AttributeInstance inst = mob.getAttribute(attribute);
+        if (inst == null) {
+            return;
+        }
+        inst.removeModifier(TYPE_BASE);
+        // ほかのデータ（種族・モブの定め）の分は打ち消して、この値にそろえる。距離の点だけは上に残す
+        var dist = inst.getModifier(DISTANCE_POINTS);
+        double current = inst.getValue() - (dist == null ? 0 : dist.amount());
+        double amount = target - current;
+        if (amount != 0) {
+            inst.addPermanentModifier(new AttributeModifier(TYPE_BASE, amount, AttributeModifier.Operation.ADD_VALUE));
+        }
     }
 
     private record BossSpec(double hp, float damage, Map<ResistanceType, Integer> attack, Map<ResistanceType, Integer> resist, int others) {
@@ -239,7 +297,11 @@ public final class MobElements {
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob) || !isBoss(mob)) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) {
+            return;
+        }
+        applyTypeBase(mob);
+        if (!isBoss(mob)) {
             return;
         }
         BossSpec s = spec(mob);

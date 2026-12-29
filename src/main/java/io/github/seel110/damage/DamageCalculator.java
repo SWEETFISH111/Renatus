@@ -195,7 +195,11 @@ public final class DamageCalculator {
         // 壁：関連技能がなければ3まで（職業・種族の分も含めて頭打ち）
         int resist = Math.min(raw, defenseWall(target, type));
         // 技能による保証（例：物理耐性を最低4に）
-        resist = Math.max(resist, floor(target, type));
+        // 保証がないとき（0）は何もしない。弱点（マイナスの耐性）を0に戻してしまっていた（1.0.70で修正）
+        int fl = floor(target, type);
+        if (fl > 0) {
+            resist = Math.max(resist, fl);
+        }
         // 魔素枯渇
         if (isDepleted(target)) {
             resist -= DEPLETION_PENALTY;
