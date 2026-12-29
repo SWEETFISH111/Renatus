@@ -29,6 +29,13 @@ public final class Danger {
 
     /** 1.0.26：10000から20000まで、さらに伸び続ける（ちびちゃん：メルキアさんが10000を楽々越えた） */
     public static final double VIGOR_CAP = 7.0;
+    /** 1.0.69：2万mでの個体差の上限（体力×25・攻撃×約20）。1万mまでは7のまま、そこから2万mへまっすぐ伸びる */
+    public static final double VIGOR_CAP_FAR = 25.0;
+
+    /** その距離での個体差の上限（1万mまで7 → 2万mで25） */
+    public static double vigorCap(double d) {
+        return VIGOR_CAP + (VIGOR_CAP_FAR - VIGOR_CAP) * beyond(d);
+    }
     public static final double VARIANT_TOTAL_CAP_NEAR = 0.60;
     public static final double VARIANT_TOTAL_CAP = 0.75;
 
@@ -109,7 +116,8 @@ public final class Danger {
 
     /** 個体差の平均の底上げ */
     public static double vigorShift(double d) {
-        return 0.807 * Math.pow(y(d), 1.236) + 1.0 * beyond(d);
+        // 1.0.69：1万mから先は、2万mで上限（25）に届くまで大きく伸びる（ちびちゃん：育ちきった人を脅かせない）
+        return 0.807 * Math.pow(y(d), 1.236) + 20.5 * Math.pow(beyond(d), 1.2);
     }
 
     /** 強い個体の確率 */
@@ -140,7 +148,7 @@ public final class Danger {
         double b = biomeFactor(level, pos);
         ctx.getSource().sendSuccess(() -> Component.literal(String.format(
                 "[Renatus] ここの危険度：スポーン地点から %.0f ブロック／個体差の平均 %.2f／強い個体 %.1f%%／上位種の確率 ×%.2f（バイオーム ×%.2f）",
-                d, Math.min(VIGOR_CAP, 1.0 + vigorShift(d) * b), strongChance(d) * 100, 1 + (variantMultiplier(d) - 1) * b, b)), false);
+                d, Math.min(vigorCap(d), 1.0 + vigorShift(d) * b), strongChance(d) * 100, 1 + (variantMultiplier(d) - 1) * b, b)), false);
         return 1;
     }
 }

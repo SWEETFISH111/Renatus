@@ -132,6 +132,11 @@ public final class DamageCalculator {
     private static final String SOUL_BURNING = "renatus_soul_burning";
 
     public static DamageProfile profileOf(LivingEntity target, DamageSource source) {
+        // 1.0.69：遠くのモンスターの属性攻撃・ウォーデンの音波（魂）
+        return io.github.seel110.monster.MobElements.adjust(source, baseProfileOf(target, source));
+    }
+
+    private static DamageProfile baseProfileOf(LivingEntity target, DamageSource source) {
         Registry<DamageProfile> registry = target.registryAccess().registry(RenatusRegistries.DAMAGE_PROFILE).orElse(null);
         if (registry == null) {
             return DamageProfile.DEFAULT;
@@ -212,6 +217,8 @@ public final class DamageCalculator {
         }
         // 深い段の上位種（3段目は5・4段目は7。2026-12-27）
         wall = Math.max(wall, io.github.seel110.monster.MobVariants.tierWall(target));
+        // ボスと、育ちきったユニーク（1.0.69）
+        wall = Math.max(wall, io.github.seel110.monster.MobElements.specialWall(target));
         // 竜装（竜の化身の本当の姿）：壁越えの鍵の一つ（7まで。ほかの鍵とは重ならない）
         if (io.github.seel110.race.Dragonkin.inGuise(target)) {
             wall = Math.max(wall, WALL_KEY);

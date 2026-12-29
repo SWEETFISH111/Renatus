@@ -444,6 +444,16 @@ public final class Uniques {
         if (physical != null) {
             modifier(mob, physical, MOD_RES, r.mimic ? 0 : Math.max(0, r.stage - 1), AttributeModifier.Operation.ADD_VALUE);
         }
+        // 育ちきったユニーク（4段目）だけが魂を持つ（1.0.69。壁は MobElements.specialWall で10まで）
+        var soulRes = RenatusAttributes.RESISTANCES.get(ResistanceType.SOUL);
+        var soulAtk = RenatusAttributes.ATTACK_POINTS.get(ResistanceType.SOUL);
+        int soul = !r.mimic && r.stage >= 4 ? 8 : 0;
+        if (soulRes != null) {
+            modifier(mob, soulRes, id("unique_soul_res"), soul, AttributeModifier.Operation.ADD_VALUE);
+        }
+        if (soulAtk != null) {
+            modifier(mob, soulAtk, id("unique_soul_atk"), soul, AttributeModifier.Operation.ADD_VALUE);
+        }
         // 取ったマスのステータス（プレイヤーと同じ中身）
         Map<Holder<Attribute>, Double> sums = new HashMap<>();
         job((ServerLevel) mob.level(), r.job).ifPresent(job -> {

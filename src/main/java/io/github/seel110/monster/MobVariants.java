@@ -71,7 +71,9 @@ public final class MobVariants {
 
     /** 個体差による糧の倍率。強い個体ほど多い（強さの1.5乗） */
     public static double vigorEpMultiplier(LivingEntity entity) {
-        return Math.pow(vigor(entity), 1.5);
+        // 1.0.69：7を越えた分（1万m先）は1乗で伸ばす（25で約66倍。1.5乗のままだと125倍になり多すぎる）
+        double v = vigor(entity);
+        return v <= Danger.VIGOR_CAP ? Math.pow(v, 1.5) : Math.pow(Danger.VIGOR_CAP, 1.5) * (v / Danger.VIGOR_CAP);
     }
 
     /**
@@ -101,7 +103,7 @@ public final class MobVariants {
         double v = random.nextDouble() < Danger.strongChance(distance)
                 ? 1.5 + random.nextDouble() * 0.5 + shift
                 : net.minecraft.util.Mth.clamp(1.0 + random.nextGaussian() * 0.15 + shift, 0.75, 1.4 + shift);
-        v = Math.min(Danger.VIGOR_CAP, v);
+        v = Math.min(Danger.vigorCap(distance), v);
         mob.setData(VIGOR, v);
         vigorMod(mob, Attributes.MAX_HEALTH, v - 1.0);
         vigorMod(mob, Attributes.ATTACK_DAMAGE, (v - 1.0) * 0.8);
@@ -126,6 +128,9 @@ public final class MobVariants {
         // 守りを厚く（2026-12-27 ちびちゃん：敵がもろすぎる）：2段目以上の上位種は耐性だけさらに+1（壁は上と同じ）
         int defBonus = bonus + (tier >= 2 ? 1 : 0);
         for (ResistanceType type : ResistanceType.values()) {
+            if (type == ResistanceType.SOUL) {
+                continue; // ふつうのモブと強化個体は魂を持たない（1.0.69）
+            }
             distanceMod(mob, RenatusAttributes.RESISTANCES.get(type), type, defBonus, cap);
             if (type.hasAttackPoint()) {
                 distanceMod(mob, RenatusAttributes.ATTACK_POINTS.get(type), type, bonus, cap);
@@ -221,6 +226,7 @@ public final class MobVariants {
                 double d = far && mob.level() instanceof ServerLevel sl ? Danger.distance(sl, mob.blockPosition()) : 0;
                 double b = far && mob.level() instanceof ServerLevel sl2 ? Danger.biomeFactor(sl2, mob.blockPosition()) : 1.0;
                 rollVigor(mob, d, b);
+                MobElements.roll(mob, d);
             }
         }
         // 上位種になるのは、自然に湧く・世界の生成・巡回の群れ・襲撃・構造物（館の斧兵など）の個体
@@ -330,12 +336,18 @@ public final class MobVariants {
         for (Map.Entry<net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>, Double> e : variant.attributes().entrySet()) {
             add(mob, e.getKey(), e.getValue());
         }
+        // 強化個体（上位種）は魂を持たない（1.0.69）
         for (Map.Entry<ResistanceType, Integer> e : variant.resistances().entrySet()) {
-            add(mob, RenatusAttributes.RESISTANCES.get(e.getKey()), e.getValue());
+            if (e.getKey() != ResistanceType.SOUL) {
+                add(mob, RenatusAttributes.RESISTANCES.get(e.getKey()), e.getValue());
+            }
         }
         for (Map.Entry<ResistanceType, Integer> e : variant.attackPoints().entrySet()) {
-            add(mob, RenatusAttributes.ATTACK_POINTS.get(e.getKey()), e.getValue());
+            if (e.getKey() != ResistanceType.SOUL) {
+                add(mob, RenatusAttributes.ATTACK_POINTS.get(e.getKey()), e.getValue());
+            }
         }
+        MobSkills.assign(mob);
         if (variant.scale() != 1.0) {
             AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
             if (scale != null) {
