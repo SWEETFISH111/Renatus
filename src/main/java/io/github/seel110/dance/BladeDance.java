@@ -62,6 +62,11 @@ public final class BladeDance {
 
     public static final String EXCHANGES = "blade_dancer.exchanges";
     public static final String DUEL_KILLS = "blade_dancer.duel_kills";
+    /**
+     * 一騎打ちで倒した数：同格以上の相方か、格下でも3回以上刃を交わしてから倒した相方（2026-12-29 ちびちゃん：
+     * 強くなってからだと同格以上が少なく、取りにくかった。打ち合いを重ねたかで見る）
+     */
+    static final int DUEL_EXCHANGES = 3;
 
     static final int SCAR_CAP = 12;
     static final double FINALE_HEAT = 80;
@@ -75,6 +80,8 @@ public final class BladeDance {
         final Map<UUID, Double> swept = new HashMap<>();
         final Map<UUID, Double> scarFrac = new HashMap<>();
         final Map<UUID, Integer> partnerHits = new HashMap<>();
+        /** 相方ごとの交刃の回数（一騎打ちで倒した数の判定に使う。2026-12-29） */
+        final Map<UUID, Integer> exchangesWith = new HashMap<>();
         long lastExchange = -1000;
         long lastHitByPartner = -1000;
         long lastCircled = -1000;
@@ -193,6 +200,7 @@ public final class BladeDance {
         s.swept.remove(partner);
         s.scarFrac.remove(partner);
         s.partnerHits.remove(partner);
+        s.exchangesWith.remove(partner);
         if (!has(player, "fi_keep_scars")) {
             clearScars(partner, player.getUUID());
         }
@@ -378,6 +386,7 @@ public final class BladeDance {
 
     static void exchange(ServerPlayer player, State s, LivingEntity partner) {
         s.lastExchange = now(player);
+        s.exchangesWith.merge(partner.getUUID(), 1, Integer::sum);
         EXCHANGE.forEach(l -> l.onExchange(player, partner));
         Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded(EXCHANGES, 1)));
         io.github.seel110.playlog.PlayLog.count(player, "blade_dancer", "exchange", 1);
@@ -708,7 +717,8 @@ public final class BladeDance {
         }
         Set<UUID> damagers = DAMAGERS.remove(dead.getUUID());
         if (event.getSource().getEntity() instanceof ServerPlayer killer && tracking(killer) && isPartner(killer, dead)
-                && damagers != null && damagers.stream().allMatch(killer.getUUID()::equals) && worthy(killer, dead)) {
+                && damagers != null && damagers.stream().allMatch(killer.getUUID()::equals)
+                && (worthy(killer, dead) || state(killer).exchangesWith.getOrDefault(dead.getUUID(), 0) >= DUEL_EXCHANGES)) {
             Profiles.update(killer, p -> p.withSoul(p.soul().withCounterAdded(DUEL_KILLS, 1)));
             io.github.seel110.playlog.PlayLog.count(killer, "blade_dancer", "duel_kill", 1);
             DUEL_KILL.forEach(l -> l.onDuelKill(killer, dead));
@@ -731,6 +741,7 @@ public final class BladeDance {
                 s.lastAngle.remove(dead.getUUID());
                 s.scarFrac.remove(dead.getUUID());
                 s.partnerHits.remove(dead.getUUID());
+                s.exchangesWith.remove(dead.getUUID());
             }
         }
         if (dead instanceof ServerPlayer p) {

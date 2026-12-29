@@ -2844,7 +2844,7 @@
   "skill.renatus.mad_bloom_dance": "Mad Bloom Dance",
   "skill.renatus.challenge_dance": "Challenge Dance",
   "counter.renatus.blade_dancer.exchanges": "Exchanges with a partner",
-  "counter.renatus.blade_dancer.duel_kills": "Worthy partners slain one-on-one",
+  "counter.renatus.blade_dancer.duel_kills": "Partners felled in a duel (equal or stronger, or after 3+ exchanges)",
   "job.renatus.shadow_dancer.node.shade_root": "Shadow Foot",
   "job.renatus.shadow_dancer.node.shade_root.desc": "Root. Skill \"Shadow Run\": dash forward, cutting every enemy on the path. Runs, blossoms, shade and throat strikes. Shields stop it.",
   "job.renatus.shadow_dancer.node.r_heart": "Way of the Run",

@@ -2881,7 +2881,7 @@
   "skill.renatus.mad_bloom_dance": "狂い咲きの舞",
   "skill.renatus.challenge_dance": "挑みの舞",
   "counter.renatus.blade_dancer.exchanges": "相方と刃を交わした数（交刃）",
-  "counter.renatus.blade_dancer.duel_kills": "一騎打ちで倒した、同格以上の相方",
+  "counter.renatus.blade_dancer.duel_kills": "一騎打ちで倒した相方（同格以上か、3回以上刃を交わした相手）",
   "job.renatus.shadow_dancer.node.shade_root": "影の足",
   "job.renatus.shadow_dancer.node.shade_root.desc": "根本。技能「影走り」：見ている向きへ一気に駆け抜け、道すじの敵をすべて斬る（攻撃力×0.8）。\n【駆け抜け】速く動いているあいだに斬った「違う敵」の数だけ熱気が溜まる。5体以上を斬って駆け抜けると、さらに熱気。\n【徒花】斬った場所に見えない花が残り、少し遅れて咲いてその場の敵を斬る（攻撃力×0.6。影の中なら1.5倍）。花は自分にだけ蕾として見える（上限6）。\n【影】近くの誰にも狙われず、プレイヤーの視界にも入らないまま少し経つと影に入る。影から斬る一撃は「喉笛」（2倍）。斬ると影ははがれる。はるかに格上の相手には見破られやすい。盾を持つと舞にならない",
   "job.renatus.shadow_dancer.node.r_heart": "疾りの心得",
