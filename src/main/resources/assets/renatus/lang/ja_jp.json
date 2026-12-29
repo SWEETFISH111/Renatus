@@ -3364,5 +3364,7 @@
   "death.attack.renatus.thunder_magic": "%1$sは雷霆の魔法に倒れた",
   "death.attack.renatus.thunder_magic.player": "%1$sは%2$sの雷霆の魔法に倒れた",
   "death.attack.renatus.incandescence_magic": "%1$sは白熱の魔法に倒れた",
-  "death.attack.renatus.incandescence_magic.player": "%1$sは%2$sの白熱の魔法に倒れた"
+  "death.attack.renatus.incandescence_magic.player": "%1$sは%2$sの白熱の魔法に倒れた",
+  "counter.renatus.space_mage.magic_kills": "魔法で倒した数",
+  "counter.renatus.space_mage.teleports": "転移した数（エンダーパール・コーラスフルーツ・転移陣など）"
 }

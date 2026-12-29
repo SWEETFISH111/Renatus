@@ -246,10 +246,11 @@ public class JobSelectScreen extends Screen {
             y += 12;
             for (Requirement requirement : job.get().requirements()) {
                 boolean ok = requirement.test(minecraft.player);
-                // まだ見ぬ道は、満たした条件だけが見える
-                Component text = !ok && hidden ? Component.literal("？？？") : requirement.describe();
-                graphics.drawString(font, Component.literal(ok ? "  ✔ " : "  ✘ ").append(text),
-                        x, y, ok ? 0x7FD34E : 0xD06060);
+                                // まだ見ぬ道は、何をすればいいかだけ見える（数は見えない）。進化の条件と同じ見せ方（2026-12-29）
+                Component text = hidden ? requirement.shownWhileHidden(minecraft.player) : requirement.describe();
+                String mark = ok ? "  ✔ " : hidden ? "  ？ " : "  ✘ ";
+                graphics.drawString(font, Component.literal(mark).append(text),
+                        x, y, ok ? 0x7FD34E : hidden ? 0x9A9AB0 : 0xD06060);
                 y += 11;
             }
         }

@@ -161,7 +161,9 @@ public record Requirement(Type type,
             case LEVEL -> Component.literal("もっと育つ（レベルを上げる）");
             case RANK -> Component.literal("魂の格を上げる");
             case REINCARNATIONS -> Component.literal("転生を重ねる");
-            case SKILL -> Component.literal("ある技能を身につける");
+            case SKILL -> Component.literal("技能「").append(skill.map(id ->
+                    (Component) Component.translatable("skill." + id.getNamespace() + "." + id.getPath()))
+                    .orElse(Component.literal("?"))).append("」を身につける");
             case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder)
                     .map(holder -> (Component) Component.translatable(holder.value().getDescriptionId()).copy().append("を伸ばす"))
                     .orElse(Component.literal("体を鍛える"));
@@ -173,8 +175,20 @@ public record Requirement(Type type,
             case JOBS_LEARNED -> Component.literal("いろいろな職業を学ぶ");
             case BODY_META -> null;
             case ATTACK_POINT, RESISTANCE -> pointName().append("を伸ばす");
-            case JOB_NODE -> Component.literal("職業「").append(jobName()).append("」のある技を身につける");
+            case JOB_NODE -> Component.literal("職業「").append(jobName()).append("」の「").append(nodeName()).append("」を身につける");
         };
+    }
+
+    /**
+     * まだ見ぬ道（「？？？」の上位職・進化）での見せ方を一つにそろえる（2026-12-29 ちびちゃん）：
+     * 満たした条件は数ごと見える。満たしていない条件は「何をすればいいか」だけ見えて、どれだけ要るかは見えない
+     */
+    public Component shownWhileHidden(LivingEntity entity) {
+        if (test(entity)) {
+            return describe();
+        }
+        Component h = hint();
+        return h != null ? h : Component.literal("？？？");
     }
 
     private Component jobName() {

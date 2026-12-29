@@ -184,7 +184,7 @@ public class CodexScreen extends Screen {
                 d.add(Component.literal("なる条件：").withStyle(ChatFormatting.GRAY));
                 boolean any = learned > 0 || Requirement.testAll(job.requirements(), minecraft.player);
                 for (Requirement r : job.requirements()) {
-                    d.add(Component.literal("  ・").append(any || r.test(minecraft.player) ? r.describe() : Component.literal("？？？"))
+                    d.add(Component.literal("  ・").append(any ? r.describe() : r.shownWhileHidden(minecraft.player))
                             .withStyle(r.test(minecraft.player) ? ChatFormatting.GREEN : ChatFormatting.GRAY));
                 }
             }
