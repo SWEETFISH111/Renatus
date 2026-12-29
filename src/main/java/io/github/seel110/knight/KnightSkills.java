@@ -173,6 +173,9 @@ public final class KnightSkills {
      */
     static void dash(ServerPlayer player, LivingEntity mover, double speed, int ticks, float damage, double push, double reach) {
         Vec3 dir = player.getLookAngle().multiply(1, 0, 1).normalize();
+        // 乗り物（と自分）の動きは乗り手の手元が決めるので、手元にも同じ突進を走らせる（揺れ・ずれを防ぐ。2026-12-29）
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                new io.github.seel110.network.HunterPayloads.Dash(mover.getId(), (float) dir.x, (float) dir.z, (float) speed, ticks));
         Set<UUID> hit = new HashSet<>();
         int[] left = {ticks};
         Vec3[] last = {mover.position()};
@@ -343,7 +346,7 @@ public final class KnightSkills {
 
     /**
      * 突撃：馬を駆って一直線に駆け抜け、通り道の敵をなぎ倒す（2026-12-27 作り直し：よく当たるように・自分の攻撃力で伸びる）。
-     * およそ20ブロック、通り道の左右2.6ブロックに当たる。ダメージ＝攻撃力×1.0＋2＋馬の速さ×12（速いほど強い）
+     * およそ20ブロック、通り道の左右3.6ブロックに当たる（2026-12-29 広げた）。ダメージ＝攻撃力×1.0＋2＋馬の速さ×12（速いほど強い）
      */
     public static final Skill MOUNTED_CHARGE = Skills.registerSkill(new Skill(Skills.id("mounted_charge"), 10, 200, false) {
         @Override
@@ -360,7 +363,7 @@ public final class KnightSkills {
 
     static void charge(ServerPlayer player, AbstractHorse horse) {
         float damage = attack(player) * 1.0f + 2 + (float) horse.getAttributeValue(Attributes.MOVEMENT_SPEED) * 12;
-        dash(player, horse, 1.3, 16, damage, 1.8, 2.6);
+        dash(player, horse, 1.3, 16, damage, 1.8, 3.6);
         player.serverLevel().playSound(null, horse.blockPosition(), SoundEvents.HORSE_GALLOP, SoundSource.PLAYERS, 1.5f, 0.8f);
     }
 

@@ -94,6 +94,10 @@ public final class ClientPayloadHandler {
         PossessionClient.bodyStats(payload.stats());
     }
 
+    public static void dash(io.github.seel110.network.HunterPayloads.Dash payload) {
+        MountDashClient.start(payload);
+    }
+
     public static void highlight(io.github.seel110.network.HunterPayloads.Highlight payload) {
         HunterHud.highlight(payload);
     }

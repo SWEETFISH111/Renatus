@@ -42,4 +42,17 @@ public final class HunterPayloads {
             return TYPE;
         }
     }
+
+    /** サーバー → 乗り手：乗り物の突進（手元で毎tick速さを与えて、揺れずに走らせる。乗り物は乗り手の手元が動かしているため） */
+    public record Dash(int entity, float dx, float dz, float speed, int ticks) implements CustomPacketPayload {
+        public static final Type<Dash> TYPE = new Type<>(id("mount_dash"));
+        public static final StreamCodec<ByteBuf, Dash> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Dash::entity, ByteBufCodecs.FLOAT, Dash::dx, ByteBufCodecs.FLOAT, Dash::dz,
+                ByteBufCodecs.FLOAT, Dash::speed, ByteBufCodecs.VAR_INT, Dash::ticks, Dash::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }
