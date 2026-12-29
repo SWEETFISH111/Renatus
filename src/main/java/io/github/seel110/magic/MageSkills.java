@@ -423,21 +423,59 @@ public final class MageSkills {
      *  ダメージは自分の攻撃点と魔力で決まり、耐性の計算にそのまま乗る（浴びて伸びる耐性に数える）。
      *  自分に向けた分は攻撃点の伸びには数えない（AttackGrowth は自分自身への傷を見ない）。瀕死を経て、尽きれば本当に死ぬ。
      *  自然な上限：耐性が自分の攻撃点＋3になると倍率0で通らず、それ以上は伸びない */
-    public static final Skill SELF_HARM = Skills.registerSkill(new Spell("self_harm", 10, 60, "barrier") {
+    static final class SelfHarm extends Spell {
+        SelfHarm() {
+            super("self_harm", 0, 10, "barrier");
+        }
+
+        // 2026-12-30 ちびちゃん：一回ずつ打つ形から、切り替え式の継続ダメージへ。
+        // オンのあいだ1秒ごとに、前の一撃の3分の1（前は3秒に一度だったので、同じ速さ）を受け、魔素を毎秒3.5使う
         @Override
         public boolean activate(ServerPlayer player) {
+            boolean on = !SELF_HARM_ON.remove(player.getUUID());
+            if (on) {
+                SELF_HARM_ON.add(player.getUUID());
+            }
+            player.displayClientMessage(Component.literal(on ? "…自分の体に、魔法を流し続ける" : "…流すのを、やめた"), true);
+            return true;
+        }
+
+        void tickHarm(ServerPlayer player) {
+            if (!io.github.seel110.stats.Mana.consume(player, 3.5) || io.github.seel110.death.Downed.isDowned(player)) {
+                SELF_HARM_ON.remove(player.getUUID());
+                player.displayClientMessage(Component.literal("…流すのを、やめた"), true);
+                return;
+            }
             MagicElement element = element(player);
             int attack = io.github.seel110.damage.DamageCalculator.attackPoint(player, element.resistance);
-            float damage = (float) (4 * power(player) * (1 + 0.5 * attack));
+            float damage = (float) (4 * power(player) * (1 + 0.5 * attack) / 3);
             player.invulnerableTime = 0;
             // 持ち主なしの source で打つ（PvP の設定に止められない）。攻撃点は自分のもの（DamageCalculator.hurtSelf）
             io.github.seel110.damage.DamageCalculator.hurtSelf(player, element.ownerless(player.serverLevel()), damage);
             player.serverLevel().sendParticles(element.particle(), player.getX(), player.getY() + 1, player.getZ(),
-                    10, 0.3, 0.5, 0.3, 0.02);
-            MagicEffects.playCast(player, element);
-            return true;
+                    4, 0.3, 0.5, 0.3, 0.02);
         }
-    }.cast(10));
+    }
+
+    private static final SelfHarm SELF_HARM_IMPL = new SelfHarm();
+    public static final Skill SELF_HARM = Skills.registerSkill(SELF_HARM_IMPL);
+
+    /** 自傷を流し続けている人 */
+    static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();
+
+    /** 自傷の継続（1秒ごと）。死ぬ・ログアウトで止まる */
+    public static void tickSelfHarm(ServerPlayer player) {
+        if (!SELF_HARM_ON.contains(player.getUUID())) {
+            return;
+        }
+        if (!player.isAlive()) {
+            SELF_HARM_ON.remove(player.getUUID());
+            return;
+        }
+        if (player.tickCount % 20 == 0) {
+            SELF_HARM_IMPL.tickHarm(player);
+        }
+    }
 
     /** 領域：大きな陣（半径10・20秒）。中では魔法の魔素が減り、詠唱がさらに速くなる。敵には属性の害、仲間には属性の恵み */
     public static final Skill DOMAIN = Skills.registerSkill(new Spell("domain", 40, 1200, "barrier") {

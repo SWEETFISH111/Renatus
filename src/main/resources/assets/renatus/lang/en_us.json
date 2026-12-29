@@ -526,7 +526,7 @@
   "job.renatus.mage.node.domain.desc": "[Barrier finisher] A huge circle: cheaper, faster magic; harms foes, blesses allies.",
   "skill.renatus.mana_bolt": "Mana Bolt",
   "skill.renatus.self_harm": "Self-Harm",
-  "skill.renatus.self_harm.desc": "Take your current element on yourself to train resistance.",
+  "skill.renatus.self_harm.desc": "Toggle. While on, channels your current element into your own body every second (mana 3.5/s) to train resistance. Stops when mana runs out or you are downed.",
   "skill.renatus.magic_shot": "Magic Shot",
   "skill.renatus.focus_gaze": "Focused Gaze",
   "skill.renatus.sky_pierce": "Sky Piercer",

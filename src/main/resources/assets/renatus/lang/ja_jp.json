@@ -519,7 +519,7 @@
   "job.renatus.mage.node.domain.desc": "【結界の完成形】大きな陣（20秒）。中では魔法の魔素が減り、詠唱がさらに速い。敵には属性の害、仲間には属性の恵み",
   "skill.renatus.mana_bolt": "魔力弾",
   "skill.renatus.self_harm": "自傷",
-  "skill.renatus.self_harm.desc": "今の属性の魔法を自分に受けて、耐性を鍛える",
+  "skill.renatus.self_harm.desc": "切り替え式。オンのあいだ、今の属性の魔法を自分の体に流し続ける（1秒ごとに傷を受け、魔素を毎秒3.5使う）。耐性を浴びて伸ばすための技。魔素が尽きるか、瀕死になると止まる。",
   "skill.renatus.magic_shot": "魔弾",
   "skill.renatus.focus_gaze": "見据え",
   "skill.renatus.sky_pierce": "天穿ち",

@@ -192,6 +192,9 @@ public final class Aim {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            MageSkills.tickSelfHarm(sp); // 自傷の継続（2026-12-30）
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || !Perks.mage(player, "magic_shot")) {
             return;
         }

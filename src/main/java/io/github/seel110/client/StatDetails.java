@@ -154,7 +154,7 @@ public final class StatDetails {
         attr(lines, player, RenatusAttributes.MAGIC_POWER, "魔力", 2);
         attr(lines, player, RenatusAttributes.MANA_TRANSFER, "魔素譲渡の効率", 2);
 
-        lines.add(Line.header("耐性（値・壁・浴びて伸びるまで）"));
+        lines.add(Line.header("耐性（値・壁・次の1点まで）　★＝鍵で開いた壁"));
         lines.add(new Line(false, Component.literal("▼▲ で自分の上限を下げて暮らせる（伸びは素の値のまま）"), Component.empty(), List.of(), null, null, "cap.reset", 0));
         var soul = player.getData(RenatusAttachments.PROFILE).soul();
         for (ResistanceType type : ResistanceType.values()) {
@@ -173,27 +173,31 @@ public final class StatDetails {
             } catch (RuntimeException ignored) {
                 // 手元で計算できないときは、素の値だけ
             }
+            // 1行を短く：「値（素）　壁N★　進み」。鍵の名前と上限の説明は、マウスを乗せたときの説明へ（2026-12-30 ちびちゃん：重なって醜い）
+            int capR = io.github.seel110.stats.StatLimits.cap(player, false, type);
             StringBuilder value = new StringBuilder();
             value.append(effective);
             if (effective != raw) {
-                value.append("（素 ").append(raw).append("）");
+                value.append("（素").append(raw).append("）");
             }
-            value.append("　壁").append(wall);
-            if (!key.isEmpty()) {
-                value.append("：").append(key);
-            }
+            value.append("　壁").append(wall).append(key.isEmpty() ? "" : "★");
             if (raw < wall) {
                 double progress = soul.counter("res_exp." + type.id());
-                value.append(String.format("　次まで %.0f/%.0f", progress, Exposure.need(raw)));
+                value.append(String.format("　%.0f/%.0f", progress, Exposure.need(raw)));
             } else {
-                value.append("　（壁で止まっている）");
+                value.append("　満");
             }
-            int capR = io.github.seel110.stats.StatLimits.cap(player, false, type);
+            List<Component> tip = new java.util.ArrayList<>();
+            if (!key.isEmpty()) {
+                tip.add(Component.literal("壁" + wall + "：" + key).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+            }
             if (capR != Integer.MAX_VALUE) {
-                value.append("　（上限").append(capR).append("）");
+                tip.add(Component.literal("自分で上限" + capR + "まで下げている").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
+            tip.add(Component.literal(raw < wall ? "数字は、次の1点まで浴びた量" : "壁で止まっている").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            tip.addAll(breakdown(instance, 0));
             lines.add(withAlloc(player, new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
-                    Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute())
+                    Component.literal(value.toString()), tip), instance.getAttribute())
                     .privacy(io.github.seel110.stats.StatLimits.resistKey(type))
                     .cap(io.github.seel110.stats.StatLimits.capKey(false, type), Math.max(0, Math.min(raw, wall))));
         }
@@ -206,26 +210,34 @@ public final class StatDetails {
                 if (instance != null) {
                     int raw = (int) Math.floor(instance.getValue());
                     StringBuilder value = new StringBuilder(String.valueOf(raw));
+                    List<Component> tipA = new java.util.ArrayList<>();
                     try {
                         int wall = DamageCalculator.attackWall(player, type);
-                        value.append("　壁").append(wall);
+                        String keyA = wallKey(player, type, wall);
+                        value.append("　壁").append(wall).append(keyA.isEmpty() ? "" : "★");
+                        if (!keyA.isEmpty()) {
+                            tipA.add(Component.literal("壁" + wall + "：" + keyA).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                        }
                         if (raw >= type.minTier() && raw < wall) {
-                            value.append(String.format("　次まで %.0f/%.0f",
+                            value.append(String.format("　%.0f/%.0f",
                                     soul.counter("atk_exp." + type.id()), io.github.seel110.resistance.AttackGrowth.need(type, raw)));
+                        } else if (raw >= wall) {
+                            value.append("　満");
                         }
                     } catch (RuntimeException ignored) {
                     }
                     int capA = io.github.seel110.stats.StatLimits.cap(player, true, type);
                     if (capA != Integer.MAX_VALUE) {
-                        value.append("　（上限").append(capA).append("）");
+                        tipA.add(Component.literal("自分で上限" + capA + "まで下げている").withStyle(net.minecraft.ChatFormatting.GRAY));
                     }
+                    tipA.addAll(breakdown(instance, 0));
                     int wallA = 3;
                     try {
                         wallA = DamageCalculator.attackWall(player, type);
                     } catch (RuntimeException ignored) {
                     }
                     lines.add(withAlloc(player, new Line(false, Component.translatable(holder.value().getDescriptionId()),
-                            Component.literal(value.toString()), breakdown(instance, 0)), instance.getAttribute())
+                            Component.literal(value.toString()), tipA), instance.getAttribute())
                             .privacy(io.github.seel110.stats.StatLimits.attackKey(type))
                             .cap(io.github.seel110.stats.StatLimits.capKey(true, type), Math.max(0, Math.min(raw, wallA))));
                 }
