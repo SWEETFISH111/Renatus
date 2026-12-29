@@ -646,14 +646,30 @@ public final class BladeDance {
         if (victim.level().isClientSide()) {
             return;
         }
-        var source = event.getSource();
-        LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
+        LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity l ? l : null;
         if (attacker != null) {
             Set<UUID> damagers = DAMAGERS.get(victim.getUUID());
             if (damagers != null) {
                 damagers.add(attacker.getUUID());
             }
         }
+    }
+
+    /**
+     * 刃を交わした（斬った・斬られた）の記録。耐性で無効になった一撃も含める（2026-12-30 ちびちゃん）ので、
+     * 耐性の計算より前の「打ち込まれた」時点で見る
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void onStrike(LivingIncomingDamageEvent event) {
+        if (event.getAmount() <= 0) {
+            return;
+        }
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide()) {
+            return;
+        }
+        var source = event.getSource();
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
         // 剣舞姫が斬った
         if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && tracking(player)) {
             State s = state(player);
