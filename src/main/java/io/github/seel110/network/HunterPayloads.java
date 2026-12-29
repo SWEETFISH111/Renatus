@@ -55,4 +55,16 @@ public final class HunterPayloads {
             return TYPE;
         }
     }
+
+    /** サーバー → 近くのプレイヤー：ユニークの段（光る輪郭の色に使う。0なら光らない。2026-12-30） */
+    public record UniqueGlow(int entity, int stage) implements CustomPacketPayload {
+        public static final Type<UniqueGlow> TYPE = new Type<>(id("unique_glow"));
+        public static final StreamCodec<ByteBuf, UniqueGlow> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, UniqueGlow::entity, ByteBufCodecs.VAR_INT, UniqueGlow::stage, UniqueGlow::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

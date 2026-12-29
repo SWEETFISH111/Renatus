@@ -48,7 +48,8 @@ public final class PartyHud {
         int y = right ? 52 : graphics.guiHeight() * 2 / 5;
         String here = player.level().dimension().location().toString();
         for (PartyPayloads.Member m : PartyClient.members()) {
-            if (m.id().equals(player.getUUID())) {
+            // ログインしていない仲間は画面に出さない（Oキーの一覧でだけ見える。2026-12-30）
+            if (m.id().equals(player.getUUID()) || !m.online()) {
                 continue;
             }
             graphics.fill(x - 2, y - 2, x + WIDTH + 2, y + ROW - 3, 0x80000000);

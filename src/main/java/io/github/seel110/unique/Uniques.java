@@ -476,6 +476,27 @@ public final class Uniques {
         };
         mob.setCustomName(Component.literal(r.name).withStyle(color));
         mob.setCustomNameVisible(false);
+        sendGlow(mob, r);
+    }
+
+    /** 光る輪郭の段を、近くのプレイヤーへ（化けているユニークは光らない。2026-12-30） */
+    static void sendGlow(Mob mob, UniqueRecord r) {
+        if (mob.level() instanceof ServerLevel) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(mob,
+                    new io.github.seel110.network.HunterPayloads.UniqueGlow(mob.getId(), r.mimic ? 0 : r.stage));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof Mob mob && isUnique(mob) && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp
+                && mob.level() instanceof ServerLevel level) {
+            UniqueRecord r = UniqueLedger.get(level).records.get(mob.getPersistentData().getUUID(TAG));
+            if (r != null) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp,
+                        new io.github.seel110.network.HunterPayloads.UniqueGlow(mob.getId(), r.mimic ? 0 : r.stage));
+            }
+        }
     }
 
     private static void modifier(Mob mob, Holder<Attribute> attr, ResourceLocation id, double amount, AttributeModifier.Operation op) {

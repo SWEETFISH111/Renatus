@@ -7,13 +7,19 @@
     },
     [
       {
-        "tag": "c:ores"
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "minecraft:coal"
+      },
+      {
+        "item": "minecraft:charcoal"
       },
       {
         "tag": "c:raw_materials"
       },
       {
-        "item": "minecraft:coal"
+        "tag": "c:ores"
       }
     ]
   ],

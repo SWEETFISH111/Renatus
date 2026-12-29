@@ -296,7 +296,7 @@ public final class Party {
         for (UUID id : group.members) {
             boolean online = server != null && server.getPlayerList().getPlayer(id) != null;
             text.append(i++ == 0 ? Component.empty() : Component.literal("、"))
-                    .append(Component.literal(nameOf(id) + (id.equals(group.leader()) ? "（リーダー）" : "") + (online ? "" : "（不在）"))
+                    .append(Component.literal(nameOf(id) + (id.equals(group.leader()) ? "（リーダー）" : "") + (online ? "" : "（オフライン）"))
                             .withStyle(online ? ChatFormatting.WHITE : ChatFormatting.GRAY));
         }
         text.append(Component.literal(group.friendlyFire ? "　仲間への攻撃：当たる" : "　仲間への攻撃：当たらない").withStyle(ChatFormatting.GRAY));

@@ -94,6 +94,10 @@ public final class ClientPayloadHandler {
         PossessionClient.bodyStats(payload.stats());
     }
 
+    public static void uniqueGlow(io.github.seel110.network.HunterPayloads.UniqueGlow payload) {
+        UniqueGlowClient.set(payload.entity(), payload.stage());
+    }
+
     public static void dash(io.github.seel110.network.HunterPayloads.Dash payload) {
         MountDashClient.start(payload);
     }

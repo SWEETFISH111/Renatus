@@ -182,7 +182,7 @@ public class PartyScreen extends Screen {
                 String name = (leader ? "★" : "") + m.name() + (m.id().equals(me) ? "（自分）" : "");
                 int color = !m.online() ? 0x808080 : m.downedTicks() > 0 ? 0xFF5050 : 0xFFFFFF;
                 graphics.drawString(font, Component.literal(name), leftX() + 16, y + 1, color);
-                String sub = !m.online() ? "不在" : m.downedTicks() > 0 ? "瀕死"
+                String sub = !m.online() ? "オフライン" : m.downedTicks() > 0 ? "瀕死"
                         : String.format("体力 %.0f/%.0f", m.health(), m.maxHealth());
                 graphics.drawString(font, Component.literal(sub), leftX() + 16, y + 11, 0xA0A0A0);
                 y += ROW;
