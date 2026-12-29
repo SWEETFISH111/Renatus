@@ -67,14 +67,14 @@ import java.util.UUID;
 public final class Uniques {
 
     public static final String TAG = "renatus_unique";
-    private static final int REGION_SHIFT = 9; // 512ブロック
-    private static final double SEED_CHANCE = 0.5;
+    private static final int REGION_SHIFT = 8; // 256ブロック（2026-12-29 ちびちゃん：少なすぎる。512→256）
+    private static final double SEED_CHANCE = 0.6;
     private static final int DIMENSION_CAP = 400;
     /** 段階が上がるのに必要な、蓄えたEP（第2・3・4段階） */
     private static final double[] STAGE_EP = {0, 0, 800, 6000, 40000};
     private static final double EP_CAP = 60000;
     /** 倒されてから次の個体が生まれるまで（ゲーム内3日） */
-    private static final long RESPAWN_TICKS = 3L * 24000;
+    private static final long RESPAWN_TICKS = 1L * 24000; // 3日→1日（2026-12-29）
     /** 段階ごとの体力の倍率（index＝段階） */
     private static final double[] HP_MULT = {1, 2.5, 5, 10, 20};
 
@@ -241,7 +241,8 @@ public final class Uniques {
 
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
-        if (!event.isNewChunk() || !(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) {
+        // もう生まれていたチャンクでも、まだ判定していない区画なら判定する（ユニークができる前に歩いた所にも湧くように）
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) {
             return;
         }
         if (level.dimension() != Level.OVERWORLD && level.dimension() != Level.NETHER) {

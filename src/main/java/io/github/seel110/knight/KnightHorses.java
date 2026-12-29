@@ -173,9 +173,12 @@ public final class KnightHorses {
     static void bond(AbstractHorse horse, boolean on) {
         set(horse.getAttribute(Attributes.MOVEMENT_SPEED), on, 0.2, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         set(horse.getAttribute(Attributes.JUMP_STRENGTH), on, 0.15, AttributeModifier.Operation.ADD_VALUE);
+        // 最大体力が増減しても、体力の割合はそのまま（乗った瞬間に傷を負った表示にならないように。乗り降りで回復もしない。2026-12-29）
+        float before = horse.getMaxHealth();
+        float ratio = before > 0 ? horse.getHealth() / before : 1f;
         set(horse.getAttribute(Attributes.MAX_HEALTH), on, 10, AttributeModifier.Operation.ADD_VALUE);
-        if (!on) {
-            horse.setHealth(Math.min(horse.getHealth(), horse.getMaxHealth()));
+        if (horse.getMaxHealth() != before) {
+            horse.setHealth(Math.max(0.5f, Math.min(horse.getMaxHealth(), ratio * horse.getMaxHealth())));
         }
     }
 

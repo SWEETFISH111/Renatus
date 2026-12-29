@@ -224,6 +224,8 @@ public final class HorseBond {
 
     /** 振ったポイントと目覚めを馬に当てる（出てきたとき・振ったとき・目覚めたとき） */
     public static void apply(AbstractHorse horse) {
+        // 満タンだった馬は、最大体力が増えても満タンのまま（乗った瞬間に傷を負った表示になっていた。2026-12-29）
+        boolean wasFull = horse.getHealth() >= horse.getMaxHealth() - 0.01f;
         for (Stat s : Stat.values()) {
             AttributeInstance inst = horse.getAttribute(s.attribute);
             if (inst == null) {
@@ -232,7 +234,7 @@ public final class HorseBond {
             inst.removeModifier(s.modId());
             int p = points(horse, s);
             if (p > 0) {
-                inst.addTransientModifier(new AttributeModifier(s.modId(), s.per * p, s.op));
+                inst.addPermanentModifier(new AttributeModifier(s.modId(), s.per * p, s.op));
             }
         }
         Evo evo = Evo.byKey(horse.getPersistentData().getString(EVO));
@@ -241,7 +243,7 @@ public final class HorseBond {
         mod(horse, Attributes.ARMOR, evo == Evo.STEEL ? 8 : 0);
         mod(horse, Attributes.ARMOR_TOUGHNESS, evo == Evo.STEEL ? 4 : 0);
         mod(horse, Attributes.KNOCKBACK_RESISTANCE, evo == Evo.STEEL ? 0.5 : 0);
-        horse.setHealth(Math.min(horse.getHealth(), horse.getMaxHealth()));
+        horse.setHealth(wasFull ? horse.getMaxHealth() : Math.min(horse.getHealth(), horse.getMaxHealth()));
     }
 
     private static void mod(AbstractHorse horse, net.minecraft.core.Holder<Attribute> attr, double v) {
@@ -251,7 +253,7 @@ public final class HorseBond {
         }
         inst.removeModifier(EVO_MOD);
         if (v != 0) {
-            inst.addTransientModifier(new AttributeModifier(EVO_MOD, v, AttributeModifier.Operation.ADD_VALUE));
+            inst.addPermanentModifier(new AttributeModifier(EVO_MOD, v, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
