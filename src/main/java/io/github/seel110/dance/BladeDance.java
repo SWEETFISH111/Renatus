@@ -63,10 +63,10 @@ public final class BladeDance {
     public static final String EXCHANGES = "blade_dancer.exchanges";
     public static final String DUEL_KILLS = "blade_dancer.duel_kills";
     /**
-     * 一騎打ちで倒した数：同格以上の相方か、格下でも3回以上刃を交わしてから倒した相方（2026-12-29 ちびちゃん：
-     * 強くなってからだと同格以上が少なく、取りにくかった。打ち合いを重ねたかで見る）
+     * 一騎打ちで倒した数：一度でも刃を交わしてから、自分だけで倒した相方。相手の強さは問わない
+     * （2026-12-29 ちびちゃん：強くなることにデメリットが出てはいけない。強さで縛ると、強くなるほど取りにくくなっていた）
      */
-    static final int DUEL_EXCHANGES = 3;
+    static final int DUEL_EXCHANGES = 1;
 
     static final int SCAR_CAP = 12;
     static final double FINALE_HEAT = 80;
@@ -718,7 +718,7 @@ public final class BladeDance {
         Set<UUID> damagers = DAMAGERS.remove(dead.getUUID());
         if (event.getSource().getEntity() instanceof ServerPlayer killer && tracking(killer) && isPartner(killer, dead)
                 && damagers != null && damagers.stream().allMatch(killer.getUUID()::equals)
-                && (worthy(killer, dead) || state(killer).exchangesWith.getOrDefault(dead.getUUID(), 0) >= DUEL_EXCHANGES)) {
+                && state(killer).exchangesWith.getOrDefault(dead.getUUID(), 0) >= DUEL_EXCHANGES) {
             Profiles.update(killer, p -> p.withSoul(p.soul().withCounterAdded(DUEL_KILLS, 1)));
             io.github.seel110.playlog.PlayLog.count(killer, "blade_dancer", "duel_kill", 1);
             DUEL_KILL.forEach(l -> l.onDuelKill(killer, dead));
