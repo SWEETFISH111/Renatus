@@ -67,4 +67,16 @@ public final class HunterPayloads {
             return TYPE;
         }
     }
+
+    /** サーバー → 本人：自傷の強さのスライダーを開く（しゃがんで自傷。2026-12-30） */
+    public record OpenSelfHarm(float mult) implements CustomPacketPayload {
+        public static final Type<OpenSelfHarm> TYPE = new Type<>(id("open_self_harm"));
+        public static final StreamCodec<ByteBuf, OpenSelfHarm> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, OpenSelfHarm::mult, OpenSelfHarm::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
 }

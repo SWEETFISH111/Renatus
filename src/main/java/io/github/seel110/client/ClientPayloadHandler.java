@@ -98,6 +98,10 @@ public final class ClientPayloadHandler {
         UniqueGlowClient.set(payload.entity(), payload.stage());
     }
 
+    public static void openSelfHarm(io.github.seel110.network.HunterPayloads.OpenSelfHarm payload) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new SelfHarmScreen(payload.mult()));
+    }
+
     public static void dash(io.github.seel110.network.HunterPayloads.Dash payload) {
         MountDashClient.start(payload);
     }

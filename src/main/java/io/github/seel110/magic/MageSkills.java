@@ -432,6 +432,12 @@ public final class MageSkills {
         // オンのあいだ1秒ごとに、前の一撃の3分の1（前は3秒に一度だったので、同じ速さ）を受け、魔素を毎秒3.5使う
         @Override
         public boolean activate(ServerPlayer player) {
+            if (player.isShiftKeyDown()) {
+                // しゃがんで使うと、1秒ごとの強さを決めるスライダーが開く
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        new io.github.seel110.network.HunterPayloads.OpenSelfHarm((float) io.github.seel110.stats.Restraint.selfHarmMult(player)));
+                return true;
+            }
             boolean on = !SELF_HARM_ON.remove(player.getUUID());
             if (on) {
                 SELF_HARM_ON.add(player.getUUID());
@@ -441,17 +447,24 @@ public final class MageSkills {
         }
 
         void tickHarm(ServerPlayer player) {
-            if (!io.github.seel110.stats.Mana.consume(player, 3.5) || io.github.seel110.death.Downed.isDowned(player)) {
+            double mult = io.github.seel110.stats.Restraint.selfHarmMult(player);
+            if (!io.github.seel110.stats.Mana.consume(player, 3.5 * Math.sqrt(mult)) || io.github.seel110.death.Downed.isDowned(player)) {
                 SELF_HARM_ON.remove(player.getUUID());
                 player.displayClientMessage(Component.literal("…流すのを、やめた"), true);
                 return;
             }
             MagicElement element = element(player);
             int attack = io.github.seel110.damage.DamageCalculator.attackPoint(player, element.resistance);
-            float damage = (float) (4 * power(player) * (1 + 0.5 * attack) / 3);
+            float damage = (float) (4 * power(player) * (1 + 0.5 * attack) / 3 * mult);
             player.invulnerableTime = 0;
+            SELF_HARMING = true; // 自傷ではノックバックしない
+
             // 持ち主なしの source で打つ（PvP の設定に止められない）。攻撃点は自分のもの（DamageCalculator.hurtSelf）
-            io.github.seel110.damage.DamageCalculator.hurtSelf(player, element.ownerless(player.serverLevel()), damage);
+            try {
+                io.github.seel110.damage.DamageCalculator.hurtSelf(player, element.ownerless(player.serverLevel()), damage);
+            } finally {
+                SELF_HARMING = false;
+            }
             player.serverLevel().sendParticles(element.particle(), player.getX(), player.getY() + 1, player.getZ(),
                     4, 0.3, 0.5, 0.3, 0.02);
         }
@@ -459,6 +472,9 @@ public final class MageSkills {
 
     private static final SelfHarm SELF_HARM_IMPL = new SelfHarm();
     public static final Skill SELF_HARM = Skills.registerSkill(SELF_HARM_IMPL);
+
+    /** 自傷の一撃を打っているあいだ（ノックバックを止める） */
+    public static boolean SELF_HARMING;
 
     /** 自傷を流し続けている人 */
     static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();

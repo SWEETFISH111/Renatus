@@ -34,12 +34,19 @@ public final class Restraint {
     public static final String PCT = "restraint.pct";
     public static final String ON = "restraint.on";
     public static final String MINE = "restraint.mine";
+    /** 自傷の1秒ごとの強さ（基準の何倍か。0.25〜10。2026-12-30） */
+    public static final String SELF_HARM = "selfharm.mult";
+
+    public static double selfHarmMult(Player player) {
+        Double v = raw(player, SELF_HARM);
+        return v == null ? 1.0 : Math.max(0.25, Math.min(10, v));
+    }
 
     private Restraint() {
     }
 
     public static boolean isKey(String key) {
-        return PCT.equals(key) || ON.equals(key) || MINE.equals(key);
+        return PCT.equals(key) || ON.equals(key) || MINE.equals(key) || SELF_HARM.equals(key);
     }
 
     private static Double raw(Player player, String key) {
@@ -80,6 +87,10 @@ public final class Restraint {
     /** サーバー：値を受け取る（StatLimits.SetLimit から） */
     static void receive(ServerPlayer player, String key, double value) {
         if (!Double.isFinite(value)) {
+            return;
+        }
+        if (SELF_HARM.equals(key)) {
+            StatLimits.putRaw(player, SELF_HARM, Math.max(0.25, Math.min(10, Math.round(value * 4) / 4.0)));
             return;
         }
         if (PCT.equals(key)) {
