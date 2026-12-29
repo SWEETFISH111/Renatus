@@ -1037,9 +1037,14 @@ public final class RaceMechanics {
                 Evo.update(player, b -> b.withNum("rage_store", Math.min(race.param("rage_store", 40), b.num("rage_store") + a2)));
             }
             // 怒れる鬼：体力が減ると鬼火が体を包む
-            if (race.has("onibi_armor") && player.getHealth() < player.getMaxHealth() * 0.4f
+            if (race.has("onibi_armor") && !extraHit && player.getHealth() < player.getMaxHealth() * 0.4f
                     && source.getEntity() instanceof LivingEntity attacker && attacker != player) {
-                attacker.hurt(spiritSource(player), (float) (2 + io.github.seel110.growth.Rank.of(player)));
+                extraHit = true;
+                try {
+                    attacker.hurt(spiritSource(player), (float) (2 + io.github.seel110.growth.Rank.of(player)));
+                } finally {
+                    extraHit = false;
+                }
             }
             // 倍率（条件で変わるもの）
             double[] mult = DAMAGE_MULT.get(player.getUUID());
@@ -1057,7 +1062,8 @@ public final class RaceMechanics {
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != target && race(attacker).isPresent()) {
             Race race = race(attacker).get();
             float amount = event.getAmount();
-            boolean melee = source.getDirectEntity() == attacker;
+            // 上乗せの一撃（霊気・霊の手など）から、また上乗せが出て止まらなくならないように（2026-12-30 エンダーマンでサーバーが落ちた）
+            boolean melee = source.getDirectEntity() == attacker && !extraHit;
             long now = attacker.serverLevel().getGameTime();
             EvoBody body = Evo.body(attacker);
             // 灼人・炎スライム：触れた敵を焼く。凍人・氷スライム：殴った敵の動きを鈍らせる。毒スライム：毒を移す
@@ -1123,7 +1129,12 @@ public final class RaceMechanics {
                 float extra = 1 + io.github.seel110.growth.Rank.of(attacker) * 0.5f;
                 boolean rakshasa = race.has("rakshasa") && attacker.getHealth() < attacker.getMaxHealth() * 0.3f;
                 target.invulnerableTime = 0;
-                target.hurt(rakshasa ? soulSource(attacker) : spiritSource(attacker), rakshasa ? extra * 2 : extra);
+                extraHit = true;
+                try {
+                    target.hurt(rakshasa ? soulSource(attacker) : spiritSource(attacker), rakshasa ? extra * 2 : extra);
+                } finally {
+                    extraHit = false;
+                }
             }
             // 亡霊：霊の手では物理の攻撃ができない（騒ぐ霊は物を浮かせて振るえる）
             // 漂う霊から：触れた相手の心を削る。常世の霊：素手の攻撃がいつも魂のダメージを持つ
@@ -1137,7 +1148,12 @@ public final class RaceMechanics {
                     float weak = (float) (1.5 + io.github.seel110.growth.Growth.level(attacker) * 0.05);
                     io.github.seel110.skill.Scheduler.later(1, () -> {
                         t0.invulnerableTime = 0;
-                        t0.hurt(spiritSource(attacker), weak);
+                        extraHit = true;
+                        try {
+                            t0.hurt(spiritSource(attacker), weak);
+                        } finally {
+                            extraHit = false;
+                        }
                     });
                 }
                 if (attacker.getMainHandItem().isEmpty() && (race.has("spirit_touch") || race.has("soul_touch"))) {
@@ -1146,7 +1162,12 @@ public final class RaceMechanics {
                     float power = soul ? 4 + io.github.seel110.growth.Rank.of(attacker) : 2 + io.github.seel110.growth.Rank.of(attacker) * 0.5f;
                     io.github.seel110.skill.Scheduler.later(1, () -> {
                         t.invulnerableTime = 0;
-                        t.hurt(soul ? soulSource(attacker) : spiritSource(attacker), power);
+                        extraHit = true;
+                        try {
+                            t.hurt(soul ? soulSource(attacker) : spiritSource(attacker), power);
+                        } finally {
+                            extraHit = false;
+                        }
                     });
                 }
             }
@@ -1250,6 +1271,9 @@ public final class RaceMechanics {
         }
         return "";
     }
+
+    /** 上乗せの一撃を打っているあいだ（その一撃を近接として数えない） */
+    private static boolean extraHit;
 
     static DamageSource spiritSource(LivingEntity caster) {
         return source(caster, "spirit_blow");
