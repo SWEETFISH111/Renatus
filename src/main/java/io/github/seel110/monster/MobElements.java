@@ -209,7 +209,14 @@ public final class MobElements {
         if (t != EntityType.IRON_GOLEM && t != EntityType.ENDERMAN) {
             return;
         }
-        int bonus = Math.max(0, (int) Math.floor(MobVariants.vigor(mob) - 0.75));
+        if (t == EntityType.IRON_GOLEM) {
+            // どこで生まれても同じ（1.0.71）：前に付いた距離・個体差・上位種・属性を外す
+            MobVariants.strip(mob);
+            mob.getPersistentData().remove(ELEM);
+            mob.getPersistentData().remove(SHARE);
+            mob.getPersistentData().remove("renatus_variant_tech");
+        }
+        int bonus = t == EntityType.IRON_GOLEM ? 0 : Math.max(0, (int) Math.floor(MobVariants.vigor(mob) - 0.75));
         for (ResistanceType r : ResistanceType.values()) {
             int res;
             int atk;
@@ -238,7 +245,7 @@ public final class MobElements {
         inst.removeModifier(TYPE_BASE);
         // ほかのデータ（種族・モブの定め）の分は打ち消して、この値にそろえる。距離の点だけは上に残す
         var dist = inst.getModifier(DISTANCE_POINTS);
-        double current = inst.getValue() - (dist == null ? 0 : dist.amount());
+        double current = inst.getValue() - (dist == null || mob.getType() == EntityType.IRON_GOLEM ? 0 : dist.amount());
         double amount = target - current;
         if (amount != 0) {
             inst.addPermanentModifier(new AttributeModifier(TYPE_BASE, amount, AttributeModifier.Operation.ADD_VALUE));
@@ -266,7 +273,7 @@ public final class MobElements {
             return new BossSpec(20, 4,
                     m(ResistanceType.SPACE, 8, ResistanceType.PHYSICAL, 7, ResistanceType.FIRE, 7, ResistanceType.DARK, 6),
                     m(ResistanceType.FIRE, 8, ResistanceType.SPACE, 7, ResistanceType.PHYSICAL, 6, ResistanceType.DARK, 6,
-                            ResistanceType.SOUL, 7, ResistanceType.LIGHT, -1), 5);
+                            ResistanceType.SOUL, 8, ResistanceType.LIGHT, -1), 5);
         }
         if (e instanceof WitherBoss) {
             return new BossSpec(30, 5,
@@ -379,5 +386,51 @@ public final class MobElements {
 
     static boolean far(ServerLevel level, Mob mob) {
         return Danger.distance(level, mob.blockPosition()) > 1500;
+    }
+
+    // ===== エンダーマンの身のこなし（1.0.70） =====
+
+    /**
+     * バニラで矢をかわすのと同じように、Renatus の魔法にも身をかわす。
+     * 弾速のある弾：かわして当たらない／広がる魔法（雨・澱・霧・陣・火の海など）：最初の一撃は当たり、すぐ転移／
+     * 瞬時に届く魔法（魔弾・天穿ち・魔導玉の放ち・断ちなど）と武器に乗る一撃：ふだんどおり。
+     * はるかに強い術者（強さ3倍より上）の魔法には、反応が間に合わない
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onEndermanMagic(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.monster.EnderMan ender) || ender.level().isClientSide()
+                || !io.github.seel110.magic.Aim.isMagic(event.getSource())) {
+            return;
+        }
+        var d = io.github.seel110.magic.MagicEffects.delivery;
+        if (d == io.github.seel110.magic.MagicEffects.Delivery.HITSCAN || d == io.github.seel110.magic.MagicEffects.Delivery.IMBUE) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity caster
+                && io.github.seel110.dance.BladeDance.power(caster) > io.github.seel110.dance.BladeDance.power(ender) * 3) {
+            return;
+        }
+        if (d == io.github.seel110.magic.MagicEffects.Delivery.TRAVEL) {
+            event.setCanceled(true);
+            blink(ender);
+        } else {
+            // 最初の一撃は受けたうえで、その場から消える（ダメージはそのまま入る）
+            blink(ender);
+        }
+    }
+
+    /** バニラのエンダーマンの転移と同じ範囲（32ブロック四方）で、立てる場所へ */
+    static boolean blink(net.minecraft.world.entity.monster.EnderMan e) {
+        var r = e.getRandom();
+        for (int i = 0; i < 16; i++) {
+            double x = e.getX() + (r.nextDouble() - 0.5) * 64;
+            double y = e.getY() + (r.nextInt(64) - 32);
+            double z = e.getZ() + (r.nextDouble() - 0.5) * 64;
+            if (e.randomTeleport(x, y, z, true)) {
+                e.level().playSound(null, e.xo, e.yo, e.zo, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, e.getSoundSource(), 1f, 1f);
+                return true;
+            }
+        }
+        return false;
     }
 }

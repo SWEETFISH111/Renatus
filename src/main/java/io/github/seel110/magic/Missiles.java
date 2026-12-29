@@ -57,7 +57,8 @@ public final class Missiles {
                 dyed[0] = RainbowMage.intoMist(caster, element, end, layered);
             }
             if (hit != null && hit.getEntity() instanceof LivingEntity target) {
-                MagicEffects.strike(caster, target, element, damage, MagicEffects.Form.BOLT);
+                MagicEffects.with(MagicEffects.Delivery.TRAVEL,
+                        () -> MagicEffects.strike(caster, target, element, damage, MagicEffects.Form.BOLT));
                 return false;
             }
             if (block.getType() != HitResult.Type.MISS) {

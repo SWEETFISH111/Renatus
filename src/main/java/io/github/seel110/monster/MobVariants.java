@@ -175,6 +175,26 @@ public final class MobVariants {
         }
     }
 
+    /** 距離・個体差・上位種で付いた分をすべて外す（アイアンゴーレム用。1.0.71） */
+    public static void strip(Mob mob) {
+        for (var holder : BuiltInRegistries.ATTRIBUTE.holders().toList()) {
+            AttributeInstance inst = mob.getAttribute(holder);
+            if (inst != null) {
+                inst.removeModifier(VIGOR_MOD);
+                inst.removeModifier(MODIFIER);
+                inst.removeModifier(DISTANCE_MOD);
+                inst.removeModifier(VIGOR_ARMOR);
+            }
+        }
+        mob.setData(VIGOR, 1.0);
+        if (mob.hasData(VARIANT)) {
+            mob.removeData(VARIANT);
+        }
+        if (mob.getHealth() > mob.getMaxHealth()) {
+            mob.setHealth(mob.getMaxHealth());
+        }
+    }
+
     /** 上位種の段で開く壁（3段目は5、4段目は7。それ以外は0＝ふつう） */
     public static int tierWall(LivingEntity entity) {
         if (!(entity instanceof Mob)) {
@@ -213,6 +233,10 @@ public final class MobVariants {
     public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         MobSpawnType type = event.getSpawnType();
         Mob mob = event.getEntity();
+        // アイアンゴーレムは、どこで生まれても同じ強さ（距離・個体差・上位種・属性なし。1.0.71）
+        if (mob instanceof net.minecraft.world.entity.animal.IronGolem) {
+            return;
+        }
         // 個体差：自然に湧く・世界の生成・スポナー・構造物・卵から生まれる個体（ボスとコマンド・ユニークの出し方は除く）
         if (type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.SPAWNER
                 || type == MobSpawnType.STRUCTURE || type == MobSpawnType.BREEDING || type == MobSpawnType.PATROL

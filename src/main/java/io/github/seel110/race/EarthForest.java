@@ -495,7 +495,7 @@ public final class EarthForest {
                     if (target.isAlive()) {
                         flowing = true;
                         try {
-                            MagicEffects.strike(attacker, target, element, power, MagicEffects.Form.BOLT);
+                            MagicEffects.with(MagicEffects.Delivery.IMBUE, () -> MagicEffects.strike(attacker, target, element, power, MagicEffects.Form.BOLT));
                         } finally {
                             flowing = false;
                         }

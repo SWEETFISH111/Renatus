@@ -33,6 +33,26 @@ public final class MagicEffects {
     private MagicEffects() {
     }
 
+    /**
+     * いま当てている魔法の当たり方（1.0.70、エンダーマンの身のこなし用）。
+     * TRAVEL：弾速のある弾（かわされる）／HITSCAN：瞬時に届く（かわせない）／IMBUE：武器に乗る一撃（ふだんどおり）／
+     * どれでもない魔法（雨・澱・霧・陣・火の海など）は「広がる魔法」：最初の一撃は当たり、すぐ転移して逃げる
+     */
+    public enum Delivery { NONE, TRAVEL, HITSCAN, IMBUE }
+
+    public static Delivery delivery = Delivery.NONE;
+
+    /** 当たり方を決めて run を呼ぶ（入れ子でも元に戻す） */
+    public static void with(Delivery d, Runnable run) {
+        Delivery prev = delivery;
+        delivery = d;
+        try {
+            run.run();
+        } finally {
+            delivery = prev;
+        }
+    }
+
     /** 属性による威力の倍率（土は重く当たる、聖はアンデッドに強い、など） */
     public static float multiplier(MagicElement element, LivingEntity target) {
         return switch (element) {
@@ -58,7 +78,12 @@ public final class MagicEffects {
         // 混ぜ霧：霧の中の相手に当てた魔法は、霧を染める
         RainbowMage.intoMist(caster, element, target.position().add(0, target.getBbHeight() / 2, 0), RainbowMage.releasingLayers(caster));
         target.invulnerableTime = 0;
-        target.hurt(element.damage(caster, null), damage);
+        if (form == Form.IMBUE && delivery == Delivery.NONE) {
+            float d = damage;
+            with(Delivery.IMBUE, () -> target.hurt(element.damage(caster, null), d));
+        } else {
+            target.hurt(element.damage(caster, null), damage);
+        }
         onHit(caster, target, element, form);
     }
 

@@ -344,7 +344,7 @@ public final class SpaceMageSkills {
             return false;
         }
         if (e instanceof LivingEntity le && SpaceMage.has(player, "m_swap_cut") && Targets.isEnemy(player, le)) {
-            MagicEffects.strike(player, le, MagicElement.SPACE, (float) (4 * magic(player)), MagicEffects.Form.BOLT);
+            MagicEffects.with(MagicEffects.Delivery.HITSCAN, () -> MagicEffects.strike(player, le, MagicElement.SPACE, (float) (4 * magic(player)), MagicEffects.Form.BOLT));
         }
         if (e == player) {
             SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
@@ -420,7 +420,7 @@ public final class SpaceMageSkills {
             int hit = 0;
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(a, b).inflate(1.5), x -> Targets.isEnemy(player, x))) {
                 if (distToSegment(e.position().add(0, e.getBbHeight() / 2, 0), a, b) <= 1.2 + e.getBbWidth() / 2) {
-                    MagicEffects.strike(player, e, MagicElement.SPACE, dmg, MagicEffects.Form.BOLT);
+                    MagicEffects.with(MagicEffects.Delivery.HITSCAN, () -> MagicEffects.strike(player, e, MagicElement.SPACE, dmg, MagicEffects.Form.BOLT));
                     hit++;
                 }
             }

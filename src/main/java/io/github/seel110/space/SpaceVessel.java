@@ -257,7 +257,8 @@ public final class SpaceVessel {
         if (SpaceMage.farStronger(p, target)) {
             damage *= 0.5f;
         }
-        MagicEffects.strike(p, target, element, damage, form);
+        float d = damage;
+        MagicEffects.with(MagicEffects.Delivery.HITSCAN, () -> MagicEffects.strike(p, target, element, d, form));
         return true;
     }
 

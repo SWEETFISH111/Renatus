@@ -164,7 +164,8 @@ public final class MageSkills {
                         player.serverLevel().sendParticles(ParticleTypes.CRIT, target.getX(), target.getEyeY(), target.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
                     }
                 }
-                MagicEffects.strike(player, target, element, damage, MagicEffects.Form.BOLT);
+                float dmg0 = damage;
+                MagicEffects.with(MagicEffects.Delivery.HITSCAN, () -> MagicEffects.strike(player, target, element, dmg0, MagicEffects.Form.BOLT));
             }
             MagicEffects.playCast(player, element);
             return true;
@@ -201,7 +202,7 @@ public final class MageSkills {
             float damage = (float) (6 * power(player) * (1 + 0.5 * Math.pow(stacks, 1.2)));
             Vec3 from = player.getEyePosition().add(0, -0.15, 0);
             Missiles.beam(player.serverLevel(), from, target.position().add(0, target.getBbHeight() / 2, 0), element, 2.0f);
-            MagicEffects.strike(player, target, element, damage, MagicEffects.Form.BOLT);
+            MagicEffects.with(MagicEffects.Delivery.HITSCAN, () -> MagicEffects.strike(player, target, element, damage, MagicEffects.Form.BOLT));
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.7f, 1.6f);
             return true;
         }
