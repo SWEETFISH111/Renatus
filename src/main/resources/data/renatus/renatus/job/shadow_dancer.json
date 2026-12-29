@@ -31,7 +31,7 @@
     },
     {
       "type": "counter",
-      "key": "shadow_dancer.runs",
+      "key": "shadow_dancer.step_kills",
       "min": 60
     },
     {

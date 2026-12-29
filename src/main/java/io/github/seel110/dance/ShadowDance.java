@@ -60,6 +60,8 @@ import java.util.UUID;
 public final class ShadowDance {
 
     public static final String RUNS = "shadow_dancer.runs";
+    /** 影踏みでとどめを刺した数（影舞の条件。2026-12-30） */
+    public static final String STEP_KILLS = "shadow_dancer.step_kills";
     public static final String SHADE_KILLS = "shadow_dancer.shade_kills";
 
     static final int BASE_BLOSSOMS = 6;

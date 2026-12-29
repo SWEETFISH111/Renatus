@@ -226,6 +226,11 @@ public final class DancerSkills {
             player.teleportTo(at.x, target.getY(), at.z);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             hit(player, target, attack(player) * 1.3f);
+            // 影舞の条件：影踏みでとどめを刺した数（2026-12-30 ちびちゃん：駆け抜けの数から変更）
+            if (!target.isAlive() && ShadowDance.tracking(player)) {
+                io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounterAdded(ShadowDance.STEP_KILLS, 1)));
+                io.github.seel110.playlog.PlayLog.count(player, "shadow_dancer", "step_kill", 1);
+            }
             DanceFx.shadowStep(player, from);
             player.swing(InteractionHand.MAIN_HAND, true);
             return true;

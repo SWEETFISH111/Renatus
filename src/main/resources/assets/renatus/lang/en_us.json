@@ -3329,5 +3329,6 @@
   "death.attack.renatus.incandescence_magic": "%1$s was killed by incandescence magic",
   "death.attack.renatus.incandescence_magic.player": "%1$s was killed by %2$s's incandescence magic",
   "counter.renatus.space_mage.magic_kills": "Kills with magic",
-  "counter.renatus.space_mage.teleports": "Teleports (ender pearls, chorus fruit, circles…)"
+  "counter.renatus.space_mage.teleports": "Teleports (ender pearls, chorus fruit, circles…)",
+  "counter.renatus.shadow_dancer.step_kills": "Kills finished with Shadow Step"
 }
