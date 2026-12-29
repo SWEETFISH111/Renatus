@@ -442,28 +442,34 @@ public final class MageSkills {
             if (on) {
                 SELF_HARM_ON.add(player.getUUID());
             }
+            io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounter("selfharm.on", on ? 1 : 0)));
             player.displayClientMessage(Component.literal(on ? "…自分の体に、魔法を流し続ける" : "…流すのを、やめた"), true);
             return true;
         }
 
         void tickHarm(ServerPlayer player) {
+            // 日常的に流し続けられるように（2026-12-30 ちびちゃん）：止まらずに「休む」。
+            // 体力が半分を切っている・魔素が足りない・瀕死のあいだは流さず、戻れば自然に再開する。死ぬほどには流さない
             double mult = io.github.seel110.stats.Restraint.selfHarmMult(player);
-            if (!io.github.seel110.stats.Mana.consume(player, 3.5 * Math.sqrt(mult)) || io.github.seel110.death.Downed.isDowned(player)) {
-                SELF_HARM_ON.remove(player.getUUID());
-                player.displayClientMessage(Component.literal("…流すのを、やめた"), true);
+            double cost = 1.0 * Math.sqrt(mult);
+            if (io.github.seel110.death.Downed.isDowned(player) || player.getHealth() < player.getMaxHealth() * 0.5f
+                    || io.github.seel110.stats.Mana.current(player) < cost + io.github.seel110.stats.Mana.max(player) * 0.2) {
                 return;
             }
+            io.github.seel110.stats.Mana.consume(player, cost);
             MagicElement element = element(player);
             int attack = io.github.seel110.damage.DamageCalculator.attackPoint(player, element.resistance);
             float damage = (float) (4 * power(player) * (1 + 0.5 * attack) / 3 * mult);
             player.invulnerableTime = 0;
             SELF_HARMING = true; // 自傷ではノックバックしない
+            SELF_HARM_QUIET = true; // 音も画面の揺れも出さない
 
             // 持ち主なしの source で打つ（PvP の設定に止められない）。攻撃点は自分のもの（DamageCalculator.hurtSelf）
             try {
                 io.github.seel110.damage.DamageCalculator.hurtSelf(player, element.ownerless(player.serverLevel()), damage);
             } finally {
                 SELF_HARMING = false;
+                SELF_HARM_QUIET = false;
             }
             player.serverLevel().sendParticles(element.particle(), player.getX(), player.getY() + 1, player.getZ(),
                     4, 0.3, 0.5, 0.3, 0.02);
@@ -475,6 +481,8 @@ public final class MageSkills {
 
     /** ノックバックさせない一撃を打っているあいだ（自傷・九生の舞と葬送の舞の魂） */
     public static boolean SELF_HARMING;
+    /** 自傷の一撃（傷の音・画面の揺れを出さない） */
+    public static boolean SELF_HARM_QUIET;
 
     /** 自傷を流し続けている人 */
     static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();
@@ -482,10 +490,13 @@ public final class MageSkills {
     /** 自傷の継続（1秒ごと）。死ぬ・ログアウトで止まる */
     public static void tickSelfHarm(ServerPlayer player) {
         if (!SELF_HARM_ON.contains(player.getUUID())) {
+            // ログインし直しても流し続ける（魂に覚えておく）
+            if (player.tickCount == 40 && player.getData(io.github.seel110.profile.RenatusAttachments.PROFILE).soul().counter("selfharm.on") > 0) {
+                SELF_HARM_ON.add(player.getUUID());
+            }
             return;
         }
         if (!player.isAlive()) {
-            SELF_HARM_ON.remove(player.getUUID());
             return;
         }
         if (player.tickCount % 20 == 0) {

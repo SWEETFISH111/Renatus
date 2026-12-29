@@ -6,7 +6,8 @@
   "mixins": [
     "EntityPassengerMixin",
     "AbstractHorseRiderMixin",
-    "RangedAttributeMixin"
+    "RangedAttributeMixin",
+    "LivingEntityQuietHurtMixin"
   ],
   "injectors": {
     "defaultRequire": 1

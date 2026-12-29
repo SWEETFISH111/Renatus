@@ -49,7 +49,7 @@ public class SelfHarmScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         g.drawCenteredString(font, title, width / 2, height / 2 - 48, 0xFFFFFF);
-        g.drawCenteredString(font, Component.literal("強いほど早く浴びるが、魔素も多く使う（毎秒 3.5 × √倍率）"), width / 2, height / 2 - 34, 0xA0A0A0);
+        g.drawCenteredString(font, Component.literal("強いほど早く浴びるが、魔素も多く使う（毎秒 1 × √倍率）"), width / 2, height / 2 - 34, 0xA0A0A0);
     }
 
     @Override
