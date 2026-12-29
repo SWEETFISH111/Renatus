@@ -197,7 +197,7 @@ public final class GeneralSoulGifts {
 
     @SubscribeEvent
     public static void onDanceTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 2 != 0 || !on(player, FUNERAL)
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().getGameTime() % 2 != 0 || !on(player, FUNERAL)
                 || io.github.seel110.dance.Dances.current(player) == null || NineLivesDance.has(player)) {
             return;
         }

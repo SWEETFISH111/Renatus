@@ -247,7 +247,7 @@ public final class NineLivesDance {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 2 != 0 || !has(player) || !scatterOn(player)
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().getGameTime() % 2 != 0 || !has(player) || !scatterOn(player)
                 || io.github.seel110.dance.Dances.current(player) == null) {
             return;
         }
