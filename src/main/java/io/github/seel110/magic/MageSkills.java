@@ -473,7 +473,7 @@ public final class MageSkills {
     private static final SelfHarm SELF_HARM_IMPL = new SelfHarm();
     public static final Skill SELF_HARM = Skills.registerSkill(SELF_HARM_IMPL);
 
-    /** 自傷の一撃を打っているあいだ（ノックバックを止める） */
+    /** ノックバックさせない一撃を打っているあいだ（自傷・九生の舞と葬送の舞の魂） */
     public static boolean SELF_HARMING;
 
     /** 自傷を流し続けている人 */

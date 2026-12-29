@@ -291,7 +291,12 @@ public final class NineLivesDance {
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
             target.invulnerableTime = 0;
-            target.hurt(soulSource(player), dmg);
+            io.github.seel110.magic.MageSkills.SELF_HARMING = true; // 魂の一撃ではノックバックしない（2026-12-30）
+            try {
+                target.hurt(soulSource(player), dmg);
+            } finally {
+                io.github.seel110.magic.MageSkills.SELF_HARMING = false;
+            }
             level.sendParticles(ParticleTypes.SOUL, to.x, to.y, to.z, 3, 0.2, 0.2, 0.2, 0.02);
         }
     }
