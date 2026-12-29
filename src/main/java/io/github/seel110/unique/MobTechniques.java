@@ -218,11 +218,31 @@ public final class MobTechniques {
             });
             return true;
         });
+        // くくり罠：足元へいきなり掛けるのではなく、まず罠の輪が見えて、1秒後に輪の中にまだいたら掛かる。
+        // 強さ比べ：はるかに強い相手は振りほどく（2026-12-30 ちびちゃん：足元に直に置かれ、強さ比べもなかった）
         add("hunter", "snare_trap", "くくり罠", 0, 10, 220, 8, 7, false, (c, t, s) -> {
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 6));
-            t.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 250, false, false));
-            level(c).sendParticles(ParticleTypes.CRIT, t.getX(), t.getY() + 0.1, t.getZ(), 20, 0.4, 0.05, 0.4, 0);
-            sound(t, SoundEvents.CHAIN_PLACE, 0.8f);
+            double x = t.getX(), y = t.getY(), z = t.getZ();
+            var lv = level(c);
+            for (int i = 0; i < 16; i++) {
+                double a = Math.PI * 2 * i / 16;
+                lv.sendParticles(ParticleTypes.CRIT, x + Math.cos(a) * 1.2, y + 0.1, z + Math.sin(a) * 1.2, 1, 0, 0, 0, 0);
+            }
+            sound(t, SoundEvents.CHAIN_PLACE, 0.6f);
+            Scheduler.later(20, () -> {
+                if (!c.isAlive() || !t.isAlive() || t.distanceToSqr(x, y, z) > 1.3 * 1.3) {
+                    return;
+                }
+                double ratio = io.github.seel110.dance.BladeDance.power(t) / Math.max(1, io.github.seel110.dance.BladeDance.power(c));
+                if (ratio > 3) {
+                    lv.sendParticles(ParticleTypes.SMOKE, x, y + 0.2, z, 10, 0.3, 0.05, 0.3, 0);
+                    return;
+                }
+                int ticks = (int) Math.round(40 / Math.max(1, ratio));
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 6));
+                t.addEffect(new MobEffectInstance(MobEffects.JUMP, ticks, 250, false, false));
+                lv.sendParticles(ParticleTypes.CRIT, x, y + 0.1, z, 20, 0.4, 0.05, 0.4, 0);
+                sound(t, SoundEvents.CHAIN_PLACE, 0.9f);
+            });
             return true;
         });
         add("hunter", "vital_stab", "急所突き", 0, 3, 140, 6, 8, false, (c, t, s) -> {
