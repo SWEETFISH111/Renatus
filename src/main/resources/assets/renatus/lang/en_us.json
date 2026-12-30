@@ -3092,7 +3092,7 @@
   "skill.renatus.sm_swap": "Swap",
   "skill.renatus.sm_swap.desc": "Swap what stands at your two newest wedges",
   "skill.renatus.sm_blink": "Blink",
-  "skill.renatus.sm_blink.desc": "Blink forward",
+  "skill.renatus.sm_blink.desc": "Hold to extend the distance (2-8 blocks, full in 1s), release to blink there. A ring shows where you land",
   "skill.renatus.sm_cut": "Sever",
   "skill.renatus.sm_cut.desc": "Cut the space between two wedges",
   "skill.renatus.sm_grasp": "Grasp",

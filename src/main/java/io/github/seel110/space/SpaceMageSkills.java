@@ -37,6 +37,7 @@ import java.util.List;
 /**
  * 小界の術師の技能（1.0.43。design/renatus-space-mage.md）。仕組みは SpaceMage。数値はたたき台。
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = io.github.seel110.Renatus.MODID)
 public final class SpaceMageSkills {
 
     private SpaceMageSkills() {
@@ -510,37 +511,90 @@ public final class SpaceMageSkills {
     // 掌握
     // =====================================================================
 
-    /** 縮地：見ている向きへ一瞬で跳ぶ（8ブロック。楔の足なら近くの楔に降り立つ） */
-    public static final Skill BLINK = Skills.registerSkill(new SpaceSkill("sm_blink", 6, 60) {
-        @Override
-        public int cooldown(LivingEntity caster) {
-            int c = super.cooldown(caster);
-            return caster instanceof ServerPlayer p && SpaceMage.has(p, "g_quick") ? c / 2 : c;
+    /** 縮地：見ている向きへ一瞬で跳ぶ。長押しで距離が伸び、離したところへ跳ぶ（2〜8ブロック、楔の足で12。2026-12-30） */
+    public static final int BLINK_FULL_TICKS = 20;
+
+    public static double blinkMax(ServerPlayer player) {
+        return SpaceMage.has(player, "m_wedge_blink") ? 12 : 8;
+    }
+
+    public static double blinkDistance(ServerPlayer player, int held) {
+        double max = blinkMax(player);
+        return 2 + (max - 2) * Math.min(1.0, Math.max(0, held) / (double) BLINK_FULL_TICKS);
+    }
+
+    /** 跳ぶ先（ぶつからない一番遠い所。楔の足なら近くの楔） */
+    public static Vec3 blinkDest(ServerPlayer player, double dist) {
+        Vec3 look = player.getLookAngle();
+        Vec3 dest = null;
+        for (double d = dist; d >= 1; d -= 0.5) {
+            Vec3 at = player.position().add(look.scale(d));
+            AABB box = player.getBoundingBox().move(at.subtract(player.position()));
+            if (player.level().noCollision(player, box)) {
+                dest = at;
+                break;
+            }
+        }
+        if (dest != null && SpaceMage.has(player, "m_wedge_blink")) {
+            for (Wedge w : SpaceMage.wedges(player)) {
+                if (w.dim() == player.level().dimension() && w.pos().distanceTo(dest) <= 6) {
+                    return SpaceMage.landing(player.serverLevel(), w.pos());
+                }
+            }
+        }
+        return dest;
+    }
+
+    public static final Skill BLINK = Skills.registerSkill(new io.github.seel110.skill.ChargeSkill(Skills.id("sm_blink"), 6, 60) {
+        {
+            magical();
         }
 
         @Override
-        boolean run(ServerPlayer player) {
-            double dist = SpaceMage.has(player, "m_wedge_blink") ? 12 : 8;
-            Vec3 look = player.getLookAngle();
-            Vec3 dest = null;
-            for (double d = dist; d >= 1; d -= 0.5) {
-                Vec3 at = player.position().add(look.scale(d));
-                AABB box = player.getBoundingBox().move(at.subtract(player.position()));
-                if (player.level().noCollision(player, box)) {
-                    dest = at;
-                    break;
+        public double cost(LivingEntity caster) {
+            if (Hakoniwa.folding(caster)) {
+                return 0;
+            }
+            double c = super.cost(caster);
+            return caster instanceof ServerPlayer p ? c * SpaceMage.costFactor(p) : c;
+        }
+
+        @Override
+        public int cooldown(LivingEntity caster) {
+            if (Hakoniwa.folding(caster)) {
+                return 0;
+            }
+            int c = super.cooldown(caster);
+            if (caster instanceof ServerPlayer p) {
+                if (SpaceMage.has(p, "k_flow")) {
+                    c = (int) Math.round(c * 0.8);
+                }
+                if (SpaceMage.has(p, "g_quick")) {
+                    c /= 2;
                 }
             }
-            if (dest == null) {
+            return c;
+        }
+
+        @Override
+        public int optimalTicks(LivingEntity caster) {
+            return BLINK_FULL_TICKS;
+        }
+
+        @Override
+        public int graceTicks(LivingEntity caster) {
+            return 20 * 60 * 10;
+        }
+
+        @Override
+        public boolean release(ServerPlayer player, int held) {
+            if (!SpaceMage.active(player)) {
+                SpaceMage.say(player, "この肉体では、空間の術は眠っている");
                 return false;
             }
-            if (SpaceMage.has(player, "m_wedge_blink")) {
-                for (Wedge w : SpaceMage.wedges(player)) {
-                    if (w.dim() == player.level().dimension() && w.pos().distanceTo(dest) <= 6) {
-                        dest = SpaceMage.landing(player.serverLevel(), w.pos());
-                        break;
-                    }
-                }
+            Vec3 dest = blinkDest(player, blinkDistance(player, held));
+            if (dest == null) {
+                return false;
             }
             if (!SpaceMage.move(player, player, player.level().dimension(), dest)) {
                 SpaceMage.say(player, "結界に阻まれた");
@@ -552,6 +606,29 @@ public final class SpaceMageSkills {
             return true;
         }
     });
+
+    /** 縮地を溜めているあいだ、跳ぶ先を本人にだけ光で見せる */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onBlinkPreview(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 2 != 0
+                || !BLINK.id().equals(io.github.seel110.skill.SkillActions.chargingSkillId(player))) {
+            return;
+        }
+        int held = io.github.seel110.skill.SkillActions.chargedTicks(player);
+        Vec3 dest = blinkDest(player, blinkDistance(player, held));
+        if (dest == null) {
+            return;
+        }
+        var level = player.serverLevel();
+        for (int i = 0; i < 8; i++) {
+            double ang = i * Math.PI / 4 + player.tickCount * 0.2;
+            level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, true,
+                    dest.x + Math.cos(ang) * 0.45, dest.y + 0.05, dest.z + Math.sin(ang) * 0.45, 1, 0, 0, 0, 0);
+        }
+        if (held == BLINK_FULL_TICKS) {
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.5f, 1.6f);
+        }
+    }
 
     /** 断ち：いちばん新しい楔2つのあいだの空間を断つ（線の上の敵に空間の傷。24ブロックまで） */
     public static final Skill CUT = Skills.registerSkill(new SpaceSkill("sm_cut", 14, 160) {

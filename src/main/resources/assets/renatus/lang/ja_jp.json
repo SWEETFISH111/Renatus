@@ -3129,7 +3129,7 @@
   "skill.renatus.sm_swap": "入れ替え",
   "skill.renatus.sm_swap.desc": "いちばん新しい楔2つの場所にいるものを入れ替える",
   "skill.renatus.sm_blink": "縮地",
-  "skill.renatus.sm_blink.desc": "見ている向きへ一瞬で跳ぶ",
+  "skill.renatus.sm_blink.desc": "長押しで跳ぶ距離が伸び（2〜8ブロック、1秒でいっぱい）、離したところへ一瞬で跳ぶ。跳ぶ先は光の輪で見える",
   "skill.renatus.sm_cut": "断ち",
   "skill.renatus.sm_cut.desc": "楔2つのあいだの空間を断つ",
   "skill.renatus.sm_grasp": "掌握",

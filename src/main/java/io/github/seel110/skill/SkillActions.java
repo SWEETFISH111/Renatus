@@ -109,6 +109,12 @@ public final class SkillActions {
         return charging == null ? -1 : (int) (player.serverLevel().getGameTime() - charging.start());
     }
 
+    /** 溜めている技能のID（溜めていなければ null） */
+    public static ResourceLocation chargingSkillId(ServerPlayer player) {
+        Charging charging = CHARGING.get(player.getUUID());
+        return charging == null ? null : charging.skill().id();
+    }
+
     private SkillActions() {
     }
 
