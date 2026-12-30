@@ -180,6 +180,7 @@ public final class DamageEvents {
             });
         }
         event.setAmount(finalAmount);
+        MultiplierCap.mark(event, finalAmount);
 
         if (!DEBUG.isEmpty()) {
             String header = String.format("[Renatus] %s が %s：%.1f → %.1f%s",
