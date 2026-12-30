@@ -11,6 +11,8 @@ import io.github.seel110.stats.Mana;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -184,53 +186,16 @@ public final class SpaceMageSkills {
         return hit == null ? null : hit.getEntity();
     }
 
-    /** 楔渡り：見ている向きの楔へ跳ぶ（遠いほど魔素を使う。戦いの最中は32ブロックまで） */
+    /** 楔渡り：すべての楔の一覧から選んで跳ぶ（距離に応じた魔素。門より軽い。2026-12-30 ちびちゃん） */
     public static final Skill WARP = Skills.registerSkill(new SpaceSkill("sm_warp", 4, 40) {
         @Override
         boolean run(ServerPlayer player) {
-            double range = SpaceMage.has(player, "t_far") ? 512 : 128;
-            Wedge w = pickDestination(player, range, null);
-            if (w == null) {
-                SpaceMage.say(player, "跳べる楔が見当たらない（楔のほうを見て使う）");
-                return false;
-            }
-            boolean cross = w.dim() != player.level().dimension();
-            double dist = cross ? 0 : w.pos().distanceTo(player.position());
-            if (!cross && SpaceMage.inCombat(player) && dist > 32) {
-                SpaceMage.say(player, "戦いの最中に、遠くへは渡れない（32ブロックまで）");
-                return false;
-            }
-            double cost = cross ? 50 : Math.min(60, dist / (SpaceMage.has(player, "t_far") ? 24 : 12));
-            if (SpaceMage.has(player, "m_wedge_step")) {
-                cost *= 0.7;
-            }
-            if (!pay(player, cost)) {
-                return false;
-            }
-            ServerLevel dest = player.server.getLevel(w.dim());
-            if (dest == null) {
-                return false;
-            }
-            Vec3 to = SpaceMage.landing(dest, w.pos());
-            List<Entity> with = companions(player);
-            if (!SpaceMage.move(player, player, w.dim(), to)) {
-                SpaceMage.say(player, "結界に阻まれて、渡れなかった");
-                return false;
-            }
-            for (Entity e : with) {
-                SpaceMage.move(player, e, w.dim(), to.add(player.getRandom().nextDouble() - 0.5, 0, player.getRandom().nextDouble() - 0.5));
-            }
-            if (SpaceMage.has(player, "t_quiet")) {
-                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
-            }
-            SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
-            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "warp", 1);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 1.3f);
-            return true;
+            openList(player, io.github.seel110.network.WedgePayloads.WARP, null);
+            return false;
         }
     });
 
-    /** 転移門：足元の楔と、見ている向きの楔をつなぐ門を開く（両端に楔が要る） */
+    /** 転移門：楔の上で使うと、ほかの楔の一覧が出て、選んだ楔との間に門がつながる（2026-12-30 ちびちゃん） */
     public static final Skill GATE = Skills.registerSkill(new SpaceSkill("sm_gate", 6, 200) {
         @Override
         boolean run(ServerPlayer player) {
@@ -239,35 +204,178 @@ public final class SpaceMageSkills {
                 SpaceMage.say(player, "足元（4ブロック以内）に楔がない。門の片側になる楔の上で使う");
                 return false;
             }
-            Wedge b = pickDestination(player, 512, a);
-            if (b == null) {
-                SpaceMage.say(player, "門の向こう側になる楔が見当たらない（そちらを見て使う）");
-                return false;
-            }
-            boolean cross = b.dim() != a.dim();
-            double dist = cross ? 0 : a.pos().distanceTo(b.pos());
-            if ((cross || dist > 64) && SpaceMage.inCombat(player)) {
-                SpaceMage.say(player, "戦いの最中に、長い門は開けない");
-                return false;
-            }
-            double cost = cross ? 60 : Math.min(100, 15 + dist / 8);
+            openList(player, io.github.seel110.network.WedgePayloads.GATE, a);
+            return false;
+        }
+    });
+
+    // ===== 行き先の一覧 =====
+
+    private record Pending(int mode, Wedge origin, List<Wedge> list, long at) {
+    }
+
+    private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
+
+    /** 届く距離：遠い楔のマスで無制限（なければ楔渡り128・門512） */
+    static double reach(ServerPlayer player, int mode) {
+        if (SpaceMage.has(player, "t_far")) {
+            return Double.MAX_VALUE;
+        }
+        return mode == io.github.seel110.network.WedgePayloads.GATE ? 512 : 128;
+    }
+
+    /** 距離に応じた魔素（技の魔素も含む）。世界をまたぐなら決まった量 */
+    static double listCost(ServerPlayer player, int mode, Vec3 from, ResourceKey<Level> fromDim, Wedge to) {
+        boolean cross = to.dim() != fromDim;
+        double dist = cross ? 0 : to.pos().distanceTo(from);
+        double cost;
+        if (mode == io.github.seel110.network.WedgePayloads.GATE) {
+            cost = cross ? 60 : 15 + dist / 8;
             if (SpaceMage.has(player, "t_gate_long")) {
                 cost *= 0.75;
             }
             if (SpaceMage.has(player, "k_fixed")) {
                 cost *= 1.5;
             }
-            if (!pay(player, cost)) {
-                return false;
+            cost += GATE.cost(player);
+        } else {
+            cost = cross ? 50 : dist / (SpaceMage.has(player, "t_far") ? 24 : 12);
+            if (SpaceMage.has(player, "m_wedge_step")) {
+                cost *= 0.7;
             }
-            int ticks = SpaceMage.has(player, "t_gate_long") ? 500 : 300;
-            SpaceMage.openGate(player, a, b, ticks);
-            SpaceMage.say(player, "門を開いた（" + ticks / 20 + "秒。" + (cross ? "世界の向こうへ" : (int) dist + "ブロック先へ") + "）");
-            io.github.seel110.playlog.PlayLog.count(player, "space_mage", "gate", 1);
-            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 0.8f, 1.2f);
+            cost += WARP.cost(player);
+        }
+        return Hakoniwa.folding(player) ? 0 : cost;
+    }
+
+    private static final String[] DIRS = {"南", "南西", "西", "北西", "北", "北東", "東", "南東"};
+
+    static String label(Vec3 from, ResourceKey<Level> fromDim, Wedge w) {
+        if (w.dim() != fromDim) {
+            String name = w.dim() == Level.NETHER ? "ネザー" : w.dim() == Level.END ? "ジ・エンド" : w.dim() == Level.OVERWORLD ? "地上" : w.dim().location().getPath();
+            return name + "（世界の向こう）";
+        }
+        Vec3 d = w.pos().subtract(from);
+        double flat = Math.sqrt(d.x * d.x + d.z * d.z);
+        // マイクラの向き：南が+Z、西が-X
+        double deg = Math.toDegrees(Math.atan2(-d.x, d.z));
+        int i = (int) Math.floorMod(Math.round(deg / 45.0), 8);
+        String dir = flat < 2 ? "真上・真下" : DIRS[i];
+        String h = Math.abs(d.y) >= 8 ? (d.y > 0 ? "・上へ" : "・下へ") + (int) Math.abs(d.y) : "";
+        return dir + " " + (int) Math.round(d.length()) + "ブロック" + h;
+    }
+
+    static void openList(ServerPlayer player, int mode, Wedge origin) {
+        Vec3 from = origin == null ? player.position() : origin.pos();
+        ResourceKey<Level> fromDim = origin == null ? player.level().dimension() : origin.dim();
+        double range = reach(player, mode);
+        boolean cross = SpaceMage.has(player, "t_cross");
+        boolean combat = SpaceMage.inCombat(player);
+        List<Wedge> list = new ArrayList<>();
+        List<io.github.seel110.network.WedgePayloads.Entry> entries = new ArrayList<>();
+        double mana = io.github.seel110.stats.Mana.current(player);
+        for (Wedge w : SpaceMage.wedges(player)) {
+            if (w == origin) {
+                continue;
+            }
+            boolean other = w.dim() != fromDim;
+            if (other && !cross) {
+                continue;
+            }
+            double dist = other ? 0 : w.pos().distanceTo(from);
+            if (dist > range || (!other && dist < 2 && mode == io.github.seel110.network.WedgePayloads.WARP)) {
+                continue;
+            }
+            double cost = listCost(player, mode, from, fromDim, w);
+            boolean ok = mana >= cost;
+            // 戦いの最中の決まり（今まで通り）
+            if (combat && (other || dist > (mode == io.github.seel110.network.WedgePayloads.GATE ? 64 : 32))) {
+                ok = false;
+            }
+            entries.add(new io.github.seel110.network.WedgePayloads.Entry(list.size(), label(from, fromDim, w), (float) cost, ok));
+            list.add(w);
+        }
+        PENDING.put(player.getUUID(), new Pending(mode, origin, list, player.serverLevel().getGameTime()));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.seel110.network.WedgePayloads.Open(mode, entries));
+    }
+
+    public static void choose(ServerPlayer player, io.github.seel110.network.WedgePayloads.Choose choice) {
+        Pending p = PENDING.remove(player.getUUID());
+        if (p == null || p.mode() != choice.mode() || choice.index() < 0 || choice.index() >= p.list().size()
+                || player.serverLevel().getGameTime() - p.at() > 20 * 60 || !SpaceMage.active(player)) {
+            return;
+        }
+        Wedge w = p.list().get(choice.index());
+        if (!SpaceMage.wedges(player).contains(w)) {
+            SpaceMage.say(player, "その楔はもうない");
+            return;
+        }
+        if (p.mode() == io.github.seel110.network.WedgePayloads.GATE) {
+            if (p.origin() == null || !SpaceMage.wedges(player).contains(p.origin()) || p.origin().pos().distanceTo(player.position()) > 6) {
+                SpaceMage.say(player, "門の片側の楔から離れてしまった");
+                return;
+            }
+            gate(player, p.origin(), w);
+        } else {
+            warp(player, w);
+        }
+    }
+
+    private static boolean combatBlocked(ServerPlayer player, boolean cross, double dist, double limit) {
+        if (SpaceMage.inCombat(player) && (cross || dist > limit)) {
+            SpaceMage.say(player, "戦いの最中に、遠くへは届かない（" + (int) limit + "ブロックまで）");
             return true;
         }
-    });
+        return false;
+    }
+
+    static void warp(ServerPlayer player, Wedge w) {
+        boolean cross = w.dim() != player.level().dimension();
+        double dist = cross ? 0 : w.pos().distanceTo(player.position());
+        if (combatBlocked(player, cross, dist, 32)) {
+            return;
+        }
+        if (!pay(player, listCost(player, io.github.seel110.network.WedgePayloads.WARP, player.position(), player.level().dimension(), w))) {
+            return;
+        }
+        ServerLevel dest = player.server.getLevel(w.dim());
+        if (dest == null) {
+            return;
+        }
+        Vec3 to = SpaceMage.landing(dest, w.pos());
+        List<Entity> with = companions(player);
+        if (!SpaceMage.move(player, player, w.dim(), to)) {
+            SpaceMage.say(player, "結界に阻まれて、渡れなかった");
+            return;
+        }
+        for (Entity e : with) {
+            SpaceMage.move(player, e, w.dim(), to.add(player.getRandom().nextDouble() - 0.5, 0, player.getRandom().nextDouble() - 0.5));
+        }
+        if (SpaceMage.has(player, "t_quiet")) {
+            player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
+        }
+        SpaceMage.count(player, SpaceMage.TELEPORTS, 1);
+        io.github.seel110.playlog.PlayLog.count(player, "space_mage", "warp", 1);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 1.3f);
+        io.github.seel110.skill.SkillActions.startCooldownPublic(player, WARP);
+    }
+
+    static void gate(ServerPlayer player, Wedge a, Wedge b) {
+        boolean cross = b.dim() != a.dim();
+        double dist = cross ? 0 : a.pos().distanceTo(b.pos());
+        if (combatBlocked(player, cross, dist, 64)) {
+            return;
+        }
+        if (!pay(player, listCost(player, io.github.seel110.network.WedgePayloads.GATE, a.pos(), a.dim(), b))) {
+            return;
+        }
+        int ticks = SpaceMage.has(player, "t_gate_long") ? 500 : 300;
+        SpaceMage.openGate(player, a, b, ticks);
+        SpaceMage.say(player, "門を開いた（" + ticks / 20 + "秒。" + (cross ? "世界の向こうへ" : (int) dist + "ブロック先へ") + "）");
+        io.github.seel110.playlog.PlayLog.count(player, "space_mage", "gate", 1);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.PLAYERS, 0.8f, 1.2f);
+        io.github.seel110.skill.SkillActions.startCooldownPublic(player, GATE);
+    }
 
     /** 異空の蔵：どこでもエンダーチェストを開く（戦いの最中は開けない） */
     public static final Skill CHEST = Skills.registerSkill(new SpaceSkill("sm_chest", 8, 40) {

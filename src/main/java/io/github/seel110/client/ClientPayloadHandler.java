@@ -110,6 +110,10 @@ public final class ClientPayloadHandler {
         HunterHud.highlight(payload);
     }
 
+    public static void wedgeList(io.github.seel110.network.WedgePayloads.Open payload) {
+        net.minecraft.client.Minecraft.getInstance().setScreen(new WedgeListScreen(payload));
+    }
+
     public static void openForge(io.github.seel110.network.SmithPayloads.Open payload) {
         net.minecraft.client.Minecraft.getInstance().setScreen(new ForgeScreen(payload));
     }

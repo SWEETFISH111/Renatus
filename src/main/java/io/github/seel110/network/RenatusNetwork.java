@@ -57,6 +57,14 @@ public final class RenatusNetwork {
                 io.github.seel110.race.FamiliarControl::handleInput);
         registrar.playToClient(PossessionPayloads.BodyStats.TYPE, PossessionPayloads.BodyStats.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.bodyStats(payload)));
+        registrar.playToClient(WedgePayloads.Open.TYPE, WedgePayloads.Open.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.wedgeList(payload)));
+        registrar.playToServer(WedgePayloads.Choose.TYPE, WedgePayloads.Choose.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        io.github.seel110.space.SpaceMageSkills.choose(player, payload);
+                    }
+                }));
         registrar.playToClient(SmithPayloads.Open.TYPE, SmithPayloads.Open.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> ClientPayloadHandler.openForge(payload)));
         registrar.playToClient(SmithPayloads.Ores.TYPE, SmithPayloads.Ores.STREAM_CODEC,
