@@ -20,8 +20,18 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class BarrierCoreBlock extends Block {
 
+    /** 結界が働いているか（働いているあいだは明るさ15。2026-12-30） */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+
     public BarrierCoreBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT);
     }
 
     @Override

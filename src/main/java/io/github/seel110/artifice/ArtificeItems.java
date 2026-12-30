@@ -87,7 +87,8 @@ public final class ArtificeItems {
     public static final net.neoforged.neoforge.registries.DeferredBlock<BarrierCoreBlock> BARRIER_CORE = Renatus.BLOCKS.register("barrier_core",
             () -> new BarrierCoreBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
                     .mapColor(net.minecraft.world.level.material.MapColor.COLOR_LIGHT_BLUE).strength(-1.0f, 3600000.0f).noLootTable()
-                    .sound(net.minecraft.world.level.block.SoundType.AMETHYST).lightLevel(s -> 10)
+                    .sound(net.minecraft.world.level.block.SoundType.AMETHYST)
+                    .lightLevel(s -> s.hasProperty(BarrierCoreBlock.LIT) && s.getValue(BarrierCoreBlock.LIT) ? 15 : 10)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).noOcclusion()));
     public static final DeferredItem<BarrierCoreItem> BARRIER_CORE_ITEM = Renatus.ITEMS.registerItem("barrier_core",
             p -> new BarrierCoreItem(BARRIER_CORE.get(), p), new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());

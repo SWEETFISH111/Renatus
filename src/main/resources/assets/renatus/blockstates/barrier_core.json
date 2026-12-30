@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
+      "model": "renatus:block/barrier_core"
+    },
+    "lit=true": {
       "model": "renatus:block/barrier_core"
     }
   }

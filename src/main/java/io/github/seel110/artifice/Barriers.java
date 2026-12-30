@@ -1109,6 +1109,13 @@ public final class Barriers {
     private static final Map<UUID, Integer> FIRE_SLICE = new HashMap<>();
 
     static void tick(ServerLevel level, Formulae.Circle c, long now) {
+        // 核の明るさ：働いているあいだは15（2026-12-30 ちびちゃん）
+        if (now % 20 == 0 && c.center != null && level.isLoaded(c.center)) {
+            var state = level.getBlockState(c.center);
+            if (state.is(ArtificeItems.BARRIER_CORE.get()) && state.getValue(BarrierCoreBlock.LIT) != active(c)) {
+                level.setBlock(c.center, state.setValue(BarrierCoreBlock.LIT, active(c)), 3);
+            }
+        }
         if (!active(c)) {
             SEEN.remove(c.id);
             return;
