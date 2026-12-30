@@ -646,18 +646,20 @@ public final class Ailments {
         if (source.is(MANA_LEAK_DAMAGE) || source.is(TagKey.create(Registries.DAMAGE_TYPE, id("bypasses_resistance")))) {
             return;
         }
+        // ケガの重さは、最大体力に対する割合で決める（2026-12-31 ちびちゃん）。体力20のときは前と同じ線引き
         float damage = event.getNewDamage();
+        float share = damage / Math.max(1f, player.getMaxHealth());
         float roll = player.getRandom().nextFloat();
         if (source.is(DamageTypes.FALL)) {
-            if (damage >= 8) {
+            if (share >= 0.4f) {
                 inflict(player, FRACTURE);
-            } else if (damage >= 4 && roll < 0.6f) {
+            } else if (share >= 0.2f && roll < 0.6f) {
                 inflict(player, BRUISE);
             }
         } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
-            if (damage >= 12 && roll < 0.5f) {
+            if (share >= 0.6f && roll < 0.5f) {
                 inflict(player, FRACTURE);
-            } else if (damage >= 6) {
+            } else if (share >= 0.3f) {
                 inflict(player, BRUISE);
             }
         } else if (source.is(DamageTypeTags.IS_FIRE)) {
@@ -671,9 +673,9 @@ public final class Ailments {
                 inflict(player, COLD);
             }
         } else if (source.getEntity() instanceof LivingEntity || source.getDirectEntity() instanceof Projectile) {
-            if (damage >= 8 && roll < 0.5f) {
+            if (share >= 0.4f && roll < 0.5f) {
                 inflict(player, DEEP_CUT);
-            } else if (damage >= 3 && roll < 0.3f) {
+            } else if (share >= 0.15f && roll < 0.3f) {
                 inflict(player, CUT);
             }
         }
