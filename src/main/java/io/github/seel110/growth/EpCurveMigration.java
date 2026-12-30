@@ -28,15 +28,30 @@ public final class EpCurveMigration {
         }
         var profile = Profiles.get(player);
         if (profile.soul().counter(FLAG2) > 0) {
+            migrate1091(player);
             return;
         }
         long ep = profile.body().ep();
         // 1.0.26 の重い式で移し替え済みの人は、その式から。まだの人は1.0.25までの式から
         long fixed = profile.soul().counter(FLAG) > 0 ? migrateFrom1026(ep) : migrate(ep);
-        Profiles.update(player, p -> p.withBody(p.body().withEp(fixed)).withSoul(p.soul().withCounter(FLAG, 1).withCounter(FLAG2, 1)));
+        Profiles.update(player, p -> p.withBody(p.body().withEp(fixed)).withSoul(p.soul().withCounter(FLAG, 1).withCounter(FLAG2, 1).withCounter(FLAG3, 1)));
         if (fixed != ep) {
             Renatus.LOGGER.info("[Renatus] EP curve migration for {}: {} -> {} (Lv{})", player.getName().getString(), ep, fixed, EpLevels.levelOf(fixed));
         }
+    }
+
+    /** 1.0.91：要る量を2倍・Lv30から急に。今のレベルと進み具合は保つ（一度だけ） */
+    private static final String FLAG3 = "migrated.ep_curve_1091";
+
+    private static void migrate1091(ServerPlayer player) {
+        var profile = Profiles.get(player);
+        if (profile.soul().counter(FLAG3) > 0) {
+            return;
+        }
+        long ep = profile.body().ep();
+        long fixed = EpLevels.migrateFrom1090(ep);
+        Profiles.update(player, p -> p.withBody(p.body().withEp(fixed)).withSoul(p.soul().withCounter(FLAG3, 1)));
+        Renatus.LOGGER.info("[Renatus] EP curve 1.0.91 for {}: {} -> {} (Lv{})", player.getName().getString(), ep, fixed, EpLevels.levelOf(fixed));
     }
 
     /** 1.0.26 の式でのEPを、今の式で同じレベル・同じ進み具合になるEPにする */

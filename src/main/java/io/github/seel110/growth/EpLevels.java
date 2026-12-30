@@ -24,17 +24,51 @@ public final class EpLevels {
 
     private static final int CACHE = 2000;
     private static final long[] REQ = new long[CACHE + 1];
+    /** 1.0.90までの式（移し替えに使う） */
+    private static final long[] REQ_1090 = new long[CACHE + 1];
+
+    /**
+     * 1.0.91（2026-12-30 ちびちゃん）：全体を2倍。Lv30からは1つごとの差がさらに STEEP_RATE^(n−30) 倍（Lv50からの重さはそのまま重ねる）。
+     * Lv30で約9千、Lv50で約2.8万、Lv70で約13万、Lv80で約33万、Lv100で約230万
+     */
+    public static final double ALL_MULT = 2.0;
+    public static final int STEEP_FROM = 30;
+    public static final double STEEP_RATE = 1.04;
 
     static {
         for (int n = 1; n <= CACHE; n++) {
-            if (n <= HEAVY_FROM) {
-                REQ[n] = oldRequired(n);
-            } else {
-                double step = (oldRequired(n) - oldRequired(n - 1)) * Math.pow(HEAVY_RATE, n - HEAVY_FROM);
-                double v = REQ[n - 1] + step;
-                REQ[n] = v >= Long.MAX_VALUE / 4 ? Long.MAX_VALUE / 4 : (long) Math.floor(v);
-            }
+            double base = oldRequired(n) - oldRequired(n - 1);
+            double old = base * (n > HEAVY_FROM ? Math.pow(HEAVY_RATE, n - HEAVY_FROM) : 1);
+            double v0 = REQ_1090[n - 1] + old;
+            REQ_1090[n] = v0 >= Long.MAX_VALUE / 4 ? Long.MAX_VALUE / 4 : (long) Math.floor(v0);
+            double step = old * ALL_MULT * (n > STEEP_FROM ? Math.pow(STEEP_RATE, n - STEEP_FROM) : 1);
+            double v = REQ[n - 1] + step;
+            REQ[n] = v >= Long.MAX_VALUE / 4 ? Long.MAX_VALUE / 4 : (long) Math.floor(v);
         }
+    }
+
+    public static long required1090(int level) {
+        return level <= 0 ? 0 : REQ_1090[Math.min(level, CACHE)];
+    }
+
+    public static int levelOf1090(long ep) {
+        int level = 0;
+        while (level < CACHE && REQ_1090[level + 1] <= ep) {
+            level++;
+        }
+        return level;
+    }
+
+    /** 1.0.90までの式でのEPを、今の式で同じレベル・同じ進み具合になるEPにする */
+    public static long migrateFrom1090(long ep) {
+        int lv = levelOf1090(ep);
+        if (lv >= CACHE) {
+            return required(CACHE);
+        }
+        long a = required1090(lv), b = required1090(lv + 1);
+        double frac = b > a ? (ep - a) / (double) (b - a) : 0;
+        long na = required(lv), nb = required(lv + 1);
+        return na + (long) Math.floor(frac * (nb - na));
     }
 
     /** 1.0.26 の式での累計EP（移し替えに使う） */

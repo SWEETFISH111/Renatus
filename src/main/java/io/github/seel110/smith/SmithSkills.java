@@ -155,7 +155,7 @@ public final class SmithSkills {
         public boolean activate(ServerPlayer player) {
             ItemStack weapon = player.getMainHandItem();
             if (!bladed(weapon)) {
-                say(player, "利き手に刃物（剣・斧・ナイフ・三叉槍）を持ってください");
+                say(player, "利き手に刃物（剣・大剣・刀・槍・斧・ナイフ・三叉槍など）を持ってください");
                 return false;
             }
             weapon.set(SmithItems.SHARPENED.get(), 20);
@@ -238,6 +238,11 @@ public final class SmithSkills {
 
     /** 研げる刃物 */
     static boolean bladed(ItemStack stack) {
+        GearTypes.Weapon w = GearTypes.weapon(stack);
+        if (w != null && w != GearTypes.Weapon.WARHAMMER) {
+            // 鍛冶師の武器（大剣・刀・短剣・槍・鎖鎌・鉄扇。2026-12-30）
+            return true;
+        }
         return stack.is(net.minecraft.tags.ItemTags.SWORDS) || stack.is(net.minecraft.tags.ItemTags.AXES)
                 || stack.is(io.github.seel110.hunter.HunterSkills.KNIVES) || stack.is(net.minecraft.world.item.Items.TRIDENT);
     }

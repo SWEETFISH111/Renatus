@@ -2439,7 +2439,7 @@
   "trait.renatus.share_stolen": "分け与える",
   "trait.renatus.share_stolen.desc": "掠め取った力を、仲間にも分ける",
   "trait.renatus.sink": "重い体",
-  "trait.renatus.sink.desc": "水に浮かず沈む",
+  "trait.renatus.sink.desc": "水に浮きにくく、ゆっくり沈む（泳げば上がれる）",
   "trait.renatus.soul_absorb": "魂を溶かす",
   "trait.renatus.soul_absorb.desc": "倒した相手の魔素を溶かして、自分のものにする",
   "trait.renatus.soul_touch": "魂に触れる手",

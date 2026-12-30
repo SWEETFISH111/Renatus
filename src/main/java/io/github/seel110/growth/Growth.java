@@ -101,6 +101,9 @@ public final class Growth {
         return result;
     }
 
+    public static final int REMOTE_FROM_LEVEL = 80;
+    public static final double REMOTE_NEAR_RATE = 0.03;
+
     /** EPを加える。レベルが上がったらステータスを付け直し、本人に知らせる */
     public static void addEp(LivingEntity entity, long amount) {
         addEp(entity, amount, false);
@@ -121,6 +124,15 @@ public final class Growth {
         amount = Math.round(amount * io.github.seel110.race.RaceMechanics.epMultiplier(entity));
         // 全体の育ちの速さ（2026-12-25 ちびちゃん：3倍に）
         amount = Math.round(amount * GAIN_MULT);
+        // Lv80からは、僻地でないとほとんど上がらない（2026-12-30 ちびちゃん）：5000mまで3%、10000mで元どおり
+        if (before >= REMOTE_FROM_LEVEL && entity.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            double d = io.github.seel110.monster.Danger.distance(sl, entity.blockPosition());
+            double t = Math.max(0, Math.min(1, (d - 5000) / 5000));
+            amount = Math.max(0, Math.round(amount * (REMOTE_NEAR_RATE + (1 - REMOTE_NEAR_RATE) * t)));
+            if (amount <= 0) {
+                return;
+            }
+        }
         // 姿ごとのレベルの上限で止まる
         Optional<Race> race = RaceStats.getRace(entity);
         long capEp = race.map(r -> EpLevels.required(r.cap())).orElse(Long.MAX_VALUE);

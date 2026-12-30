@@ -2443,7 +2443,7 @@
   "trait.renatus.share_stolen": "Share Stolen",
   "trait.renatus.share_stolen.desc": "掠め取った力を、仲間にも分ける",
   "trait.renatus.sink": "Sink",
-  "trait.renatus.sink.desc": "水に浮かず沈む",
+  "trait.renatus.sink.desc": "Hard to float; sinks slowly (swim up to rise)",
   "trait.renatus.soul_absorb": "Soul Absorb",
   "trait.renatus.soul_absorb.desc": "倒した相手の魔素を溶かして、自分のものにする",
   "trait.renatus.soul_touch": "Soul Touch",
