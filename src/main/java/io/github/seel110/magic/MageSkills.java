@@ -485,7 +485,6 @@ public final class MageSkills {
     public static boolean SELF_HARMING;
     /** 自傷の一撃（傷の音・画面の揺れを出さない） */
     public static boolean SELF_HARM_QUIET;
-    }
 
     /** 自傷を流し続けている人 */
     static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();
