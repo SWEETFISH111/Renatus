@@ -168,7 +168,7 @@ public final class EventLog {
         // 機械（Mekanism のデジタルマイナーなど）が持ち主の名前で動いた分は、本人の行動に混ぜない（2026-12-31）。
         // 偽のプレイヤー、または今その人がサーバーにいない（ログアウト中）ときの行動は書かない
         if (player instanceof net.neoforged.neoforge.common.util.FakePlayer
-                || server.getPlayerList().getPlayer(player.getUUID()) != player) {
+                || (!kind.startsWith("session") && server.getPlayerList().getPlayer(player.getUUID()) != player)) {
             return;
         }
         JsonObject o = new JsonObject();
