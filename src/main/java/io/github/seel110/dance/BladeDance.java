@@ -582,8 +582,9 @@ public final class BladeDance {
         var source = event.getSource();
         LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
         // 剣舞姫が相方を斬る
+        // 徒花（影舞の花）の一撃には、剣舞姫の倍率を重ねない（2026-12-31 ちびちゃん）
         if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && isPartner(player, victim) && active(player)
-                && !soulHit(source)) {
+                && !soulHit(source) && !ShadowDance.blooming) {
             State s = state(player);
             double heat = Dances.heat(player);
             float mul = 1;
@@ -673,7 +674,7 @@ public final class BladeDance {
         LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
         // 剣舞姫が斬った
         if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && tracking(player)
-                && !soulHit(source)) { // 魂の一撃は刃を交わしたことにならない
+                && !soulHit(source) && !ShadowDance.blooming) { // 魂の一撃・花の一撃は刃を交わしたことにならない
             State s = state(player);
             if (s.partners.isEmpty() && (Targets.isEnemy(player, victim) || victim instanceof Mob)) {
                 setPartner(player, victim, false);

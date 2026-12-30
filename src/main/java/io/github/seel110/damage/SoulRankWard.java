@@ -29,10 +29,19 @@ public final class SoulRankWard {
         if (!effect.is(MobEffects.DARKNESS) && !effect.is(MobEffects.DIG_SLOWDOWN)) {
             return;
         }
-        if (!(event.getEffectSource() instanceof LivingEntity source) || source == event.getEntity()) {
+        // ウォーデンが呼ばれるとき（スカルクシュリーカー）の暗闇は、かけた相手がいない。ウォーデンのもの＝ボスの格として比べる（2026-12-31）
+        int sourceRank;
+        if (event.getEffectSource() instanceof LivingEntity source) {
+            if (source == event.getEntity()) {
+                return;
+            }
+            sourceRank = Rank.of(source);
+        } else if (effect.is(MobEffects.DARKNESS)) {
+            sourceRank = Rank.BOSS_RANK;
+        } else {
             return;
         }
-        if (Rank.of(event.getEntity()) > Rank.of(source)) {
+        if (Rank.of(event.getEntity()) > sourceRank) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }

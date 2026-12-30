@@ -284,6 +284,25 @@ public final class ShadowDance {
         return has(player, "b_spread") ? 3.0 : 1.8;
     }
 
+    /** 花が同じ相手に重なったときの弱まり：0.5秒のうちの n 発目は 0.5^(n−1) */
+    private static final Map<UUID, long[]> BLOOM_HITS = new HashMap<>();
+    public static final int BLOOM_WINDOW = 10;
+
+    static float stackFalloff(ServerPlayer player, LivingEntity target) {
+        long now = player.level().getGameTime();
+        long[] rec = BLOOM_HITS.computeIfAbsent(target.getUUID(), k -> new long[]{-1000, 0});
+        if (now - rec[0] > BLOOM_WINDOW) {
+            rec[0] = now;
+            rec[1] = 0;
+        }
+        float f = (float) Math.pow(0.5, rec[1]);
+        rec[1]++;
+        if (BLOOM_HITS.size() > 512) {
+            BLOOM_HITS.values().removeIf(r -> now - r[0] > BLOOM_WINDOW);
+        }
+        return f;
+    }
+
     /** 一つ咲かせる */
     static void bloom(ServerPlayer player, State s, Blossom b, double extra) {
         if (!player.level().dimension().equals(b.dim())) {
@@ -323,7 +342,8 @@ public final class ShadowDance {
                 }
                 e.invulnerableTime = 0;
                 float before = e.getHealth();
-                e.hurt(player.damageSources().playerAttack(player), dmg);
+                // 同じ相手に続けて咲く花は、0.5秒のうち2発目から半分ずつ弱まる（2026-12-31 ちびちゃん：一瞬で溶かさない）
+                e.hurt(player.damageSources().playerAttack(player), dmg * stackFalloff(player, e));
                 ChizakuraCrown.onBloomDamage(player, Math.max(0, before - Math.max(0, e.getHealth())));
                 if (shade) {
                     markShadeHit(player, e);
