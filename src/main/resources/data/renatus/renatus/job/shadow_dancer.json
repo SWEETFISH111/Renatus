@@ -54,8 +54,8 @@
   "layout": "x",
   "nodes": {
     "shade_root": {
-      "x": 0,
-      "y": 0,
+      "x": 0.0,
+      "y": 0.0,
       "cost": 1,
       "requires": [
         "renatus:dancer/shadow_step",
@@ -64,8 +64,8 @@
       "skill": "renatus:sd_run"
     },
     "r_heart": {
-      "x": 1,
-      "y": -1,
+      "x": 1.0,
+      "y": -0.2,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -76,8 +76,8 @@
       }
     },
     "r_hp": {
-      "x": 1,
-      "y": -2.2,
+      "x": 1.0,
+      "y": -1.2,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -88,8 +88,8 @@
       }
     },
     "r_speed": {
-      "x": 2,
-      "y": -2,
+      "x": 2.0,
+      "y": -1.8,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -100,8 +100,8 @@
       }
     },
     "r_long": {
-      "x": 3,
-      "y": -1.4,
+      "x": 2.0,
+      "y": -1.0,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -109,8 +109,8 @@
       ]
     },
     "r_through": {
-      "x": 2,
-      "y": -3.2,
+      "x": 2.0,
+      "y": -2.8,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -118,8 +118,8 @@
       ]
     },
     "r_count": {
-      "x": 3,
-      "y": -2.6,
+      "x": 2.6,
+      "y": -3.6,
       "cost": 1,
       "group": "run",
       "requires": [
@@ -127,8 +127,8 @@
       ]
     },
     "r_chain": {
-      "x": 4,
-      "y": -1.8,
+      "x": 3.0,
+      "y": -1.0,
       "cost": 2,
       "group": "run",
       "requires": [
@@ -136,8 +136,8 @@
       ]
     },
     "r_scatter_dance": {
-      "x": 5,
-      "y": -2.6,
+      "x": 3.4,
+      "y": -1.8,
       "cost": 2,
       "group": "run",
       "requires": [
@@ -146,8 +146,8 @@
       "skill": "renatus:scatter_dance"
     },
     "r_wide": {
-      "x": 3.6,
-      "y": -3.8,
+      "x": 2.4,
+      "y": -4.4,
       "cost": 2,
       "group": "run",
       "requires": [
@@ -156,8 +156,8 @@
       ]
     },
     "r_master": {
-      "x": 4.8,
-      "y": -4.6,
+      "x": 2.6,
+      "y": -5.2,
       "cost": 3,
       "group": "run",
       "requires": [
@@ -166,8 +166,8 @@
       "requires_count": 14
     },
     "b_heart": {
-      "x": -1,
-      "y": -1,
+      "x": 0.0,
+      "y": -1.0,
       "cost": 1,
       "group": "bloom",
       "requires": [
@@ -178,8 +178,8 @@
       }
     },
     "b_cap": {
-      "x": -1,
-      "y": -2.2,
+      "x": 1.0,
+      "y": -2.0,
       "cost": 1,
       "group": "bloom",
       "requires": [
@@ -187,8 +187,8 @@
       ]
     },
     "b_fast": {
-      "x": -2,
-      "y": -2,
+      "x": -2.8,
+      "y": -1.8,
       "cost": 1,
       "group": "bloom",
       "requires": [
@@ -196,8 +196,8 @@
       ]
     },
     "b_chain": {
-      "x": -3,
-      "y": -1.2,
+      "x": -3.8,
+      "y": -0.8,
       "cost": 2,
       "group": "bloom",
       "requires": [
@@ -207,18 +207,7 @@
       "exclusive_max": 1
     },
     "b_spread": {
-      "x": -3.4,
-      "y": -2.2,
-      "cost": 2,
-      "group": "bloom",
-      "requires": [
-        "b_fast"
-      ],
-      "exclusive": "bloom_style",
-      "exclusive_max": 1
-    },
-    "b_stack": {
-      "x": -2.6,
+      "x": -3.8,
       "y": -3.2,
       "cost": 2,
       "group": "bloom",
@@ -228,9 +217,20 @@
       "exclusive": "bloom_style",
       "exclusive_max": 1
     },
+    "b_stack": {
+      "x": -3.8,
+      "y": -4.0,
+      "cost": 2,
+      "group": "bloom",
+      "requires": [
+        "b_fast"
+      ],
+      "exclusive": "bloom_style",
+      "exclusive_max": 1
+    },
     "b_deep": {
-      "x": -4.2,
-      "y": -1.8,
+      "x": -3.8,
+      "y": -1.6,
       "cost": 1,
       "group": "bloom",
       "any_of": [
@@ -240,7 +240,7 @@
       ]
     },
     "b_petal": {
-      "x": -4.0,
+      "x": -5.2,
       "y": -3.2,
       "cost": 1,
       "group": "bloom",
@@ -251,8 +251,8 @@
       ]
     },
     "b_master": {
-      "x": -5.2,
-      "y": -2.6,
+      "x": -4.4,
+      "y": -2.4,
       "cost": 3,
       "group": "bloom",
       "requires": [
@@ -262,8 +262,8 @@
       "requires_count": 18
     },
     "s_heart": {
-      "x": 1,
-      "y": 1,
+      "x": 1.2,
+      "y": 1.6,
       "cost": 1,
       "group": "shade",
       "requires": [
@@ -271,8 +271,8 @@
       ]
     },
     "s_quiet": {
-      "x": 1,
-      "y": 2.2,
+      "x": 2.2,
+      "y": 1.6,
       "cost": 1,
       "group": "shade",
       "requires": [
@@ -283,8 +283,8 @@
       }
     },
     "s_slip": {
-      "x": 2,
-      "y": 0.6,
+      "x": 2.2,
+      "y": 0.8,
       "cost": 1,
       "group": "shade",
       "requires": [
@@ -292,8 +292,8 @@
       ]
     },
     "s_cloak": {
-      "x": 2.4,
-      "y": 1.6,
+      "x": 2.0,
+      "y": 2.6,
       "cost": 1,
       "group": "shade",
       "requires": [
@@ -304,8 +304,8 @@
       }
     },
     "s_step": {
-      "x": 2,
-      "y": 2.6,
+      "x": 1.0,
+      "y": 0.6,
       "cost": 1,
       "group": "shade",
       "requires": [
@@ -314,8 +314,8 @@
       ]
     },
     "rs_s": {
-      "x": 3.6,
-      "y": 2.4,
+      "x": 2.6,
+      "y": 3.4,
       "cost": 1,
       "group": "shade",
       "any_of": [
@@ -325,8 +325,8 @@
       ]
     },
     "rs_e": {
-      "x": 4.2,
-      "y": 3.4,
+      "x": 3.4,
+      "y": 4.2,
       "cost": 1,
       "group": "shade",
       "any_of": [
@@ -335,8 +335,8 @@
       ]
     },
     "rs_w": {
-      "x": 3.0,
-      "y": 3.4,
+      "x": 2.4,
+      "y": 4.2,
       "cost": 1,
       "group": "shade",
       "any_of": [
@@ -345,8 +345,8 @@
       ]
     },
     "rs_n": {
-      "x": 3.6,
-      "y": 4.4,
+      "x": 2.8,
+      "y": 5.0,
       "cost": 2,
       "group": "shade",
       "any_of": [
@@ -355,8 +355,8 @@
       ]
     },
     "s_deep_dance": {
-      "x": 4.4,
-      "y": 1.2,
+      "x": 4.2,
+      "y": 2.2,
       "cost": 2,
       "group": "shade",
       "requires": [
@@ -365,8 +365,8 @@
       "skill": "renatus:deep_shade_dance"
     },
     "s_master": {
-      "x": 5.4,
-      "y": 2.0,
+      "x": 4.6,
+      "y": 3.0,
       "cost": 3,
       "group": "shade",
       "requires": [
@@ -375,8 +375,8 @@
       "requires_count": 18
     },
     "t_heart": {
-      "x": -1,
-      "y": 1,
+      "x": -1.2,
+      "y": 0.6,
       "cost": 1,
       "group": "throat",
       "requires": [
@@ -384,8 +384,8 @@
       ]
     },
     "t_hp": {
-      "x": -1,
-      "y": 2.2,
+      "x": -1.0,
+      "y": 1.6,
       "cost": 1,
       "group": "throat",
       "requires": [
@@ -396,8 +396,8 @@
       }
     },
     "t_bleed": {
-      "x": -2,
-      "y": 2,
+      "x": -2.4,
+      "y": 2.2,
       "cost": 1,
       "group": "throat",
       "requires": [
@@ -405,8 +405,8 @@
       ]
     },
     "t_feast_dance": {
-      "x": -1.6,
-      "y": 3.4,
+      "x": -1.2,
+      "y": 2.4,
       "cost": 2,
       "group": "throat",
       "requires": [
@@ -415,8 +415,8 @@
       "skill": "renatus:shade_feast_dance"
     },
     "t_crescent": {
-      "x": -3,
-      "y": 1.2,
+      "x": -4.8,
+      "y": 2.6,
       "cost": 2,
       "group": "throat",
       "requires": [
@@ -427,8 +427,8 @@
       "skill": "renatus:sd_crescent"
     },
     "t_hundred": {
-      "x": -3.2,
-      "y": 2.4,
+      "x": -3.0,
+      "y": 3.0,
       "cost": 2,
       "group": "throat",
       "requires": [
@@ -439,8 +439,8 @@
       "skill": "renatus:sd_hundred"
     },
     "t_oboro": {
-      "x": -2.6,
-      "y": 3.6,
+      "x": -3.2,
+      "y": 4.6,
       "cost": 2,
       "group": "throat",
       "requires": [
@@ -451,8 +451,8 @@
       "skill": "renatus:sd_oboro"
     },
     "t_echo": {
-      "x": -4.2,
-      "y": 1.8,
+      "x": -3.8,
+      "y": 3.8,
       "cost": 1,
       "group": "throat",
       "any_of": [
@@ -462,8 +462,8 @@
       ]
     },
     "t_mark": {
-      "x": -3.8,
-      "y": 3.4,
+      "x": -4.8,
+      "y": 4.8,
       "cost": 1,
       "group": "throat",
       "any_of": [
@@ -473,8 +473,8 @@
       ]
     },
     "t_keep": {
-      "x": -5.2,
-      "y": 2.6,
+      "x": -4.8,
+      "y": 4.0,
       "cost": 3,
       "group": "throat",
       "requires": [
@@ -484,8 +484,8 @@
       "requires_count": 24
     },
     "m_run_bloom": {
-      "x": 0,
-      "y": -4.2,
+      "x": 1.0,
+      "y": -3.0,
       "cost": 3,
       "requires": [
         "r_through",
@@ -493,15 +493,15 @@
       ]
     },
     "m_run_bloom2": {
-      "x": 0,
-      "y": -5.4,
+      "x": 0.0,
+      "y": -2.0,
       "cost": 2,
       "requires": [
         "m_run_bloom"
       ]
     },
     "m_bloom_throat": {
-      "x": -3.6,
+      "x": -2.8,
       "y": -0.2,
       "cost": 2,
       "requires": [
@@ -510,8 +510,8 @@
       ]
     },
     "m_run_shade": {
-      "x": 3.6,
-      "y": -0.2,
+      "x": 2.2,
+      "y": 0.0,
       "cost": 2,
       "requires": [
         "r_long",
@@ -519,8 +519,8 @@
       ]
     },
     "m_finale": {
-      "x": 0,
-      "y": 4.4,
+      "x": -0.4,
+      "y": 3.4,
       "cost": 3,
       "requires": [
         "t_echo",
@@ -528,8 +528,8 @@
       ]
     },
     "m_crown": {
-      "x": 0,
-      "y": 5.6,
+      "x": 0.0,
+      "y": 1.4,
       "cost": 3,
       "requires": [
         "m_finale",

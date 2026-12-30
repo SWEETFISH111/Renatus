@@ -47,8 +47,8 @@
   "layout": "x",
   "nodes": {
     "root": {
-      "x": 0,
-      "y": 0,
+      "x": 0.0,
+      "y": 0.0,
       "cost": 1,
       "skill": "renatus:sm_wedge",
       "attributes": {
@@ -56,24 +56,24 @@
       }
     },
     "w_cap1": {
-      "x": 0,
-      "y": -1.2,
+      "x": 0.2,
+      "y": -1.6,
       "cost": 1,
       "requires": [
         "root"
       ]
     },
     "w_range": {
-      "x": -1,
-      "y": -2,
+      "x": -0.2,
+      "y": -2.8,
       "cost": 1,
       "requires": [
         "w_cap1"
       ]
     },
     "w_mana": {
-      "x": 1,
-      "y": -2,
+      "x": 1.0,
+      "y": -2.8,
       "cost": 1,
       "requires": [
         "w_cap1"
@@ -83,8 +83,8 @@
       }
     },
     "w_cap2": {
-      "x": 0,
-      "y": -2.6,
+      "x": 0.6,
+      "y": -3.8,
       "cost": 1,
       "any_of": [
         "w_range",
@@ -92,24 +92,24 @@
       ]
     },
     "w_far": {
-      "x": -1.6,
-      "y": -3.4,
+      "x": -0.6,
+      "y": -3.6,
       "cost": 1,
       "requires": [
         "w_range"
       ]
     },
     "w_sight": {
-      "x": 1.6,
-      "y": -3.4,
+      "x": 1.2,
+      "y": -2.0,
       "cost": 1,
       "requires": [
         "w_mana"
       ]
     },
     "wr_a": {
-      "x": 0,
-      "y": -3.8,
+      "x": 0.6,
+      "y": -4.8,
       "cost": 1,
       "any_of": [
         "w_cap2",
@@ -121,8 +121,8 @@
       }
     },
     "wr_b": {
-      "x": -0.9,
-      "y": -4.6,
+      "x": 0.4,
+      "y": -5.6,
       "cost": 1,
       "any_of": [
         "wr_a",
@@ -133,8 +133,8 @@
       }
     },
     "wr_c": {
-      "x": 0.9,
-      "y": -4.6,
+      "x": 1.4,
+      "y": -5.8,
       "cost": 1,
       "any_of": [
         "wr_a",
@@ -145,8 +145,8 @@
       }
     },
     "wr_d": {
-      "x": 0,
-      "y": -5.4,
+      "x": 0.4,
+      "y": -6.4,
       "cost": 2,
       "any_of": [
         "wr_b",
@@ -154,8 +154,8 @@
       ]
     },
     "w_cap3": {
-      "x": 0,
-      "y": -6.6,
+      "x": 0.8,
+      "y": -7.6,
       "cost": 2,
       "requires": [
         "wr_d"
@@ -163,8 +163,8 @@
       "requires_count": 14
     },
     "k_fixed": {
-      "x": -1.4,
-      "y": -7.6,
+      "x": 1.4,
+      "y": -6.8,
       "cost": 3,
       "requires": [
         "w_cap3"
@@ -172,8 +172,8 @@
       "exclusive": "anchor"
     },
     "k_flow": {
-      "x": 1.4,
-      "y": -7.6,
+      "x": 1.0,
+      "y": -8.4,
       "cost": 3,
       "requires": [
         "w_cap3"
@@ -181,8 +181,8 @@
       "exclusive": "anchor"
     },
     "t_step": {
-      "x": 1.2,
-      "y": 0,
+      "x": 1.0,
+      "y": 0.8,
       "cost": 1,
       "requires": [
         "root"
@@ -190,15 +190,15 @@
       "skill": "renatus:sm_warp"
     },
     "t_ally": {
-      "x": 2.2,
-      "y": -0.8,
+      "x": 2.4,
+      "y": 0.0,
       "cost": 1,
       "requires": [
         "t_step"
       ]
     },
     "t_far": {
-      "x": 2.2,
+      "x": 2.4,
       "y": 0.8,
       "cost": 1,
       "requires": [
@@ -209,8 +209,8 @@
       }
     },
     "t_chest": {
-      "x": 3.2,
-      "y": -1.6,
+      "x": 2.8,
+      "y": -1.2,
       "cost": 1,
       "requires": [
         "t_ally"
@@ -218,8 +218,8 @@
       "skill": "renatus:sm_chest"
     },
     "t_gate": {
-      "x": 3.4,
-      "y": 0,
+      "x": 4.0,
+      "y": 2.4,
       "cost": 2,
       "any_of": [
         "t_ally",
@@ -228,24 +228,24 @@
       "skill": "renatus:sm_gate"
     },
     "t_gate_long": {
-      "x": 4.4,
-      "y": -0.9,
+      "x": 4.6,
+      "y": 3.2,
       "cost": 1,
       "requires": [
         "t_gate"
       ]
     },
     "t_carry": {
-      "x": 4.4,
-      "y": 0.9,
+      "x": 3.6,
+      "y": 3.8,
       "cost": 2,
       "requires": [
         "t_gate"
       ]
     },
     "t_swap": {
-      "x": 3.2,
-      "y": 1.6,
+      "x": 2.0,
+      "y": 2.0,
       "cost": 2,
       "requires": [
         "t_far"
@@ -253,16 +253,16 @@
       "skill": "renatus:sm_swap"
     },
     "t_quiet": {
-      "x": 4.4,
-      "y": 2.2,
+      "x": 3.0,
+      "y": 1.8,
       "cost": 1,
       "requires": [
         "t_swap"
       ]
     },
     "t_cross": {
-      "x": 5.6,
-      "y": 0,
+      "x": 3.6,
+      "y": 5.2,
       "cost": 3,
       "requires": [
         "t_gate_long",
@@ -271,8 +271,8 @@
       "requires_count": 16
     },
     "g_blink": {
-      "x": -1.2,
-      "y": 0,
+      "x": -1.0,
+      "y": 0.2,
       "cost": 1,
       "requires": [
         "root"
@@ -280,24 +280,24 @@
       "skill": "renatus:sm_blink"
     },
     "g_quick": {
-      "x": -2.2,
-      "y": -0.8,
+      "x": -2.0,
+      "y": 0.2,
       "cost": 1,
       "requires": [
         "g_blink"
       ]
     },
     "g_bend": {
-      "x": -2.2,
-      "y": 0.8,
+      "x": -1.0,
+      "y": 1.8,
       "cost": 1,
       "requires": [
         "g_blink"
       ]
     },
     "g_cut": {
-      "x": -3.2,
-      "y": -1.6,
+      "x": -3.0,
+      "y": -1.2,
       "cost": 2,
       "requires": [
         "g_quick"
@@ -305,8 +305,8 @@
       "skill": "renatus:sm_cut"
     },
     "g_grasp": {
-      "x": -3.4,
-      "y": 0,
+      "x": -1.2,
+      "y": 2.6,
       "cost": 2,
       "any_of": [
         "g_quick",
@@ -315,8 +315,8 @@
       "skill": "renatus:sm_grasp"
     },
     "g_wide": {
-      "x": -4.4,
-      "y": -0.9,
+      "x": -2.4,
+      "y": 1.2,
       "cost": 1,
       "requires": [
         "g_grasp"
@@ -326,8 +326,8 @@
       }
     },
     "g_long": {
-      "x": -4.4,
-      "y": 0.9,
+      "x": -2.4,
+      "y": 2.2,
       "cost": 1,
       "requires": [
         "g_grasp"
@@ -337,16 +337,16 @@
       }
     },
     "g_bend2": {
-      "x": -3.2,
-      "y": 1.6,
+      "x": -0.4,
+      "y": 1.0,
       "cost": 1,
       "requires": [
         "g_bend"
       ]
     },
     "g_tear": {
-      "x": -5.6,
-      "y": 0,
+      "x": -3.2,
+      "y": 3.6,
       "cost": 3,
       "requires": [
         "g_wide",
@@ -356,8 +356,8 @@
       "requires_count": 16
     },
     "g_tear2": {
-      "x": -6.6,
-      "y": -0.9,
+      "x": -3.4,
+      "y": 2.4,
       "cost": 2,
       "requires": [
         "g_tear"
@@ -367,8 +367,8 @@
       }
     },
     "r_entry": {
-      "x": -2.4,
-      "y": 2.8,
+      "x": -1.6,
+      "y": 3.8,
       "cost": 2,
       "requires": [
         "g_grasp"
@@ -376,17 +376,7 @@
       "requires_count": 20
     },
     "r_nofly": {
-      "x": -3.8,
-      "y": 3.6,
-      "cost": 2,
-      "requires": [
-        "r_entry"
-      ],
-      "exclusive": "rewrite",
-      "exclusive_max": 2
-    },
-    "r_gravity": {
-      "x": -2.9,
+      "x": -2.2,
       "y": 4.6,
       "cost": 2,
       "requires": [
@@ -395,8 +385,18 @@
       "exclusive": "rewrite",
       "exclusive_max": 2
     },
+    "r_gravity": {
+      "x": -1.6,
+      "y": 5.4,
+      "cost": 2,
+      "requires": [
+        "r_entry"
+      ],
+      "exclusive": "rewrite",
+      "exclusive_max": 2
+    },
     "r_still": {
-      "x": -1.9,
+      "x": -1.0,
       "y": 4.6,
       "cost": 2,
       "requires": [
@@ -406,8 +406,8 @@
       "exclusive_max": 2
     },
     "r_slow": {
-      "x": -1.0,
-      "y": 3.6,
+      "x": -2.2,
+      "y": 3.0,
       "cost": 2,
       "requires": [
         "r_entry"
@@ -416,8 +416,8 @@
       "exclusive_max": 2
     },
     "a_part": {
-      "x": 2.4,
-      "y": 2.8,
+      "x": 2.0,
+      "y": 3.0,
       "cost": 2,
       "requires": [
         "t_step",
@@ -426,8 +426,8 @@
       "skill": "renatus:sm_phase"
     },
     "a_seal": {
-      "x": 1.8,
-      "y": 4.0,
+      "x": 2.4,
+      "y": 4.6,
       "cost": 1,
       "requires": [
         "a_part"
@@ -435,15 +435,15 @@
     },
     "a_gate": {
       "x": 3.0,
-      "y": 4.0,
+      "y": 3.0,
       "cost": 1,
       "requires": [
         "a_part"
       ]
     },
     "a_deep": {
-      "x": 2.4,
-      "y": 5.0,
+      "x": 2.6,
+      "y": 3.8,
       "cost": 2,
       "any_of": [
         "a_seal",
@@ -451,8 +451,8 @@
       ]
     },
     "m_wedge_blink": {
-      "x": -1.4,
-      "y": -1.6,
+      "x": -0.6,
+      "y": -0.8,
       "cost": 1,
       "requires": [
         "w_cap1",
@@ -460,8 +460,8 @@
       ]
     },
     "m_wedge_step": {
-      "x": 1.4,
-      "y": -1.6,
+      "x": 0.6,
+      "y": -0.8,
       "cost": 1,
       "requires": [
         "w_cap1",
@@ -469,8 +469,8 @@
       ]
     },
     "m_gate_grasp": {
-      "x": 0,
-      "y": 1.4,
+      "x": 1.0,
+      "y": 2.4,
       "cost": 2,
       "requires": [
         "t_gate",
@@ -478,8 +478,8 @@
       ]
     },
     "m_swap_cut": {
-      "x": 0,
-      "y": 2.6,
+      "x": 1.0,
+      "y": 1.6,
       "cost": 2,
       "requires": [
         "t_swap",
@@ -487,8 +487,8 @@
       ]
     },
     "v_orb": {
-      "x": 0.6,
-      "y": 3.6,
+      "x": 1.0,
+      "y": 3.8,
       "cost": 2,
       "requires": [
         "t_step"
@@ -496,8 +496,8 @@
       "skill": "renatus:sm_orb"
     },
     "v_orb_more": {
-      "x": -0.2,
-      "y": 4.4,
+      "x": 0.2,
+      "y": 4.6,
       "cost": 1,
       "requires": [
         "v_orb"
@@ -507,7 +507,7 @@
       }
     },
     "v_orb_long": {
-      "x": 1.3,
+      "x": 1.2,
       "y": 4.6,
       "cost": 1,
       "requires": [
@@ -515,7 +515,7 @@
       ]
     },
     "v_trap": {
-      "x": 0.6,
+      "x": 0.2,
       "y": 5.4,
       "cost": 2,
       "any_of": [
@@ -525,7 +525,7 @@
       "skill": "renatus:sm_trap"
     },
     "v_trap_more": {
-      "x": -0.3,
+      "x": -0.4,
       "y": 6.2,
       "cost": 1,
       "requires": [
@@ -533,8 +533,8 @@
       ]
     },
     "v_remote": {
-      "x": 1.4,
-      "y": 6.2,
+      "x": 0.6,
+      "y": 7.2,
       "cost": 2,
       "requires": [
         "v_trap"
@@ -542,8 +542,8 @@
       "skill": "renatus:sm_remote"
     },
     "v_remote_light": {
-      "x": 1.6,
-      "y": 7.2,
+      "x": 1.0,
+      "y": 6.4,
       "cost": 1,
       "requires": [
         "v_remote"
@@ -563,8 +563,8 @@
       "skill": "renatus:sm_eye"
     },
     "v_full": {
-      "x": -1.0,
-      "y": 5.4,
+      "x": -0.6,
+      "y": 3.8,
       "cost": 2,
       "requires": [
         "v_trap",
@@ -573,7 +573,7 @@
     },
     "v_carry": {
       "x": 2.4,
-      "y": 6.2,
+      "y": 5.4,
       "cost": 2,
       "requires": [
         "v_orb",
@@ -581,8 +581,8 @@
       ]
     },
     "crown": {
-      "x": 0,
-      "y": 8.4,
+      "x": -0.2,
+      "y": 8.2,
       "cost": 3,
       "requires": [
         "g_tear",

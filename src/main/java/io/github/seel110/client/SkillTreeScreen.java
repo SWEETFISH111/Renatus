@@ -197,8 +197,20 @@ public class SkillTreeScreen extends Screen {
         double viewW = viewRight() - viewLeft();
         double viewH = viewBottom() - viewTop();
         zoom = (float) Math.max(ZOOM_MIN, Math.min(1.0, Math.min(viewW / treeW, viewH / treeH)));
-        panX = (float) (-(minX + maxX) / 2 * GRID_X);
-        double midY = (minY + maxY) / 2 * GRID_Y + NODE_H / 2.0;
+        // 開いたときは根を真ん中に（2026-12-30）。根がなければツリーの真ん中
+        double fx = (minX + maxX) / 2;
+        double fy = (minY + maxY) / 2;
+        refreshJobCache(job);
+        for (String r : roots) {
+            JobNode rn = job.nodes().get(r);
+            if (rn != null) {
+                fx = rn.x();
+                fy = rn.y();
+                break;
+            }
+        }
+        panX = (float) (-fx * GRID_X);
+        double midY = fy * GRID_Y + NODE_H / 2.0;
         panY = (float) ((viewH / 2 - 14) / zoom - midY);
     }
 
@@ -216,8 +228,49 @@ public class SkillTreeScreen extends Screen {
         return node.isSkillKind(id -> Skills.get(id).map(skill -> !skill.isPassive()).orElse(false));
     }
 
+    private boolean isSkillNodeCached(String nodeId, JobNode node) {
+        return skillCache.computeIfAbsent(nodeId, k -> isSkillNode(node));
+    }
+
     private boolean isLearned(String nodeId) {
+        if (frameLearned != null) {
+            return frameLearned.contains(nodeId);
+        }
         return jobId().map(id -> profile().soul().learnedIn(id).contains(nodeId)).orElse(false);
+    }
+
+    // ===== 1フレームの間だけ使う覚え書き（2026-12-30：重さの対策。マスごと・線ごとに同じ計算をしない） =====
+    private java.util.Set<String> frameLearned;
+    private java.util.Set<String> frameAvailable;
+    private final java.util.Map<String, String> nameCache = new java.util.HashMap<>();
+    private final java.util.Map<String, Boolean> skillCache = new java.util.HashMap<>();
+    private java.util.Set<String> roots = java.util.Set.of();
+    private ResourceLocation cacheJob;
+
+    /** 職業が変わったら、名前・技能かどうか・根の覚え書きを作り直す */
+    private void refreshJobCache(Job job) {
+        ResourceLocation id = jobId().orElse(null);
+        if (java.util.Objects.equals(id, cacheJob)) {
+            return;
+        }
+        cacheJob = id;
+        nameCache.clear();
+        skillCache.clear();
+        java.util.Set<String> r = new java.util.HashSet<>();
+        for (Map.Entry<String, JobNode> e : job.nodes().entrySet()) {
+            JobNode n = e.getValue();
+            boolean inner = n.requires().stream().anyMatch(job.nodes()::containsKey)
+                    || n.anyOf().stream().anyMatch(job.nodes()::containsKey)
+                    || !n.requiresGroups().isEmpty() || n.requiresCount() > 0;
+            if (!inner) {
+                r.add(e.getKey());
+            }
+        }
+        roots = r;
+    }
+
+    private String cachedName(String nodeId, boolean skill) {
+        return nameCache.computeIfAbsent(nodeId, k -> (skill ? "◆" : "") + nodeName(k).getString());
     }
 
     private boolean isAvailable(String nodeId, JobNode node) {
@@ -355,6 +408,21 @@ public class SkillTreeScreen extends Screen {
         pose.translate(originX(), originY(), 0);
         pose.scale(zoom, zoom, 1);
 
+        refreshJobCache(job.get());
+        frameLearned = jobId().map(jid -> profile().soul().learnedIn(jid)).orElse(java.util.Set.of());
+        java.util.Set<String> avail = new java.util.HashSet<>();
+        if (jobId().isPresent()) {
+            SoulData soulNow = profile().soul();
+            int pts = soulNow.skillPointsIn(jobId().get()) + io.github.seel110.job.JobTree.freePoints(soulNow);
+            for (Map.Entry<String, JobNode> e : job.get().nodes().entrySet()) {
+                if (!frameLearned.contains(e.getKey()) && pts >= e.getValue().cost()
+                        && e.getValue().requirementsMet(job.get(), jobId().get(), soulNow::learnedIn)) {
+                    avail.add(e.getKey());
+                }
+            }
+        }
+        frameAvailable = avail;
+
         // 葉っぱの形（医師）：葉の輪郭と主脈をうっすら描く
         String layout = job.get().layout();
         if (layout.equals("leaf")) {
@@ -395,23 +463,31 @@ public class SkillTreeScreen extends Screen {
             JobNode node = entry.getValue();
             int left = nodeLeft(node);
             int top = nodeTop(node);
-            boolean skill = isSkillNode(node);
-            boolean learned = isLearned(nodeId);
-            boolean available = isAvailable(nodeId, node);
+            boolean skill = isSkillNodeCached(nodeId, node);
+            boolean learned = frameLearned.contains(nodeId);
+            boolean available = frameAvailable.contains(nodeId);
+            boolean root = roots.contains(nodeId);
             int fill = skill ? (learned ? SKILL_LEARNED : SKILL_LOCKED) : (learned ? STAT_LEARNED : STAT_LOCKED);
             int border = nodeId.equals(hovered) ? 0xFFFFFFFF : available ? BORDER_AVAILABLE : 0xFF000000;
+            if (root) {
+                // 根：金の太い枠で、少し大きく。上に「根」の札（2026-12-30：根元がどこかわからない）
+                graphics.fill(left - 4, top - 4, left + NODE_W + 4, top + NODE_H + 4, 0xFFE0B040);
+                graphics.fill(left - 2, top - 2, left + NODE_W + 2, top + NODE_H + 2, 0xFF3A2A08);
+                graphics.fill(left + NODE_W / 2 - 9, top - 14, left + NODE_W / 2 + 9, top - 4, 0xFFE0B040);
+                graphics.drawCenteredString(font, Component.literal("根"), left + NODE_W / 2, top - 13, 0x3A2A08);
+            }
             graphics.fill(left - 1, top - 1, left + NODE_W + 1, top + NODE_H + 1, border);
             if (available) {
                 graphics.fill(left - 2, top - 2, left + NODE_W + 2, top + NODE_H + 2, border);
             }
             graphics.fill(left, top, left + NODE_W, top + NODE_H, fill);
             // 色だけに頼らないよう、技能のマスには ◆ を付ける
-            String name = (skill ? "◆" : "") + nodeName(nodeId).getString();
-            String text = font.plainSubstrByWidth(name, NODE_W - 4);
+            String text = font.plainSubstrByWidth(cachedName(nodeId, skill), NODE_W - 4);
             graphics.drawCenteredString(font, Component.literal(text), left + NODE_W / 2, top + 6, learned ? 0xFFFFFF : 0xB0B0B0);
         }
         pose.popPose();
         graphics.disableScissor();
+        frameLearned = null;
 
         // 凡例と操作（窓のすぐ下）
         int lx = viewLeft() + 2;
@@ -424,7 +500,7 @@ public class SkillTreeScreen extends Screen {
         lx += 11;
         graphics.drawString(font, Component.literal("ステータス"), lx, ly, 0xFFFFFF);
         lx += font.width("ステータス") + 8;
-        graphics.drawString(font, Component.literal("金枠＝習得できる　ドラッグで移動・ホイールで拡大"), lx, ly, 0x909090);
+        graphics.drawString(font, Component.literal("金の太枠＝根　金枠＝習得できる　ドラッグで移動・ホイールで拡大"), lx, ly, 0x909090);
 
         renderSkillBarEditor(graphics, mouseX, mouseY);
 
@@ -467,26 +543,42 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
+    /**
+     * 線は1本につき1枚の細い四角（回して置く）で描く（2026-12-30：前は1ピクセルずつ fill していて、
+     * 長い線の多いツリー（小界の術師など）では1フレームに数万回 fill して重かった）
+     */
     private static void drawLine(GuiGraphics graphics, double x0, double y0, double x1, double y1, int color) {
-        double length = Math.hypot(x1 - x0, y1 - y0);
-        int steps = (int) Math.max(1, length);
-        for (int i = 0; i <= steps; i++) {
-            double t = i / (double) steps;
-            int x = (int) Math.round(x0 + (x1 - x0) * t);
-            int y = (int) Math.round(y0 + (y1 - y0) * t);
-            graphics.fill(x, y, x + 1, y + 1, color);
-        }
+        quadLine(graphics, x0, y0, x1, y1, color, 1);
     }
 
+    static void quadLine(GuiGraphics graphics, double x0, double y0, double x1, double y1, int color, int thick) {
+        double dx = x1 - x0;
+        double dy = y1 - y0;
+        double len = Math.hypot(dx, dy);
+        if (len < 0.5) {
+            return;
+        }
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate((float) x0, (float) y0, 0);
+        pose.mulPose(com.mojang.math.Axis.ZP.rotation((float) Math.atan2(dy, dx)));
+        graphics.fill(0, -thick / 2, (int) Math.ceil(len), -thick / 2 + thick, color);
+        pose.popPose();
+    }
+
+    /** 曲線：16の短い線に分けて描く */
     private static void drawCurve(GuiGraphics graphics, double x0, double y0, double cx, double cy, double x1, double y1, int color) {
-        double length = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
-        int steps = (int) Math.max(2, length);
-        for (int i = 0; i <= steps; i++) {
+        int steps = 16;
+        double px = x0;
+        double py = y0;
+        for (int i = 1; i <= steps; i++) {
             double t = i / (double) steps;
             double u = 1 - t;
-            int x = (int) Math.round(u * u * x0 + 2 * u * t * cx + t * t * x1);
-            int y = (int) Math.round(u * u * y0 + 2 * u * t * cy + t * t * y1);
-            graphics.fill(x, y, x + 1, y + 1, color);
+            double x = u * u * x0 + 2 * u * t * cx + t * t * x1;
+            double y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+            quadLine(graphics, px, py, x, y, color, 1);
+            px = x;
+            py = y;
         }
     }
 
@@ -561,12 +653,16 @@ public class SkillTreeScreen extends Screen {
     }
 
     private static void drawRing(GuiGraphics graphics, double cx, double cy, double r, int color, int thick) {
-        int steps = (int) Math.max(48, r * 2.5);
-        for (int i = 0; i < steps; i++) {
+        int steps = (int) Math.max(24, Math.min(96, r / 4));
+        double px = cx + r;
+        double py = cy;
+        for (int i = 1; i <= steps; i++) {
             double a = Math.PI * 2 * i / steps;
-            int x = (int) Math.round(cx + Math.cos(a) * r);
-            int y = (int) Math.round(cy + Math.sin(a) * r);
-            graphics.fill(x, y, x + thick, y + thick, color);
+            double x = cx + Math.cos(a) * r;
+            double y = cy + Math.sin(a) * r;
+            quadLine(graphics, px, py, x, y, color, thick);
+            px = x;
+            py = y;
         }
     }
 
