@@ -511,16 +511,23 @@ public final class SpaceMageSkills {
     // 掌握
     // =====================================================================
 
-    /** 縮地：見ている向きへ一瞬で跳ぶ。長押しで距離が伸び、離したところへ跳ぶ（2〜8ブロック、楔の足で12。2026-12-30） */
-    public static final int BLINK_FULL_TICKS = 20;
+    /**
+     * 縮地：見ている向きへ一瞬で跳ぶ（8ブロック）。
+     * 楔の足を持つ人だけ、長押しで距離が伸びる（8〜30ブロック、1.5秒でいっぱい）。伸ばした分だけ魔素が少し増える（2026-12-30）
+     */
+    public static final int BLINK_FULL_TICKS = 30;
+    public static final double BLINK_BASE = 8;
+    public static final double BLINK_LONG = 30;
 
-    public static double blinkMax(ServerPlayer player) {
-        return SpaceMage.has(player, "m_wedge_blink") ? 12 : 8;
+    public static boolean blinkStretch(ServerPlayer player) {
+        return SpaceMage.has(player, "m_wedge_blink");
     }
 
     public static double blinkDistance(ServerPlayer player, int held) {
-        double max = blinkMax(player);
-        return 2 + (max - 2) * Math.min(1.0, Math.max(0, held) / (double) BLINK_FULL_TICKS);
+        if (!blinkStretch(player)) {
+            return BLINK_BASE;
+        }
+        return BLINK_BASE + (BLINK_LONG - BLINK_BASE) * Math.min(1.0, Math.max(0, held) / (double) BLINK_FULL_TICKS);
     }
 
     /** 跳ぶ先（ぶつからない一番遠い所。楔の足なら近くの楔） */
@@ -592,8 +599,14 @@ public final class SpaceMageSkills {
                 SpaceMage.say(player, "この肉体では、空間の術は眠っている");
                 return false;
             }
-            Vec3 dest = blinkDest(player, blinkDistance(player, held));
+            double dist = blinkDistance(player, held);
+            Vec3 dest = blinkDest(player, dist);
             if (dest == null) {
+                return false;
+            }
+            // 伸ばした分の魔素（1ブロックにつき0.3。技の魔素は離したときに払ってある）
+            double extra = (dist - BLINK_BASE) * 0.3;
+            if (extra > 0 && !pay(player, extra)) {
                 return false;
             }
             if (!SpaceMage.move(player, player, player.level().dimension(), dest)) {
@@ -611,7 +624,7 @@ public final class SpaceMageSkills {
     @net.neoforged.bus.api.SubscribeEvent
     public static void onBlinkPreview(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 2 != 0
-                || !BLINK.id().equals(io.github.seel110.skill.SkillActions.chargingSkillId(player))) {
+                || !BLINK.id().equals(io.github.seel110.skill.SkillActions.chargingSkillId(player)) || !blinkStretch(player)) {
             return;
         }
         int held = io.github.seel110.skill.SkillActions.chargedTicks(player);
