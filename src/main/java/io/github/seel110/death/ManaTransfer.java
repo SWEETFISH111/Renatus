@@ -30,9 +30,18 @@ public final class ManaTransfer {
     private ManaTransfer() {
     }
 
+    /**
+     * 魔素譲渡の効率。魔力が高いほど、残りの取りこぼしが減る（2026-12-30 ちびちゃん）：
+     * 効率＋(1−効率)×(1−1÷魔力)。魔力1でそのまま、魔力2で取りこぼしが半分、魔力4で4分の1
+     */
     public static double efficiency(ServerPlayer player) {
         var instance = player.getAttribute(RenatusAttributes.MANA_TRANSFER);
-        return instance == null ? 0.5 : instance.getValue();
+        double e = instance == null ? 0.5 : instance.getValue();
+        double m = io.github.seel110.skill.Skill.magicPower(player);
+        if (m > 1) {
+            e += (1 - e) * (1 - 1 / m);
+        }
+        return Math.max(0, Math.min(1, e));
     }
 
     @SubscribeEvent

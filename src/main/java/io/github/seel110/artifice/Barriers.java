@@ -671,11 +671,10 @@ public final class Barriers {
 
     /** 核に素手で注ぐ速さ（1秒あたり）。魔素譲渡の効率と魔力が高いほど速い */
     public static double pourRate(ServerPlayer player) {
-        var eff = player.getAttribute(io.github.seel110.RenatusAttributes.MANA_TRANSFER);
-        var mp = player.getAttribute(io.github.seel110.RenatusAttributes.MAGIC_POWER);
-        double e = eff == null ? 0.5 : eff.getValue();
-        double m = mp == null ? 0 : mp.getValue();
-        return 6.0 * (e / 0.5) * (0.75 + 0.25 * m);
+        // 2026-12-30 ちびちゃん：魔力でもっと速く。6×(魔素譲渡の効率÷0.5)×魔力（魔力は0.5より下げない）
+        double e = io.github.seel110.death.ManaTransfer.efficiency(player);
+        double m = io.github.seel110.skill.Skill.magicPower(player);
+        return 6.0 * (e / 0.5) * Math.max(0.5, m);
     }
 
     /**
@@ -743,7 +742,7 @@ public final class Barriers {
             }
             Stones.set(hand, s.withMana(s.mana() - put));
         } else {
-            // 素手は長押しで注ぎ続ける（2026-12-27）。速さ＝6×(魔素譲渡の効率÷0.5)×(0.75＋魔力×0.25) 毎秒（ふつうの人で6）
+            // 素手は長押しで注ぎ続ける（2026-12-27）。速さは pourRate（魔力と魔素譲渡の効率で伸びる）
             long now = level.getGameTime();
             Long last = POUR_LAST.put(player.getUUID(), now);
             long dt = last == null || now - last > 6 ? 4 : Math.max(1, now - last);
