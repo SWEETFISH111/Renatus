@@ -181,6 +181,13 @@ public final class DamageEvents {
         }
         event.setAmount(finalAmount);
         MultiplierCap.mark(event, finalAmount);
+        // 痛覚耐性が、この一撃のいちばん高い攻撃点に届いていれば、音も画面の揺れも出さない（2026-12-31）
+        if (target instanceof ServerPlayer quietTarget) {
+            int top = DamageCalculator.maxAttackPoint(target, event.getSource());
+            if (top > 0 && DamageCalculator.effectiveResistance(target, io.github.seel110.resistance.ResistanceType.PAIN) >= top) {
+                QuietHurt.mark(quietTarget);
+            }
+        }
 
         if (!DEBUG.isEmpty()) {
             String header = String.format("[Renatus] %s が %s：%.1f → %.1f%s",

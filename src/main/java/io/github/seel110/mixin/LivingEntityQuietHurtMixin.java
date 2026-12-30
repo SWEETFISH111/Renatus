@@ -21,14 +21,14 @@ public abstract class LivingEntityQuietHurtMixin {
     @Redirect(method = "hurt", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;broadcastDamageEvent(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;)V"))
     private void renatus$quietDamageEvent(Level level, Entity entity, DamageSource source) {
-        if (!MageSkills.SELF_HARM_QUIET) {
+        if (!MageSkills.SELF_HARM_QUIET && !io.github.seel110.damage.QuietHurt.is(entity)) {
             level.broadcastDamageEvent(entity, source);
         }
     }
 
     @Inject(method = "playHurtSound", at = @At("HEAD"), cancellable = true)
     private void renatus$quietHurtSound(DamageSource source, CallbackInfo ci) {
-        if (MageSkills.SELF_HARM_QUIET) {
+        if (MageSkills.SELF_HARM_QUIET || io.github.seel110.damage.QuietHurt.is((LivingEntity) (Object) this)) {
             ci.cancel();
         }
     }

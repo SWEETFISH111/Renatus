@@ -19,7 +19,8 @@ public final class SelfHarmSounds {
 
     @SubscribeEvent
     public static void onAtEntity(PlayLevelSoundEvent.AtEntity event) {
-        if (hurtSound(event)) {
+        if (hurtSound(event) || (event.getSound() != null && event.getSound().value().getLocation().getPath().contains("hurt")
+                && io.github.seel110.damage.QuietHurt.is(event.getEntity()))) {
             event.setCanceled(true);
         }
     }

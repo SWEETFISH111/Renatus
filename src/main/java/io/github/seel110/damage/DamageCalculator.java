@@ -347,6 +347,22 @@ public final class DamageCalculator {
         return source.getEntity() == null ? selfAttacker : null;
     }
 
+    /** その一撃に含まれる、いちばん高い攻撃点（配分のない一撃は0） */
+    public static int maxAttackPoint(LivingEntity target, DamageSource source) {
+        DamageProfile profile = profileOf(target, source);
+        LivingEntity attacker = attackerOf(source);
+        int max = 0;
+        for (Map.Entry<ResistanceType, DamageProfile.Component> entry : profile.components().entrySet()) {
+            if (entry.getValue().ratio() <= 0) {
+                continue;
+            }
+            ResistanceType type = entry.getKey();
+            int own = Math.max(entry.getValue().point(), attackPoint(attacker, type));
+            max = Math.max(max, Math.max(own, type.minTier()));
+        }
+        return max;
+    }
+
     public static Result compute(LivingEntity target, DamageSource source, float amount) {
         DamageProfile profile = profileOf(target, source);
         LivingEntity attacker = attackerOf(source);
