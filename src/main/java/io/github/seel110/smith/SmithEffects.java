@@ -61,6 +61,19 @@ public final class SmithEffects {
     /** 質ごとの、持ち主の攻撃力の伸び（粗2%・並5%・良8%・上12%・特16%・極25%） */
     public static final double[] ATTACK_PERCENT = {0.02, 0.05, 0.08, 0.12, 0.16, 0.25};
 
+    /** 素材の性質の、質による伸び（2026-12-31 ちびちゃん：極ならそこそこ強く）。粗・並・良・上・特・極 */
+    public static final double[] PROPERTY_MULT = {0.5, 1.0, 1.5, 2.5, 4.0, 6.0};
+    /** 属性（刃・守り・火よけ）は耐性と攻撃点の比べに直に効くので、伸びを控えめに（魔道具師の刻印を喰わない） */
+    public static final double[] ELEMENT_MULT = {0.5, 1.0, 1.0, 1.5, 2.0, 3.0};
+
+    public static double propertyMult(int quality) {
+        return PROPERTY_MULT[Math.max(0, Math.min(PROPERTY_MULT.length - 1, quality))];
+    }
+
+    public static double elementMult(int quality) {
+        return ELEMENT_MULT[Math.max(0, Math.min(ELEMENT_MULT.length - 1, quality))];
+    }
+
     public static double attackPercent(int quality) {
         return ATTACK_PERCENT[Math.max(0, Math.min(ATTACK_PERCENT.length - 1, quality))];
     }
@@ -79,36 +92,39 @@ public final class SmithEffects {
             case WEAPON -> {
                 EquipmentSlotGroup slot = EquipmentSlotGroup.MAINHAND;
                 // 質の伸びは割合だけ（ForgedScaling。2026-12-30）。ここは性質や銘の上乗せ
-                double damage = data.property("keen") * 0.5
+                double pm = propertyMult(data.quality());
+                double damage = data.property("keen") * 0.5 * pm
                         + (data.has("masterwork") ? 0.5 : 0) + (awakenedSharp ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ATTACK_DAMAGE, "damage", damage, slot);
-                add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1
+                add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.05 * pm
                         + (data.awakened().filter("gale"::equals).isPresent() ? 0.3 : 0), slot);
-                add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.04, slot);
+                add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.05 * pm, slot);
                 if (data.has("beyond")) {
                     add(event, RenatusAttributes.ATTACK_POINTS.get(ResistanceType.PHYSICAL), "point", 4, slot);
                 }
                 // 段4の素材の性質（2026-12-27）：属性の刃（edge_属性）＝その属性の攻撃点、届く手（reach）
                 elementProps(event, data, "edge_", slot, true);
-                add(event, Attributes.ENTITY_INTERACTION_RANGE, "reach", data.property("reach") * 0.25, slot);
+                add(event, Attributes.ENTITY_INTERACTION_RANGE, "reach", data.property("reach") * 0.25 * pm, slot);
             }
             case ARMOR -> {
                 EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(((ArmorItem) stack.getItem()).getEquipmentSlot());
                 double armor = (data.has("masterwork") ? 0.5 : 0)
                         + (awakenedSturdy ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ARMOR, "armor", armor, slot);
+                double pmA = propertyMult(data.quality());
                 add(event, Attributes.ARMOR_TOUGHNESS, "toughness",
-                        data.property("hard") * 0.5 + (data.has("layered") ? 0.5 : 0) + (awakenedSturdy ? 0.5 : 0), slot);
-                add(event, RenatusAttributes.MANA_REGEN, "mana", data.property("conductive") * 0.03, slot);
-                add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.FIRE), "fire", data.property("flame_ward") * 0.25, slot);
+                        data.property("hard") * 0.5 * pmA + (data.has("layered") ? 0.5 : 0) + (awakenedSturdy ? 0.5 : 0), slot);
+                // 魔素の戻り：導き2の極で 1つ約1（2026-12-31）
+                add(event, RenatusAttributes.MANA_REGEN, "mana", data.property("conductive") * 0.08 * pmA, slot);
+                add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.FIRE), "fire", data.property("flame_ward") * 0.25 * elementMult(data.quality()), slot);
                 if (data.has("beyond")) {
                     add(event, RenatusAttributes.RESISTANCES.get(ResistanceType.PHYSICAL), "physical", 0.5, slot);
                 }
                 // 段4の素材の性質：属性の守り（ward_属性）＝その属性の耐性、息の長さ（breath）
                 elementProps(event, data, "ward_", slot, false);
-                add(event, Attributes.OXYGEN_BONUS, "breath", data.property("breath") * 0.5, slot);
+                add(event, Attributes.OXYGEN_BONUS, "breath", data.property("breath") * 0.5 * pmA, slot);
                 // 体力の性質（vigor。2026-12-30）：最大体力 +2×強さ
-                add(event, Attributes.MAX_HEALTH, "vigor", data.property("vigor") * 2.0, slot);
+                add(event, Attributes.MAX_HEALTH, "vigor", data.property("vigor") * 2.0 * pmA, slot);
             }
             default -> {
             }
@@ -127,9 +143,9 @@ public final class SmithEffects {
                     continue;
                 }
                 if (attack && type.hasAttackPoint() && RenatusAttributes.ATTACK_POINTS.containsKey(type)) {
-                    add(event, RenatusAttributes.ATTACK_POINTS.get(type), "edge_" + id, e.getValue() * 0.5, slot);
+                    add(event, RenatusAttributes.ATTACK_POINTS.get(type), "edge_" + id, e.getValue() * 0.5 * elementMult(data.quality()), slot);
                 } else if (!attack && RenatusAttributes.RESISTANCES.containsKey(type)) {
-                    add(event, RenatusAttributes.RESISTANCES.get(type), "ward_" + id, e.getValue() * 0.25, slot);
+                    add(event, RenatusAttributes.RESISTANCES.get(type), "ward_" + id, e.getValue() * 0.25 * elementMult(data.quality()), slot);
                 }
             }
         }

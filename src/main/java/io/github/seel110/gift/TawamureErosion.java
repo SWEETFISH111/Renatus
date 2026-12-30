@@ -129,13 +129,20 @@ public final class TawamureErosion {
     // 戯れの印
     // =====================================================================
 
-    /** 相手の限界：10＋最大体力÷4（ボスほど遠い）×段 */
+    /**
+     * 相手の限界：印10（段で近くなる）。印は、相手の最大体力の5%を削るごとに1つ溜まる（段0なら体力の半分を削ると弾ける）（2026-12-31 ちびちゃん）。
+     * 相手の体力が多くても、溜まる速さは「削った割合」で同じ。強い一撃ほど早い
+     */
     static double limit(LivingEntity target, int s) {
-        return (10 + target.getMaxHealth() / 4.0) * limitMult(s);
+        return LIMIT * limitMult(s);
     }
 
+    static final double LIMIT = 10;
+    /** 最大体力のこの割合（5%）を削るごとに印1つ */
+    static final double SHARE_PER_MARK = 0.05;
+
     /** 印をいくつ溜めると、蝕みが1段深くなるか（耐性−1・最大体力−3%・魔素の戻り−0.1。3段まで） */
-    static final double MARKS_PER_ERODE = 6;
+    static final double MARKS_PER_ERODE = 3;
     static final int ERODE_MAX = 3;
 
     @SubscribeEvent
@@ -156,7 +163,8 @@ public final class TawamureErosion {
         CompoundTag all = target.getPersistentData().getCompound(TAG);
         String owner = player.getUUID().toString();
         CompoundTag mine = all.getCompound(owner);
-        double marks = mine.getDouble("m") + gainMult(s) * fade;
+        double share = event.getNewDamage() / Math.max(1.0, target.getMaxHealth());
+        double marks = mine.getDouble("m") + share / SHARE_PER_MARK * gainMult(s) * fade;
         mine.putDouble("m", marks);
         mine.putLong("t", level.getGameTime());
         all.put(owner, mine);

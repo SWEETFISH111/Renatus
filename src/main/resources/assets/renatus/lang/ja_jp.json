@@ -2754,7 +2754,7 @@
   "skill.renatus.soulgift_counter": "魂を数える者",
   "skill.renatus.soulgift_counter.desc": "倒した命の数が見え、100体ごとに次の1分、攻撃が上がる（数が多いほど伸びる）",
   "skill.renatus.soulgift_tawamure": "戯れの蝕み",
-  "skill.renatus.soulgift_tawamure.desc": "【その人だけの魂の異能・ちびちゃん】与えた一撃ごとに、相手に見えない戯れの印が残る。印は相手の耐性・最大体力・魔素の戻りを少しずつ削る。印が相手の最大体力に応じた限界に届くと弾け、魂の属性で大きく削り、しばらく耐性を下げる（そのとき初めて相手は蝕まれていたと知る）。志の道（今の姿・今の職業・よく使う技3つに打ち込んだ深さ）で印の溜まり・限界・弾ける強さが伸びる。/renatus_personal status でようすを見る",
+  "skill.renatus.soulgift_tawamure.desc": "【その人だけの魂の異能・ちびちゃん】与えた一撃で削った分だけ（相手の最大体力の5%ごとに1つ）、相手に見えない戯れの印が残る。印は相手の耐性・最大体力・魔素の戻りを少しずつ削る。印が10に届くと弾け、魂の属性で大きく削り、しばらく耐性を下げる（そのとき初めて相手は蝕まれていたと知る）。志の道（今の姿・今の職業・よく使う技3つに打ち込んだ深さ）で印の溜まり・限界・弾ける強さが伸びる。/renatus_personal status でようすを見る",
   "skill.renatus.soulgift_whisper": "毒の囁き",
   "skill.renatus.soulgift_whisper.desc": "毒・呪いの刻み・燃える・枯れるなど直接でないダメージが、相手に蝕みの印を残し、耐性と最大体力をじわりと削る（弾けない）",
   "skill.renatus.soulgift_laugh": "笑う蝕み",
