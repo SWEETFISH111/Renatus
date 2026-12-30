@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -162,12 +163,14 @@ public final class StatDetails {
             if (instance == null) {
                 continue;
             }
-            int raw = (int) Math.floor(instance.getValue());
+            // 装備の分は足さない（2026-12-30 ちびちゃん）。装備込みの値は説明へ
+            int raw = (int) Math.floor(own(player, instance));
+            int withGear = (int) Math.floor(instance.getValue());
             int effective = raw;
             int wall = 3;
             String key = "";
             try {
-                effective = DamageCalculator.effectiveResistance(player, type);
+                effective = DamageCalculator.effectiveResistance(player, type) - (withGear - raw);
                 wall = DamageCalculator.defenseWall(player, type);
                 key = wallKey(player, type, wall);
             } catch (RuntimeException ignored) {
@@ -194,6 +197,9 @@ public final class StatDetails {
             if (capR != Integer.MAX_VALUE) {
                 tip.add(Component.literal("自分で上限" + capR + "まで下げている").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
+            if (withGear != raw) {
+                tip.add(Component.literal("装備込み " + (effective + withGear - raw)).withStyle(net.minecraft.ChatFormatting.AQUA));
+            }
             tip.add(Component.literal(raw < wall ? "数字は、次の1点まで浴びた量" : "壁で止まっている").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             tip.addAll(breakdown(instance, 0));
             lines.add(withAlloc(player, new Line(false, Component.translatable(instance.getAttribute().value().getDescriptionId()),
@@ -208,9 +214,13 @@ public final class StatDetails {
             if (holder != null) {
                 AttributeInstance instance = player.getAttribute(holder);
                 if (instance != null) {
-                    int raw = (int) Math.floor(instance.getValue());
+                    int raw = (int) Math.floor(own(player, instance));
+                    int withGearA = (int) Math.floor(instance.getValue());
                     StringBuilder value = new StringBuilder(String.valueOf(raw));
                     List<Component> tipA = new java.util.ArrayList<>();
+                    if (withGearA != raw) {
+                        tipA.add(Component.literal("装備込み " + withGearA).withStyle(net.minecraft.ChatFormatting.AQUA));
+                    }
                     try {
                         int wall = DamageCalculator.attackWall(player, type);
                         String keyA = wallKey(player, type, wall);
@@ -283,8 +293,49 @@ public final class StatDetails {
         if (instance == null) {
             return;
         }
-        lines.add(withAlloc(player, new Line(false, Component.literal(label), Component.literal(format(instance.getValue(), decimals)),
-                breakdown(instance, decimals)), attribute));
+        double mine = own(player, instance);
+        List<Component> tip = new ArrayList<>();
+        if (Math.abs(instance.getValue() - mine) > 1e-6) {
+            tip.add(Component.literal("装備込み " + format(instance.getValue(), decimals)).withColor(0x80D0FF));
+        }
+        tip.addAll(breakdown(instance, decimals));
+        lines.add(withAlloc(player, new Line(false, Component.literal(label), Component.literal(format(mine, decimals)),
+                tip), attribute));
+    }
+
+    /** 武器・防具（身につけている品）の上乗せを除いた値（2026-12-30 ちびちゃん：画面では装備の分を合算しない） */
+    static double own(Player player, AttributeInstance instance) {
+        java.util.Set<ResourceLocation> gear = new java.util.HashSet<>();
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty()) {
+                stack.forEachModifier(slot, (attr, mod) -> {
+                    if (attr.equals(instance.getAttribute())) {
+                        gear.add(mod.id());
+                    }
+                });
+            }
+        }
+        if (gear.isEmpty()) {
+            return instance.getValue();
+        }
+        double add = instance.getBaseValue();
+        double base = 0;
+        double total = 1;
+        for (AttributeModifier m : instance.getModifiers()) {
+            if (gear.contains(m.id())) {
+                continue;
+            }
+            switch (m.operation()) {
+                case ADD_VALUE -> add += m.amount();
+                case ADD_MULTIPLIED_BASE -> base += m.amount();
+                case ADD_MULTIPLIED_TOTAL -> total *= 1 + m.amount();
+            }
+        }
+        double v = add;
+        v += add * base;
+        v *= total;
+        return instance.getAttribute().value().sanitizeValue(v);
     }
 
     private static String format(double v, int decimals) {
