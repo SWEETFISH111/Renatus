@@ -12,6 +12,7 @@ import java.util.Optional;
 /**
  * 技能ツリーの習得処理。
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = io.github.seel110.Renatus.MODID)
 public final class JobTree {
 
     private JobTree() {
@@ -173,6 +174,39 @@ public final class JobTree {
         if (!Profiles.get(entity).soul().learnedIn(jobId).isEmpty()) {
             PathLocks.lock(entity, jobId);
         }
+        grantStarter(entity, jobId);
         return true;
+    }
+
+    /** 就いた瞬間から持っている根本（2026-12-30 ちびちゃん：魔道具師は最初の1マスを稼ぐ手がないので、魔素の筆を最初から） */
+    public static final java.util.Map<ResourceLocation, String> STARTER = java.util.Map.of(
+            ResourceLocation.fromNamespaceAndPath("renatus", "artificer"), "mana_brush");
+
+    public static void grantStarter(LivingEntity entity, ResourceLocation jobId) {
+        String nodeId = STARTER.get(jobId);
+        if (nodeId == null || !Profiles.get(entity).soul().isActive(jobId) || Profiles.get(entity).soul().learnedIn(jobId).contains(nodeId)) {
+            return;
+        }
+        var job = entity.registryAccess().registry(RenatusRegistries.JOB).flatMap(reg -> reg.getOptional(jobId));
+        var node = job.flatMap(j -> j.node(nodeId));
+        if (node.isEmpty()) {
+            return;
+        }
+        Profiles.update(entity, p -> {
+            PlayerProfile updated = p.withSoul(p.soul().withLearned(jobId, nodeId));
+            if (node.get().skill().isPresent()) {
+                updated = updated.withSkill(node.get().skill().get());
+            }
+            return updated;
+        });
+        io.github.seel110.tree.TreeEvents.onLearned(entity, jobId, nodeId);
+    }
+
+    /** 前から魔道具師だった人にも配る */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        for (ResourceLocation id : STARTER.keySet()) {
+            grantStarter(event.getEntity(), id);
+        }
     }
 }
