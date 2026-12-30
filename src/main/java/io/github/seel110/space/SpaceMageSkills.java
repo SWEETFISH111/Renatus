@@ -217,6 +217,8 @@ public final class SpaceMageSkills {
 
     private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
 
+    public static final double WARP_COST_MULT = 3.0;
+
     /** 届く距離：遠い楔のマスで無制限（なければ楔渡り128・門512） */
     static double reach(ServerPlayer player, int mode) {
         if (SpaceMage.has(player, "t_far")) {
@@ -245,6 +247,8 @@ public final class SpaceMageSkills {
                 cost *= 0.7;
             }
             cost += WARP.cost(player);
+            // 楔渡りは3倍（2026-12-30 ちびちゃん）
+            cost *= WARP_COST_MULT;
         }
         return Hakoniwa.folding(player) ? 0 : cost;
     }
