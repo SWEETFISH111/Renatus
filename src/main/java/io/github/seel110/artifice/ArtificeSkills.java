@@ -643,7 +643,17 @@ public final class ArtificeSkills {
     /** 陣描き：描く陣をチャットのボタンで選ぶ（灯りの陣・育ちの陣） */
     public static final Skill DRAW_CIRCLE = Skills.registerSkill(new Skill(Skills.id("draw_circle"), 4, 20, false) {
         @Override
+        public double cost(LivingEntity caster) {
+            return caster.isShiftKeyDown() ? 0 : super.cost(caster);
+        }
+
+        @Override
         public boolean activate(ServerPlayer player) {
+            // しゃがんで使う：自分の陣の一覧（固定する・外す。2026-12-30）
+            if (player.isShiftKeyDown()) {
+                listCircles(player);
+                return false;
+            }
             if (!checkStone(player, Stones.offhandStone(player), 5)) {
                 return false;
             }
@@ -749,6 +759,10 @@ public final class ArtificeSkills {
         if (!Perks.artificer(player, node)) {
             return false;
         }
+        if (Formulae.full(player)) {
+            say(player, "固定した陣でいっぱい（陣描きをしゃがんで使うと、固定を外せる）");
+            return false;
+        }
         ItemStack stoneStack = Stones.offhandStone(player);
         if (!checkStone(player, stoneStack, type == Formulae.Type.GATHER ? 0 : 5)) {
             return false;
@@ -773,6 +787,36 @@ public final class ArtificeSkills {
         }
         ProficiencyEvents.onWork(player, "artifice.circle", marker(), 2.0 + 0.3 * stone.tier());
         return true;
+    }
+
+    /** 自分の陣の一覧と、固定のボタン（チャット） */
+    static void listCircles(ServerPlayer player) {
+        var list = Formulae.mine(player);
+        MutableComponent text = Component.literal("《自分の陣》 " + list.size() + "/" + Formulae.MAX_PER_PLAYER
+                + "　固定した陣は、描きすぎても古い順に消えない").withStyle(ChatFormatting.AQUA);
+        if (list.isEmpty()) {
+            text.append(Component.literal("\n　この世界には、まだ陣がない").withStyle(ChatFormatting.GRAY));
+        }
+        for (Formulae.Circle c : list) {
+            int dist = (int) Math.round(Math.sqrt(c.center.distToCenterSqr(player.position())));
+            text.append(Component.literal("\n　" + (c.pinned ? "■ " : "・") + c.type.label + "（" + c.center.getX() + ", " + c.center.getY() + ", "
+                    + c.center.getZ() + "　" + dist + "ブロック）　").withStyle(c.pinned ? ChatFormatting.YELLOW : ChatFormatting.WHITE));
+            text.append(button(c.pinned ? "固定を外す" : "固定する", "/renatus_artifice pin " + c.id, c.pinned ? 0xFFA0A0 : 0xA0FFA0,
+                    c.pinned ? "古い順に消える陣に戻す" : "陣が多すぎても消えないようにする"));
+        }
+        player.sendSystemMessage(text);
+    }
+
+    static boolean togglePin(ServerPlayer player, java.util.UUID id) {
+        for (Formulae.Circle c : Formulae.mine(player)) {
+            if (c.id.equals(id)) {
+                c.pinned = !c.pinned;
+                Formulae.setDirty(player);
+                listCircles(player);
+                return true;
+            }
+        }
+        return false;
     }
 
     // =====================================================================
@@ -810,6 +854,13 @@ public final class ArtificeSkills {
                                 return 0;
                             }
                         }))))
+                .then(Commands.literal("pin").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
+                    try {
+                        return togglePin(ctx.getSource().getPlayerOrException(), java.util.UUID.fromString(StringArgumentType.getString(ctx, "id"))) ? 1 : 0;
+                    } catch (IllegalArgumentException e) {
+                        return 0;
+                    }
+                })))
                 .then(Commands.literal("circle").then(Commands.argument("type", StringArgumentType.word())
                         .executes(ctx -> {
                             String t = StringArgumentType.getString(ctx, "type");

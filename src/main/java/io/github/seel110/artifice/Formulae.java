@@ -83,6 +83,8 @@ public final class Formulae {
         public int strength;
         public boolean guard;
         public boolean steady;
+        /** 固定（陣が多すぎても、古い順に消えない。2026-12-30） */
+        public boolean pinned;
         public double mana;
         public double maxMana;
         public Optional<UUID> link = Optional.empty();
@@ -126,6 +128,7 @@ public final class Formulae {
             tag.putInt("strength", strength);
             tag.putBoolean("guard", guard);
             tag.putBoolean("steady", steady);
+            tag.putBoolean("pinned", pinned);
             tag.putDouble("mana", mana);
             tag.putDouble("max", maxMana);
             link.ifPresent(l -> tag.putUUID("link", l));
@@ -172,6 +175,7 @@ public final class Formulae {
             c.strength = tag.getInt("strength");
             c.guard = tag.getBoolean("guard");
             c.steady = tag.getBoolean("steady");
+            c.pinned = tag.getBoolean("pinned");
             c.mana = tag.getDouble("mana");
             c.maxMana = tag.getDouble("max");
             if (tag.hasUUID("link")) {
@@ -268,12 +272,32 @@ public final class Formulae {
     }
 
     /** 陣を描く。魔石は別に用意しておく（stoneMana が陣の魔素になる） */
+    /** 固定した陣でいっぱいで、もう描けないか */
+    public static boolean full(ServerPlayer owner) {
+        List<Circle> mine = mine(owner);
+        return mine.size() >= MAX_PER_PLAYER && mine.stream().allMatch(c -> c.pinned);
+    }
+
+    /** 自分の陣（この世界の。古い順） */
+    public static List<Circle> mine(ServerPlayer owner) {
+        return Store.get(owner.serverLevel()).circles.stream().filter(c -> c.owner.equals(owner.getUUID())).toList();
+    }
+
+    public static void setDirty(ServerPlayer owner) {
+        Store.get(owner.serverLevel()).setDirty();
+    }
+
     public static Circle create(ServerPlayer owner, Type type, BlockPos center, StoneData stone, ItemStack placedStone) {
         ServerLevel level = owner.serverLevel();
         Store store = Store.get(level);
         List<Circle> mine = store.circles.stream().filter(c -> c.owner.equals(owner.getUUID())).toList();
         if (mine.size() >= MAX_PER_PLAYER) {
-            remove(level, mine.get(0));
+            // 固定していない陣を古い順に消す。全部固定していれば描けない（2026-12-30）
+            Circle old = mine.stream().filter(o -> !o.pinned).findFirst().orElse(null);
+            if (old == null) {
+                return null;
+            }
+            remove(level, old);
         }
         Circle c = new Circle();
         c.id = UUID.randomUUID();

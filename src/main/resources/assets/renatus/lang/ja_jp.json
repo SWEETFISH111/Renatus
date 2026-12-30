@@ -1277,7 +1277,7 @@
   "job.renatus.artificer.node.great_device": "大魔道具",
   "job.renatus.artificer.node.great_device.desc": "【魔道具の完成形】核の石を動力にした魔道具を作れる（対の水晶：遠く離れた人に呼びかけ、話しかけられる）",
   "job.renatus.artificer.node.draw_circle": "陣描き",
-  "job.renatus.artificer.node.draw_circle.desc": "【術式】置いたままにできる小さな術式を描く（灯りの陣・育ちの陣）。反対の手の魔石の魔素で動く",
+  "job.renatus.artificer.node.draw_circle.desc": "【術式】置いたままにできる小さな術式を描く（灯りの陣・育ちの陣）。反対の手の魔石の魔素で動く。しゃがんで使うと自分の陣の一覧が出て、陣を固定できる（固定した陣は、8個を越えて描いても古い順に消えない）",
   "job.renatus.artificer.node.steady_brush": "確かな筆",
   "job.renatus.artificer.node.steady_brush.desc": "【術式】術式の魔素の減りが半分になる",
   "job.renatus.artificer.node.gathering_circle": "集魔の陣",
