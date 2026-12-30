@@ -155,8 +155,9 @@ public class Remains extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        // 生き物の亡骸は、プレイヤーが叩くと崩れて消える（2026-12-30 ちびちゃん）。プレイヤーの亡骸は蘇生のために壊せない
-        if (!isPlayer() && !possessed() && source.getEntity() instanceof net.minecraft.world.entity.player.Player
+        // 亡骸は、プレイヤーが叩くと崩れて消える（2026-12-30 ちびちゃん：プレイヤーの亡骸も）。
+        // 宿られているあいだと、蘇生の呼びかけで魂の返事を待っているあいだだけは崩れない
+        if (!possessed() && !awaiting && source.getEntity() instanceof net.minecraft.world.entity.player.Player
                 && level() instanceof ServerLevel sl && !isRemoved()) {
             crumble(sl);
             return true;
