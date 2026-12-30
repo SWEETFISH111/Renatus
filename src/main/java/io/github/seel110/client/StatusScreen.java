@@ -1178,7 +1178,7 @@ public class StatusScreen extends Screen {
                                 ly += 11;
                             } else if (requirement.hint() != null) {
                                 // 数は分からないが、何をすればいいかは分かる（生きた時間だけは、残りが見える）
-                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.hint()).append(leftText(requirement)), ex, ly, 0x9A9AB0);
+                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.minutesLeft(minecraft.player) >= 0 ? requirement.hint() : requirement.hintWithProgress(minecraft.player)).append(leftText(requirement)), ex, ly, 0x9A9AB0);
                                 ly += 11;
                             }
                         }

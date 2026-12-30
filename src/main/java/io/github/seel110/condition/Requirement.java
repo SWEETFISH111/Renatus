@@ -187,8 +187,43 @@ public record Requirement(Type type,
         if (test(entity)) {
             return describe();
         }
-        Component h = hint();
+        Component h = hintWithProgress(entity);
         return h != null ? h : Component.literal("？？？");
+    }
+
+    /**
+     * 手がかり＋「今いくつか」。ゴールの数は見せないが、自分がどこまで来たかは見える（着実に進んでいる安心感。2026-12-30 ちびちゃん）
+     */
+    public Component hintWithProgress(LivingEntity entity) {
+        Component h = hint();
+        if (h == null) {
+            return null;
+        }
+        double now = current(entity);
+        if (Double.isNaN(now)) {
+            return h;
+        }
+        String n = now == Math.floor(now) ? String.valueOf((long) now) : String.format("%.1f", now);
+        return h.copy().append(Component.literal("（今 " + n + "）").withStyle(net.minecraft.ChatFormatting.AQUA));
+    }
+
+    /** 数で測れる条件の、今の値（測れないものは NaN） */
+    public double current(LivingEntity entity) {
+        PlayerProfile profile = entity.getData(RenatusAttachments.PROFILE);
+        return switch (type) {
+            case LEVEL -> Growth.level(entity);
+            case RANK -> io.github.seel110.growth.Rank.of(entity);
+            case REINCARNATIONS -> profile.soul().reincarnations();
+            case ATTRIBUTE -> attribute.flatMap(BuiltInRegistries.ATTRIBUTE::getHolder).map(holder -> {
+                AttributeInstance instance = entity.getAttribute(holder);
+                return instance == null ? Double.NaN : Math.floor(instance.getValue() * 10) / 10.0;
+            }).orElse(Double.NaN);
+            case JOB_NODES -> job.map(id -> (double) profile.soul().learnedIn(id).size()).orElse(Double.NaN);
+            case COUNTER -> key.map(k -> Math.floor(profile.soul().counter(k))).orElse(Double.NaN);
+            case JOBS_LEARNED -> profile.soul().learned().values().stream().filter(set -> !set.isEmpty()).count();
+            case ATTACK_POINT, RESISTANCE -> rawPoint(entity);
+            default -> Double.NaN;
+        };
     }
 
     private Component jobName() {
