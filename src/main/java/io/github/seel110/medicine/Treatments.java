@@ -81,6 +81,7 @@ public final class Treatments {
      * @param patient 薬を使われた人
      */
     public static boolean applyMedicine(LivingEntity treater, LivingEntity patient, MedicineData data, MedicineForm form) {
+        io.github.seel110.ailment.Ailments.markCurer(treater, patient, "medicine");
         if (treater instanceof ServerPlayer sp && patient != treater) {
             io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
         }
@@ -229,6 +230,7 @@ public final class Treatments {
 
     /** 手当ての道具を使う。合うケガがあれば true（道具を消費する） */
     public static boolean applyTool(LivingEntity treater, LivingEntity patient, String tool) {
+        io.github.seel110.ailment.Ailments.markCurer(treater, patient, tool);
         if (treater instanceof ServerPlayer sp && patient != treater) {
             io.github.seel110.growth.Contribution.support(patient, sp, 200); // 手当てした仲間の戦いは、手当てした人の貢献にもなる
         }
@@ -393,6 +395,7 @@ public final class Treatments {
      * ただし、癒しで傷つく体（アンデッド）の相手には、悪用されないよう今までどおり受け入れてもらう。
      */
     public static void direct(ServerPlayer treater, LivingEntity patient, Component what, Consumer<ServerPlayer> action) {
+        io.github.seel110.ailment.Ailments.markCurer(treater, patient, "skill");
         if (patient instanceof ServerPlayer target && target != treater) {
             if (io.github.seel110.race.RaceMechanics.has(target, "undead_body")) {
                 withConsent(treater, patient, what, action);

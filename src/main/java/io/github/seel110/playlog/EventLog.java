@@ -139,6 +139,28 @@ public final class EventLog {
     }
 
     /** 出来事を1つ書く（その人の位置などを添える） */
+    /** 遠出の節目（2026-12-31）：初めて 1000・2000・5000・10000・15000・20000m を超えた時を一行残す。エンドは数えない */
+    static final int[] FAR_MILESTONES = {1000, 2000, 5000, 10000, 15000, 20000};
+
+    static void farMilestone(ServerPlayer player) {
+        if (player.level().dimension() == net.minecraft.world.level.Level.END) {
+            return;
+        }
+        double d = io.github.seel110.monster.Danger.distance(player.serverLevel(), player.blockPosition());
+        double best = io.github.seel110.profile.Profiles.get(player).soul().counter("playlog.far");
+        for (int mark : FAR_MILESTONES) {
+            if (d >= mark && best < mark) {
+                JsonObject o = new JsonObject();
+                o.addProperty("meters", mark);
+                o.addProperty("exact", Math.round(d));
+                emit(player, "far", o);
+                final double m = mark;
+                io.github.seel110.profile.Profiles.update(player, p -> p.withSoul(p.soul().withCounter("playlog.far", m)));
+                best = mark;
+            }
+        }
+    }
+
     public static void emit(ServerPlayer player, String kind, JsonObject data) {
         if (server == null) {
             return;
@@ -441,6 +463,7 @@ public final class EventLog {
         m.addProperty("party", w.party.size());
         m.addProperty("near_players", player.serverLevel().getEntitiesOfClass(Player.class, player.getBoundingBox().inflate(32), p -> p != player).size());
         emit(player, "move", m);
+        farMilestone(player);
 
         // この10秒に何をしていたか（いちばん多かったもの）
         String act;

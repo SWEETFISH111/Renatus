@@ -280,6 +280,7 @@ public final class Ailments {
         }
         AilmentInstance updated = current == null ? AilmentInstance.fresh(difficulty)
                 : new AilmentInstance(difficulty, current.ticks(), current.drained());
+        logAilment(entity, id, current == null ? "gained" : "worsened", difficulty);
         Profiles.update(entity, p -> {
             Map<ResourceLocation, AilmentInstance> map = new HashMap<>(p.ailments());
             map.put(id, updated);
@@ -335,6 +336,42 @@ public final class Ailments {
     }
 
     /** 治す。魔漏症が治ったら、漏れた分は「器の損傷」として残る */
+    // ===== 遊びの記録（2026-12-31）：かかった・治った・誰の手当てで =====
+    private static LivingEntity curer;
+    private static LivingEntity curerPatient;
+    private static String curerHow;
+    private static long curerTick = -1;
+
+    /** 手当ての入口で呼ぶ。同じtickのうちに治ったら、その人の手当てで治ったと記録する */
+    public static void markCurer(LivingEntity treater, LivingEntity patient, String how) {
+        curer = treater;
+        curerPatient = patient;
+        curerHow = how;
+        curerTick = patient.level().getGameTime();
+    }
+
+    static void logAilment(LivingEntity entity, ResourceLocation id, String action, int difficulty) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("action", action);
+        o.addProperty("id", id.toString());
+        definition(entity, id).ifPresent(def -> o.addProperty("category", def.category().name().toLowerCase(java.util.Locale.ROOT)));
+        if (difficulty >= 0) {
+            o.addProperty("difficulty", difficulty);
+        }
+        if ("cured".equals(action)) {
+            if (curerPatient == entity && curerTick == entity.level().getGameTime() && curer != null) {
+                o.addProperty("by", curer == entity ? "self" : curer.getName().getString());
+                o.addProperty("how", curerHow);
+            } else {
+                o.addProperty("by", "other");
+            }
+        }
+        io.github.seel110.playlog.EventLog.emit(player, "ailment", o);
+    }
+
     public static void cure(LivingEntity entity, ResourceLocation id) {
         // 呪病の化けた病気は、呪いが解けるまで治らない
         if (io.github.seel110.curse.CursePlague.holds(entity, id)) {
@@ -344,6 +381,7 @@ public final class Ailments {
         if (instance == null) {
             return;
         }
+        logAilment(entity, id, "cured", instance.difficulty());
         // 異能のきっかけ：治った病気・ケガを数える
         definition(entity, id).ifPresent(def -> io.github.seel110.gift.GiftCounters.add(entity,
                 def.category() == AilmentCategory.DISEASE ? "illnesses_recovered" : def.category() == AilmentCategory.INJURY ? "injuries_recovered" : "soul_recovered", 1));
