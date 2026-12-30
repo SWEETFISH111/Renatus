@@ -529,13 +529,15 @@ public final class Dances {
                 return;
             }
         }
-        // 踊り子が受ける：ステップ・千の舞のあいだは当たらない。しなやかな体（1割）と揺らめく影（舞っているとき、熱気ぶん最大25%）でかわす
+        // 踊り子が受ける：ステップのあいだは当たらない（千の舞は確率）。しなやかな体（1割）と揺らめく影（舞っているとき、熱気ぶん最大25%）でかわす
         if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) {
             // ボス級（ウォーデンなど）の攻撃は、ステップ・千の舞でも確実には消えない（2026-12-30：千の舞で立ったままウォーデンを無傷で倒せていた）。
             // ウォーデンの音波はかわせない
             boolean boss = isBoss(attacker);
-            boolean full = SkillStates.active(dancer, STEP) || SkillStates.active(dancer, THOUSAND);
+            // 千の舞は確実にはかわさない（2026-12-30 ちびちゃん：B案）。舞っているあいだ3割、熱気ぶん最大+15%の確率でかわす。
+            // 確実にかわすのはステップ（短いあいだだけ）
+            boolean full = SkillStates.active(dancer, STEP);
             boolean dodge = full && (!boss || dancer.getRandom().nextDouble() < BOSS_FULL_DODGE);
             if (!dodge && !(full && boss)) {
                 double chance = 0;
@@ -547,6 +549,10 @@ public final class Dances {
                 }
                 // 踊り子のボーナス（就いている間だけ）
                 chance += io.github.seel110.job.JobBonus.value(dancer, io.github.seel110.job.JobBonus.Bonus.DODGE);
+                if (SkillStates.active(dancer, THOUSAND)) {
+                    chance += 0.30 + 0.15 * heat(dancer) / 100;
+                }
+                chance = Math.min(chance, 0.75); // どれだけ重ねても4回に1回は当たる
                 if (boss) {
                     chance = Math.min(chance, BOSS_FULL_DODGE);
                 }
