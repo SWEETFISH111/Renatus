@@ -415,6 +415,7 @@ public final class Uniques {
         r.entity = mob.getUUID();
         mob.getPersistentData().putUUID(TAG, r.id);
         mob.setPersistenceRequired();
+        farStrength(mob);
         apply(mob, r, true);
         UniqueLedger.get(level).setDirty();
         return mob;
@@ -534,6 +535,8 @@ public final class Uniques {
         }
         r.entity = mob.getUUID();
         mob.setPersistenceRequired();
+        // 前からいた個体も、どこでも20000m相当の強さに（一度だけ）
+        farStrength(mob);
         apply(mob, r, false);
     }
 
@@ -565,6 +568,29 @@ public final class Uniques {
         }
     }
 
+    /**
+     * 縄張りの広さ：スポーン地点の近くほど狭い（2026-12-31 ちびちゃん：序盤は勝てないが避けられる）。
+     * スポーン地点で8ブロック、5000mで元の広さ
+     */
+    public static int radius(ServerLevel level, UniqueRecord r) {
+        double near = Mth.clamp(distance(level, r.center) / 5000.0, 0, 1);
+        return (int) Math.round(8 + (r.radius() - 8) * near);
+    }
+
+    /** ユニークの強さは、どこにいても20000m相当（最大）（2026-12-31 ちびちゃん） */
+    public static final double UNIQUE_DISTANCE = 20000;
+    private static final String FAR_TAG = "renatus_unique_far";
+
+    static void farStrength(Mob mob) {
+        if (mob.getPersistentData().getBoolean(FAR_TAG)) {
+            return;
+        }
+        mob.getPersistentData().putBoolean(FAR_TAG, true);
+        mob.setData(io.github.seel110.monster.MobVariants.VIGOR, 0.0);
+        io.github.seel110.monster.MobVariants.rollVigor(mob, UNIQUE_DISTANCE);
+        io.github.seel110.monster.MobElements.roll(mob, UNIQUE_DISTANCE);
+    }
+
     /** 戦っていない間（10秒、殴りも殴られもしていない）は、1秒に最大体力の2%ずつ戻る（2026-12-31 ちびちゃん） */
     public static final int CALM_TICKS = 200;
     public static final float CALM_HEAL = 0.02f;
@@ -580,7 +606,7 @@ public final class Uniques {
     }
 
     private static void territory(ServerLevel level, Mob mob, UniqueRecord r) {
-        int radius = r.radius();
+        int radius = radius(level, r);
         double homeDist = Math.sqrt(mob.blockPosition().distSqr(r.center));
         LivingEntity target = mob.getTarget();
         if (target != null && Math.sqrt(target.blockPosition().distSqr(r.center)) > radius * 2.5) {
