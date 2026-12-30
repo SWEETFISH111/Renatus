@@ -11,6 +11,8 @@ public final class ArmorRules {
     public static final double ATTACK_WEIGHT = 2.0;
     /** 防具強度：最大体力のこの割合を超える一撃に効く */
     public static final double BIG_HIT_SHARE = 0.10;
+    /** 防具強度がこの値で、超えた分が半分 */
+    public static final double TOUGHNESS_HALF = 50;
 
     private ArmorRules() {
     }
@@ -32,10 +34,11 @@ public final class ArmorRules {
             out *= 1 - armor / (armor + attack * ATTACK_WEIGHT);
         }
         if (toughness > 0) {
-            // 超えた分も、守りと同じく相手の攻撃力と比べる（2026-12-31：頭打ちだと振るほど損になるので、伸び続ける形に）
+            // 超えた分を 強度÷(強度＋50) だけ減らす（2026-12-31）。相手の強さとは比べない：大きい一撃の「形」への備えなので、
+            // 強い相手の重い一撃にこそ効く。伸び続け、頭打ちはない（50で半分・150で4分の3）
             double over = out - entity.getMaxHealth() * BIG_HIT_SHARE;
             if (over > 0) {
-                out -= over * toughness / (toughness + attack * ATTACK_WEIGHT);
+                out -= over * toughness / (toughness + TOUGHNESS_HALF);
             }
         }
         return (float) Math.max(0, out);
