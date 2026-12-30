@@ -226,11 +226,14 @@ public final class Rank {
         if (Profiles.get(player).soul().hasDefeated(uniqueId)) {
             return false;
         }
-        // 格上・同格のユニークを倒したときだけ、魂が深まる（2026-12-31 ちびちゃん：格下をいくら倒しても上がらない。強さ比べ）
-        int uniqueRank = 2 + stage;
-        if (uniqueRank < Profiles.get(player).soul().rank()) {
+        // ユニークで深まった分（最大3段）に見合う段階の個体だけ数える（2026-12-31 ちびちゃん）。
+        // 今の格ではなく「ユニークで上がった段」と比べるので、ボスなどで先に格を上げても、ユニークの分を取りこぼさない。
+        // 0段目まで：どの段階でも／1段：2段階以上／2段：3段階以上／3段：もう上がらない（4段階の個体はいつでも数える）
+        int uniqueTrack = (int) Profiles.get(player).soul().counter(UNIQUE_RANK);
+        if (uniqueTrack < UNIQUE_RANK_MAX && stage < uniqueTrack + 1) {
             Profiles.update(player, p -> p.withSoul(p.soul().withDefeatedBoss(uniqueId)));
-            player.sendSystemMessage(Component.literal("《格下のユニーク（格 " + uniqueRank + "）では、魂は深まらない》").withStyle(ChatFormatting.DARK_GRAY));
+            player.sendSystemMessage(Component.literal("《この段階のユニークでは、もう魂は深まらない（第" + (uniqueTrack + 1) + "段階以上を討つ）》")
+                    .withStyle(ChatFormatting.DARK_GRAY));
             return false;
         }
         // 2026-12-27：1段目も数える（前は2段目からで、討伐が反映されていないように見えた）。1段目1点・2〜3段目2点・4段目から3点
