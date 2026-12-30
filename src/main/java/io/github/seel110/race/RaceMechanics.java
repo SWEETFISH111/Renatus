@@ -904,14 +904,7 @@ public final class RaceMechanics {
 
     /** 毎tick（重くないものだけ） */
     private static void everyTick(ServerPlayer player, Race race) {
-        // ドワーフ：水に浮きにくい（2026-12-30 ちびちゃん：沈みすぎて詰むので、ゆっくり沈むだけ。ジャンプで泳げば上がれる）
-        if (race.has("sink") && player.isInWater() && !player.getAbilities().flying) {
-            Vec3 v = player.getDeltaMovement();
-            if (v.y <= 0 && v.y > -0.08) {
-                player.setDeltaMovement(v.x, v.y - 0.008 * race.param("sink_mult", 1.0), v.z);
-                player.hurtMarked = true;
-            }
-        }
+        // ドワーフの「水に沈む」はなくした（2026-12-30 ちびちゃん：挙動が不安定）
         Possession.everyTick(player);
         Broom.limitHeight(player);
     }

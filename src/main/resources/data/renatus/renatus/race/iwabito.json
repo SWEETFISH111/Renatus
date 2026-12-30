@@ -11,8 +11,7 @@
   },
   "traits": [
     "renatus:adaptation",
-    "renatus:dark_vision",
-    "renatus:sink"
+    "renatus:dark_vision"
   ],
   "growth": {
     "minecraft:generic.max_health": 0.75,

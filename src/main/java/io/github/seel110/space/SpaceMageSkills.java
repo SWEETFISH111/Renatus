@@ -218,6 +218,7 @@ public final class SpaceMageSkills {
     private static final java.util.Map<java.util.UUID, Pending> PENDING = new java.util.HashMap<>();
 
     public static final double WARP_COST_MULT = 3.0;
+    public static final double GATE_COST_MULT = 3.0;
 
     /** 届く距離：遠い楔のマスで無制限（なければ楔渡り128・門512） */
     static double reach(ServerPlayer player, int mode) {
@@ -241,6 +242,8 @@ public final class SpaceMageSkills {
                 cost *= 1.5;
             }
             cost += GATE.cost(player);
+            // 転移門も3倍（2026-12-30 ちびちゃん）
+            cost *= GATE_COST_MULT;
         } else {
             cost = cross ? 50 : dist / (SpaceMage.has(player, "t_far") ? 24 : 12);
             if (SpaceMage.has(player, "m_wedge_step")) {

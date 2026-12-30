@@ -16,7 +16,6 @@
   "traits": [
     "renatus:dark_vision",
     "renatus:rooted",
-    "renatus:sink",
     "renatus:iron_wall"
   ],
   "growth": {
