@@ -14,6 +14,12 @@ public final class WedgePayloads {
 
     public static final int GATE = 0;
     public static final int WARP = 1;
+    /** 楔の管理の画面（Entry.ok は固定しているか） */
+    public static final int MANAGE = 2;
+    /** 管理の画面からの操作（Choose.mode に入れる） */
+    public static final int TOGGLE_FIX = 10;
+    public static final int REMOVE = 11;
+    public static final int REMOVE_ALL = 12;
 
     private WedgePayloads() {
     }

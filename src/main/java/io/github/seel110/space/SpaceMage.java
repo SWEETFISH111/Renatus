@@ -195,6 +195,8 @@ public final class SpaceMage {
     public static final class Store extends SavedData {
         private static final String NAME = "renatus_wedges";
         final Map<UUID, List<Wedge>> wedges = new HashMap<>();
+        /** 固定した楔（古い順に消えない。2026-12-30）。楔の鍵で持つ */
+        final Map<UUID, java.util.Set<String>> fixed = new HashMap<>();
 
         static Store get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Store::new, Store::load, null), NAME);
@@ -202,7 +204,21 @@ public final class SpaceMage {
 
         static Store load(CompoundTag tag, HolderLookup.Provider provider) {
             Store s = new Store();
+            CompoundTag fixedTag = tag.getCompound("_fixed");
+            for (String key : fixedTag.getAllKeys()) {
+                try {
+                    java.util.Set<String> set = new java.util.HashSet<>();
+                    for (Tag t : fixedTag.getList(key, Tag.TAG_STRING)) {
+                        set.add(t.getAsString());
+                    }
+                    s.fixed.put(UUID.fromString(key), set);
+                } catch (RuntimeException ignored) {
+                }
+            }
             for (String key : tag.getAllKeys()) {
+                if (key.equals("_fixed")) {
+                    continue;
+                }
                 try {
                     UUID id = UUID.fromString(key);
                     List<Wedge> list = new ArrayList<>();
@@ -226,6 +242,15 @@ public final class SpaceMage {
                 }
                 tag.put(e.getKey().toString(), list);
             }
+            CompoundTag fixedTag = new CompoundTag();
+            for (var e : fixed.entrySet()) {
+                ListTag list = new ListTag();
+                for (String k : e.getValue()) {
+                    list.add(net.minecraft.nbt.StringTag.valueOf(k));
+                }
+                fixedTag.put(e.getKey().toString(), list);
+            }
+            tag.put("_fixed", fixedTag);
             return tag;
         }
     }
@@ -255,11 +280,58 @@ public final class SpaceMage {
         return has(p, "k_flow") ? 0.7 : 1.0;
     }
 
+    static String key(Wedge w) {
+        return w.dim.location() + "|" + w.placed + "|" + Math.round(w.pos.x * 10) + "," + Math.round(w.pos.y * 10) + "," + Math.round(w.pos.z * 10);
+    }
+
+    public static java.util.Set<String> fixedKeys(ServerPlayer player) {
+        return Store.get(player.server).fixed.computeIfAbsent(player.getUUID(), k -> new java.util.HashSet<>());
+    }
+
+    public static boolean isFixed(ServerPlayer player, Wedge w) {
+        return fixedKeys(player).contains(key(w));
+    }
+
+    public static void setFixed(ServerPlayer player, Wedge w, boolean value) {
+        if (value) {
+            fixedKeys(player).add(key(w));
+        } else {
+            fixedKeys(player).remove(key(w));
+        }
+        Store.get(player.server).setDirty();
+    }
+
+    /** 楔を抜く（固定も外す） */
+    public static void remove(ServerPlayer player, Wedge w) {
+        wedges(player).remove(w);
+        fixedKeys(player).remove(key(w));
+        Store.get(player.server).setDirty();
+        ServerLevel level = player.server.getLevel(w.dim);
+        if (level != null) {
+            level.sendParticles(ParticleTypes.PORTAL, w.pos.x, w.pos.y, w.pos.z, 20, 0.2, 0.2, 0.2, 0.3);
+        }
+    }
+
     public static void place(ServerPlayer player, Vec3 pos) {
         List<Wedge> list = wedges(player);
+        if (list.size() >= cap(player) && list.stream().allMatch(w -> isFixed(player, w))) {
+            say(player, "固定した楔でいっぱい（固定を外すか、楔を抜く）");
+            return;
+        }
         list.add(new Wedge(player.level().dimension(), pos, now(player.server)));
+        // 多すぎたら、固定していない楔を古い順に消す
         while (list.size() > cap(player)) {
-            list.remove(0);
+            Wedge old = null;
+            for (Wedge w : list) {
+                if (!isFixed(player, w)) {
+                    old = w;
+                    break;
+                }
+            }
+            if (old == null) {
+                break;
+            }
+            list.remove(old);
         }
         Store.get(player.server).setDirty();
         ServerLevel level = player.serverLevel();
@@ -272,27 +344,15 @@ public final class SpaceMage {
     /** 楔抜きの届く距離：見ている楔なら遠くからでも抜ける（2026-12-30 ちびちゃん） */
     public static final double PULL_RANGE = 128;
 
+    /** 楔抜き：見ている楔を抜く。見ていなければ、楔の管理の画面（固定・抜く・すべて抜く）を開く（2026-12-30） */
     public static boolean pull(ServerPlayer player) {
-        List<Wedge> list = wedges(player);
         Wedge best = aimed(player, PULL_RANGE, null);
-        double bd = best == null ? 36 : -1;
-        for (Wedge w : list) {
-            if (w.dim == player.level().dimension()) {
-                double d = w.pos.distanceToSqr(player.position());
-                if (d < bd) {
-                    bd = d;
-                    best = w;
-                }
-            }
-        }
         if (best == null) {
-            say(player, "近くに抜ける楔がない");
+            SpaceMageSkills.openManage(player);
             return false;
         }
-        list.remove(best);
-        Store.get(player.server).setDirty();
-        player.serverLevel().sendParticles(ParticleTypes.PORTAL, best.pos.x, best.pos.y, best.pos.z, 20, 0.2, 0.2, 0.2, 0.3);
-        say(player, "楔を抜いた（" + list.size() + "/" + cap(player) + "）");
+        remove(player, best);
+        say(player, "楔を抜いた（" + wedges(player).size() + "/" + cap(player) + "）");
         return true;
     }
 

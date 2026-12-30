@@ -301,6 +301,10 @@ public final class SpaceMageSkills {
 
     public static void choose(ServerPlayer player, io.github.seel110.network.WedgePayloads.Choose choice) {
         Pending p = PENDING.remove(player.getUUID());
+        if (p != null && p.mode() == io.github.seel110.network.WedgePayloads.MANAGE && choice.mode() >= io.github.seel110.network.WedgePayloads.TOGGLE_FIX) {
+            manage(player, p, choice.mode(), choice.index());
+            return;
+        }
         if (p == null || p.mode() != choice.mode() || choice.index() < 0 || choice.index() >= p.list().size()
                 || player.serverLevel().getGameTime() - p.at() > 20 * 60 || !SpaceMage.active(player)) {
             return;
@@ -319,6 +323,48 @@ public final class SpaceMageSkills {
         } else {
             warp(player, w);
         }
+    }
+
+    // ===== 楔の管理（固定・抜く・すべて抜く） =====
+
+    public static void openManage(ServerPlayer player) {
+        List<Wedge> list = new ArrayList<>(SpaceMage.wedges(player));
+        List<io.github.seel110.network.WedgePayloads.Entry> entries = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            Wedge w = list.get(i);
+            entries.add(new io.github.seel110.network.WedgePayloads.Entry(i, label(player.position(), player.level().dimension(), w),
+                    0, SpaceMage.isFixed(player, w)));
+        }
+        PENDING.put(player.getUUID(), new Pending(io.github.seel110.network.WedgePayloads.MANAGE, null, list, player.serverLevel().getGameTime()));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                new io.github.seel110.network.WedgePayloads.Open(io.github.seel110.network.WedgePayloads.MANAGE, entries));
+    }
+
+    private static void manage(ServerPlayer player, Pending p, int action, int index) {
+        if (action == io.github.seel110.network.WedgePayloads.REMOVE_ALL) {
+            for (Wedge w : new ArrayList<>(SpaceMage.wedges(player))) {
+                SpaceMage.remove(player, w);
+            }
+            SpaceMage.say(player, "楔をすべて抜いた");
+            openManage(player);
+            return;
+        }
+        if (index < 0 || index >= p.list().size()) {
+            return;
+        }
+        Wedge w = p.list().get(index);
+        if (!SpaceMage.wedges(player).contains(w)) {
+            openManage(player);
+            return;
+        }
+        if (action == io.github.seel110.network.WedgePayloads.TOGGLE_FIX) {
+            boolean now = !SpaceMage.isFixed(player, w);
+            SpaceMage.setFixed(player, w, now);
+        } else if (action == io.github.seel110.network.WedgePayloads.REMOVE) {
+            SpaceMage.remove(player, w);
+            SpaceMage.say(player, "楔を抜いた（" + SpaceMage.wedges(player).size() + "/" + SpaceMage.cap(player) + "）");
+        }
+        openManage(player);
     }
 
     private static boolean combatBlocked(ServerPlayer player, boolean cross, double dist, double limit) {
