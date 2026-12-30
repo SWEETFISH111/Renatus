@@ -56,6 +56,18 @@ public final class HunterPayloads {
         }
     }
 
+    /** サーバー → 本人：この直後の体力の減りは、画面を揺らさない（自傷。2026-12-31） */
+    public record QuietHurt(int ticks) implements CustomPacketPayload {
+        public static final Type<QuietHurt> TYPE = new Type<>(id("quiet_hurt"));
+        public static final StreamCodec<ByteBuf, QuietHurt> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, QuietHurt::ticks, QuietHurt::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** サーバー → 近くのプレイヤー：ユニークの段（光る輪郭の色に使う。0なら光らない。2026-12-30） */
     public record UniqueGlow(int entity, int stage) implements CustomPacketPayload {
         public static final Type<UniqueGlow> TYPE = new Type<>(id("unique_glow"));

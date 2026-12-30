@@ -15,6 +15,7 @@
   },
   "client": [
     "client.MinecraftGlowMixin",
-    "client.EntityTeamColorMixin"
+    "client.EntityTeamColorMixin",
+    "client.LocalPlayerQuietHurtMixin"
   ]
 }

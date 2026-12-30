@@ -463,6 +463,8 @@ public final class MageSkills {
             player.invulnerableTime = 0;
             SELF_HARMING = true; // 自傷ではノックバックしない
             SELF_HARM_QUIET = true; // 音も画面の揺れも出さない
+            // 手元の画面の揺れ（体力が減ったときの傾き）も止める
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.seel110.network.HunterPayloads.QuietHurt(4));
 
             // 持ち主なしの source で打つ（PvP の設定に止められない）。攻撃点は自分のもの（DamageCalculator.hurtSelf）
             try {
@@ -483,6 +485,7 @@ public final class MageSkills {
     public static boolean SELF_HARMING;
     /** 自傷の一撃（傷の音・画面の揺れを出さない） */
     public static boolean SELF_HARM_QUIET;
+    }
 
     /** 自傷を流し続けている人 */
     static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();
