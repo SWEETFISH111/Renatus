@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * 倍率の上限（2026-12-31 ちびちゃん）：職業・舞・冠などがあとから掛ける倍率は、合わせて「元の一撃」の×3まで。
+ * 倍率の上限（2026-12-31 ちびちゃん）：職業・舞・冠などがあとから掛ける倍率は、足し算の重なりに直して（1＋log）、「元の一撃」の×3まで。
  * 元の一撃＝技そのものの威力（技の係数・魔力を含む）に、攻撃点と耐性の比べ（壁越しの差を含む）を済ませたもの。
  * 強い技は元の数字が大きいので、この上限には関係しない。重ね掛けだけを止める。誰の攻撃にも同じに効く（PvPもボスも）。
  */
@@ -35,9 +35,12 @@ public final class MultiplierCap {
         if (base == null || base <= 0 || event.isCanceled()) {
             return;
         }
-        float cap = base * CAP;
-        if (event.getAmount() > cap) {
-            event.setAmount(cap);
+        // 倍率の重ね掛けは、足し算の重なりに直す（2026-12-31 ちびちゃん）：全体の倍率 r を 1＋log(r) に。その上で×3まで。
+        // 倍率が1つ2つならほとんど変わらず、たくさん重ねたほど伸びが緩やかになる
+        float r = event.getAmount() / base;
+        if (r > 1) {
+            double eased = Math.min(CAP, 1 + Math.log(r));
+            event.setAmount((float) (base * eased));
         }
     }
 }
