@@ -336,10 +336,7 @@ public final class Dances {
                 case ENTRANCE -> enemies(player).forEach(e -> {
                     double chance = 0.2 * power * (Perks.dancer(player, "allure") ? 1.3 : 1);
                     // 強さ比べ：はるかに強い相手ほど見とれない（ボスだけの例外ではなく、だれにでも同じ）
-                    double r = io.github.seel110.dance.BladeDance.power(e) / Math.max(1, io.github.seel110.dance.BladeDance.power(player));
-                    if (r > 3) {
-                        chance *= 3 / r;
-                    }
+                    chance *= io.github.seel110.combat.Strength.reach(player, e); // 共通の物差し（体の力と魂の格）
                     if (player.getRandom().nextDouble() < chance) {
                         int ticks = e instanceof Player ? 10 : 20;
                         SkillStates.start(e, ENTRANCED, ticks);
@@ -537,9 +534,8 @@ public final class Dances {
         if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) {
             // ボスだけの例外はなし（2026-12-30 ちびちゃん）。かわす力も「強さ比べ」：相手が自分の3倍より強いほど、かわしにくい
-            // （かわす確率 ×3/強さの比）。ウォーデンの音波はもともと音なので、かわせない
-            double ratio = io.github.seel110.dance.BladeDance.power(attacker) / Math.max(1, io.github.seel110.dance.BladeDance.power(dancer));
-            double reach = ratio > 3 ? 3 / ratio : 1;
+            // （共通の物差し Strength：体の力と魂の格で比べ、3倍を超えると ×3/比）。ウォーデンの音波はもともと音なので、かわせない
+            double reach = io.github.seel110.combat.Strength.reach(dancer, attacker); // 共通の物差し（体の力と魂の格）
             // 千の舞は確実にはかわさない（B案）。確実にかわすのはステップ（短いあいだだけ）
             boolean full = SkillStates.active(dancer, STEP);
             boolean dodge = full && dancer.getRandom().nextDouble() < reach;
