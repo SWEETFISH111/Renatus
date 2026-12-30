@@ -101,7 +101,7 @@ public final class ShadowDance {
     /** 影から傷つけた相手 → (影舞, 時刻)：影からの討伐を数える */
     static final Map<UUID, Map<UUID, Long>> SHADE_HITS = new HashMap<>();
     /** 咲いている最中（咲いた一撃が、また花を植えたり喉笛になったりしないように） */
-    static boolean blooming;
+    public static boolean blooming;
 
     private ShadowDance() {
     }
@@ -284,23 +284,23 @@ public final class ShadowDance {
         return has(player, "b_spread") ? 3.0 : 1.8;
     }
 
-    /** 花が同じ相手に重なったときの弱まり：0.5秒のうちの n 発目は 0.5^(n−1) */
-    private static final Map<UUID, long[]> BLOOM_HITS = new HashMap<>();
+    /** 花が同じ相手に当たった時（0.5秒のうちは、ほかの花は当たらない） */
+    private static final Map<UUID, Long> BLOOM_HITS = new HashMap<>();
     public static final int BLOOM_WINDOW = 10;
+    /** 今咲いている花の中の倍率（MultiplierCap が読む） */
+    public static double bloomInner = 1;
 
-    static float stackFalloff(ServerPlayer player, LivingEntity target) {
+    static boolean firstBloomOn(ServerPlayer player, LivingEntity target) {
         long now = player.level().getGameTime();
-        long[] rec = BLOOM_HITS.computeIfAbsent(target.getUUID(), k -> new long[]{-1000, 0});
-        if (now - rec[0] > BLOOM_WINDOW) {
-            rec[0] = now;
-            rec[1] = 0;
+        Long last = BLOOM_HITS.get(target.getUUID());
+        if (last != null && now - last < BLOOM_WINDOW) {
+            return false;
         }
-        float f = (float) Math.pow(0.5, rec[1]);
-        rec[1]++;
+        BLOOM_HITS.put(target.getUUID(), now);
         if (BLOOM_HITS.size() > 512) {
-            BLOOM_HITS.values().removeIf(r -> now - r[0] > BLOOM_WINDOW);
+            BLOOM_HITS.values().removeIf(t -> now - t > BLOOM_WINDOW);
         }
-        return f;
+        return true;
     }
 
     /** 一つ咲かせる */
@@ -335,15 +335,20 @@ public final class ShadowDance {
         float dmg = (float) (player.getAttributeValue(Attributes.ATTACK_DAMAGE) * mul);
         double r = bloomRadius(player);
         blooming = true;
+        // 花の中の倍率（攻撃力×0.6から見た分）。倍率の上限（足し算の重なり）の中に入れる（2026-12-31 ちびちゃん）
+        bloomInner = mul / 0.6;
         try {
             for (LivingEntity e : Targets.enemiesAround(player, b.pos(), r)) {
                 if (e == player) {
                     continue;
                 }
+                // 影舞は多対一の職業：花は一人に続けて当たらない。0.5秒のうちに同じ相手へ当たる花は1つだけ（2026-12-31 ちびちゃん）
+                if (!firstBloomOn(player, e)) {
+                    continue;
+                }
                 e.invulnerableTime = 0;
                 float before = e.getHealth();
-                // 同じ相手に続けて咲く花は、0.5秒のうち2発目から半分ずつ弱まる（2026-12-31 ちびちゃん：一瞬で溶かさない）
-                e.hurt(player.damageSources().playerAttack(player), dmg * stackFalloff(player, e));
+                e.hurt(player.damageSources().playerAttack(player), dmg);
                 ChizakuraCrown.onBloomDamage(player, Math.max(0, before - Math.max(0, e.getHealth())));
                 if (shade) {
                     markShadeHit(player, e);
@@ -358,6 +363,7 @@ public final class ShadowDance {
             }
         } finally {
             blooming = false;
+            bloomInner = 1;
         }
         level.sendParticles(ParticleTypes.CHERRY_LEAVES, b.pos().x, b.pos().y + 0.6, b.pos().z, 14, r * 0.4, 0.4, r * 0.4, 0.02);
         level.sendParticles(ParticleTypes.SWEEP_ATTACK, b.pos().x, b.pos().y + 0.8, b.pos().z, 1, 0, 0, 0, 0);

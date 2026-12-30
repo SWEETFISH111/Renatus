@@ -37,10 +37,13 @@ public final class MultiplierCap {
         }
         // 倍率の重ね掛けは、足し算の重なりに直す（2026-12-31 ちびちゃん）：全体の倍率 r を 1＋log(r) に。その上で×3まで。
         // 倍率が1つ2つならほとんど変わらず、たくさん重ねたほど伸びが緩やかになる
-        float r = event.getAmount() / base;
+        // 花（影舞）は、花の計算の中で掛けた倍率も上限の中に入れる（2026-12-31）
+        double inner = io.github.seel110.dance.ShadowDance.blooming ? Math.max(1, io.github.seel110.dance.ShadowDance.bloomInner) : 1;
+        double base0 = base / inner;
+        double r = event.getAmount() / base0;
         if (r > 1) {
             double eased = Math.min(CAP, 1 + Math.log(r));
-            event.setAmount((float) (base * eased));
+            event.setAmount((float) (base0 * eased));
         }
     }
 }
