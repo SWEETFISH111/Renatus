@@ -290,6 +290,8 @@ public final class HunterSkills {
             player.serverLevel().playSound(null, r.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1f, 0.7f);
             player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, r.getX(), r.getY() + 0.3, r.getZ(), 6, 0.3, 0.1, 0.3, 0.05);
             player.swing(InteractionHand.MAIN_HAND, true);
+            // 剥ぎ取った亡骸は消える（2026-12-30 ちびちゃん）
+            r.crumble(player.serverLevel());
             say(player, "解体した（" + drops.size() + "）");
             return true;
         }

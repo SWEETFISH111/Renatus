@@ -155,7 +155,21 @@ public class Remains extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return false; // 壊せない（時間で消える）
+        // 生き物の亡骸は、プレイヤーが叩くと崩れて消える（2026-12-30 ちびちゃん）。プレイヤーの亡骸は蘇生のために壊せない
+        if (!isPlayer() && !possessed() && source.getEntity() instanceof net.minecraft.world.entity.player.Player
+                && level() instanceof ServerLevel sl && !isRemoved()) {
+            crumble(sl);
+            return true;
+        }
+        return false;
+    }
+
+    /** 崩れて消える */
+    public void crumble(ServerLevel sl) {
+        sl.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.3, getZ(), 10, 0.4, 0.2, 0.4, 0.02);
+        sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.3, getZ(), 8, 0.4, 0.2, 0.4, 0.02);
+        sl.playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8f, 0.9f);
+        discard();
     }
 
     @Override

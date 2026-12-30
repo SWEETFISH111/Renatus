@@ -37,8 +37,8 @@ public final class TreeFellerEvents {
             return;
         }
         if (!player.isShiftKeyDown() || !event.getState().is(BlockTags.LOGS)
-                || !player.getMainHandItem().is(ItemTags.AXES)
-                || !Profiles.get(player).skills().contains(Skills.TREE_FELLER.id())) {
+                || !player.getMainHandItem().is(ItemTags.AXES)) {
+            // 一括伐採は誰でも使える標準の動き（2026-12-30 ちびちゃん）。しゃがんで斧で原木を切る
             return;
         }
 

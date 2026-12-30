@@ -52,7 +52,13 @@ public final class Danger {
     private Danger() {
     }
 
+    /** エンドはどこでも20000m扱い（2026-12-30 ちびちゃん） */
+    public static final double END_DISTANCE = 20000;
+
     public static double distance(ServerLevel level, BlockPos pos) {
+        if (level.dimension() == Level.END) {
+            return END_DISTANCE;
+        }
         BlockPos spawn = level.getServer().overworld().getSharedSpawnPos();
         double scale = level.dimension() == Level.NETHER ? 8 : 1;
         double dx = pos.getX() * scale - spawn.getX();
