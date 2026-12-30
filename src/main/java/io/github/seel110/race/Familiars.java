@@ -42,6 +42,10 @@ public final class Familiars {
         if (Evo.body(player).num("familiar_lost") > 0) {
             return;
         }
+        // 影にしまっているあいだは出てこない（2026-12-30）
+        if (hidden(player)) {
+            return;
+        }
         int missing = wanted(player) - of(player).size();
         for (int i = 0; i < missing; i++) {
             summon(player, type);
@@ -75,6 +79,38 @@ public final class Familiars {
                 }
             }
         }
+    }
+
+    // ===== 影にしまう（2026-12-30 ちびちゃん） =====
+
+    public static boolean hidden(ServerPlayer player) {
+        return Evo.body(player).num("familiar_hidden") > 0;
+    }
+
+    /** 使い魔を影に溶かしてしまう */
+    public static void hide(ServerPlayer player) {
+        for (Mob mob : of(player)) {
+            if (mob.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, mob.getX(), mob.getY() + 0.3, mob.getZ(), 16, 0.25, 0.2, 0.25, 0.01);
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, mob.getX(), mob.getY() + 0.1, mob.getZ(), 10, 0.3, 0.05, 0.3, 0.005);
+            }
+            mob.discard();
+        }
+        Evo.update(player, b -> b.withNum("familiar_hidden", 1));
+        player.serverLevel().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ENDERMAN_AMBIENT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.3f, 1.8f);
+        player.displayClientMessage(Component.literal("使い魔が影に溶けた（しゃがんで素手で地面を右クリックで呼ぶ）").withStyle(ChatFormatting.DARK_PURPLE), true);
+    }
+
+    /** 影から呼び戻す（倒れた使い魔は、夜明けまで戻らないのはそのまま） */
+    public static void call(ServerPlayer player) {
+        Evo.update(player, b -> b.withNum("familiar_hidden", 0));
+        ensure(player);
+        for (Mob mob : of(player)) {
+            mob.teleportTo(player.getX(), player.getY(), player.getZ());
+            player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.SQUID_INK, mob.getX(), mob.getY() + 0.3, mob.getZ(), 16, 0.25, 0.2, 0.25, 0.01);
+        }
+        player.displayClientMessage(Component.literal("使い魔が影から出てきた").withStyle(ChatFormatting.DARK_PURPLE), true);
     }
 
     /** ゲームの何日目か（夜を越えると増える。ベッドで夜を飛ばしても増える） */
