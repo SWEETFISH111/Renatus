@@ -31,7 +31,7 @@ public record PlayerProfile(BodyData body, SoulData soul, List<ResourceLocation>
      * 技能バーのページ（プリセット）の数（2026-12-25。仮）。保存は skill_bar の "ページ×4＋枠" 番目。
      * 1ページ目は前と同じ "0"〜"3" なので、前のセーブはそのまま1ページ目になる
      */
-    public static final int SKILL_BAR_PAGES = 4;
+    public static final int SKILL_BAR_PAGES = 7; // 2026-12-30 ちびちゃん：4→7
     /** 技能バーの枠の数（全ページ） */
     public static final int SKILL_BAR_TOTAL = SKILL_BAR_SIZE * SKILL_BAR_PAGES;
 

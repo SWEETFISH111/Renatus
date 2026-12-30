@@ -61,7 +61,7 @@ public final class SkillHud {
             Component key = RenatusKeys.SKILL_SLOTS[i].getTranslatedKeyMessage();
             drawSlot(graphics, minecraft.font, x, top, skill, cooldown, lackMana, key);
         }
-        // 今のページ（左Alt＋1〜4／ホイールで切り替え）。切り替えた直後は大きく出す
+        // 今のページ（左Alt＋1〜7／ホイールで切り替え）。切り替えた直後は大きく出す
         int page = SkillBarPages.page() + 1;
         graphics.pose().pushPose();
         graphics.pose().translate(left - 9, top + 1, 0);
