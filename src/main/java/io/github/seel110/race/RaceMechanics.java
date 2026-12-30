@@ -939,11 +939,7 @@ public final class RaceMechanics {
         if (target instanceof ServerPlayer player && race(player).isPresent()) {
             Race race = race(player).get();
             float amount = event.getAmount();
-            // 亡霊：物理がまったく効かない（体を乗っ取っているあいだは、体が受ける）
-            if (race.has("ghost") && !Possession.possessing(player) && isPhysical(player, source) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-                event.setCanceled(true);
-                return;
-            }
+            // 亡霊の物理：前は特別に無効にしていた。今は物理の耐性が10で固定（DamageCalculator.effectiveResistance。2026-12-30）
             // 霧化中：物理をすり抜ける
             if (Evo.body(player).num("mist_until") > player.serverLevel().getGameTime() && isPhysical(player, source)) {
                 event.setCanceled(true);

@@ -184,7 +184,20 @@ public final class DamageCalculator {
     }
 
     /** 実効の耐性：Attribute → 下限 → 壁 → 技能による保証 → 魔素枯渇 の順に当てる */
+    /** 霊の体（亡霊の系統）の物理の耐性：いつも10で固定（2026-12-30 ちびちゃん：特別な無効ではなく、共通の比べに任せる） */
+    public static final int GHOST_PHYSICAL = 10;
+
+    static boolean ghostBody(LivingEntity target) {
+        if (!io.github.seel110.race.RaceMechanics.has(target, "ghost")) {
+            return false;
+        }
+        return !(target instanceof net.minecraft.server.level.ServerPlayer sp && io.github.seel110.race.Possession.possessing(sp));
+    }
+
     public static int effectiveResistance(LivingEntity target, ResistanceType type) {
+        if (type == ResistanceType.PHYSICAL && ghostBody(target)) {
+            return GHOST_PHYSICAL;
+        }
         AttributeInstance instance = target.getAttribute(RenatusAttributes.RESISTANCES.get(type));
         int raw = instance == null ? 0 : (int) Math.floor(instance.getValue());
 
