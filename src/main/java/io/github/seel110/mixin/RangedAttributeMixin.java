@@ -25,6 +25,9 @@ public abstract class RangedAttributeMixin {
     private void renatus$widenMaxHealth(double value, CallbackInfoReturnable<Double> cir) {
         if ((Object) this == Attributes.MAX_HEALTH.value()) {
             cir.setReturnValue(Double.isNaN(value) ? minValue : Mth.clamp(value, minValue, 10_000_000.0));
+        } else if ((Object) this == Attributes.ARMOR.value() || (Object) this == Attributes.ARMOR_TOUGHNESS.value()) {
+            // 2026-12-31：守り（バニラは30）・防具強度（20）の頭打ちもなくす。計算は CombatRulesMixin の独自のもの
+            cir.setReturnValue(Double.isNaN(value) ? minValue : Mth.clamp(value, minValue, 1_000_000.0));
         }
     }
 }
