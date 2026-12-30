@@ -582,7 +582,8 @@ public final class BladeDance {
         var source = event.getSource();
         LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
         // 剣舞姫が相方を斬る
-        if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && isPartner(player, victim) && active(player)) {
+        if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && isPartner(player, victim) && active(player)
+                && !soulHit(source)) {
             State s = state(player);
             double heat = Dances.heat(player);
             float mul = 1;
@@ -671,7 +672,8 @@ public final class BladeDance {
         var source = event.getSource();
         LivingEntity attacker = source.getEntity() instanceof LivingEntity l ? l : null;
         // 剣舞姫が斬った
-        if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && tracking(player)) {
+        if (attacker instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && tracking(player)
+                && !soulHit(source)) { // 魂の一撃は刃を交わしたことにならない
             State s = state(player);
             if (s.partners.isEmpty() && (Targets.isEnemy(player, victim) || victim instanceof Mob)) {
                 setPartner(player, victim, false);
@@ -698,8 +700,20 @@ public final class BladeDance {
                 tryExchange(player, s, victim);
             }
         }
-        // 剣舞姫が斬られた
-        if (victim instanceof ServerPlayer player && attacker != null && attacker != player && tracking(player)) {
+    }
+
+    /**
+     * 剣舞姫が斬られた：耐性で0になった一撃は数えるが、かわして当たらなかった一撃（取り消された一撃）は数えない
+     * （2026-12-30：千の舞でかわし続けながら交刃・刃痕・血煙が積み上がり、無傷のままダメージが膨らんでいた）
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void onStruck(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (victim.level().isClientSide() || !(victim instanceof ServerPlayer player)) {
+            return;
+        }
+        LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity l ? l : null;
+        if (attacker != null && attacker != player && tracking(player)) {
             State s = STATES.get(player.getUUID());
             if (s != null && s.partners.contains(attacker.getUUID())) {
                 s.hitByAt.put(attacker.getUUID(), now(player));
@@ -707,6 +721,12 @@ public final class BladeDance {
                 tryExchange(player, s, attacker);
             }
         }
+    }
+
+    /** 魂の一撃（九生の舞・葬送の舞の魂撃と、その魂の絶対のダメージ）。剣舞の上乗せは刃の一撃にだけ乗る（2026-12-30） */
+    static boolean soulHit(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(io.github.seel110.damage.DamageEvents.SOUL_ABSOLUTE)
+                || source.typeHolder().unwrapKey().map(k -> k.location().getPath().equals("soul_blow")).orElse(false);
     }
 
     /** 狂い咲きの舞：食べ物と薬の癒しが半分 */

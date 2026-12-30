@@ -246,8 +246,12 @@ public final class Dances {
     }
 
     static boolean isBoss(LivingEntity e) {
-        return e.getType().is(Tags.EntityTypes.BOSSES);
+        // バニラのボス印に加えて、Renatus のボス（ウォーデン・ウィザー・ドラゴン・エルダーガーディアン）と育ちきったユニーク（2026-12-30）
+        return e.getType().is(Tags.EntityTypes.BOSSES) || io.github.seel110.monster.MobElements.specialWall(e) >= 10;
     }
+
+    /** ボス級に対して、完全にかわす状態（ステップ・千の舞）が当たりを消せる確率 */
+    static final double BOSS_FULL_DODGE = 0.25;
 
     // =====================================================================
     // 毎tick
@@ -330,7 +334,7 @@ public final class Dances {
                     SkillStates.start(e, BEWILDERED, 30);
                     io.github.seel110.growth.Contribution.debuff(e, player, 1.5);
                 });
-                case ENTRANCE -> enemies(player).forEach(e -> {
+                case ENTRANCE -> enemies(player).stream().filter(e -> !isBoss(e)).forEach(e -> { // ボス級は見とれない
                     double chance = 0.2 * power * (Perks.dancer(player, "allure") ? 1.3 : 1);
                     if (player.getRandom().nextDouble() < chance) {
                         int ticks = e instanceof Player ? 10 : 20;
@@ -526,9 +530,14 @@ public final class Dances {
             }
         }
         // 踊り子が受ける：ステップ・千の舞のあいだは当たらない。しなやかな体（1割）と揺らめく影（舞っているとき、熱気ぶん最大25%）でかわす
-        if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer) {
-            boolean dodge = SkillStates.active(dancer, STEP) || SkillStates.active(dancer, THOUSAND);
-            if (!dodge) {
+        if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer
+                && !source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) {
+            // ボス級（ウォーデンなど）の攻撃は、ステップ・千の舞でも確実には消えない（2026-12-30：千の舞で立ったままウォーデンを無傷で倒せていた）。
+            // ウォーデンの音波はかわせない
+            boolean boss = isBoss(attacker);
+            boolean full = SkillStates.active(dancer, STEP) || SkillStates.active(dancer, THOUSAND);
+            boolean dodge = full && (!boss || dancer.getRandom().nextDouble() < BOSS_FULL_DODGE);
+            if (!dodge && !(full && boss)) {
                 double chance = 0;
                 if (Perks.dancer(dancer, "supple")) {
                     chance += 0.1;
@@ -538,6 +547,9 @@ public final class Dances {
                 }
                 // 踊り子のボーナス（就いている間だけ）
                 chance += io.github.seel110.job.JobBonus.value(dancer, io.github.seel110.job.JobBonus.Bonus.DODGE);
+                if (boss) {
+                    chance = Math.min(chance, BOSS_FULL_DODGE);
+                }
                 dodge = chance > 0 && dancer.getRandom().nextDouble() < chance;
             }
             if (dodge) {
