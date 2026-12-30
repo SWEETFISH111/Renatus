@@ -134,7 +134,13 @@ public final class Rank {
     }
 
     /** 魂の格（討伐＋印＋歩み。印と歩みは合わせて+5まで） */
+    /** ボスの魂の格（一律。2026-12-30 ちびちゃん） */
+    public static final int BOSS_RANK = 4;
+
     public static int soulRank(LivingEntity entity) {
+        if (io.github.seel110.monster.MobElements.isBoss(entity)) {
+            return BOSS_RANK;
+        }
         return bossRank(entity) + Math.min(BONUS_CAP, markRank(entity) + walkRank(entity));
     }
 
