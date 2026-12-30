@@ -630,7 +630,7 @@ public final class ReworkedCrowns {
         }
         // 真眼の冠：見切り
         if (Crowns.strength(player, "true_eye") > 0 && source.getEntity() instanceof LivingEntity attacker && attacker != player
-                && looksAt(player, attacker)) {
+                && looksAt(player, attacker) && io.github.seel110.combat.Strength.dodgeable(player, source)) { // 魂の攻撃は見切れない
             long now = player.serverLevel().getGameTime();
             long ready = FORESIGHT.getOrDefault(player.getUUID(), 0L);
             if (now >= ready) {

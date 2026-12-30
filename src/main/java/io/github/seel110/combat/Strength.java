@@ -44,4 +44,25 @@ public final class Strength {
         double r = ratio(target, user);
         return r > FAR ? FAR / r : 1.0;
     }
+
+    /**
+     * かわせる攻撃か（2026-12-30 ちびちゃん）：魂の攻撃はかわせない。体をずらしても、魂に直接触れてくるものからは逃げられない。
+     * 魂の絶対のダメージ・魂の一撃・魂を含む攻撃（魂の点が8以上）・ウォーデンの音波。ボスかどうかではなく、属性で決まる
+     */
+    public static boolean dodgeable(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {
+        if (source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)
+                || source.is(io.github.seel110.damage.DamageEvents.SOUL_ABSOLUTE)) {
+            return false;
+        }
+        var profile = io.github.seel110.damage.DamageCalculator.profileOf(target, source);
+        var soul = profile.components().get(io.github.seel110.resistance.ResistanceType.SOUL);
+        if (soul == null) {
+            return true;
+        }
+        int point = soul.point();
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            point = Math.max(point, io.github.seel110.damage.DamageCalculator.attackPoint(attacker, io.github.seel110.resistance.ResistanceType.SOUL));
+        }
+        return point < io.github.seel110.resistance.ResistanceType.SOUL.minTier();
+    }
 }

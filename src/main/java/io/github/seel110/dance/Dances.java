@@ -532,7 +532,7 @@ public final class Dances {
         }
         // 踊り子が受ける：ステップのあいだは当たらない（千の舞は確率）。しなやかな体（1割）と揺らめく影（舞っているとき、熱気ぶん最大25%）でかわす
         if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer
-                && !source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) {
+                && io.github.seel110.combat.Strength.dodgeable(dancer, source)) { // 魂の攻撃はかわせない
             // ボスだけの例外はなし（2026-12-30 ちびちゃん）。かわす力も「強さ比べ」：相手が自分の3倍より強いほど、かわしにくい
             // （共通の物差し Strength：体の力と魂の格で比べ、3倍を超えると ×3/比）。ウォーデンの音波はもともと音なので、かわせない
             double reach = io.github.seel110.combat.Strength.reach(dancer, attacker); // 共通の物差し（体の力と魂の格）
