@@ -198,6 +198,17 @@ public final class SkillActions {
                 io.github.seel110.smith.SmithEffects.record(player, staffStack, 1, "magic");
             }
         }
+        if (castTicks <= 0 && skill.get().baseCastTicks() > 0) {
+            // 魔力が高くて詠唱が0になった魔法（2026-12-30）：押した瞬間に準備完了。離せば撃つ（すぐ離せば即時発射）。
+            // 押し続ければ過剰充填、ストックキーでストックもできる
+            if (!Mana.consume(player, skill.get().cost(player))) {
+                player.displayClientMessage(Component.literal("魔素が足りません"), true);
+                return;
+            }
+            CASTING.put(player.getUUID(), new Casting(skill.get(), slot, player.serverLevel().getGameTime(), true, 0));
+            PacketDistributor.sendToPlayer(player, new CastPayload(skill.get().id(), CastPayload.READY));
+            return;
+        }
         if (castTicks <= 0) {
             fire(player, skill.get(), 1.0, true, true);
             return;

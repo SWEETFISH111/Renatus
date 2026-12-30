@@ -6,7 +6,8 @@
     "amethyst_"
   ],
   "properties": {
-    "conductive": 2
+    "conductive": 2,
+    "ward_spirit": 1
   },
   "tier": 2
 }

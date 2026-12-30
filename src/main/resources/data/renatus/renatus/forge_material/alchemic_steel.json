@@ -5,7 +5,8 @@
   "prefixes": [],
   "properties": {
     "hard": 2,
-    "keen": 1
+    "keen": 1,
+    "vigor": 1
   },
   "tier": 2
 }

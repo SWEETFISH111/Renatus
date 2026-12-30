@@ -316,6 +316,11 @@ public final class StatDetails {
                 });
             }
         }
+        for (AttributeModifier m : instance.getModifiers()) {
+            if (io.github.seel110.smith.ForgedScaling.isScaling(m.id())) {
+                gear.add(m.id());
+            }
+        }
         if (gear.isEmpty()) {
             return instance.getValue();
         }

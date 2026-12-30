@@ -34,6 +34,12 @@ public final class CastHud {
         Minecraft minecraft = Minecraft.getInstance();
         long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
         if (ticks == io.github.seel110.network.CastPayload.READY) {
+            if (skill == null || !skill.equals(skillId)) {
+                // 詠唱0の魔法：いきなり準備完了から始まる（2026-12-30）
+                skill = skillId;
+                startAt = now;
+                finishAt = now;
+            }
             ready = true;
             bonus = overchargeBonus;
             return;

@@ -5,7 +5,8 @@
   ],
   "prefixes": [],
   "properties": {
-    "flame_ward": 1
+    "flame_ward": 1,
+    "edge_fire": 1
   },
   "tier": 2
 }

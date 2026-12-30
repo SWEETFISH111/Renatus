@@ -5,7 +5,8 @@
   "prefixes": [],
   "properties": {
     "conductive": 3,
-    "light": 1
+    "light": 1,
+    "ward_demonic": 1
   },
   "tier": 3
 }

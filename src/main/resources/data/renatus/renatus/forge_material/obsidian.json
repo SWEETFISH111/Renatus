@@ -6,7 +6,8 @@
   "prefixes": [],
   "properties": {
     "blast_ward": 2,
-    "hard": 1
+    "hard": 1,
+    "ward_earth": 1
   },
   "tier": 2
 }

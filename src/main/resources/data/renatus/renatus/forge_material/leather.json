@@ -7,7 +7,8 @@
     "leather_"
   ],
   "properties": {
-    "light": 1
+    "light": 1,
+    "vigor": 1
   },
   "tier": 1
 }

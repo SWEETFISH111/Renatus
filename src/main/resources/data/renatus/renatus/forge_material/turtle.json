@@ -1,0 +1,13 @@
+{
+  "items": [
+    "minecraft:turtle_scute"
+  ],
+  "prefixes": [
+    "turtle_"
+  ],
+  "properties": {
+    "vigor": 2,
+    "ward_water": 1
+  },
+  "tier": 2
+}

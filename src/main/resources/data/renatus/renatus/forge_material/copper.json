@@ -7,7 +7,9 @@
     "copper_"
   ],
   "properties": {
-    "conductive": 1
+    "conductive": 1,
+    "edge_lightning": 1,
+    "ward_lightning": 1
   },
   "tier": 1
 }

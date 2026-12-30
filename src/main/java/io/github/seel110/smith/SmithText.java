@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 public final class SmithText {
 
     private static final Map<String, String> PROPERTY_NAMES = Map.ofEntries(
-            Map.entry("keen", "鋭さ"), Map.entry("hard", "硬さ"), Map.entry("conductive", "魔素の通り"), Map.entry("pure", "清らかさ"),
+            Map.entry("keen", "鋭さ"), Map.entry("vigor", "生命力"), Map.entry("hard", "硬さ"), Map.entry("conductive", "魔素の通り"), Map.entry("pure", "清らかさ"),
             Map.entry("flame_ward", "火よけ"), Map.entry("blast_ward", "爆ぜよけ"), Map.entry("light", "軽さ"),
             Map.entry("drain", "啜り"), Map.entry("crush", "砕き"), Map.entry("chill", "凍え"), Map.entry("breath", "息の長さ"),
             Map.entry("reach", "届く手"));
@@ -111,7 +111,14 @@ public final class SmithText {
             lines.add(Component.literal("修理に向く素材：段" + need + "以上（下の段でも、1段ごとに半分だけ直る）").withStyle(ChatFormatting.DARK_AQUA));
         }
         if (Forging.kind(stack) == Forging.Kind.WEAPON) {
-            lines.add(Component.literal("持ち主の攻撃力 +" + Math.round(SmithEffects.attackPercent(data.quality()) * 100) + "%（質で上がる）")
+            lines.add(Component.literal("持ち主の攻撃力 +" + Math.round(SmithEffects.attackPercent(data.quality()) * 100) + "%（質で上がる）"
+                    + (viewer == null ? "" : "　上限 +" + fmt(ForgedScaling.ATTACK_CAP[ForgedScaling.grade(viewer.level().registryAccess(), stack)])))
+                    .withStyle(ChatFormatting.DARK_GREEN));
+        } else if (Forging.kind(stack) == Forging.Kind.ARMOR) {
+            int g = viewer == null ? -1 : ForgedScaling.grade(viewer.level().registryAccess(), stack);
+            double pct = SmithEffects.attackPercent(data.quality()) * 100 / 4;
+            lines.add(Component.literal("持ち主の守り・体力 +" + String.format("%.1f", pct) + "%（質で上がる）"
+                    + (g < 0 ? "" : "　上限 守り+" + fmt(ForgedScaling.ARMOR_CAP[g]) + "・体力+" + fmt(ForgedScaling.HEALTH_CAP[g])))
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         data.maker().ifPresent(name -> lines.add(Component.literal("銘：" + name + (data.has("masterwork") ? "（名工）" : ""))
@@ -132,5 +139,9 @@ public final class SmithText {
             String next = data.quality() >= cap ? "" : "（次の質まで " + Forging.EXP_PER_STEP * (data.quality() + 1) + "）";
             lines.add(Component.literal("経験：" + data.experience() + next).withStyle(ChatFormatting.DARK_GREEN));
         }
+    }
+
+    private static String fmt(double v) {
+        return v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v);
     }
 }

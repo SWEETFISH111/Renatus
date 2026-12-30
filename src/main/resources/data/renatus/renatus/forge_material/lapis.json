@@ -4,7 +4,9 @@
   ],
   "prefixes": [],
   "properties": {
-    "conductive": 1
+    "conductive": 1,
+    "edge_water": 1,
+    "ward_water": 1
   },
   "tier": 1
 }

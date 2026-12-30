@@ -51,6 +51,13 @@ public final class Forging {
 
     /** 一点打ちで叩く回数 */
     public static final int STRIKES = 5;
+    /** 一点打ちの点の満点（5回×会心3点。2026-12-30） */
+    public static final int MAX_SCORE = 15;
+
+    /** 点 → 質：0〜4 粗、5〜8 並、9〜11 良、12〜13 上、14〜15 特 */
+    public static int qualityOfScore(int score) {
+        return score >= 14 ? 4 : score >= 12 ? 3 : score >= 9 ? 2 : score >= 5 ? 1 : 0;
+    }
     /** 打ち直しで質を1つ上げるのに要る経験：150×(今の質＋1) */
     public static final int EXP_PER_STEP = 150;
     /** 目覚めに要る経験（解き放つ前の量） */
@@ -269,7 +276,7 @@ public final class Forging {
                 people.add(new SmithPayloads.Person(other.getUUID(), other.getName().getString()));
             }
         }
-        float window = Perks.smith(player, "fire_eye") ? 0.24f : 0.14f;
+        float window = Perks.smith(player, "fire_eye") ? 0.26f : 0.18f;
         SESSIONS.put(player.getUUID(), new Session(pos, player.serverLevel().getGameTime()));
         PacketDistributor.sendToPlayer(player, new SmithPayloads.Open(actions, window, people, info));
     }
@@ -294,14 +301,14 @@ public final class Forging {
             default -> "smith.fit";
         };
         double weight = switch (action.action()) {
-            case SmithPayloads.ONE_OFF -> 2.0 + 0.3 * Math.max(0, Math.min(STRIKES, action.hits()));
+            case SmithPayloads.ONE_OFF -> 2.0 + 0.1 * Math.max(0, Math.min(MAX_SCORE, action.hits()));
             case SmithPayloads.REFORGE -> 1.5;
             case SmithPayloads.RETEMPER -> 2.0;
             default -> 1.0;
         };
         boolean done = switch (action.action()) {
             case SmithPayloads.ONE_OFF -> canOneOff(player, kind) && elapsed >= 30
-                    && oneOff(player, main, off, kind, Math.max(0, Math.min(STRIKES, action.hits())));
+                    && oneOff(player, main, off, kind, Math.max(0, Math.min(MAX_SCORE, action.hits())));
             case SmithPayloads.REFORGE -> Perks.smith(player, "reforge") && reforge(player, main);
             case SmithPayloads.RETEMPER -> Perks.smith(player, "retemper") && retemper(player, main, off);
             case SmithPayloads.FIT -> kind == Kind.ARMOR && Perks.smith(player, "fitting") && fit(player, main, action.target());
@@ -337,7 +344,8 @@ public final class Forging {
         } else {
             props = added.isEmpty() ? gear : added;
         }
-        int quality = hits == 0 ? 0 : 1 + hits / 2 + (good ? 1 : 0);
+        // hits は5回の合計点（0〜15）。良質な素材は+1点
+        int quality = hits == 0 ? 0 : qualityOfScore(Math.min(MAX_SCORE, hits + (good ? 1 : 0)));
         if (hits > 0 && player.getRandom().nextDouble() < io.github.seel110.race.RaceMechanics.param(player, "craft_quality", 0)) {
             quality++;
         }
@@ -357,15 +365,15 @@ public final class Forging {
         // 極の一振り・不壊の鎧は、段4以上の素材が要る（2026-12-27 ちびちゃん。大物の素材・幻の金属・いまはネザライトも）
         int tier = ForgeMaterial.tierOf(access, off);
         // 前の「良質な素材」の条件は、段4以上の素材に置き換えた（段4以上はそれだけで上等）
-        boolean beyond = hits == STRIKES && skilled && tier >= BEYOND_TIER;
-        if (hits == STRIKES && skilled && tier < BEYOND_TIER) {
+        boolean beyond = hits >= 14 && skilled && tier >= BEYOND_TIER;
+        if (hits >= 14 && skilled && tier < BEYOND_TIER) {
             player.displayClientMessage(Component.literal("壁を越える一振りには、段" + BEYOND_TIER + "以上の素材が要る（この素材は段" + tier + "）")
                     .withStyle(ChatFormatting.GRAY), false);
         }
         data = data.withFlag("beyond", beyond);
         apply(main, data);
         io.github.seel110.crown.LastCrowns.onForged(player, main, data.quality() >= ForgeData.BEYOND_QUALITY || beyond);
-        String result = "一点打ち：" + hits + "/" + STRIKES + "回、ちょうどいい間合いで叩けた → 質「" + data.qualityName() + "」"
+        String result = "一点打ち：" + hits + "/" + MAX_SCORE + "点 → 質「" + data.qualityName() + "」"
                 + (beyond ? (kind == Kind.WEAPON ? "《極の一振り》" : "《不壊の鎧》") : "");
         player.displayClientMessage(Component.literal(result).withStyle(beyond ? ChatFormatting.GOLD : ChatFormatting.YELLOW), false);
         return true;

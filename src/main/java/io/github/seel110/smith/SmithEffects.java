@@ -78,15 +78,10 @@ public final class SmithEffects {
         switch (Forging.kind(stack)) {
             case WEAPON -> {
                 EquipmentSlotGroup slot = EquipmentSlotGroup.MAINHAND;
-                double damage = (data.quality() - 1) * 0.5 + data.property("keen") * 0.5
+                // 質の伸びは割合だけ（ForgedScaling。2026-12-30）。ここは性質や銘の上乗せ
+                double damage = data.property("keen") * 0.5
                         + (data.has("masterwork") ? 0.5 : 0) + (awakenedSharp ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ATTACK_DAMAGE, "damage", damage, slot);
-                // 持ち主の攻撃力を割合で伸ばす（2026-12-27 ちびちゃん。質で上がる）。ADD_MULTIPLIED_TOTAL：素の攻撃力・武器・力の効果などを足した合計に掛かる
-                double pct = attackPercent(data.quality());
-                if (pct > 0) {
-                    event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(id("damage_pct_" + slot.getSerializedName()), pct,
-                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), slot);
-                }
                 add(event, Attributes.ATTACK_SPEED, "speed", data.property("light") * 0.1
                         + (data.awakened().filter("gale"::equals).isPresent() ? 0.3 : 0), slot);
                 add(event, RenatusAttributes.MAGIC_POWER, "magic", data.property("conductive") * 0.04, slot);
@@ -99,7 +94,7 @@ public final class SmithEffects {
             }
             case ARMOR -> {
                 EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(((ArmorItem) stack.getItem()).getEquipmentSlot());
-                double armor = (data.quality() - 1) * 0.5 + (data.has("masterwork") ? 0.5 : 0)
+                double armor = (data.has("masterwork") ? 0.5 : 0)
                         + (awakenedSturdy ? 1.0 : 0) + (familiar ? 0.5 : 0);
                 add(event, Attributes.ARMOR, "armor", armor, slot);
                 add(event, Attributes.ARMOR_TOUGHNESS, "toughness",
@@ -112,6 +107,8 @@ public final class SmithEffects {
                 // 段4の素材の性質：属性の守り（ward_属性）＝その属性の耐性、息の長さ（breath）
                 elementProps(event, data, "ward_", slot, false);
                 add(event, Attributes.OXYGEN_BONUS, "breath", data.property("breath") * 0.5, slot);
+                // 体力の性質（vigor。2026-12-30）：最大体力 +2×強さ
+                add(event, Attributes.MAX_HEALTH, "vigor", data.property("vigor") * 2.0, slot);
             }
             default -> {
             }
