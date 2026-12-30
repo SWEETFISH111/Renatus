@@ -195,7 +195,7 @@ public final class PriestSkills {
             int removed = CurseMarks.dispel(target, holyStrength(player));
             int boss = 0;
             if (power >= 8) {
-                for (String curse : List.of("curse_elder_guardian", "curse_warden", "curse_wither")) {
+                for (String curse : List.of("curse_elder_guardian", "curse_ender_dragon", "curse_warden", "curse_wither")) {
                     ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Renatus.MODID, curse);
                     if (io.github.seel110.ailment.Ailments.has(target, id)) {
                         io.github.seel110.ailment.Ailments.cure(target, id);
