@@ -392,11 +392,10 @@ public final class Uniques {
             spawn(level, r);
         }
         for (UniqueRecord old : reborn) {
-            UniqueRecord next = seed(level, old.center, null, 0, false);
-            if (next == null) {
-                ledger.records.remove(old.id);
-                ledger.setDirty();
-            }
+            // 倒された個体は、次を置く前に必ず台帳から外す（2026-12-31：区画の大きさを変えた前の個体は区画がずれていて、
+            // 入れ替わらずに残り、5秒ごとに新しい個体が置かれ続けていた）
+            ledger.remove(old);
+            seed(level, old.center, null, 0, false);
         }
     }
 
@@ -404,6 +403,8 @@ public final class Uniques {
     public static Mob spawn(ServerLevel level, UniqueRecord r) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(r.type);
         BlockPos at = findStand(level, r.center);
+        // 出し直すとき、前の実体の印を先に外す（入ってくる新しい実体が「古い実体」として弾かれないように）
+        r.entity = null;
         Entity e = type.spawn(level, at, MobSpawnType.EVENT);
         if (!(e instanceof Mob mob)) {
             if (e != null) {
@@ -542,6 +543,14 @@ public final class Uniques {
             return;
         }
         Optional<UniqueRecord> rec = record(mob);
+        if (!mob.isDeadOrDying() && (rec.isEmpty() || !rec.get().alive || (rec.get().entity != null && !rec.get().entity.equals(mob.getUUID())))) {
+            // 台帳にない・倒された・入れ替わった後のユニークの実体（上の不具合で残ったもの）は、静かに消す
+            if (mob.tickCount % 20 == 0) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, mob.getX(), mob.getY() + 1, mob.getZ(), 12, 0.4, 0.6, 0.4, 0.02);
+                mob.discard();
+            }
+            return;
+        }
         if (rec.isEmpty()) {
             return;
         }
@@ -552,6 +561,21 @@ public final class Uniques {
         if (mob.tickCount % 20 == 0) {
             territory(level, mob, r);
             bossBar(level, mob, r);
+            restWhenCalm(mob);
+        }
+    }
+
+    /** 戦っていない間（10秒、殴りも殴られもしていない）は、1秒に最大体力の2%ずつ戻る（2026-12-31 ちびちゃん） */
+    public static final int CALM_TICKS = 200;
+    public static final float CALM_HEAL = 0.02f;
+
+    static void restWhenCalm(Mob mob) {
+        int now = mob.tickCount;
+        int lastHurt = mob.getLastHurtByMobTimestamp();
+        int lastHit = mob.getLastHurtMobTimestamp();
+        boolean calm = (lastHurt == 0 || now - lastHurt > CALM_TICKS) && (lastHit == 0 || now - lastHit > CALM_TICKS) && mob.getTarget() == null;
+        if (calm && mob.getHealth() < mob.getMaxHealth()) {
+            mob.heal(mob.getMaxHealth() * CALM_HEAL);
         }
     }
 

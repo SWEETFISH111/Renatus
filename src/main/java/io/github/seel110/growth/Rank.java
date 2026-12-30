@@ -141,6 +141,13 @@ public final class Rank {
         if (io.github.seel110.monster.MobElements.isBoss(entity)) {
             return BOSS_RANK;
         }
+        // ユニークの魂の格：2＋段階（2026-12-31 ちびちゃん：機械的なボスより、自由に育つユニークの上の個体のほうが格は高くていい）
+        if (entity.level() instanceof net.minecraft.server.level.ServerLevel) {
+            var rec = io.github.seel110.unique.Uniques.record(entity);
+            if (rec.isPresent()) {
+                return 2 + rec.get().stage;
+            }
+        }
         return bossRank(entity) + Math.min(BONUS_CAP, markRank(entity) + walkRank(entity));
     }
 

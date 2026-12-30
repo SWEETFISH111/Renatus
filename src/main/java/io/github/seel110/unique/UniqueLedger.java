@@ -45,6 +45,13 @@ public class UniqueLedger extends SavedData {
         setDirty();
     }
 
+    /** 台帳から外す（区画の索引も） */
+    public void remove(UniqueRecord record) {
+        records.remove(record.id);
+        byRegion.remove(record.region, record.id);
+        setDirty();
+    }
+
     public UniqueRecord byEntity(UUID entity) {
         for (UniqueRecord r : records.values()) {
             if (entity.equals(r.entity)) {
