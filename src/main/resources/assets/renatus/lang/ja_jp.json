@@ -3119,7 +3119,7 @@
   "job.renatus.space_mage.node.crown": "小界の主",
   "job.renatus.space_mage.node.crown.desc": "【冠】30マスで開く。裂界のあとも掌握が解けず、裂界の再使用が半分。掌握の半径+2、置ける楔+2",
   "skill.renatus.sm_wedge": "楔打ち",
-  "skill.renatus.sm_wedge.desc": "見ている場所に楔を打つ。しゃがむと近くの楔を抜く",
+  "skill.renatus.sm_wedge.desc": "見ている場所に楔を打つ。しゃがむと見ている楔を抜く（遠くからでも。見ていなければ近くの楔）",
   "skill.renatus.sm_warp": "楔渡り",
   "skill.renatus.sm_warp.desc": "見ている向きの楔へ跳ぶ。しゃがむと別の世界の楔へ（界越え）",
   "skill.renatus.sm_gate": "転移門",

@@ -3082,7 +3082,7 @@
   "job.renatus.space_mage.node.crown": "Lord of the Pocket World",
   "job.renatus.space_mage.node.crown.desc": "Opens at 30 nodes. Grasp persists after Tear; Tear cooldown halved; grasp radius +2; wedge cap +2",
   "skill.renatus.sm_wedge": "Wedge",
-  "skill.renatus.sm_wedge.desc": "Place a wedge where you look. Crouch to pull a nearby one",
+  "skill.renatus.sm_wedge.desc": "Place a wedge where you look. Crouch to pull the wedge you look at (from afar; otherwise a nearby one)",
   "skill.renatus.sm_warp": "Wedge Walk",
   "skill.renatus.sm_warp.desc": "Teleport to the wedge you look toward",
   "skill.renatus.sm_gate": "Gate",

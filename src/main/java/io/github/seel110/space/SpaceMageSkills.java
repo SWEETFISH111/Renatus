@@ -108,8 +108,8 @@ public final class SpaceMageSkills {
     // 楔
     // =====================================================================
 
-    /** 楔打ち（根本）：見ている場所に楔を打つ。しゃがむと近くの楔を抜く */
-    public static final Skill WEDGE = Skills.registerSkill(new SpaceSkill("sm_wedge", 4, 10) {
+    /** 楔打ち（根本）：見ている場所に楔を打つ。しゃがむと見ている楔を抜く。再使用なし・即時（2026-12-30） */
+    public static final Skill WEDGE = Skills.registerSkill(new SpaceSkill("sm_wedge", 4, 0) {
         @Override
         public double cost(LivingEntity caster) {
             return caster instanceof ServerPlayer p && SpaceMage.has(p, "w_mana") ? super.cost(caster) * 0.5 : super.cost(caster);

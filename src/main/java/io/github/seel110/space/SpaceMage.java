@@ -269,10 +269,13 @@ public final class SpaceMage {
     }
 
     /** いちばん近い楔を抜く（6ブロック以内） */
+    /** 楔抜きの届く距離：見ている楔なら遠くからでも抜ける（2026-12-30 ちびちゃん） */
+    public static final double PULL_RANGE = 128;
+
     public static boolean pull(ServerPlayer player) {
         List<Wedge> list = wedges(player);
-        Wedge best = null;
-        double bd = 36;
+        Wedge best = aimed(player, PULL_RANGE, null);
+        double bd = best == null ? 36 : -1;
         for (Wedge w : list) {
             if (w.dim == player.level().dimension()) {
                 double d = w.pos.distanceToSqr(player.position());
