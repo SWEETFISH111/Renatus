@@ -180,7 +180,7 @@ public final class EarthForest {
             RaceMechanics.addStat(mods, "armor", Math.min(6, (player.getY() - 64) / 16.0 * race.param("height_guard", 1.0)));
         }
         // 深きドワーフ：地の声（鉱石と、地下に潜む生き物）
-        if (race.has("earth_sense") && now % 100 == 0) {
+        if (race.has("earth_sense") && now % 100 == 0 && !io.github.seel110.stats.Passives.off(player, "earth_sense")) {
             earthSense(player, race);
         }
         // 巡りのエルフ：魔素を体に巡らせる。最大魔素が多いほど大きい

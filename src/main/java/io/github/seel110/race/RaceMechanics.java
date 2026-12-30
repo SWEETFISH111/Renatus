@@ -797,7 +797,7 @@ public final class RaceMechanics {
                 }
             }
             // 澱みの場：まわりの敵が病にかかりやすい
-            if (race.has("miasma") && player.tickCount % 100 == 0) {
+            if (race.has("miasma") && player.tickCount % 100 == 0 && !io.github.seel110.stats.Passives.off(player, "miasma")) {
                 List<String> held = List.of(Evo.body(player).meta("diseases").split(","));
                 if (!held.isEmpty() && !held.get(0).isEmpty()) {
                     for (LivingEntity e : io.github.seel110.combat.Targets.enemiesNear(player, 5)) {
@@ -1037,7 +1037,7 @@ public final class RaceMechanics {
                 Evo.update(player, b -> b.withNum("rage_store", Math.min(race.param("rage_store", 40), b.num("rage_store") + a2)));
             }
             // 怒れる鬼：体力が減ると鬼火が体を包む
-            if (race.has("onibi_armor") && !extraHit && player.getHealth() < player.getMaxHealth() * 0.4f
+            if (race.has("onibi_armor") && !extraHit && !io.github.seel110.stats.Passives.off(player, "onibi") && player.getHealth() < player.getMaxHealth() * 0.4f
                     && source.getEntity() instanceof LivingEntity attacker && attacker != player) {
                 extraHit = true;
                 try {
@@ -1118,14 +1118,14 @@ public final class RaceMechanics {
                 Melt.apply(target, 100);
             }
             // 濁り：宿した病をうつす
-            if (race.has("disease_host") && melee && attacker.getRandom().nextDouble() < 0.3) {
+            if (race.has("disease_host") && melee && !(attacker instanceof Player pa && io.github.seel110.stats.Passives.off(pa, "miasma")) && attacker.getRandom().nextDouble() < 0.3) {
                 String[] held = body.meta("diseases").split(",");
                 if (held.length > 0 && !held[0].isEmpty()) {
                     io.github.seel110.ailment.Ailments.inflict(target, ResourceLocation.parse(held[attacker.getRandom().nextInt(held.length)]));
                 }
             }
             // 鬼の霊気：攻撃に精神のダメージが少し乗る。羅刹は追い込まれると魂を焼く
-            if (race.has("reiki_touch") && melee) {
+            if (race.has("reiki_touch") && melee && !(attacker instanceof Player pr && io.github.seel110.stats.Passives.off(pr, "reiki"))) {
                 float extra = 1 + io.github.seel110.growth.Rank.of(attacker) * 0.5f;
                 boolean rakshasa = race.has("rakshasa") && attacker.getHealth() < attacker.getMaxHealth() * 0.3f;
                 target.invulnerableTime = 0;

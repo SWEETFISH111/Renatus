@@ -224,7 +224,7 @@ public final class StatLimits {
         setToggle(player, key, on);
     }
 
-    static void setToggle(Player player, String key, boolean on) {
+    public static void setToggle(Player player, String key, boolean on) {
         Map<String, Double> map = new HashMap<>(player.getData(RenatusAttachments.LIMITS));
         map.put(key, on ? 1.0 : 0.0);
         player.setData(RenatusAttachments.LIMITS, map);
@@ -427,7 +427,7 @@ public final class StatLimits {
             PacketDistributor.sendToPlayer(player, new Sync(key, hides(player, key) ? 1.0 : 0.0));
         }
         for (var e : player.getData(RenatusAttachments.LIMITS).entrySet()) {
-            if (e.getKey().startsWith("cap.") || e.getKey().startsWith("off.")) {
+            if (e.getKey().startsWith("cap.") || e.getKey().startsWith("off.") || e.getKey().startsWith("passive.")) {
                 PacketDistributor.sendToPlayer(player, new Sync(e.getKey(), e.getValue()));
             }
         }
@@ -471,6 +471,10 @@ public final class StatLimits {
                         applySize(player);
                     }
                     PacketDistributor.sendToPlayer(player, new Sync(SIZE_KEY, sizeFraction(player)));
+                    return;
+                }
+                if (Passives.isKey(payload.key()) && context.player() instanceof ServerPlayer player) {
+                    Passives.receive(player, payload.key(), payload.fraction() > 0.5);
                     return;
                 }
                 if (PEEK_HIDE.containsKey(payload.key()) && context.player() instanceof ServerPlayer player) {
@@ -551,7 +555,7 @@ public final class StatLimits {
 
         static void handle(Sync payload, IPayloadContext context) {
             context.enqueueWork(() -> {
-                if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key())) && context.player() != null) {
+                if ((GHOST_SLOW_FALL.equals(payload.key()) || PEEK_HIDE.containsKey(payload.key()) || Passives.isKey(payload.key())) && context.player() != null) {
                     setToggle(context.player(), payload.key(), payload.fraction() > 0.5);
                     return;
                 }

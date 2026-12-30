@@ -188,6 +188,27 @@ public class DisplaySettingsScreen extends Screen {
         }).bounds(x, 0, 300, 18).build();
         rows.add(new Row(addRenderableWidget(partySide), null, y, ROW_BUTTON));
         y += ROW_BUTTON;
+        // パッシブ：ほかの生き物や世界に勝手に働くもののオンオフ（持っているものだけ。2026-12-30）
+        java.util.List<io.github.seel110.stats.Passives.Entry> owned = io.github.seel110.stats.Passives.ALL.stream()
+                .filter(e -> e.owns().test(minecraft.player)).toList();
+        if (!owned.isEmpty()) {
+            y += 8;
+            rows.add(new Row(null, Component.literal("パッシブ（周りに勝手に働くもの）"), y, HEADER));
+            y += HEADER;
+            for (var e : owned) {
+                Button pb = Button.builder(passiveLabel(e), b -> {
+                    boolean turnOff = !io.github.seel110.stats.Passives.off(minecraft.player, e.id());
+                    PacketDistributor.sendToServer(new StatLimits.SetLimit(e.key(), turnOff ? 1.0 : 0.0));
+                    java.util.Map<String, Double> map = new java.util.HashMap<>(minecraft.player.getData(io.github.seel110.profile.RenatusAttachments.LIMITS));
+                    map.put(e.key(), turnOff ? 1.0 : 0.0);
+                    minecraft.player.setData(io.github.seel110.profile.RenatusAttachments.LIMITS, map);
+                    b.setMessage(passiveLabel(e));
+                }).bounds(x, 0, 300, 18).build();
+                pb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(e.desc())));
+                rows.add(new Row(addRenderableWidget(pb), null, y, ROW_BUTTON));
+                y += ROW_BUTTON;
+            }
+        }
         contentHeight = y;
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         layout();
@@ -195,6 +216,11 @@ public class DisplaySettingsScreen extends Screen {
         // 「もどる」は下に固定（中身はその上の範囲だけに出る）
         addRenderableWidget(Button.builder(Component.literal("もどる"), b -> onClose())
                 .bounds(width / 2 - 50, height - 28, 100, 20).build());
+    }
+
+    private Component passiveLabel(io.github.seel110.stats.Passives.Entry e) {
+        boolean off = io.github.seel110.stats.Passives.off(minecraft.player, e.id());
+        return Component.literal(e.name() + "：" + (off ? "オフ" : "オン"));
     }
 
     private void sendLimit(String key, double value) {

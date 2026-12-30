@@ -119,7 +119,7 @@ public final class PriestEvents {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || !player.isAlive()
-                || player.isSpectator() || !hasAura(player)) {
+                || player.isSpectator() || !hasAura(player) || io.github.seel110.stats.Passives.off(player, "priest_aura")) {
             return;
         }
         pulseAura(player);
