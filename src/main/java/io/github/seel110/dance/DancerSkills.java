@@ -131,7 +131,7 @@ public final class DancerSkills {
                 return false;
             }
             boolean lure = Perks.dancer(player, "lure");
-            if (!lure && (Dances.isBoss(target) || target.getMaxHealth() > 60)) {
+            if (!lure && target.getMaxHealth() > 60) {
                 Dances.say(player, "強すぎて魅了できない");
                 return false;
             }

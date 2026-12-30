@@ -251,7 +251,6 @@ public final class Dances {
     }
 
     /** ボス級に対して、完全にかわす状態（ステップ・千の舞）が当たりを消せる確率 */
-    static final double BOSS_FULL_DODGE = 0.25;
 
     // =====================================================================
     // 毎tick
@@ -334,8 +333,13 @@ public final class Dances {
                     SkillStates.start(e, BEWILDERED, 30);
                     io.github.seel110.growth.Contribution.debuff(e, player, 1.5);
                 });
-                case ENTRANCE -> enemies(player).stream().filter(e -> !isBoss(e)).forEach(e -> { // ボス級は見とれない
+                case ENTRANCE -> enemies(player).forEach(e -> {
                     double chance = 0.2 * power * (Perks.dancer(player, "allure") ? 1.3 : 1);
+                    // 強さ比べ：はるかに強い相手ほど見とれない（ボスだけの例外ではなく、だれにでも同じ）
+                    double r = io.github.seel110.dance.BladeDance.power(e) / Math.max(1, io.github.seel110.dance.BladeDance.power(player));
+                    if (r > 3) {
+                        chance *= 3 / r;
+                    }
                     if (player.getRandom().nextDouble() < chance) {
                         int ticks = e instanceof Player ? 10 : 20;
                         SkillStates.start(e, ENTRANCED, ticks);
@@ -532,14 +536,14 @@ public final class Dances {
         // 踊り子が受ける：ステップのあいだは当たらない（千の舞は確率）。しなやかな体（1割）と揺らめく影（舞っているとき、熱気ぶん最大25%）でかわす
         if (target instanceof ServerPlayer dancer && attacker != null && attacker != dancer
                 && !source.is(net.minecraft.world.damagesource.DamageTypes.SONIC_BOOM)) {
-            // ボス級（ウォーデンなど）の攻撃は、ステップ・千の舞でも確実には消えない（2026-12-30：千の舞で立ったままウォーデンを無傷で倒せていた）。
-            // ウォーデンの音波はかわせない
-            boolean boss = isBoss(attacker);
-            // 千の舞は確実にはかわさない（2026-12-30 ちびちゃん：B案）。舞っているあいだ3割、熱気ぶん最大+15%の確率でかわす。
-            // 確実にかわすのはステップ（短いあいだだけ）
+            // ボスだけの例外はなし（2026-12-30 ちびちゃん）。かわす力も「強さ比べ」：相手が自分の3倍より強いほど、かわしにくい
+            // （かわす確率 ×3/強さの比）。ウォーデンの音波はもともと音なので、かわせない
+            double ratio = io.github.seel110.dance.BladeDance.power(attacker) / Math.max(1, io.github.seel110.dance.BladeDance.power(dancer));
+            double reach = ratio > 3 ? 3 / ratio : 1;
+            // 千の舞は確実にはかわさない（B案）。確実にかわすのはステップ（短いあいだだけ）
             boolean full = SkillStates.active(dancer, STEP);
-            boolean dodge = full && (!boss || dancer.getRandom().nextDouble() < BOSS_FULL_DODGE);
-            if (!dodge && !(full && boss)) {
+            boolean dodge = full && dancer.getRandom().nextDouble() < reach;
+            if (!dodge && !full) {
                 double chance = 0;
                 if (Perks.dancer(dancer, "supple")) {
                     chance += 0.1;
@@ -553,9 +557,7 @@ public final class Dances {
                     chance += 0.30 + 0.15 * heat(dancer) / 100;
                 }
                 chance = Math.min(chance, 0.75); // どれだけ重ねても4回に1回は当たる
-                if (boss) {
-                    chance = Math.min(chance, BOSS_FULL_DODGE);
-                }
+                chance *= reach;
                 dodge = chance > 0 && dancer.getRandom().nextDouble() < chance;
             }
             if (dodge) {
