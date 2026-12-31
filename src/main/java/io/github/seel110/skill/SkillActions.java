@@ -176,7 +176,7 @@ public final class SkillActions {
             player.displayClientMessage(Component.literal("使い魔の目のあいだは、魔法だけ放てる"), true);
             return;
         }
-        if (remainingCooldown(player, skillId.get()) > 0) {
+        if (remainingCooldown(player, skillId.get()) > 0 && !skill.get().usableDuringCooldown(player)) {
             return;
         }
         if (Mana.current(player) < skill.get().cost(player)) {

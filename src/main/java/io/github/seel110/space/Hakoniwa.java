@@ -1492,6 +1492,12 @@ public final class Hakoniwa {
             return caster instanceof Player p && copy(p) ? 20 * 180 : 20 * 120;
         }
 
+        /** 開いている間は、待ち中でも終幕できる（閉じても待ちは増えない） */
+        @Override
+        public boolean usableDuringCooldown(ServerPlayer caster) {
+            return SESSIONS.containsKey(caster.getUUID());
+        }
+
         @Override
         public boolean activate(ServerPlayer player) {
             return open(player);

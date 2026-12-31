@@ -160,6 +160,11 @@ public abstract class Skill {
         return manaCost;
     }
 
+    /** 再使用の待ち中でも押せるか（開いたものを閉じる技など。2026-12-31） */
+    public boolean usableDuringCooldown(net.minecraft.server.level.ServerPlayer caster) {
+        return false;
+    }
+
     /** その人が使うときの再使用までの時間（マスの効果で短くなるものは上書きする） */
     public int cooldown(LivingEntity caster) {
         return cooldownTicks;
