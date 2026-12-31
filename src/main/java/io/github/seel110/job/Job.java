@@ -78,6 +78,117 @@ public record Job(int proficiencyPerPoint,
         return Optional.ofNullable(nodes.get(id));
     }
 
+    private static final java.util.Map<Job, Integer> FULL = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+    /**
+     * 一つの人生で取りきれるマスの数（2026-12-31 ちびちゃん：同時に選べないマスまで全部取らないと100%・極めたにならなかった）。
+     * 選び取りの組（exclusive）は exclusiveMax まで、相いれないマス（同じ職業の excludes）はどちらか片方だけと数える
+     */
+    public int fullCount() {
+        return FULL.computeIfAbsent(this, Job::computeFull);
+    }
+
+    private static int computeFull(Job job) {
+        java.util.Map<String, JobNode> nodes = job.nodes();
+        // 選び取りの組：組ごとに exclusiveMax まで
+        java.util.Map<String, Integer> groupSize = new java.util.HashMap<>();
+        java.util.Map<String, Integer> groupMax = new java.util.HashMap<>();
+        java.util.List<String> free = new java.util.ArrayList<>();
+        for (var e : nodes.entrySet()) {
+            if (e.getValue().exclusive().isPresent()) {
+                String g = e.getValue().exclusive().get();
+                groupSize.merge(g, 1, Integer::sum);
+                groupMax.merge(g, e.getValue().exclusiveMax(), Math::max);
+            } else {
+                free.add(e.getKey());
+            }
+        }
+        int count = 0;
+        for (var g : groupSize.entrySet()) {
+            count += Math.min(g.getValue(), groupMax.get(g.getKey()));
+        }
+        // 相いれないマス（同じ職業の中）：つながりごとに、同時に取れるいちばん多い数
+        java.util.Set<String> freeSet = new java.util.HashSet<>(free);
+        java.util.Map<String, java.util.Set<String>> edges = new java.util.HashMap<>();
+        for (String id : free) {
+            for (String x : nodes.get(id).excludes()) {
+                if (!x.contains("/") && freeSet.contains(x)) {
+                    edges.computeIfAbsent(id, k -> new java.util.HashSet<>()).add(x);
+                    edges.computeIfAbsent(x, k -> new java.util.HashSet<>()).add(id);
+                }
+            }
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String id : free) {
+            if (seen.contains(id)) {
+                continue;
+            }
+            java.util.List<String> comp = new java.util.ArrayList<>();
+            java.util.ArrayDeque<String> q = new java.util.ArrayDeque<>(java.util.List.of(id));
+            seen.add(id);
+            while (!q.isEmpty()) {
+                String c = q.poll();
+                comp.add(c);
+                for (String n : edges.getOrDefault(c, java.util.Set.of())) {
+                    if (seen.add(n)) {
+                        q.add(n);
+                    }
+                }
+            }
+            count += maxIndependent(comp, edges);
+        }
+        return Math.max(1, count);
+    }
+
+    /** つながりの中で、互いに相いれないマスを避けて取れるいちばん多い数（小さいつながりは総当たり、大きいものは貪欲に） */
+    private static int maxIndependent(java.util.List<String> comp, java.util.Map<String, java.util.Set<String>> edges) {
+        int n = comp.size();
+        if (n == 1) {
+            return 1;
+        }
+        if (n <= 18) {
+            int best = 0;
+            for (int mask = 0; mask < (1 << n); mask++) {
+                int bits = Integer.bitCount(mask);
+                if (bits <= best) {
+                    continue;
+                }
+                boolean ok = true;
+                for (int i = 0; i < n && ok; i++) {
+                    if ((mask & (1 << i)) == 0) {
+                        continue;
+                    }
+                    for (int j = i + 1; j < n; j++) {
+                        if ((mask & (1 << j)) != 0 && edges.getOrDefault(comp.get(i), java.util.Set.of()).contains(comp.get(j))) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if (ok) {
+                    best = bits;
+                }
+            }
+            return best;
+        }
+        java.util.List<String> order = new java.util.ArrayList<>(comp);
+        order.sort(java.util.Comparator.comparingInt(c -> edges.getOrDefault(c, java.util.Set.of()).size()));
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        for (String c : order) {
+            boolean clash = false;
+            for (String t : taken) {
+                if (edges.getOrDefault(c, java.util.Set.of()).contains(t)) {
+                    clash = true;
+                    break;
+                }
+            }
+            if (!clash) {
+                taken.add(c);
+            }
+        }
+        return taken.size();
+    }
+
     /** 生産職か（生産職の枠に入る） */
     public boolean isProduction() {
         return category.equals("production");

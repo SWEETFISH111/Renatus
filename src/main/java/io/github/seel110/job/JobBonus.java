@@ -124,7 +124,7 @@ public final class JobBonus {
             return 0;
         }
         int learned = (int) Profiles.get(entity).soul().learnedIn(jobId).stream().filter(job.get().nodes()::containsKey).count();
-        return Math.min(1.0, (double) learned / job.get().nodes().size());
+        return Math.min(1.0, (double) learned / job.get().fullCount());
     }
 
     /** 今その職業に就いているか（戦闘職・生産職どちらかの枠） */

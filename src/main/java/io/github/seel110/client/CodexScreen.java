@@ -167,7 +167,7 @@ public class CodexScreen extends Screen {
             Job job = reg.get().get(id);
             Component name = Component.translatable("job." + id.getNamespace() + "." + id.getPath());
             int learned = soul.learnedIn(id).size();
-            int total = job.nodes().size();
+            int total = job.fullCount();
             boolean upper = !job.requirements().isEmpty() || !job.inherits().isEmpty();
             List<Component> d = new ArrayList<>();
             d.add(name.copy().withStyle(s -> s.withColor(0xA0E0FF).withBold(true)));

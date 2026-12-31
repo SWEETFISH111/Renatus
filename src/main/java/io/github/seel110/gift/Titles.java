@@ -146,7 +146,7 @@ public final class Titles {
             if (job.nodes().isEmpty() || (combatOnly && job.isProduction())) {
                 continue;
             }
-            if (Profiles.get(p).soul().learnedIn(entry.getKey().location()).size() >= job.nodes().size()) {
+            if (Profiles.get(p).soul().learnedIn(entry.getKey().location()).stream().filter(job.nodes()::containsKey).count() >= job.fullCount()) {
                 n++;
             }
         }

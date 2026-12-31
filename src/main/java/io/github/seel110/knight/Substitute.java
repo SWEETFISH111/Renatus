@@ -129,7 +129,7 @@ public final class Substitute {
     public static double passive(ServerPlayer knight) {
         int learned = Profiles.get(knight).soul().learnedIn(Perks.KNIGHT).size();
         int total = knight.registryAccess().registry(RenatusRegistries.JOB).flatMap(r -> r.getOptional(Perks.KNIGHT))
-                .map(j -> j.nodes().size()).orElse(1);
+                .map(io.github.seel110.job.Job::fullCount).orElse(1);
         return PASSIVE_MAX * Math.min(1.0, learned / (double) Math.max(1, total));
     }
 

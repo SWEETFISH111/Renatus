@@ -180,8 +180,9 @@ public final class WorldCrowns {
                     return false;
                 }
                 var job = player.registryAccess().registry(RenatusRegistries.JOB).flatMap(r -> r.getOptional(c.job().get()));
+                // 極めた＝その人生で取りきれるマスを全部取った（同時に選べないマスは片方でいい。2026-12-31）
                 return job.isPresent() && !job.get().nodes().isEmpty()
-                        && soul.learnedIn(c.job().get()).containsAll(job.get().nodes().keySet());
+                        && soul.learnedIn(c.job().get()).stream().filter(job.get().nodes()::containsKey).count() >= job.get().fullCount();
             }
             case "counter" -> {
                 return soul.counter(c.key()) >= c.min();
