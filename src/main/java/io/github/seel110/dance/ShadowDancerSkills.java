@@ -74,13 +74,13 @@ public final class ShadowDancerSkills {
                         if (e != player && struck.add(e.getUUID())) {
                             e.invulnerableTime = 0;
                             e.hurt(player.damageSources().playerAttack(player), dmg);
-                            player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), 1, 0, 0, 0, 0);
+                            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), 1, 0, 0, 0, 0);
                         }
                     }
                 });
             }
             if (!ShadowDance.inShade(player)) {
-                player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3, player.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
+                io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CLOUD, player.getX(), player.getY() + 0.3, player.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
             }
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.5f, 1.8f);
             player.swing(InteractionHand.MAIN_HAND, true);
@@ -135,7 +135,7 @@ public final class ShadowDancerSkills {
             ServerLevel level = player.serverLevel();
             for (int step = 0; step <= 8; step++) {
                 Vec3 p = start.add(dir.scale(step));
-                level.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 1, p.z, 2, 0.2, 0.3, 0.2, 0);
+                io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.END_ROD, p.x, p.y + 1, p.z, 2, 0.2, 0.3, 0.2, 0);
                 for (LivingEntity e : Targets.enemiesAround(player, p, 1.8)) {
                     if (e != player && struck.add(e.getUUID())) {
                         double ratio = BladeDance.power(e) / BladeDance.power(player);
@@ -176,7 +176,7 @@ public final class ShadowDancerSkills {
                     ShadowDance.plant(player, e.position().add(0, 0.3, 0), 20, 1.0);
                 }
             }
-            player.serverLevel().sendParticles(ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 60, 4, 1, 4, 0.05);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 60, 4, 1, 4, 0.05);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
             Dances.say(player, "百花繚乱――" + n + "の花が咲いた");
             return true;
@@ -205,7 +205,7 @@ public final class ShadowDancerSkills {
             ShadowDance.State s = ShadowDance.state(player);
             ShadowDance.enterShade(player, s);
             s.oboroNext = true;
-            player.serverLevel().sendParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.8, 0.6, 0.02);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.LARGE_SMOKE, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.8, 0.6, 0.02);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.8f, 1.2f);
             Dances.say(player, "朧に溶けた" + (fooled > 0 ? "（" + fooled + "の目が見失った）" : ""));
             return true;
@@ -239,11 +239,11 @@ public final class ShadowDancerSkills {
                     float dmg = (float) (base * 0.5 * scars * (1 + heat / 200));
                     partner.invulnerableTime = 0;
                     partner.hurt(player.damageSources().playerAttack(player), dmg);
-                    player.serverLevel().sendParticles(ParticleTypes.DAMAGE_INDICATOR, partner.getX(), partner.getEyeY(), partner.getZ(), scars, 0.4, 0.4, 0.4, 0.1);
+                    io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.DAMAGE_INDICATOR, partner.getX(), partner.getEyeY(), partner.getZ(), scars, 0.4, 0.4, 0.4, 0.1);
                 }
             }
             int blossoms = ShadowDance.bloomAll(player, 2.0);
-            player.serverLevel().sendParticles(ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 80, 5, 1.5, 5, 0.06);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 80, 5, 1.5, 5, 0.06);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.6f, 1.6f);
             Dances.say(player, "仇花一閃――刃痕" + total + "、徒花" + blossoms);
             return true;

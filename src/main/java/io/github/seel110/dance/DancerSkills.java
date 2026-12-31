@@ -76,7 +76,7 @@ public final class DancerSkills {
             }
             SkillStates.start(player, Dances.CLAP, 100);
             Dances.addHeat(player, 5);
-            player.serverLevel().sendParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 2, player.getZ(), 4, 0.4, 0.2, 0.4, 1);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.NOTE, player.getX(), player.getY() + 2, player.getZ(), 4, 0.4, 0.2, 0.4, 1);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1f, 1.2f);
             return true;
         }
@@ -109,7 +109,7 @@ public final class DancerSkills {
                 Dances.FINALE.put(a.getUUID(), player.serverLevel().getGameTime() + ticks);
             }
             Dances.state(player).heat = 0;
-            player.serverLevel().sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 1.5, player.getZ(), 60, 2, 1, 2, 0.1);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.FIREWORK, player.getX(), player.getY() + 1.5, player.getZ(), 60, 2, 1, 2, 0.1);
             DanceFx.finale(player, allies);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.2f, 1f);
             return true;
@@ -143,7 +143,7 @@ public final class DancerSkills {
             SkillStates.start(target, Dances.CHARMED, ticks);
             Dances.CHARMER.put(target.getUUID(), player.getUUID());
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight() + 0.3, target.getZ(), 8, 0.4, 0.3, 0.4, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.HEART, target.getX(), target.getY() + target.getBbHeight() + 0.3, target.getZ(), 8, 0.4, 0.3, 0.4, 0);
             if (target instanceof Mob mob) {
                 long until = level.getGameTime() + ticks;
                 Scheduler.every(() -> {
@@ -186,7 +186,7 @@ public final class DancerSkills {
             player.hurtMarked = true;
             SkillStates.start(player, Dances.STEP, 8);
             Scheduler.later(4, () -> DanceFx.step(player, start));
-            player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 6, 0.2, 0.05, 0.2, 0.02);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 6, 0.2, 0.05, 0.2, 0.02);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 0.6f, 1.6f);
             return true;
         }
@@ -203,7 +203,7 @@ public final class DancerSkills {
             }
             Dances.addHeat(player, 3 * n);
             DanceFx.spinSlash(player, 3.5);
-            player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1, player.getZ(), 6, 1.5, 0.2, 1.5, 0);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1, player.getZ(), 6, 1.5, 0.2, 1.5, 0);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.3f);
             player.swing(InteractionHand.MAIN_HAND, true);
             return true;
@@ -290,7 +290,7 @@ public final class DancerSkills {
                     for (int i = 0; i < Math.min(3, list.size()); i++) {
                         hit(player, list.get(i), attack(player) * 0.6f);
                     }
-                    level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1, player.getZ(), 2, 1.2, 0.3, 1.2, 0);
+                    io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1, player.getZ(), 2, 1.2, 0.3, 1.2, 0);
                 }
                 return true;
             });
@@ -324,7 +324,7 @@ public final class DancerSkills {
                 a.addEffect(new MobEffectInstance(MobEffects.HEALTH_BOOST, 600, amp));
                 a.heal(4 * (amp + 1));
             }
-            player.serverLevel().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.5, player.getZ(), 30, 1, 1, 1, 0.2);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.5, player.getZ(), 30, 1, 1, 1, 0.2);
             DanceFx.applause(player);
             Dances.say(player, "喝采！（観客" + aud + "人）");
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.5f);
@@ -376,7 +376,7 @@ public final class DancerSkills {
                 if (level.getGameTime() % 10 == 0) {
                     for (int i = 0; i < 24; i++) {
                         double a = i * Math.PI / 12;
-                        level.sendParticles(ParticleTypes.END_ROD, c.x + Math.cos(a) * 8, c.y + 0.1, c.z + Math.sin(a) * 8, 1, 0, 0, 0, 0);
+                        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.END_ROD, c.x + Math.cos(a) * 8, c.y + 0.1, c.z + Math.sin(a) * 8, 1, 0, 0, 0, 0);
                     }
                 }
                 return true;

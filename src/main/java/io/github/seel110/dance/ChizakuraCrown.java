@@ -122,8 +122,8 @@ public final class ChizakuraCrown {
                 ShadowDance.enterShade(player, s);
             }
             ServerLevel level = player.serverLevel();
-            level.sendParticles(BLOOD, player.getX(), player.getY() + 1, player.getZ(), 60, 2.5, 1.2, 2.5, 0.05);
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1.5, player.getZ(), 40, 3, 1.5, 3, 0.05);
+            io.github.seel110.dance.DanceFx.particles(level, BLOOD, player.getX(), player.getY() + 1, player.getZ(), 60, 2.5, 1.2, 2.5, 0.05);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1.5, player.getZ(), 40, 3, 1.5, 3, 0.05);
             level.playSound(null, player.blockPosition(), SoundEvents.CHERRY_LEAVES_BREAK, SoundSource.PLAYERS, 1.2f, 0.6f);
             Dances.say(player, "……血桜の夜が来る");
             io.github.seel110.playlog.PlayLog.count(player, "chizakura", "night", 1);
@@ -135,7 +135,7 @@ public final class ChizakuraCrown {
     static void endNight(ServerPlayer player) {
         NIGHT.remove(player.getUUID());
         int n = ShadowDance.bloomAll(player, 1.0);
-        player.serverLevel().sendParticles(BLOOD, player.getX(), player.getY() + 1, player.getZ(), 40, 3, 1, 3, 0.08);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), BLOOD, player.getX(), player.getY() + 1, player.getZ(), 40, 3, 1, 3, 0.08);
         Dances.say(player, n > 0 ? "夜が明ける――" + n + "の徒花が、いっせいに散った" : "夜が明ける");
     }
 
@@ -155,12 +155,12 @@ public final class ChizakuraCrown {
             Vec3 from = player.position();
             LivingEntity best = BLINK_TARGET;
             BLINK_TARGET = null;
-            level.sendParticles(BLOOD_PALE, from.x, from.y + 1, from.z, 16, 0.3, 0.6, 0.3, 0.02);
+            io.github.seel110.dance.DanceFx.particles(level, BLOOD_PALE, from.x, from.y + 1, from.z, 16, 0.3, 0.6, 0.3, 0.02);
             Vec3 face = best.getEyePosition().subtract(t.add(0, player.getEyeHeight(), 0));
             float yaw = (float) (Math.toDegrees(Math.atan2(-face.x, face.z)));
             float pitch = (float) (-Math.toDegrees(Math.atan2(face.y, Math.sqrt(face.x * face.x + face.z * face.z))));
             player.teleportTo(level, t.x, t.y, t.z, yaw, pitch);
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, t.x, t.y + 1, t.z, 18, 0.5, 0.6, 0.5, 0.03);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CHERRY_LEAVES, t.x, t.y + 1, t.z, 18, 0.5, 0.6, 0.5, 0.03);
             level.playSound(null, player.blockPosition(), SoundEvents.CHERRY_LEAVES_BREAK, SoundSource.PLAYERS, 0.9f, 1.8f);
             Dances.say(player, "散り際――次の喉笛へ");
             return;
@@ -242,7 +242,7 @@ public final class ChizakuraCrown {
         }
         DRAINED.put(player.getUUID(), used + heal);
         player.heal((float) heal);
-        player.serverLevel().sendParticles(player, BLOOD, true, player.getX(), player.getY() + 1.1, player.getZ(), 3, 0.3, 0.4, 0.3, 0.01);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), player, BLOOD, true, player.getX(), player.getY() + 1.1, player.getZ(), 3, 0.3, 0.4, 0.3, 0.01);
         io.github.seel110.playlog.PlayLog.count(player, "chizakura", "drain_hp_x10", (int) Math.round(heal * 10));
     }
 
@@ -277,9 +277,9 @@ public final class ChizakuraCrown {
             for (int i = 0; i < 3; i++) {
                 double a = (now * 0.15 + i * 2.094);
                 double r = 2.5 + 0.8 * Math.sin(now * 0.05 + i);
-                level.sendParticles(BLOOD, player.getX() + Math.cos(a) * r, player.getY() + 0.6 + i * 0.5, player.getZ() + Math.sin(a) * r, 2, 0.2, 0.2, 0.2, 0.01);
+                io.github.seel110.dance.DanceFx.particles(level, BLOOD, player.getX() + Math.cos(a) * r, player.getY() + 0.6 + i * 0.5, player.getZ() + Math.sin(a) * r, 2, 0.2, 0.2, 0.2, 0.01);
             }
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 2, player.getZ(), 3, 3, 1, 3, 0.02);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 2, player.getZ(), 3, 3, 1, 3, 0.02);
         }
     }
 

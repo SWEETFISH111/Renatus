@@ -132,7 +132,7 @@ public final class BladeDancerSkills {
                     if (partner.isAlive() && player.isAlive() && partner.distanceTo(player) <= 8) {
                         hit(player, partner, dmg);
                         ServerLevel level = player.serverLevel();
-                        level.sendParticles(ParticleTypes.SWEEP_ATTACK, partner.getX(), partner.getY() + partner.getBbHeight() * 0.5,
+                        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SWEEP_ATTACK, partner.getX(), partner.getY() + partner.getBbHeight() * 0.5,
                                 partner.getZ(), 1, 0.3, 0.3, 0.3, 0);
                         level.playSound(null, partner.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6f, 1.8f);
                     }
@@ -156,7 +156,7 @@ public final class BladeDancerSkills {
             spend(player, partner);
             hit(player, partner, dmg);
             ServerLevel level = player.serverLevel();
-            level.sendParticles(ParticleTypes.SONIC_BOOM, partner.getX(), partner.getY() + partner.getBbHeight() * 0.5, partner.getZ(), 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SONIC_BOOM, partner.getX(), partner.getY() + partner.getBbHeight() * 0.5, partner.getZ(), 1, 0, 0, 0, 0);
             level.playSound(null, partner.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.2f, 0.6f);
             player.swing(InteractionHand.MAIN_HAND, true);
             return true;
@@ -179,7 +179,7 @@ public final class BladeDancerSkills {
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, ticks, 0));
             partner.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Math.max(20, scars * 10), 2));
             spend(player, partner);
-            player.serverLevel().sendParticles(ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 30, 1, 0.6, 1, 0.02);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CHERRY_LEAVES, player.getX(), player.getY() + 1, player.getZ(), 30, 1, 0.6, 1, 0.02);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
             return true;
         }

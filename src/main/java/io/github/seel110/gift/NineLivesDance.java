@@ -174,7 +174,7 @@ public final class NineLivesDance {
             Profiles.update(p, pr -> pr.withSoul(pr.soul().withCounter(STAGE, after)));
             p.sendSystemMessage(Component.literal("《" + STAGE_WORDS[after] + "》").withStyle(ChatFormatting.DARK_RED));
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0f, 0.8f);
-            p.serverLevel().sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 30, 0.6, 0.8, 0.6, 0.04);
+            io.github.seel110.dance.DanceFx.particles(p.serverLevel(), ParticleTypes.SCULK_SOUL, p.getX(), p.getY() + 1, p.getZ(), 30, 0.6, 0.8, 0.6, 0.04);
         }
     }
 
@@ -200,8 +200,8 @@ public final class NineLivesDance {
         player.setHealth(Math.max(4f, player.getMaxHealth() * 0.25f));
         player.invulnerableTime = 30;
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.8, 1.0, 0.8, 0.08);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.8, 0.6, 0.05);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.8, 1.0, 0.8, 0.08);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 1, player.getZ(), 30, 0.6, 0.8, 0.6, 0.05);
         level.playSound(null, player.blockPosition(), SoundEvents.CAT_HISS, SoundSource.PLAYERS, 1.0f, 0.7f);
         player.sendSystemMessage(Component.literal("《九つの命のひとつを燃やした――残り " + (lives - 1) + "》").withStyle(ChatFormatting.DARK_PURPLE));
     }
@@ -264,13 +264,13 @@ public final class NineLivesDance {
             double a = t * 0.12 + i * Math.PI * 2 / n;
             double r = 1.4 + 0.25 * Math.sin(t * 0.07 + i);
             double y = player.getY() + 0.9 + 0.5 * Math.sin(t * 0.09 + i * 1.7);
-            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
             if ((t + i) % 8 == 0) {
-                level.sendParticles(ParticleTypes.SOUL, player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r, 1, 0, 0.02, 0, 0.01);
+                io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL, player.getX() + Math.cos(a) * r, y, player.getZ() + Math.sin(a) * r, 1, 0, 0.02, 0, 0.01);
             }
         }
         if (t % 6 == 0) {
-            level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.5, 0, 0.5, 0.01);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.5, 0, 0.5, 0.01);
         }
         // 0.5秒ごとに、魂の数の4分の1（切り上げ）が近くの敵へ飛ぶ（1秒に魂の数の半分くらいの一撃）
         if (t % 10 != 0) {
@@ -288,7 +288,7 @@ public final class NineLivesDance {
             Vec3 d = to.subtract(from);
             for (int k = 1; k <= 8; k++) {
                 Vec3 p = from.add(d.scale(k / 8.0));
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
             target.invulnerableTime = 0;
             io.github.seel110.magic.MageSkills.SELF_HARMING = true; // 魂の一撃ではノックバックしない（2026-12-30）
@@ -297,7 +297,7 @@ public final class NineLivesDance {
             } finally {
                 io.github.seel110.magic.MageSkills.SELF_HARMING = false;
             }
-            level.sendParticles(ParticleTypes.SOUL, to.x, to.y, to.z, 3, 0.2, 0.2, 0.2, 0.02);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SOUL, to.x, to.y, to.z, 3, 0.2, 0.2, 0.2, 0.02);
         }
     }
 }

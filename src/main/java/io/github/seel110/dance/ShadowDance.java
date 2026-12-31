@@ -225,7 +225,7 @@ public final class ShadowDance {
         s.shade = true;
         s.namedThisShade = false;
         if (active(player)) {
-            player.serverLevel().sendParticles(player, ParticleTypes.SMOKE, true, player.getX(), player.getY() + 0.8, player.getZ(), 6, 0.3, 0.4, 0.3, 0.01);
+            io.github.seel110.dance.DanceFx.particles(player.serverLevel(), player, ParticleTypes.SMOKE, true, player.getX(), player.getY() + 0.8, player.getZ(), 6, 0.3, 0.4, 0.3, 0.01);
         }
     }
 
@@ -365,8 +365,8 @@ public final class ShadowDance {
             blooming = false;
             bloomInner = 1;
         }
-        level.sendParticles(ParticleTypes.CHERRY_LEAVES, b.pos().x, b.pos().y + 0.6, b.pos().z, 14, r * 0.4, 0.4, r * 0.4, 0.02);
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, b.pos().x, b.pos().y + 0.8, b.pos().z, 1, 0, 0, 0, 0);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CHERRY_LEAVES, b.pos().x, b.pos().y + 0.6, b.pos().z, 14, r * 0.4, 0.4, r * 0.4, 0.02);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.SWEEP_ATTACK, b.pos().x, b.pos().y + 0.8, b.pos().z, 1, 0, 0, 0, 0);
         level.playSound(null, b.pos().x, b.pos().y, b.pos().z, SoundEvents.CHERRY_LEAVES_BREAK, SoundSource.PLAYERS, 0.8f, 1.4f);
         // 連鎖咲き：近くの自分の花が、すぐに咲く
         if (has(player, "b_chain")) {
@@ -503,7 +503,7 @@ public final class ShadowDance {
             // 蕾は影舞にだけ見える
             if (now % 10 == 0) {
                 for (Blossom b : s.blossoms) {
-                    player.serverLevel().sendParticles(player, BUD, true, b.pos().x, b.pos().y + 0.5, b.pos().z, 1, 0.05, 0.05, 0.05, 0);
+                    io.github.seel110.dance.DanceFx.particles(player.serverLevel(), player, BUD, true, b.pos().x, b.pos().y + 0.5, b.pos().z, 1, 0.05, 0.05, 0.05, 0);
                 }
             }
         }
@@ -657,7 +657,7 @@ public final class ShadowDance {
     /** 喉笛のあとに付く効き目（掻き切り・喉に咲く・影からの名乗り） */
     static void throat(ServerPlayer player, State s, LivingEntity victim) {
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, victim.getX(), victim.getEyeY(), victim.getZ(), 6, 0.2, 0.1, 0.2, 0.1);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.DAMAGE_INDICATOR, victim.getX(), victim.getEyeY(), victim.getZ(), 6, 0.2, 0.1, 0.2, 0.1);
         level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9f, 1.6f);
         io.github.seel110.playlog.PlayLog.count(player, "shadow_dancer", "throat", 1);
         s.lastThroat = victim.getUUID();
@@ -761,7 +761,7 @@ public final class ShadowDance {
                 }
             }
             if (planted > 0) {
-                dancer.serverLevel().sendParticles(ParticleTypes.CHERRY_LEAVES, c.x, c.y + 1, c.z, 20, 1.2, 0.6, 1.2, 0.03);
+                io.github.seel110.dance.DanceFx.particles(dancer.serverLevel(), ParticleTypes.CHERRY_LEAVES, c.x, c.y + 1, c.z, 20, 1.2, 0.6, 1.2, 0.03);
                 Dances.say(dancer, "刃痕が散って、" + planted + "の徒花になった");
             }
         });

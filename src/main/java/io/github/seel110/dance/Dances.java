@@ -319,7 +319,7 @@ public final class Dances {
         }
         for (Dance d : active) {
             if (!ShadowDance.inShade(player)) {
-                level.sendParticles(d.particle, player.getX(), player.getY() + 1.8, player.getZ(), 3, 0.8, 0.3, 0.8, 0.02);
+                io.github.seel110.dance.DanceFx.particles(level, d.particle, player.getX(), player.getY() + 1.8, player.getZ(), 3, 0.8, 0.3, 0.8, 0.02);
             }
             switch (d) {
                 case LIGHT -> allies.forEach(a -> a.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, power >= 1.1 ? 1 : 0, true, true)));
@@ -344,7 +344,7 @@ public final class Dances {
                         if (e instanceof Mob mob) {
                             mob.getNavigation().stop();
                         }
-                        level.sendParticles(ParticleTypes.HEART, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 2, 0.2, 0.1, 0.2, 0);
+                        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.HEART, e.getX(), e.getY() + e.getBbHeight() + 0.3, e.getZ(), 2, 0.2, 0.1, 0.2, 0);
                     }
                 });
                 case FRENZY -> {
@@ -412,7 +412,7 @@ public final class Dances {
         if (player.getRandom().nextBoolean()) {
             player.spawnAtLocation(new ItemStack(Items.BREAD, 2));
         }
-        player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 20, 1.5, 0.8, 1.5, 0);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 20, 1.5, 0.8, 1.5, 0);
         say(player, "村人たちが喜んで、おひねりをくれた");
     }
 
@@ -459,7 +459,7 @@ public final class Dances {
                 ServerPlayer dancer = player.getServer().getPlayerList().getPlayer(inv.dancer());
                 if (dancer != null) {
                     addHeat(dancer, 2);
-                    player.serverLevel().sendParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 2.1, player.getZ(), 1, 0, 0, 0, 0);
+                    io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.NOTE, player.getX(), player.getY() + 2.1, player.getZ(), 1, 0, 0, 0, 0);
                     DanceFx.beat(player, current(dancer));
                 }
             }
@@ -499,7 +499,7 @@ public final class Dances {
             if (SkillStates.active(attacker, BEWILDERED) && attacker.getRandom().nextDouble() < 0.25) {
                 event.setCanceled(true);
                 if (target.level() instanceof ServerLevel level) {
-                    level.sendParticles(ParticleTypes.WITCH, target.getX(), target.getY() + 1, target.getZ(), 4, 0.3, 0.3, 0.3, 0);
+                    io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.WITCH, target.getX(), target.getY() + 1, target.getZ(), 4, 0.3, 0.3, 0.3, 0);
                 }
                 return;
             }

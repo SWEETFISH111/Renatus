@@ -445,7 +445,7 @@ public final class BladeDance {
                     Math.min(2, s.bloodStacks / 3), true, false));
         }
         ServerLevel level = player.serverLevel();
-        level.sendParticles(ParticleTypes.CRIT, partner.getX(), partner.getY() + partner.getBbHeight() * 0.6, partner.getZ(), 8, 0.3, 0.3, 0.3, 0.3);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CRIT, partner.getX(), partner.getY() + partner.getBbHeight() * 0.6, partner.getZ(), 8, 0.3, 0.3, 0.3, 0.3);
         level.playSound(null, partner.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8f, 1.7f);
     }
 
@@ -540,7 +540,7 @@ public final class BladeDance {
     private static final DustParticleOptions THREAD = new DustParticleOptions(new Vector3f(0.95f, 0.85f, 0.9f), 0.4f);
 
     static void send(ServerPlayer player, ParticleOptions p, double x, double y, double z) {
-        player.serverLevel().sendParticles(player, p, true, x, y, z, 1, 0, 0, 0, 0);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), player, p, true, x, y, z, 1, 0, 0, 0, 0);
     }
 
     static void showMarks(ServerPlayer player, LivingEntity partner, int scars) {
@@ -695,7 +695,7 @@ public final class BladeDance {
                     if (has(player, "ring_w")) {
                         io.github.seel110.skill.SkillStates.start(player, Dances.STEP, 10);
                     }
-                    player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 1, 0, 0, 0, 0);
+                    io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.SWEEP_ATTACK, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 1, 0, 0, 0, 0);
                 }
                 s.swept.put(victim.getUUID(), 0.0);
                 tryExchange(player, s, victim);

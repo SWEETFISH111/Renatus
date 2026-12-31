@@ -39,7 +39,10 @@ public final class Passives {
             new Entry("miasma", "病をうつす", "宿した病を、まわりの敵（澱みの場）や殴った相手（濁り）にうつす",
                     p -> RaceMechanics.has(p, "miasma") || RaceMechanics.has(p, "disease_host")),
             new Entry("earth_sense", "地の声", "地下に潜む敵を光らせ、鉱石の気配を知らせる",
-                    p -> RaceMechanics.has(p, "earth_sense")));
+                    p -> RaceMechanics.has(p, "earth_sense")),
+            // 見え方だけ（2026-12-31）：切ると、自分の画面で舞の粒（誰の舞でも）を出さない。他人の画面はそのまま
+            new Entry("dance_fx", "舞の粒", "舞の光や魂の粒（自分のも他人のも）を、自分の画面にだけ出すか。切っても他人の見え方は変わらない",
+                    p -> true));
 
     private Passives() {
     }
@@ -62,7 +65,9 @@ public final class Passives {
         Entry e = byId(key.substring(8));
         StatLimits.setToggle(player, key, turnOff);
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new StatLimits.Sync(key, turnOff ? 1.0 : 0.0));
-        if (e != null) {
+        if (e != null && e.id().equals("dance_fx")) {
+            player.displayClientMessage(Component.literal(turnOff ? "舞の粒を、自分の画面から隠した" : "舞の粒を、また見えるようにした"), true);
+        } else if (e != null) {
             player.displayClientMessage(Component.literal(turnOff ? "…" + e.name() + "を、鎮めた" : "…" + e.name() + "を、解き放った"), true);
         }
     }

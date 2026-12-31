@@ -98,25 +98,25 @@ public final class DanceFx {
             double a = ticks * speed * (k % 2 == 0 ? 1 : -1) + k * Math.PI * 2 / strands;
             double rise = (Math.sin(ticks * 0.11 + k * 1.7) + 1) / 2;
             double rad = 0.75 + 0.15 * Math.sin(ticks * 0.2 + k);
-            level.sendParticles(ribbon, x + Math.cos(a) * rad, y + 0.2 + rise * 1.6, z + Math.sin(a) * rad, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ribbon, x + Math.cos(a) * rad, y + 0.2 + rise * 1.6, z + Math.sin(a) * rad, 1, 0, 0, 0, 0);
             // 帯の尾：少し遅れた位置にもう一粒
             double b = a - 0.35 * (k % 2 == 0 ? 1 : -1);
-            level.sendParticles(ribbon, x + Math.cos(b) * rad, y + 0.2 + rise * 1.6 - 0.05, z + Math.sin(b) * rad, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ribbon, x + Math.cos(b) * rad, y + 0.2 + rise * 1.6 - 0.05, z + Math.sin(b) * rad, 1, 0, 0, 0, 0);
         }
         // 動いた跡に花びら・音符・紙吹雪
         double moved = player.position().subtract(player.xo, player.yo, player.zo).horizontalDistance();
         if (moved > 0.08 && ticks % 3 == 0) {
             if (m == Motif.STAGE) {
-                level.sendParticles(confetti(r, 1.0f), player.xo, y + 0.3, player.zo, 2, 0.25, 0.1, 0.25, 0);
+                io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.0f), player.xo, y + 0.3, player.zo, 2, 0.25, 0.1, 0.25, 0);
             }
-            level.sendParticles(m.trail, player.xo, y + (m.trail == ParticleTypes.NOTE ? 1.2 : 0.4), player.zo, 1, 0.2, 0.1, 0.2, m.trail == ParticleTypes.NOTE ? r.nextDouble() : 0);
+            io.github.seel110.dance.DanceFx.particles(level, m.trail, player.xo, y + (m.trail == ParticleTypes.NOTE ? 1.2 : 0.4), player.zo, 1, 0.2, 0.1, 0.2, m.trail == ParticleTypes.NOTE ? r.nextDouble() : 0);
         }
         // 熱気が高いほど、きらめきが混ざる
         if (h >= 0.4 && r.nextDouble() < h * 0.5) {
-            level.sendParticles(m == Motif.ALLURE ? ParticleTypes.WITCH : ParticleTypes.END_ROD, x, y + 1, z, 1, 0.5, 0.6, 0.5, 0.01);
+            io.github.seel110.dance.DanceFx.particles(level, m == Motif.ALLURE ? ParticleTypes.WITCH : ParticleTypes.END_ROD, x, y + 1, z, 1, 0.5, 0.6, 0.5, 0.01);
         }
         if (m == Motif.STAGE && ticks % 4 == 0) {
-            level.sendParticles(confetti(r, 1.2f), x, y + 2.3, z, 2, 0.6, 0.2, 0.6, 0);
+            io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.2f), x, y + 2.3, z, 2, 0.6, 0.2, 0.6, 0);
         }
         // くるっと回ったら、腰のまわりに輪が弾ける
         Float last = LAST_YAW.put(player.getUUID(), player.getYRot());
@@ -130,12 +130,12 @@ public final class DanceFx {
         DustColorTransitionOptions d = new DustColorTransitionOptions(rgb(m.from), rgb(m.to), scale + 0.3f);
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
-            level.sendParticles(d, at.x + Math.cos(a) * radius, at.y, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, d, at.x + Math.cos(a) * radius, at.y, at.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
         }
         if (m == Motif.STAGE) {
-            level.sendParticles(confetti(r, 1.2f), at.x, at.y, at.z, 6, radius * 0.6, 0.2, radius * 0.6, 0);
+            io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.2f), at.x, at.y, at.z, 6, radius * 0.6, 0.2, radius * 0.6, 0);
         } else {
-            level.sendParticles(m.trail, at.x, at.y, at.z, 3, radius * 0.6, 0.2, radius * 0.6, 0);
+            io.github.seel110.dance.DanceFx.particles(level, m.trail, at.x, at.y, at.z, 3, radius * 0.6, 0.2, radius * 0.6, 0);
         }
     }
 
@@ -144,7 +144,7 @@ public final class DanceFx {
         Dance d = Dances.current(player);
         Motif m = d == null ? Motif.RALLY : motif(d);
         spin(player.serverLevel(), m, player.position().add(0, 0.9, 0), 1.1, 1.2f, player.getRandom());
-        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 4, 0.3, 0.05, 0.3, 0.02);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(), 4, 0.3, 0.05, 0.3, 0.02);
     }
 
     /** 群舞に乗った仲間：踊り子と同じ色の帯を細く */
@@ -153,7 +153,7 @@ public final class DanceFx {
         DustColorTransitionOptions d = new DustColorTransitionOptions(rgb(m.from), rgb(m.to), 0.7f);
         double a = ticks * 0.3;
         double rise = (Math.sin(ticks * 0.11) + 1) / 2;
-        player.serverLevel().sendParticles(d, player.getX() + Math.cos(a) * 0.6, player.getY() + 0.3 + rise * 1.4, player.getZ() + Math.sin(a) * 0.6, 1, 0, 0, 0, 0);
+        io.github.seel110.dance.DanceFx.particles(player.serverLevel(), d, player.getX() + Math.cos(a) * 0.6, player.getY() + 0.3 + rise * 1.4, player.getZ() + Math.sin(a) * 0.6, 1, 0, 0, 0, 0);
     }
 
     /** 拍子が合った瞬間（群舞・手拍子） */
@@ -175,7 +175,7 @@ public final class DanceFx {
         Vec3 to = player.position();
         for (int i = 0; i <= 10; i++) {
             Vec3 p = from.lerp(to, i / 10.0);
-            level.sendParticles(dust, p.x, p.y + 0.5 + Math.sin(i * 0.6) * 0.3, p.z, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, p.x, p.y + 0.5 + Math.sin(i * 0.6) * 0.3, p.z, 1, 0, 0, 0, 0);
         }
         spin(level, m, from.add(0, 0.1, 0), 0.6, 1.0f, player.getRandom());
     }
@@ -189,10 +189,10 @@ public final class DanceFx {
         Vec3 c = player.position();
         for (int i = 0; i < 28; i++) {
             double a = i * Math.PI * 2 / 28;
-            level.sendParticles(dust, c.x + Math.cos(a) * radius, c.y + 0.9 + Math.sin(a * 2) * 0.15, c.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
-            level.sendParticles(dust, c.x + Math.cos(a) * radius * 0.6, c.y + 1.3, c.z + Math.sin(a) * radius * 0.6, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, c.x + Math.cos(a) * radius, c.y + 0.9 + Math.sin(a * 2) * 0.15, c.z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, c.x + Math.cos(a) * radius * 0.6, c.y + 1.3, c.z + Math.sin(a) * radius * 0.6, 1, 0, 0, 0, 0);
         }
-        level.sendParticles(ParticleTypes.CRIT, c.x, c.y + 1, c.z, 12, radius * 0.6, 0.3, radius * 0.6, 0.2);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CRIT, c.x, c.y + 1, c.z, 12, radius * 0.6, 0.3, radius * 0.6, 0.2);
     }
 
     /** 影踏み：元の場所に影が残り、背後へ紫の帯が滑り込む */
@@ -202,10 +202,10 @@ public final class DanceFx {
         Vec3 to = player.position();
         for (int i = 0; i <= 14; i++) {
             Vec3 p = from.lerp(to, i / 14.0);
-            level.sendParticles(dust, p.x, p.y + 0.2 + i * 0.04, p.z, 1, 0.05, 0.05, 0.05, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, p.x, p.y + 0.2 + i * 0.04, p.z, 1, 0.05, 0.05, 0.05, 0);
         }
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y + 1, from.z, 6, 0.2, 0.5, 0.2, 0.01);
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, to.x, to.y + 1, to.z, 16, 0.3, 0.5, 0.3, 0.05);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.LARGE_SMOKE, from.x, from.y + 1, from.z, 6, 0.2, 0.5, 0.2, 0.01);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.REVERSE_PORTAL, to.x, to.y + 1, to.z, 16, 0.3, 0.5, 0.3, 0.05);
     }
 
     /** 喝采：決めポーズで紙吹雪が弾ける */
@@ -215,9 +215,9 @@ public final class DanceFx {
         for (int i = 0; i < 50; i++) {
             double a = r.nextDouble() * Math.PI * 2;
             double up = 0.3 + r.nextDouble() * 0.5;
-            level.sendParticles(confetti(r, 1.3f), player.getX(), player.getY() + 2, player.getZ(), 0, Math.cos(a) * 0.4, up, Math.sin(a) * 0.4, 0.6);
+            io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.3f), player.getX(), player.getY() + 2, player.getZ(), 0, Math.cos(a) * 0.4, up, Math.sin(a) * 0.4, 0.6);
         }
-        level.sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 2.2, player.getZ(), 20, 0.3, 0.3, 0.3, 0.15);
+        io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.FIREWORK, player.getX(), player.getY() + 2.2, player.getZ(), 20, 0.3, 0.3, 0.3, 0.15);
     }
 
     /** 大団円：踊り子から仲間へ金の帯が伸び、頭上で花火 */
@@ -232,9 +232,9 @@ public final class DanceFx {
             Vec3 to = ally.position().add(0, 1.2, 0);
             for (int i = 0; i <= 16; i++) {
                 Vec3 p = from.lerp(to, i / 16.0);
-                level.sendParticles(gold, p.x, p.y + Math.sin(i / 16.0 * Math.PI) * 1.2, p.z, 1, 0, 0, 0, 0);
+                io.github.seel110.dance.DanceFx.particles(level, gold, p.x, p.y + Math.sin(i / 16.0 * Math.PI) * 1.2, p.z, 1, 0, 0, 0, 0);
             }
-            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, to.x, to.y, to.z, 10, 0.3, 0.5, 0.3, 0.1);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.TOTEM_OF_UNDYING, to.x, to.y, to.z, 10, 0.3, 0.5, 0.3, 0.1);
         }
         spin(level, Motif.RALLY, player.position().add(0, 0.1, 0), 2.5, 1.5f, player.getRandom());
         applause(player);
@@ -248,11 +248,11 @@ public final class DanceFx {
         for (int k = 0; k < 3; k++) {
             double a = tick * 0.9 + k * Math.PI * 2 / 3;
             double rad = 1.6;
-            level.sendParticles(dust, c.x + Math.cos(a) * rad, c.y + 0.6 + k * 0.4, c.z + Math.sin(a) * rad, 1, 0, 0, 0, 0);
-            level.sendParticles(dust, c.x + Math.cos(a - 0.3) * rad, c.y + 0.6 + k * 0.4, c.z + Math.sin(a - 0.3) * rad, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, c.x + Math.cos(a) * rad, c.y + 0.6 + k * 0.4, c.z + Math.sin(a) * rad, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, dust, c.x + Math.cos(a - 0.3) * rad, c.y + 0.6 + k * 0.4, c.z + Math.sin(a - 0.3) * rad, 1, 0, 0, 0, 0);
         }
         if (tick % 4 == 0) {
-            level.sendParticles(ParticleTypes.CHERRY_LEAVES, c.x, c.y + 1.5, c.z, 3, 1.2, 0.5, 1.2, 0);
+            io.github.seel110.dance.DanceFx.particles(level, ParticleTypes.CHERRY_LEAVES, c.x, c.y + 1.5, c.z, 3, 1.2, 0.5, 1.2, 0);
         }
     }
 
@@ -263,10 +263,36 @@ public final class DanceFx {
             double a = i * Math.PI / 4 + t * 0.01;
             double x = c.x + Math.cos(a) * 8;
             double z = c.z + Math.sin(a) * 8;
-            level.sendParticles(confetti(r, 1.2f), x, c.y + 0.3 + (t % 20) / 20.0 * 2.5, z, 1, 0, 0, 0, 0);
+            io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.2f), x, c.y + 0.3 + (t % 20) / 20.0 * 2.5, z, 1, 0, 0, 0, 0);
         }
         if (t % 10 == 0) {
-            level.sendParticles(confetti(r, 1.0f), c.x, c.y + 3.5, c.z, 6, 4, 0.5, 4, 0);
+            io.github.seel110.dance.DanceFx.particles(level, confetti(r, 1.0f), c.x, c.y + 3.5, c.z, 6, 4, 0.5, 4, 0);
         }
+    }
+
+    // ===== 舞の粒を、見たくない人には送らない（2026-12-31 ちびちゃん：自分の画面だけ。他人の見え方は変えない） =====
+
+    /** その人の画面では、舞の粒を出さない（誰の舞でも） */
+    public static boolean hides(net.minecraft.server.level.ServerPlayer viewer) {
+        return io.github.seel110.stats.Passives.off(viewer, "dance_fx");
+    }
+
+    /** 近くの皆に送る（ServerLevel.sendParticles の代わり）。隠している人には送らない */
+    public static <T extends net.minecraft.core.particles.ParticleOptions> int particles(net.minecraft.server.level.ServerLevel level, T type,
+            double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        int sent = 0;
+        for (net.minecraft.server.level.ServerPlayer p : level.players()) {
+            if (!hides(p) && level.sendParticles(p, type, false, x, y, z, count, dx, dy, dz, speed)) {
+                sent++;
+            }
+        }
+        return sent;
+    }
+
+    /** 一人に送る（ServerLevel.sendParticles(player, …) の代わり） */
+    public static <T extends net.minecraft.core.particles.ParticleOptions> boolean particles(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.server.level.ServerPlayer viewer, T type, boolean force,
+            double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        return !hides(viewer) && level.sendParticles(viewer, type, force, x, y, z, count, dx, dy, dz, speed);
     }
 }
