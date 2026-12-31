@@ -3369,5 +3369,7 @@
   "death.attack.renatus.incandescence_magic.player": "%1$sは%2$sの白熱の魔法に倒れた",
   "counter.renatus.space_mage.magic_kills": "魔法で倒した数",
   "counter.renatus.space_mage.teleports": "転移した数（エンダーパール・コーラスフルーツ・転移陣など）",
-  "counter.renatus.shadow_dancer.step_kills": "影踏みでとどめを刺した数"
+  "counter.renatus.shadow_dancer.step_kills": "影踏みでとどめを刺した数",
+  "skill.renatus.summon_spirit.short": "招き",
+  "skill.renatus.spiritization.short": "霊化"
 }

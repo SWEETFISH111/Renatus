@@ -83,7 +83,7 @@ public final class SkillHud {
         graphics.fill(x, y, x + SLOT, y + SLOT, lackMana ? 0xFF4A2020 : 0xFF2A2A3A);
         if (skill.isPresent()) {
             String name = Component.translatable("skill." + skill.get().id().getNamespace() + "." + skill.get().id().getPath()).getString();
-            String initial = name.isEmpty() ? "?" : name.substring(0, Math.min(2, name.length()));
+            String initial = shortLabel(skill.get().id(), name);
             graphics.drawCenteredString(font, Component.literal(initial), x + SLOT / 2, y + 6, 0xFFFFFF);
             if (cooldown > 0) {
                 int shade = Math.round(SLOT * cooldown);
@@ -97,5 +97,22 @@ public final class SkillHud {
             graphics.drawString(font, keyLabel, 0, 0, 0xFFD080);
             graphics.pose().popPose();
         }
+    }
+
+    /**
+     * 枠に出す2文字（2026-12-31）：「精霊の声」「精霊の技」のように頭がそろう名前で見分けがつくよう、
+     * 「の」があればその後ろを使う。lang に skill.<ns>.<id>.short があればそれを優先
+     */
+    static String shortLabel(net.minecraft.resources.ResourceLocation id, String name) {
+        String key = "skill." + id.getNamespace() + "." + id.getPath() + ".short";
+        if (net.minecraft.client.resources.language.I18n.exists(key)) {
+            return net.minecraft.client.resources.language.I18n.get(key);
+        }
+        if (name.isEmpty()) {
+            return "?";
+        }
+        int no = name.lastIndexOf('の');
+        String body = no >= 0 && no < name.length() - 1 ? name.substring(no + 1) : name;
+        return body.substring(0, Math.min(2, body.length()));
     }
 }

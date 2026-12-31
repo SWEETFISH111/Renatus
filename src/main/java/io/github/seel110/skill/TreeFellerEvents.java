@@ -23,7 +23,7 @@ import java.util.Set;
 @EventBusSubscriber(modid = Renatus.MODID)
 public final class TreeFellerEvents {
 
-    private static final int MAX_LOGS = 64;
+    private static final int MAX_LOGS = 1024; // 大木（巨大なジャングル・ダークオーク・他Modの木）も切りきる（2026-12-31）
 
     /** 一括伐採で壊したブロックで、もう一度これが発動しないようにする */
     private static boolean felling = false;
@@ -43,7 +43,7 @@ public final class TreeFellerEvents {
         }
 
         // つながった原木を探す（斜めも含む）
-        Set<BlockPos> found = new HashSet<>();
+        Set<BlockPos> found = new java.util.LinkedHashSet<>(); // 根元に近い順（途中で止まっても浮いた原木を残しにくい）
         Queue<BlockPos> queue = new ArrayDeque<>();
         queue.add(event.getPos());
         found.add(event.getPos());
@@ -65,7 +65,7 @@ public final class TreeFellerEvents {
         felling = true;
         try {
             for (BlockPos pos : found) {
-                if (!Mana.consume(player, Skills.TREE_FELLER.manaCost())) {
+                if (!Mana.consume(player, Skills.TREE_FELLER.manaCost() * 0.25)) {
                     break;
                 }
                 if (player.getMainHandItem().isEmpty()) {
