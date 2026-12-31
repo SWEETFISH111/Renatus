@@ -124,6 +124,10 @@ public class StaffItem extends Item {
             if (player instanceof ServerPlayer serverPlayer) {
                 StaffMemory.cast(serverPlayer, staff);
             }
+            if (StaffMemory.isChannel(staff)) {
+                player.startUsingItem(hand); // 押しているあいだ続く
+                return InteractionResultHolder.consume(staff);
+            }
             return InteractionResultHolder.success(staff);
         }
         if (Mana.current(player) < START_MANA) {
@@ -160,6 +164,9 @@ public class StaffItem extends Item {
             }
             return;
         }
+        if (StaffMemory.hasMemory(stack)) {
+            return; // 押し続ける技のあいだは光を注がない
+        }
         // 詠唱を始めたら注ぐのをやめる。魔素は少し残す
         if (SkillActions.isCasting(player) || Mana.current(player) < INFUSE_MANA + RESERVE_MANA
                 || !Mana.consume(player, INFUSE_MANA)) {
@@ -193,6 +200,14 @@ public class StaffItem extends Item {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         if (entity instanceof ServerPlayer player && player.isShiftKeyDown() && getUseDuration(stack, entity) - timeLeft < INFUSE_INTERVAL) {
             StaffMemory.pourOut(player, stack);
+        }
+    }
+
+    /** 離した・持ち替えた：杖から始めた押し続ける技を止める */
+    @Override
+    public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
+        if (entity instanceof ServerPlayer player) {
+            io.github.seel110.skill.Channels.releaseStaff(player);
         }
     }
 

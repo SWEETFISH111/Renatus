@@ -18,6 +18,10 @@ public class StaffInscribeScreen extends Screen {
     private final List<String> spells;
     private final int grade;
     private int selected;
+    /** 職業の絞り込み（null＝すべて） */
+    private static String tab;
+    private int scroll;
+    private static final int ROWS = 7;
 
     StaffInscribeScreen(StaffMemory.Open data, int selected) {
         super(Component.literal("杖に記す"));
@@ -49,7 +53,30 @@ public class StaffInscribeScreen extends Screen {
     }
 
     private static String label(String entry) {
-        return entry.substring(entry.indexOf('|') + 1);
+        String rest = entry.substring(entry.indexOf('|') + 1);
+        int bar = rest.indexOf('|');
+        return bar < 0 ? rest : rest.substring(0, bar);
+    }
+
+    private static String job(String entry) {
+        String rest = entry.substring(entry.indexOf('|') + 1);
+        int bar = rest.indexOf('|');
+        return bar < 0 ? "" : rest.substring(bar + 1);
+    }
+
+    private List<String> filtered() {
+        return spells.stream().filter(e -> tab == null || tab.equals(job(e))).toList();
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        int maxRows = (filtered().size() + 1) / 2;
+        int next = Math.max(0, Math.min(Math.max(0, maxRows - ROWS), scroll + (dy > 0 ? -1 : 1)));
+        if (next != scroll) {
+            scroll = next;
+            rebuildWidgets();
+        }
+        return true;
     }
 
     @Override
@@ -69,11 +96,37 @@ public class StaffInscribeScreen extends Screen {
                         .bounds(left + 130, top + 20 + i * 24, 20, 20).build());
             }
         }
+        // 職業の切り替え
+        List<String> jobs = spells.stream().map(StaffInscribeScreen::job).distinct().toList();
+        if (tab != null && !jobs.contains(tab)) {
+            tab = null;
+        }
+        int tx = left + 168;
+        addRenderableWidget(Button.builder(Component.literal(tab == null ? "▶すべて" : "すべて"), b -> {
+            tab = null;
+            scroll = 0;
+            rebuildWidgets();
+        }).bounds(tx, top + 18, 40, 16).build());
+        tx += 42;
+        for (String j : jobs) {
+            int w = Math.min(80, font.width(j) + 14);
+            if (tx + w > left + 330) {
+                break;
+            }
+            addRenderableWidget(Button.builder(Component.literal(j.equals(tab) ? "▶" + j : j), b -> {
+                tab = j;
+                scroll = 0;
+                rebuildWidgets();
+            }).bounds(tx, top + 18, w, 16).build());
+            tx += w + 2;
+        }
+        List<String> shown = filtered();
         int col = 0;
         int row = 0;
-        for (String entry : spells) {
+        for (int i = scroll * 2; i < shown.size() && row < ROWS; i++) {
+            String entry = shown.get(i);
             int x = left + 168 + col * 78;
-            int y = top + 20 + row * 22;
+            int y = top + 38 + row * 22;
             addRenderableWidget(Button.builder(Component.literal(label(entry)), b -> send("renatus_staff inscribe " + (selected + 1) + " " + id(entry)))
                     .bounds(x, y, 76, 20).build());
             col++;
@@ -98,9 +151,9 @@ public class StaffInscribeScreen extends Screen {
         int left = width / 2 - 160;
         int top = height / 2 - 90;
         g.drawString(font, "杖に記す（グレード" + grade + "・枠" + slots.size() + "）", left, top, 0xFFD080);
-        g.drawString(font, "記せる魔法（選んだ枠に記す）", left + 168, top + 8, 0xA0A0A0);
+        g.drawString(font, "記せる魔法（選んだ枠に記す。ホイールで送る）", left + 168, top + 8, 0xA0A0A0);
         if (spells.isEmpty()) {
-            g.drawString(font, "記せる魔法がない", left + 168, top + 24, 0xA0A0A0);
+            g.drawString(font, "記せる魔法がない", left + 168, top + 40, 0xA0A0A0);
         }
     }
 

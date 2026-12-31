@@ -47,6 +47,19 @@ public final class Channels {
         PacketDistributor.sendToPlayer(player, new CastPayload(skill.id(), 0));
     }
 
+    /** 杖から始める（2026-12-31）。杖の右クリックを離すと止まる */
+    public static final int STAFF_SLOT = -100;
+
+    public static void startFromStaff(ServerPlayer player, ChannelSkill skill) {
+        if (!CHANNELS.containsKey(player.getUUID())) {
+            start(player, skill, STAFF_SLOT);
+        }
+    }
+
+    public static void releaseStaff(ServerPlayer player) {
+        release(player, STAFF_SLOT);
+    }
+
     /** 離した */
     static boolean release(ServerPlayer player, int slot) {
         Channel c = CHANNELS.get(player.getUUID());
@@ -64,7 +77,11 @@ public final class Channels {
             return;
         }
         c.skill().stop(player);
-        SkillActions.startCooldownPublic(player, c.skill());
+        if (c.slot() == STAFF_SLOT) {
+            io.github.seel110.item.StaffMemory.channelEnded(player, c.skill());
+        } else {
+            SkillActions.startCooldownPublic(player, c.skill());
+        }
         if (message != null) {
             player.displayClientMessage(message, true);
         }

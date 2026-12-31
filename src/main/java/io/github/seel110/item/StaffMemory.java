@@ -192,6 +192,14 @@ public final class StaffMemory {
             player.displayClientMessage(Component.literal("魔素が足りない（杖の蓄えと合わせて" + (int) Math.ceil(cost) + "）"), true);
             return true;
         }
+        if (skill instanceof io.github.seel110.skill.ChannelSkill channel) {
+            // 押し続ける技：右クリックを押しているあいだ続く。毎秒の魔素は持ち主から。離すと杖の側の再使用へ
+            if (fromStore > 0) {
+                setStore(staff, store(staff) - fromStore);
+            }
+            io.github.seel110.skill.Channels.startFromStaff(player, channel);
+            return true;
+        }
         boolean ok = SkillActions.fireScroll(player, skill, POWER, Optional.empty());
         if (!ok) {
             return true;
@@ -206,6 +214,18 @@ public final class StaffMemory {
         }
         player.swing(InteractionHand.MAIN_HAND, true);
         return true;
+    }
+
+    /** 杖から始めた押し続ける技が終わった：杖の側の再使用 */
+    public static void channelEnded(ServerPlayer player, Skill skill) {
+        int cd = (int) Math.round(skill.cooldown(player) * io.github.seel110.race.RaceMechanics.cooldownMultiplier(player));
+        if (cd > 0) {
+            COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(skill.id().toString(), player.serverLevel().getGameTime() + cd);
+        }
+    }
+
+    public static boolean isChannel(ItemStack stack) {
+        return selectedSkill(stack).filter(s -> s instanceof io.github.seel110.skill.ChannelSkill).isPresent();
     }
 
     // ===== 蓄え =====
@@ -267,7 +287,7 @@ public final class StaffMemory {
     // ===== 杖に記す =====
 
     static boolean eligible(Skill skill) {
-        return skill.isMagical() && !skill.isPassive() && !(skill instanceof ChargeSkill) && skill != INSCRIBE;
+        return skill.isMagical() && !skill.isPassive() && !(skill instanceof ChargeSkill) && skill != INSCRIBE; // 押し続ける技（聖光など）も記せる
     }
 
     static void showMenu(ServerPlayer player) {
@@ -284,9 +304,15 @@ public final class StaffMemory {
         for (String id : memories(staff)) {
             slotsOut.add(id.isEmpty() ? "|" : id + "|" + Optional.ofNullable(ResourceLocation.tryParse(id)).flatMap(Skills::get).map(StaffMemory::name).orElse(id));
         }
+        // 技能 → 職業（ツリーのマスが与える技能）
+        Map<ResourceLocation, String> jobOf = new HashMap<>();
+        player.registryAccess().registry(io.github.seel110.race.RenatusRegistries.JOB).ifPresent(reg -> reg.entrySet().forEach(e -> {
+            String jobName = Component.translatable("job." + e.getKey().location().getNamespace() + "." + e.getKey().location().getPath()).getString();
+            e.getValue().nodes().values().forEach(n -> n.skill().ifPresent(sid -> jobOf.putIfAbsent(sid, jobName)));
+        }));
         List<String> spells = new ArrayList<>();
         for (ResourceLocation id : Profiles.get(player).skills()) {
-            Skills.get(id).filter(StaffMemory::eligible).ifPresent(sk -> spells.add(id + "|" + name(sk)));
+            Skills.get(id).filter(StaffMemory::eligible).ifPresent(sk -> spells.add(id + "|" + name(sk) + "|" + jobOf.getOrDefault(id, "そのほか")));
         }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Open(slotsOut, spells, grade(staff)));
     }
