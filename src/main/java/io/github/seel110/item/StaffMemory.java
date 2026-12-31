@@ -79,6 +79,20 @@ public final class StaffMemory {
     private StaffMemory() {
     }
 
+    /** 杖に記す画面を開く（枠の中身と、記せる魔法。どちらも「id|名前」） */
+    public record Open(List<String> slots, List<String> spells, int grade) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "staff_inscribe_open"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Open> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()), Open::slots,
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()), Open::spells,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Open::grade, Open::new);
+
+        @Override
+        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     // ===== データ =====
 
     static CompoundTag data(ItemStack stack) {
@@ -266,33 +280,15 @@ public final class StaffMemory {
             player.displayClientMessage(Component.literal("戦いのさなかでは、杖に記せない"), true);
             return;
         }
-        player.sendSystemMessage(Component.literal("―― 杖に記す（グレード" + grade(staff) + "・枠" + slots(staff) + "） ――").withStyle(ChatFormatting.GOLD));
-        List<String> mem = memories(staff);
-        for (int i = 0; i < mem.size(); i++) {
-            String id = mem.get(i);
-            MutableComponent line = Component.literal(" 枠" + (i + 1) + "：" + (id.isEmpty() ? "（空き）"
-                    : Optional.ofNullable(ResourceLocation.tryParse(id)).flatMap(Skills::get).map(StaffMemory::name).orElse(id)));
-            if (!id.isEmpty()) {
-                line.append(button(" [消す]", "/renatus_staff clear " + (i + 1), "この枠を空ける", ChatFormatting.RED));
-            }
-            player.sendSystemMessage(line);
+        List<String> slotsOut = new ArrayList<>();
+        for (String id : memories(staff)) {
+            slotsOut.add(id.isEmpty() ? "|" : id + "|" + Optional.ofNullable(ResourceLocation.tryParse(id)).flatMap(Skills::get).map(StaffMemory::name).orElse(id));
         }
-        MutableComponent spells = Component.literal(" 記せる魔法：").withStyle(ChatFormatting.GRAY);
-        int n = 0;
+        List<String> spells = new ArrayList<>();
         for (ResourceLocation id : Profiles.get(player).skills()) {
-            Optional<Skill> sk = Skills.get(id);
-            if (sk.isEmpty() || !eligible(sk.get())) {
-                continue;
-            }
-            int slot = firstEmpty(mem);
-            spells.append(button("[" + name(sk.get()) + "]", "/renatus_staff inscribe " + (slot + 1) + " " + id,
-                    "枠" + (slot + 1) + "に記す（別の枠へは /renatus_staff inscribe <枠> " + id + "）", ChatFormatting.AQUA)).append(" ");
-            n++;
+            Skills.get(id).filter(StaffMemory::eligible).ifPresent(sk -> spells.add(id + "|" + name(sk)));
         }
-        if (n == 0) {
-            spells.append("なし");
-        }
-        player.sendSystemMessage(spells);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Open(slotsOut, spells, grade(staff)));
     }
 
     static int firstEmpty(List<String> mem) {
@@ -332,6 +328,7 @@ public final class StaffMemory {
         setMemory(staff, slot - 1, id.toString());
         player.displayClientMessage(Component.literal("枠" + slot + "に「" + name(sk.get()) + "」を記した"), true);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6f, 1.2f);
+        showMenu(player);
         return 1;
     }
 
@@ -342,6 +339,7 @@ public final class StaffMemory {
         }
         setMemory(staff, slot - 1, "");
         player.displayClientMessage(Component.literal("枠" + slot + "を空けた"), true);
+        showMenu(player);
         return 1;
     }
 

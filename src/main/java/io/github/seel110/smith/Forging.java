@@ -84,8 +84,8 @@ public final class Forging {
         if (item instanceof ShieldItem) {
             return Kind.SHIELD;
         }
-        // 杖も鍛冶師が打てる（質で魔法の倍率が上がる。2026-12-27）
-        if (item instanceof TieredItem || item instanceof TridentItem || item instanceof MaceItem || item instanceof io.github.seel110.item.StaffItem
+        // 杖は魔道具師のもの（2026-12-31 ちびちゃん：鍛冶師は杖を打たない。前に打った杖の質はグレードに読み替える）
+        if (item instanceof TieredItem || item instanceof TridentItem || item instanceof MaceItem
                 || item instanceof net.minecraft.world.item.BowItem || item instanceof net.minecraft.world.item.CrossbowItem) {
             return Kind.WEAPON;
         }
