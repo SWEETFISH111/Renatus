@@ -1495,7 +1495,12 @@ public final class Hakoniwa {
         /** 開いている間は、待ち中でも終幕できる（閉じても待ちは増えない） */
         @Override
         public boolean usableDuringCooldown(ServerPlayer caster) {
-            return SESSIONS.containsKey(caster.getUUID());
+            if (SESSIONS.containsKey(caster.getUUID())) {
+                return true;
+            }
+            // 設えの画面（しゃがんで、掌握の外で）は待ち中でも開ける（2026-12-31）
+            return caster.isShiftKeyDown() && sessionOf(caster) == null
+                    && (caster.level().dimension() == DIM || SpaceMage.grasp(caster) == null);
         }
 
         @Override
