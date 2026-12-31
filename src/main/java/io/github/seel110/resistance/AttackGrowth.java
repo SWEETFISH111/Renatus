@@ -105,6 +105,10 @@ public final class AttackGrowth {
         if (active == player) {
             return true;
         }
+        // 魔法は遅れて当たるもの（魔力弾・降り注ぐ・天崩など）も、自分の能動の攻撃（2027-01-01：数えられていなかった）
+        if (io.github.seel110.magic.Aim.isMagic(source)) {
+            return true;
+        }
         if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == player) {
             return true;
         }
@@ -113,10 +117,15 @@ public final class AttackGrowth {
 
     @SubscribeEvent
     public static void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player
+        // 自傷（2027-01-01 ちびちゃん）：耐性と一緒に攻撃点も伸びる。持ち主なしの source で自分に当てている
+        boolean selfHarm = io.github.seel110.magic.MageSkills.SELF_HARMING && event.getSource().getEntity() == null
+                && event.getEntity() instanceof ServerPlayer;
+        ServerPlayer player = selfHarm ? (ServerPlayer) event.getEntity()
+                : event.getSource().getEntity() instanceof ServerPlayer p ? p : null;
+        if (player == null || (!selfHarm && event.getEntity() == player)
                 || event.getNewDamage() <= 0 || !Float.isFinite(event.getNewDamage())
                 || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
-                || !isActive(player, event.getSource())) {
+                || (!selfHarm && !isActive(player, event.getSource()))) {
             return;
         }
         LivingEntity target = event.getEntity();
