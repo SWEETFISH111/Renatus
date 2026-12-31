@@ -683,6 +683,8 @@ public final class Hakoniwa {
         double r = s.siteRadius;
         List<Entity> in = new ArrayList<>();
         in.add(owner);
+        int refusedStrong = 0;
+        int refusedSpace = 0;
         for (LivingEntity e : site.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r + 1),
                 x -> x != owner && x.isAlive() && x.position().add(0, x.getBbHeight() / 2, 0).distanceTo(c) <= r + x.getBbWidth() / 2)) {
             if (e instanceof Player pl && (pl.isSpectator() || pl.isCreative())) {
@@ -701,6 +703,11 @@ public final class Hakoniwa {
                 continue;
             }
             if (!s.swallow.contains(e.getUUID()) && resists(owner, e)) {
+                if (SpaceMage.farStronger(owner, e)) {
+                    refusedStrong++;
+                } else {
+                    refusedSpace++;
+                }
                 Vec3 away = e.position().subtract(c).multiply(1, 0, 1).normalize().scale(1.6).add(0, 0.4, 0);
                 e.setDeltaMovement(away);
                 e.hurtMarked = true;
@@ -748,6 +755,18 @@ public final class Hakoniwa {
             }
         }
         st.setDirty();
+        // 引き込めなかった相手がいれば、わけを持ち主に知らせる（2026-12-31）
+        if (refusedStrong + refusedSpace > 0) {
+            StringBuilder why = new StringBuilder("引き込めなかった：");
+            if (refusedStrong > 0) {
+                why.append("はるかに格上 ").append(refusedStrong).append("体");
+            }
+            if (refusedSpace > 0) {
+                why.append(refusedStrong > 0 ? "・" : "").append("空間の耐性が私の攻撃点より上 ").append(refusedSpace).append("体");
+            }
+            owner.displayClientMessage(net.minecraft.network.chat.Component.literal(why.toString()), false);
+        }
+        owner.displayClientMessage(net.minecraft.network.chat.Component.literal("引き込んだ敵：" + s.enemies.size() + "体"), false);
         SpaceMage.say(owner, "《ようこそ、私の箱庭へ》（" + (s.until - SpaceMage.now(server)) / 20 + "秒。使うと" + WorldDesign.ENDING_NAMES[s.ending]
                 + "、しゃがんで使うと" + WorldDesign.ENDING_NAMES[1 - s.ending] + "）");
     }
