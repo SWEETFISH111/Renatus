@@ -32,4 +32,32 @@ public abstract class LivingEntityQuietHurtMixin {
             ci.cancel();
         }
     }
+
+    private boolean renatus$quiet() {
+        return MageSkills.SELF_HARM_QUIET || io.github.seel110.damage.QuietHurt.is((LivingEntity) (Object) this);
+    }
+
+    /** 動きの同期（受けた瞬間に止まる・跳ねが伸びる）を起こさない（2026-12-31） */
+    @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;markHurt()V"))
+    private void renatus$quietMarkHurt(LivingEntity self) {
+        if (!renatus$quiet()) {
+            ((io.github.seel110.mixin.EntityMarkHurtInvoker) self).renatus$markHurt();
+        }
+    }
+
+    /** ノックバックしない */
+    @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+    private void renatus$quietKnockback(LivingEntity self, double strength, double x, double z) {
+        if (!renatus$quiet()) {
+            self.knockback(strength, x, z);
+        }
+    }
+
+    /** 受けた向きへの画面の傾きを送らない */
+    @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;indicateDamage(DD)V"))
+    private void renatus$quietIndicate(LivingEntity self, double x, double z) {
+        if (!renatus$quiet()) {
+            self.indicateDamage(x, z);
+        }
+    }
 }
