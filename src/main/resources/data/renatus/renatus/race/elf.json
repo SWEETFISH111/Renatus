@@ -41,7 +41,7 @@
         {
           "type": "counter",
           "key": "time_dark",
-          "min": 1800
+          "min": 600
         }
       ]
     },

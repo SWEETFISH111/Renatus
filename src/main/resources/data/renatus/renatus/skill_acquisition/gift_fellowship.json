@@ -4,7 +4,7 @@
     {
       "type": "counter",
       "key": "time_party",
-      "min": 18000
+      "min": 6000
     }
   ]
 }

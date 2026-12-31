@@ -12,7 +12,7 @@
     {
       "type": "counter",
       "key": "time_party",
-      "min": 72000
+      "min": 24000
     },
     {
       "type": "counter",

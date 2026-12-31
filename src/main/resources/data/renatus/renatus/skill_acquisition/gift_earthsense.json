@@ -4,7 +4,7 @@
     {
       "type": "counter",
       "key": "time_underground",
-      "min": 7200
+      "min": 2400
     }
   ]
 }

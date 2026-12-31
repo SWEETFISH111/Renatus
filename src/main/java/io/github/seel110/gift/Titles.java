@@ -85,7 +85,7 @@ public final class Titles {
         def("sage", p -> c(p, "transmuted") >= 200);
         def("guardian", p -> c(p, "covers") >= 50);
         def("village_savior", p -> stat(p, Stats.RAID_WIN) >= 1);
-        def("leader", p -> c(p, "time_party") >= 36000);
+        def("leader", p -> c(p, "time_party") >= 12000);
         def("traveler", p -> stat(p, Stats.WALK_ONE_CM) + stat(p, Stats.SPRINT_ONE_CM) >= 10_000_000);
         def("explorer", Titles::adventuringTime);
         def("samsara", p -> Profiles.get(p).soul().reincarnations() >= 5);
@@ -94,7 +94,7 @@ public final class Titles {
         def("survivor", p -> c(p, "rose_from_downed") >= 10);
         def("undying", p -> stat(p, Stats.TIME_SINCE_DEATH) >= 7 * 24000);
         def("dance_master", p -> c(p, "grand_stages") >= 20);
-        def("spirit_friend", p -> c(p, "time_pact") >= 36000);
+        def("spirit_friend", p -> c(p, "time_pact") >= 12000);
         def("cursed", p -> c(p, "curses_taken") >= 200);
         first("first_end", p -> p.level().dimension() == Level.END);
         first("first_crown", p -> false);       // 冠に目覚めたとき（onCrown）

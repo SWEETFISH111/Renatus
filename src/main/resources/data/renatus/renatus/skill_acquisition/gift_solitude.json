@@ -4,7 +4,7 @@
     {
       "type": "counter",
       "key": "time_solo",
-      "min": 36000
+      "min": 12000
     }
   ]
 }

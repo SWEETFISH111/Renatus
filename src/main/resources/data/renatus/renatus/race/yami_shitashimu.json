@@ -52,7 +52,7 @@
         {
           "type": "counter",
           "key": "time_underground",
-          "min": 18000
+          "min": 6000
         }
       ]
     }

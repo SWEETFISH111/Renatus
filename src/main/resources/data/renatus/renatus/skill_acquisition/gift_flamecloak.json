@@ -17,7 +17,7 @@
     {
       "type": "counter",
       "key": "time_nether",
-      "min": 10800
+      "min": 3600
     }
   ],
   "absorbs": [

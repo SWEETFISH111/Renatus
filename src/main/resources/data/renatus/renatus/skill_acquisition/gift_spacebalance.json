@@ -4,7 +4,7 @@
     {
       "type": "counter",
       "key": "time_end",
-      "min": 1800
+      "min": 600
     }
   ]
 }

@@ -4,7 +4,7 @@
     {
       "type": "counter",
       "key": "time_snow",
-      "min": 3600
+      "min": 1200
     }
   ]
 }
