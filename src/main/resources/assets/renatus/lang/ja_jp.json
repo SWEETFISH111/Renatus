@@ -3371,5 +3371,7 @@
   "counter.renatus.space_mage.teleports": "転移した数（エンダーパール・コーラスフルーツ・転移陣など）",
   "counter.renatus.shadow_dancer.step_kills": "影踏みでとどめを刺した数",
   "skill.renatus.summon_spirit.short": "招き",
-  "skill.renatus.spiritization.short": "霊化"
+  "skill.renatus.spiritization.short": "霊化",
+  "skill.renatus.staff_inscribe": "杖に記す",
+  "skill.renatus.staff_inscribe.desc": "杖を利き手に持って使うと、覚えている魔法を杖に記せる（戦いの外で）。記した魔法は右クリックで詠唱なしに放てる（威力×0.8・杖の側に別の再使用時間）。しゃがみ＋ホイールで切り替え。魔法の技能を一つでも覚えると、自然に身につく"
 }

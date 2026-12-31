@@ -115,6 +115,17 @@ public class StaffItem extends Item {
         if (player instanceof ServerPlayer serverPlayer && SkillActions.isCasting(serverPlayer)) {
             return InteractionResultHolder.pass(staff);
         }
+        // 2026-12-31：しゃがむと蓄え（短く＝受け取る、長押し＝流し込む）。しゃがまず記憶があれば放つ
+        if (player.isShiftKeyDown()) {
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(staff);
+        }
+        if (StaffMemory.hasMemory(staff)) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                StaffMemory.cast(serverPlayer, staff);
+            }
+            return InteractionResultHolder.success(staff);
+        }
         if (Mana.current(player) < START_MANA) {
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.displayClientMessage(Component.literal("注げるほどの魔素が残っていない"), true);
@@ -141,6 +152,12 @@ public class StaffItem extends Item {
         }
         int elapsed = getUseDuration(stack, entity) - remainingUseDuration;
         if (elapsed <= 0 || elapsed % INFUSE_INTERVAL != 0) {
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            if (!StaffMemory.pourIn(player, stack)) {
+                player.stopUsingItem();
+            }
             return;
         }
         // 詠唱を始めたら注ぐのをやめる。魔素は少し残す
@@ -171,6 +188,14 @@ public class StaffItem extends Item {
         return Profiles.get(player).skills().stream().anyMatch(id -> Skills.get(id).map(Skill::isMagical).orElse(false));
     }
 
+    /** しゃがんで短く押して離した：蓄えを受け取る */
+    @Override
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        if (entity instanceof ServerPlayer player && player.isShiftKeyDown() && getUseDuration(stack, entity) - timeLeft < INFUSE_INTERVAL) {
+            StaffMemory.pourOut(player, stack);
+        }
+    }
+
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
@@ -189,6 +214,7 @@ public class StaffItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        StaffMemory.tooltip(stack, tooltip);
         tooltip.add(Component.translatable("item.renatus.staff.infuse").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.renatus.staff.training").withStyle(ChatFormatting.GRAY));
     }
@@ -198,8 +224,6 @@ public class StaffItem extends Item {
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 1.0,
                         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.6,
-                        AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                .add(RenatusAttributes.MAGIC_POWER, new AttributeModifier(MAGIC_POWER_ID, magicPower,
                         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(RenatusAttributes.MANA_REGEN, new AttributeModifier(MANA_REGEN_ID, manaRegen,
                         AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);

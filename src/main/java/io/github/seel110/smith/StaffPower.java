@@ -36,8 +36,8 @@ public final class StaffPower {
 
     public static double multiplier(LivingEntity caster, String element) {
         ItemStack staff = staff(caster);
-        if (staff.isEmpty()) {
-            return 1.0;
+        if (staff.isEmpty() || staff.getItem() instanceof StaffItem) {
+            return 1.0; // 2026-12-31：杖の固定の倍率はやめた（魔力を割合で伸ばす。item/StaffMemory）
         }
         var data = Forging.data(staff);
         double m = data.map(d -> d.quality() <= 0 ? 1.05 : 1.0 + 0.1 * Math.min(5, d.quality())).orElse(1.1);
@@ -61,7 +61,7 @@ public final class StaffPower {
         if (staff.isEmpty()) {
             return cloth;
         }
-        return cloth * (Forging.data(staff).filter(d -> d.quality() >= 5).isPresent() ? 0.85 : 0.9);
+        return cloth * (io.github.seel110.item.StaffMemory.grade(staff) >= 5 ? 0.85 : 0.9);
     }
 
     /** 魔法の属性（ダメージの種類の id の「〇〇_magic」の〇〇） */

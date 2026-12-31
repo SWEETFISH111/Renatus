@@ -83,6 +83,14 @@ public final class SkillBarPages {
     @SubscribeEvent
     public static void onScroll(InputEvent.MouseScrollingEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
+        // 杖の記憶の切り替え（2026-12-31）：しゃがみ＋ホイール
+        if (minecraft.player != null && minecraft.screen == null && minecraft.player.isShiftKeyDown() && event.getScrollDeltaY() != 0
+                && minecraft.player.getMainHandItem().getItem() instanceof io.github.seel110.item.StaffItem
+                && io.github.seel110.item.StaffMemory.slots(minecraft.player.getMainHandItem()) > 1) {
+            event.setCanceled(true);
+            minecraft.player.connection.sendCommand("renatus_staff cycle " + (event.getScrollDeltaY() > 0 ? -1 : 1));
+            return;
+        }
         if (!modifierDown(minecraft) || event.getScrollDeltaY() == 0) {
             return;
         }
