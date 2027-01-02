@@ -25,6 +25,9 @@ public final class Channels {
 
     private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
 
+    /** 長押しの技能で、熟練度が一度入るまでの長さ（tick） */
+    private static final int PROFICIENCY_TICKS = 40;
+
     private Channels() {
     }
 
@@ -105,6 +108,14 @@ public final class Channels {
         if (!io.github.seel110.growth.Contribution.callAs(player,
                 () -> io.github.seel110.race.FamiliarControl.fromFamiliar(player, () -> c.skill().tick(player, ticks)))) {
             stop(player, null);
+            return;
+        }
+        // 1.0.133：長押しの技能（祈りの手など）は熟練度が入っていなかった。続けた2秒ごとに、技能を1回使ったのと同じだけ入る
+        if (ticks > 0 && ticks % PROFICIENCY_TICKS == 0) {
+            io.github.seel110.job.ProficiencyEvents.onSkill(player, c.skill().id());
+            if (c.skill().isMagical()) {
+                io.github.seel110.job.ProficiencyEvents.onCast(player, c.skill().id());
+            }
         }
     }
 

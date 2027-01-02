@@ -447,11 +447,41 @@ public final class MageSkills {
             return true;
         }
 
+        /** 今の様子が変わったときだけ知らせる（1.0.133：効いているのか止まっているのか、分からなかった） */
+        private void notifyHarm(ServerPlayer player, double cost) {
+            MagicElement element = element(player);
+            var type = element.resistance;
+            int attack = Math.max(io.github.seel110.damage.DamageCalculator.attackPoint(player, type), type.minTier());
+            int resist = io.github.seel110.damage.DamageCalculator.effectiveResistance(player, type);
+            String text;
+            if (io.github.seel110.death.Downed.isDowned(player)) {
+                return;
+            } else if (io.github.seel110.damage.DamageCalculator.tierMultiplier(resist, attack) <= 0) {
+                text = "《自傷：この属性には体が慣れきって、もう効かない。攻撃点を伸ばすと、また効く》";
+            } else if (player.getHealth() < player.getMaxHealth() * 0.5f) {
+                text = "《自傷：体力が半分を切ったので休んでいる》";
+            } else if (io.github.seel110.stats.Mana.current(player) < cost + io.github.seel110.stats.Mana.max(player) * 0.2) {
+                text = "《自傷：魔素が足りないので休んでいる》";
+            } else {
+                text = "";
+            }
+            // 体力や魔素は境目を行き来するので、同じ知らせは1分に一度まで
+            String key = element.id + text;
+            long now = player.serverLevel().getGameTime();
+            HarmNote last = HARM_NOTES.get(player.getUUID());
+            if (text.isEmpty() || last != null && last.key().equals(key) && now - last.at() < 1200) {
+                return;
+            }
+            HARM_NOTES.put(player.getUUID(), new HarmNote(key, now));
+            player.displayClientMessage(Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        }
+
         void tickHarm(ServerPlayer player) {
             // 日常的に流し続けられるように（2026-12-30 ちびちゃん）：止まらずに「休む」。
             // 体力が半分を切っている・魔素が足りない・瀕死のあいだは流さず、戻れば自然に再開する。死ぬほどには流さない
             double mult = io.github.seel110.stats.Restraint.selfHarmMult(player);
             double cost = 1.0 * Math.sqrt(mult);
+            notifyHarm(player, cost);
             if (io.github.seel110.death.Downed.isDowned(player) || player.getHealth() < player.getMaxHealth() * 0.5f
                     || io.github.seel110.stats.Mana.current(player) < cost + io.github.seel110.stats.Mana.max(player) * 0.2) {
                 return;
@@ -485,6 +515,11 @@ public final class MageSkills {
     public static boolean SELF_HARMING;
     /** 自傷の一撃（傷の音・画面の揺れを出さない） */
     public static boolean SELF_HARM_QUIET;
+
+    private record HarmNote(String key, long at) {
+    }
+
+    private static final java.util.Map<java.util.UUID, HarmNote> HARM_NOTES = new java.util.HashMap<>();
 
     /** 自傷を流し続けている人 */
     static final java.util.Set<java.util.UUID> SELF_HARM_ON = new java.util.HashSet<>();

@@ -179,8 +179,10 @@ public final class JobTree {
     }
 
     /** 就いた瞬間から持っている根本（2026-12-30 ちびちゃん：魔道具師は最初の1マスを稼ぐ手がないので、魔素の筆を最初から） */
+    // 1.0.133：錬金術師も同じ詰み方をするので、灰化を最初から
     public static final java.util.Map<ResourceLocation, String> STARTER = java.util.Map.of(
-            ResourceLocation.fromNamespaceAndPath("renatus", "artificer"), "mana_brush");
+            ResourceLocation.fromNamespaceAndPath("renatus", "artificer"), "mana_brush",
+            ResourceLocation.fromNamespaceAndPath("renatus", "alchemist"), "ashen");
 
     public static void grantStarter(LivingEntity entity, ResourceLocation jobId) {
         String nodeId = STARTER.get(jobId);

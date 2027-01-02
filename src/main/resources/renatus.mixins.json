@@ -9,7 +9,8 @@
     "RangedAttributeMixin",
     "LivingEntityQuietHurtMixin",
     "EntityMarkHurtInvoker",
-    "CombatRulesMixin"
+    "CombatRulesMixin",
+    "PlayerHeavySwimMixin"
   ],
   "injectors": {
     "defaultRequire": 1

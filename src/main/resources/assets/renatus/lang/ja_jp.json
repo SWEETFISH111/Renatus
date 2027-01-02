@@ -2428,6 +2428,8 @@
   "trait.renatus.reiki_touch.desc": "攻撃に精神のダメージが少し乗る",
   "trait.renatus.revenge": "雪辱",
   "trait.renatus.revenge.desc": "負けた相手にもう一度挑むと強い",
+  "trait.renatus.heavy_swimmer": "泳ぎが苦手",
+  "trait.renatus.heavy_swimmer.desc": "体が重く、水の中で泳ぎの姿勢に移れない",
   "trait.renatus.rooted": "大地に立つ",
   "trait.renatus.rooted.desc": "足が地面に着いているあいだは吹き飛ばされにくい",
   "trait.renatus.rot_feeder": "腐肉喰らい",

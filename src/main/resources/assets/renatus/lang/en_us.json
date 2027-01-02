@@ -2432,6 +2432,8 @@
   "trait.renatus.reiki_touch.desc": "攻撃に精神のダメージが少し乗る",
   "trait.renatus.revenge": "Revenge",
   "trait.renatus.revenge.desc": "負けた相手にもう一度挑むと強い",
+  "trait.renatus.heavy_swimmer": "Poor Swimmer",
+  "trait.renatus.heavy_swimmer.desc": "Too heavy to enter the swimming pose in water",
   "trait.renatus.rooted": "Rooted",
   "trait.renatus.rooted.desc": "足が地面に着いているあいだは吹き飛ばされにくい",
   "trait.renatus.rot_feeder": "Rot Feeder",

@@ -15,7 +15,8 @@
   },
   "traits": [
     "renatus:dark_vision",
-    "renatus:rooted"
+    "renatus:rooted",
+    "renatus:heavy_swimmer"
   ],
   "growth": {
     "minecraft:generic.max_health": 0.75,

@@ -45,6 +45,7 @@ public final class HudSettings {
 
     /** 表示の種類。初期設定は「使っている最中に要るもの＝常に表示」「調べるための情報＝キーを押しているとき」 */
     public enum Element {
+        HEALTH("体力の数字（ハートの左）", Mode.ALWAYS),
         MANA("魔素のゲージ", Mode.ALWAYS),
         SKILL_BAR("技能バー", Mode.ALWAYS),
         CAST("詠唱バー・魔法保存", Mode.ALWAYS),

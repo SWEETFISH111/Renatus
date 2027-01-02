@@ -194,15 +194,42 @@ public class StatusScreen extends Screen {
         return Math.max(EVO_ROW * 2, height - evolutionTop() - 46);
     }
 
-    /** 開いた行の中身の行数（見せる条件＋伏せた「？」） */
-    private int requirementLines(Evolution evolution, io.github.seel110.race.Evo.View view) {
-        int lines = 0;
+    /** 開いた行の条件の一行（折り返したあと） */
+    private record RequirementLine(net.minecraft.util.FormattedCharSequence text, int color, int indent) {
+    }
+
+    /** 開いた行に出す条件（見せる条件＋伏せた「？」）。長いものは欄の幅で折り返す（1.0.133：「今いくつか」が見切れていた） */
+    private List<RequirementLine> requirementRows(Evolution evolution, io.github.seel110.race.Evo.View view) {
+        List<RequirementLine> rows = new java.util.ArrayList<>();
+        boolean known = view == io.github.seel110.race.Evo.View.READY;
         for (Requirement requirement : evolution.requirements()) {
-            if (view == io.github.seel110.race.Evo.View.READY || requirement.test(minecraft.player) || requirement.hint() != null) {
-                lines++;
+            Component text;
+            int color;
+            if (requirement.test(minecraft.player)) {
+                text = Component.literal("✔ ").append(requirement.describe());
+                color = 0x7FD34E;
+            } else if (known) {
+                text = Component.literal("✘ ").append(requirement.describe()).append(leftText(requirement));
+                color = 0xD06060;
+            } else if (requirement.hint() != null) {
+                // 数は分からないが、何をすればいいかは分かる（生きた時間だけは、残りが見える）
+                text = Component.literal("？ ").append(requirement.minutesLeft(minecraft.player) >= 0
+                        ? requirement.hint() : requirement.hintWithProgress(minecraft.player)).append(leftText(requirement));
+                color = 0x9A9AB0;
+            } else {
+                continue;
+            }
+            boolean first = true;
+            for (var part : font.split(text, EVO_WIDTH - 20)) {
+                rows.add(new RequirementLine(part, color, first ? 8 : 16));
+                first = false;
             }
         }
-        return lines;
+        return rows;
+    }
+
+    private int requirementLines(Evolution evolution, io.github.seel110.race.Evo.View view) {
+        return requirementRows(evolution, view).size();
     }
 
     /** 行の高さ（開いていれば条件と「進化する」のぶん伸びる） */
@@ -1168,19 +1195,9 @@ public class StatusScreen extends Screen {
                             known ? 0x7FD34E : 0xA0A0A0);
                     if (expanded) {
                         int ly = ry + EVO_ROW;
-                        for (Requirement requirement : evolution.requirements()) {
-                            boolean ok = requirement.test(minecraft.player);
-                            if (ok) {
-                                graphics.drawString(font, Component.literal("  ✔ ").append(requirement.describe()), ex, ly, 0x7FD34E);
-                                ly += 11;
-                            } else if (known) {
-                                graphics.drawString(font, Component.literal("  ✘ ").append(requirement.describe()).append(leftText(requirement)), ex, ly, 0xD06060);
-                                ly += 11;
-                            } else if (requirement.hint() != null) {
-                                // 数は分からないが、何をすればいいかは分かる（生きた時間だけは、残りが見える）
-                                graphics.drawString(font, Component.literal("  ？ ").append(requirement.minutesLeft(minecraft.player) >= 0 ? requirement.hint() : requirement.hintWithProgress(minecraft.player)).append(leftText(requirement)), ex, ly, 0x9A9AB0);
-                                ly += 11;
-                            }
+                        for (RequirementLine line : requirementRows(evolution, view)) {
+                            graphics.drawString(font, line.text(), ex + line.indent(), ly, line.color());
+                            ly += 11;
                         }
                         if (known) {
                             // 「進化する」（行といっしょに動く）

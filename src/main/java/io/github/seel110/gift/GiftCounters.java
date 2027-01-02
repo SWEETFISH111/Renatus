@@ -110,7 +110,7 @@ public final class GiftCounters {
         LivingEntity victim = event.getEntity();
         var held = player.getMainHandItem();
         if (event.getSource().getDirectEntity() == player) {
-            if (held.isEmpty()) {
+            if (io.github.seel110.combat.BareHand.counts(held)) {
                 add(player, "unarmed_kills", 1);
             } else if (held.getItem() instanceof AxeItem) {
                 add(player, "axe_kills", 1);
