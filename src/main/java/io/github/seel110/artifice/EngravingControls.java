@@ -40,33 +40,50 @@ public final class EngravingControls {
     private EngravingControls() {
     }
 
-    static void show(ServerPlayer player) {
-        ItemStack stack = player.getMainHandItem();
-        List<Engraving> list = Engravings.list(stack);
-        if (list.isEmpty()) {
-            player.displayClientMessage(Component.literal("利き手の品に刻印がない"), true);
-            return;
-        }
-        player.sendSystemMessage(Component.literal("―― " + stack.getHoverName().getString() + " の刻印 ――").withStyle(ChatFormatting.GOLD));
-        for (int i = 0; i < list.size(); i++) {
-            Engraving e = list.get(i);
-            MutableComponent line = Component.literal(" " + Engravings.label(e.element()) + "・強さ" + e.strength() + "　蓄え" + e.mana() + "/" + e.max() + " ");
-            String cmd = "/renatus_engrave toggle " + (i + 1);
-            line.append(Component.literal(e.off() ? "[入れる]" : "[切る]").withStyle(st -> st.withColor(e.off() ? ChatFormatting.GREEN : ChatFormatting.RED)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, cmd))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(e.off() ? "動かす（魔素を食う）" : "止める（魔素を食わない）")))));
-            player.sendSystemMessage(line);
+    /** 画面を開く：利き手・反対の手・防具の刻印（「品の番号|刻印の番号|名前|強さ|蓄え|上限|切ってあるか」） */
+    public record Open(List<String> rows, int store) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "engrave_open"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Open> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()), Open::rows,
+                net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Open::store, Open::new);
+
+        @Override
+        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+            return TYPE;
         }
     }
 
-    static int toggle(ServerPlayer player, int index) {
-        ItemStack stack = player.getMainHandItem();
-        List<Engraving> list = new ArrayList<>(Engravings.list(stack));
-        if (index < 1 || index > list.size()) {
+    static final net.minecraft.world.entity.EquipmentSlot[] SLOTS = {
+            net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND,
+            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+
+    static void show(ServerPlayer player) {
+        List<String> rows = new ArrayList<>();
+        for (int s = 0; s < SLOTS.length; s++) {
+            ItemStack stack = player.getItemBySlot(SLOTS[s]);
+            List<Engraving> list = Engravings.list(stack);
+            for (int i = 0; i < list.size(); i++) {
+                Engraving e = list.get(i);
+                rows.add(s + "|" + i + "|" + stack.getHoverName().getString() + "：" + Engravings.label(e.element()) + "|" + e.strength()
+                        + "|" + e.mana() + "|" + e.max() + "|" + (e.off() ? 1 : 0));
+            }
+        }
+        int store = Engravings.list(player.getMainHandItem()).stream().mapToInt(Engraving::mana).sum();
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Open(rows, store));
+    }
+
+    static int toggle(ServerPlayer player, int slot, int index) {
+        if (slot < 0 || slot >= SLOTS.length) {
             return 0;
         }
-        Engraving e = list.get(index - 1);
-        list.set(index - 1, e.withOff(!e.off()));
+        ItemStack stack = player.getItemBySlot(SLOTS[slot]);
+        List<Engraving> list = new ArrayList<>(Engravings.list(stack));
+        if (index < 0 || index >= list.size()) {
+            return 0;
+        }
+        Engraving e = list.get(index);
+        list.set(index, e.withOff(!e.off()));
         Engravings.set(stack, list);
         player.displayClientMessage(Component.literal(Engravings.label(e.element()) + "を" + (e.off() ? "入れた" : "切った")), true);
         show(player);
@@ -80,19 +97,36 @@ public final class EngravingControls {
                     show(ctx.getSource().getPlayerOrException());
                     return 1;
                 })
-                .then(Commands.literal("toggle").then(Commands.argument("index", IntegerArgumentType.integer(1, 5))
-                        .executes(ctx -> toggle(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "index"))))));
+                .then(Commands.literal("toggle").then(Commands.argument("slot", IntegerArgumentType.integer(0, 5))
+                        .then(Commands.argument("index", IntegerArgumentType.integer(0, 9))
+                                .executes(ctx -> toggle(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "slot"),
+                                        IntegerArgumentType.getInteger(ctx, "index"))))))
+                .then(Commands.literal("take").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    take(p);
+                    show(p);
+                    return 1;
+                })));
     }
 
+    /** 刻印のある品を利き手に、しゃがんで右クリック：刻印の画面 */
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()) {
             return;
         }
         ItemStack stack = event.getItemStack();
-        if (!Engravings.isWeapon(stack) || stack.getItem() instanceof io.github.seel110.item.StaffItem) {
+        if (Engravings.list(stack).isEmpty() || stack.getItem() instanceof io.github.seel110.item.StaffItem
+                || stack.getItem() instanceof net.minecraft.world.item.ShieldItem) {
             return;
         }
+        show(player);
+        event.setCanceled(true);
+    }
+
+    /** 利き手の品の刻印の蓄えから、25%を自分へ（1秒に1回。0.5秒鈍る） */
+    static void take(ServerPlayer player) {
+        ItemStack stack = player.getMainHandItem();
         List<Engraving> list = new ArrayList<>(Engravings.list(stack));
         int total = list.stream().mapToInt(Engraving::mana).sum();
         if (total <= 1) {
@@ -110,10 +144,8 @@ public final class EngravingControls {
         }
         LAST.put(player.getUUID(), now);
         int got = 0;
-        // 蓄えの多い刻印から順に取る（1は残して、動き続けられるように）
         list.sort((a, b) -> b.mana() - a.mana());
-        List<Engraving> original = Engravings.list(stack);
-        List<Engraving> next = new ArrayList<>(original);
+        List<Engraving> next = new ArrayList<>(Engravings.list(stack));
         for (Engraving e : list) {
             if (got >= want) {
                 break;
@@ -133,6 +165,5 @@ public final class EngravingControls {
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1, false, false, false));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.6f, 1.2f);
         player.displayClientMessage(Component.literal("刻印の蓄えから魔素を受け取った（+" + got + "）"), true);
-        event.setCanceled(true);
     }
 }

@@ -39,6 +39,8 @@ public final class RenatusNetwork {
                 (payload, context) -> ClientPayloadHandler.preview(payload));
         registrar.playToClient(HunterPayloads.Highlight.TYPE, HunterPayloads.Highlight.STREAM_CODEC,
                 (payload, context) -> ClientPayloadHandler.highlight(payload));
+        registrar.playToClient(io.github.seel110.artifice.EngravingControls.Open.TYPE, io.github.seel110.artifice.EngravingControls.Open.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> io.github.seel110.client.EngraveScreen.open(payload)));
         registrar.playToClient(io.github.seel110.item.StaffMemory.Open.TYPE, io.github.seel110.item.StaffMemory.Open.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> io.github.seel110.client.StaffInscribeScreen.open(payload)));
         registrar.playToClient(HunterPayloads.QuietHurt.TYPE, HunterPayloads.QuietHurt.STREAM_CODEC,
