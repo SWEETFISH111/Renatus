@@ -179,7 +179,7 @@ public final class SkillActions {
         if (remainingCooldown(player, skillId.get()) > 0 && !skill.get().usableDuringCooldown(player)) {
             return;
         }
-        if (Mana.current(player) < skill.get().cost(player)) {
+        if (Mana.current(player) < skill.get().cost(player) * io.github.seel110.smith.GrowingGear.sealFactor(player)) {
             player.displayClientMessage(Component.literal("魔素が足りません"), true);
             return;
         }
@@ -207,7 +207,7 @@ public final class SkillActions {
         if (castTicks <= 0 && skill.get().baseCastTicks() > 0) {
             // 魔力が高くて詠唱が0になった魔法（2026-12-30）：押した瞬間に準備完了。離せば撃つ（すぐ離せば即時発射）。
             // 押し続ければ過剰充填、ストックキーでストックもできる
-            if (!Mana.consume(player, skill.get().cost(player))) {
+            if (!Mana.consume(player, skill.get().cost(player) * io.github.seel110.smith.GrowingGear.sealFactor(player))) {
                 player.displayClientMessage(Component.literal("魔素が足りません"), true);
                 return;
             }

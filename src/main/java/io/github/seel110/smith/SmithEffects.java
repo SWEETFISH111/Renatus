@@ -291,6 +291,7 @@ public final class SmithEffects {
     private static final Map<UUID, IdentityHashMap<ItemStack, Pending>> PENDING = new HashMap<>();
 
     public static void record(Player player, ItemStack stack, int exp, String usage) {
+        exp = (int) Math.round(exp * (1 + 0.25 * GrowingGear.power(stack, "familiar"))); // 馴染み
         if (player.level().isClientSide() || !stack.has(SmithItems.FORGED.get())) {
             return;
         }
@@ -301,22 +302,23 @@ public final class SmithEffects {
             pending.usage.merge(usage, 1, Integer::sum);
         }
         if (pending.exp >= 10) {
-            flush(stack, pending);
+            flush(player, stack, pending);
             map.remove(stack);
         }
     }
 
-    private static void flush(ItemStack stack, Pending pending) {
+    private static void flush(Player player, ItemStack stack, Pending pending) {
         ForgeData data = stack.get(SmithItems.FORGED.get());
         if (data != null && (pending.exp > 0 || !pending.usage.isEmpty())) {
             stack.set(SmithItems.FORGED.get(), data.addUsage(pending.exp, pending.usage));
+            GrowingGear.grow(player, stack); // 育つ品（2027-01-02）
         }
     }
 
     public static void flushAll(Player player) {
         var map = PENDING.remove(player.getUUID());
         if (map != null) {
-            map.forEach(SmithEffects::flush);
+            map.forEach((stack, pending) -> flush(player, stack, pending));
         }
     }
 

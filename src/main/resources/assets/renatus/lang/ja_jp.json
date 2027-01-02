@@ -3384,5 +3384,7 @@
   "skill.renatus.sm_far_sight": "遠見",
   "skill.renatus.sm_far_sight.desc": "体を残し、意識だけ楔へ飛ばして見渡す（楔から16ブロックまで動ける）。始め魔素20、見ているあいだ毎秒4。身代わりが攻撃される・魔素が尽きる・もう一度使うと戻る",
   "skill.renatus.sm_bond_wedge": "縁の楔",
-  "skill.renatus.sm_bond_wedge.desc": "見ている生き物に楔を付ける。仲間・使い魔・馬は外されるまでずっと、敵は30秒（魂の格が上には付かない）。楔渡り・転移門の一覧に名前つきで出る"
+  "skill.renatus.sm_bond_wedge.desc": "見ている生き物に楔を付ける。仲間・使い魔・馬は外されるまでずっと、敵は30秒（魂の格が上には付かない）。楔渡り・転移門の一覧に名前つきで出る",
+  "skill.renatus.last_quench": "最後の焼き入れ",
+  "skill.renatus.last_quench.desc": "利き手の品の、一番新しい性質を一度だけ引き直す（その段で一度。その品の素材を4つ、ネザライトなら延べ棒1つ使う）"
 }
