@@ -515,37 +515,64 @@ public final class RaceSkills {
         return true;
     }).cast(10);
 
-    /** 白夜（白夜の魔女）：周りを昼のように照らし、光・精神・魂のダメージをまとめて与える。自分も光に蝕まれる */
-    public static final Skill WHITE_NIGHT = skill("race_white_night", 40, 1200, p -> {
-        burst(p, "raw_light", ParticleTypes.END_ROD);
-        RaceZones.add(p, "sun", 10, 300);
-        return true;
-    }).cast(20);
+    /** 白夜（白夜の魔女）：入れているあいだ、周りを昼のように照らし、光・精神・魂のダメージを1秒ごとに。自分も光に蝕まれる（2027-01-02 トグルに。覇気のように） */
+    public static final Skill WHITE_NIGHT = skill("race_white_night", 0, 20, p -> pressureToggle(p, "white_night", "白夜を放った", "白夜を収めた"));
 
-    /** 常闇（常闇の魔女）：周りを月も星もない闇で覆い（敵の目を奪う）、闇・精神・魂のダメージをまとめて与える */
-    public static final Skill ETERNAL_DARK = skill("race_eternal_dark", 40, 1200, p -> {
-        burst(p, "raw_dark", ParticleTypes.SQUID_INK);
-        for (LivingEntity e : foes(p, 10)) {
-            e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0));
-            e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
+    /** 常闇（常闇の魔女）：入れているあいだ、周りを月も星もない闇で覆い、闇・精神・魂のダメージを1秒ごとに */
+    public static final Skill ETERNAL_DARK = skill("race_eternal_dark", 0, 20, p -> pressureToggle(p, "eternal_dark", "常闇を放った", "常闇を収めた"));
+
+    private static boolean pressureToggle(ServerPlayer p, String key, String on, String off) {
+        long now = p.serverLevel().getGameTime();
+        boolean active = Evo.body(p).meta(key).equals("on");
+        if (!active && Evo.body(p).num("pressure_lock_until") > now) {
+            say(p, "まだ放てない（あと" + (int) Math.ceil((Evo.body(p).num("pressure_lock_until") - now) / 20.0) + "秒）");
+            return false;
         }
-        return true;
-    }).cast(20);
+        return toggle(p, key, on, off);
+    }
 
-    private static void burst(ServerPlayer p, String type, ParticleOptions particle) {
-        int myRank = rank(p);
-        for (LivingEntity e : foes(p, 10)) {
-            int theirs = io.github.seel110.growth.Rank.of(e);
-            float power = (float) (10 + myRank * 3) * (theirs < myRank ? 1.3f : 1f);
-            e.invulnerableTime = 0;
-            e.hurt(RaceMechanics.source(p, type), power);
-            if (theirs < myRank) {
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+    /** 1秒ごと（RaceMechanics）：入れている白夜・常闇 */
+    public static void pressureTick(ServerPlayer p) {
+        for (String key : new String[]{"white_night", "eternal_dark"}) {
+            if (!Evo.body(p).meta(key).equals("on")) {
+                continue;
             }
+            if (!Mana.consume(p, 3)) {
+                Evo.update(p, b -> b.withMeta(key, "").withNum("pressure_lock_until", p.serverLevel().getGameTime() + 100));
+                say(p, "魔素が尽きて、" + (key.equals("white_night") ? "白夜" : "常闇") + "が消えた");
+                continue;
+            }
+            boolean white = key.equals("white_night");
+            int myRank = rank(p);
+            for (LivingEntity e : foes(p, 8)) {
+                int theirs = io.github.seel110.growth.Rank.of(e);
+                float power = (float) (2 + myRank * 0.6) * (theirs < myRank ? 1.3f : 1f);
+                e.invulnerableTime = 0;
+                e.hurt(RaceMechanics.source(p, white ? "raw_light" : "raw_dark"), power);
+                if (theirs < myRank) {
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
+                    if (!white) {
+                        e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0));
+                    }
+                }
+                if (!white) {
+                    e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0)); // 魂の格が上なら SoulRankWard が止める
+                }
+            }
+            if (white) {
+                RaceZones.add(p, "sun", 8, 30);
+            }
+            // 自分も蝕まれる：最大体力の2%。音も画面の揺れも出さない。自動では切れない（死ぬ）
+            io.github.seel110.magic.MageSkills.SELF_HARM_QUIET = true;
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new io.github.seel110.network.HunterPayloads.QuietHurt(4));
+            try {
+                p.invulnerableTime = 0;
+                p.hurt(p.damageSources().magic(), p.getMaxHealth() * 0.02f);
+            } finally {
+                io.github.seel110.magic.MageSkills.SELF_HARM_QUIET = false;
+            }
+            p.serverLevel().sendParticles(white ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(), 30, 4, 1.5, 4, 0.02);
         }
-        p.hurt(p.damageSources().magic(), 4);
-        p.serverLevel().sendParticles(particle, p.getX(), p.getY() + 1, p.getZ(), 200, 5, 2, 5, 0.05);
-        sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6f);
     }
 
     /** 月を呼ぶ（月影の魔女）：30秒、まわり10ブロックだけを夜に変える（月の力が使える） */

@@ -888,6 +888,8 @@ public final class RaceMechanics {
                 player.displayClientMessage(Component.literal("魔素が尽きて、まとっていた力が消えた"), true);
             }
         }
+        // 白夜・常闇（トグル）
+        RaceSkills.pressureTick(player);
         // 五属性の道：属性を切り替えた直後
         if (race.has("element_switch")) {
             String now2 = io.github.seel110.magic.Elements.current(player).name();

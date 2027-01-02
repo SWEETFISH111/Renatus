@@ -32,6 +32,20 @@ public final class Mana {
         return instance == null ? 0 : instance.getValue();
     }
 
+    public static final double COMBAT_REGEN = 0.3;
+    private static final java.util.Map<java.util.UUID, Long> EXHAUSTED = new java.util.HashMap<>();
+    private static final java.util.Set<java.util.UUID> WAS_EMPTY = new java.util.HashSet<>();
+
+    /** 戦闘中か：与えた・受けたダメージから4秒 */
+    public static boolean inCombat(LivingEntity e) {
+        return e.tickCount - e.getLastHurtByMobTimestamp() < 80 || e.tickCount - e.getLastHurtMobTimestamp() < 80;
+    }
+
+    /** 魔素切れのあいだ（自然回復しない） */
+    public static boolean exhausted(LivingEntity e) {
+        return EXHAUSTED.containsKey(e.getUUID());
+    }
+
     public static double regen(LivingEntity entity) {
         var instance = entity.getAttribute(RenatusAttributes.MANA_REGEN);
         return instance == null ? 0 : instance.getValue();
@@ -90,10 +104,32 @@ public final class Mana {
         }
         double current = current(player);
         double max = max(player);
+        long now = player.serverLevel().getGameTime();
+        Long until = EXHAUSTED.get(player.getUUID());
+        if (until != null && (current > 0.001 || now >= until)) {
+            EXHAUSTED.remove(player.getUUID()); // 薬・魔力譲渡で戻った、または時間が過ぎた
+            until = null;
+        }
         if (current > max) {
             set(player, max);
         } else if (current < max) {
-            set(player, current + regen(player) * io.github.seel110.race.Beastfolk.regenFactor(player));
+            if (current <= 0.001 && until == null && !WAS_EMPTY.contains(player.getUUID())) {
+                // 魔素切れ（2027-01-02、design/renatus-mana-pressure.md）：完全に0になると、しばらく自然回復しない
+                EXHAUSTED.put(player.getUUID(), now + (inCombat(player) ? 160 : 60));
+                WAS_EMPTY.add(player.getUUID());
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("魔素切れ"), true);
+                return;
+            }
+            if (until != null) {
+                return;
+            }
+            WAS_EMPTY.remove(player.getUUID());
+            double gain = regen(player) * io.github.seel110.race.Beastfolk.regenFactor(player);
+            // 戦闘中（与えた・受けたダメージから4秒）は自然回復が3割
+            if (inCombat(player)) {
+                gain *= COMBAT_REGEN;
+            }
+            set(player, current + gain);
         }
     }
 }
