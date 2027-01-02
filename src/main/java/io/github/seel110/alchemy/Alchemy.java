@@ -630,23 +630,69 @@ public final class Alchemy {
     // ボタン
     // =====================================================================
 
+    /** 錬金台の画面へ送る項目（2027-01-02：チャットのボタンをやめて専用の画面に） */
+    private static List<String> collect;
+    private static String section = "道具";
+    private static String lastLabel = "";
+
+    /** 画面を開く：見出し（持っている本質）と、項目「区分|名前|コマンド|説明|色」 */
+    public record Open(String header, List<String> entries) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Renatus.MODID, "alchemy_open"));
+        public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Open> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, Open::header,
+                net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8.apply(net.minecraft.network.codec.ByteBufCodecs.list()), Open::entries, Open::new);
+
+        @Override
+        public Type<? extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     private static MutableComponent button(String label, String command, int color, String hover) {
+        if (collect != null) {
+            String name = label.equals("×8") ? lastLabel + " ×8" : label;
+            if (!label.equals("×8")) {
+                lastLabel = label;
+            }
+            collect.add(section + "|" + name.replace("|", "/") + "|" + command.replaceFirst("^/", "") + "|" + hover.replace("|", "/") + "|" + color);
+            return Component.literal("");
+        }
         return Component.literal("［" + label + "］").withStyle(Style.EMPTY.withColor(color)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
     }
 
-    /** 錬金台のボタン：持っている本質、変成の一覧、触媒・純粋な本質・質の転化 */
+    /** 錬金台の画面を開く（ボタンは画面に並べる） */
     public static void showMenu(ServerPlayer player) {
         if (!Perks.alchemist(player, "ashen")) {
             say(player, "錬金術師になると、ここで錬金術ができます");
             return;
         }
+        collect = new ArrayList<>();
+        section = "道具";
+        try {
+            buildMenu(player);
+            EnumMap<Essence, Integer> held = held(player);
+            StringBuilder have = new StringBuilder();
+            held.forEach((k, v) -> have.append(have.isEmpty() ? "" : "・").append(k.label).append(v));
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new Open(have.isEmpty() ? "なし" : have.toString(), collect));
+        } finally {
+            collect = null;
+        }
+    }
+
+    private static void sendIfChat(ServerPlayer player, Component c) {
+        if (collect == null) {
+            player.sendSystemMessage(c);
+        }
+    }
+
+    private static void buildMenu(ServerPlayer player) {
         EnumMap<Essence, Integer> held = held(player);
         StringBuilder have = new StringBuilder();
         held.forEach((k, v) -> have.append(have.isEmpty() ? "" : "・").append(k.label).append(v));
-        player.sendSystemMessage(Component.literal("── 錬金台 ──　本質：" + (have.isEmpty() ? "なし" : have)).withStyle(ChatFormatting.LIGHT_PURPLE));
-        player.sendSystemMessage(Component.literal("物を持って右クリックで分解" + (Perks.alchemist(player, "extract") ? "、しゃがみながらで抽出（反対の手の本質の種類だけ）" : ""))
+        sendIfChat(player, Component.literal("── 錬金台 ──　本質：" + (have.isEmpty() ? "なし" : have)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        sendIfChat(player, Component.literal("物を持って右クリックで分解" + (Perks.alchemist(player, "extract") ? "、しゃがみながらで抽出（反対の手の本質の種類だけ）" : ""))
                 .withStyle(ChatFormatting.GRAY));
         MutableComponent tools = Component.literal("");
         boolean anyTool = false;
@@ -668,7 +714,7 @@ public final class Alchemy {
             }
         }
         if (anyTool) {
-            player.sendSystemMessage(tools);
+            sendIfChat(player, tools);
         }
         if (!Perks.alchemist(player, "transmute") && !Perks.alchemist(player, "fusion")) {
             return;
@@ -709,6 +755,7 @@ public final class Alchemy {
             String text = "使う：" + hover + "（格" + r.tier() + "、損+" + Math.round(loss(player, r, catalyst) * 100) + "%）"
                     + (recorded(player, entry.getKey()) ? "\n素材帳にある" : "");
             int color = ok ? (r.isMaterial() ? 0xD0A0FF : 0xF0D080) : 0x707070;
+            section = r.isMaterial() ? "新素材" : "変成";
             MutableComponent b = button(name, "/renatus_alchemy make \"" + entry.getKey() + "\" 1", color, text);
             MutableComponent line = r.isMaterial() ? material : basic;
             line.append(b);
@@ -723,10 +770,10 @@ public final class Alchemy {
             }
         }
         if (anyBasic) {
-            player.sendSystemMessage(basic);
+            sendIfChat(player, basic);
         }
         if (anyMaterial) {
-            player.sendSystemMessage(material);
+            sendIfChat(player, material);
         }
     }
 
@@ -758,6 +805,10 @@ public final class Alchemy {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("renatus_alchemy")
+                .then(Commands.literal("menu").executes(ctx -> {
+                    showMenu(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("make").then(Commands.argument("id", StringArgumentType.string())
                         .then(Commands.argument("times", IntegerArgumentType.integer(1, 8))
                                 .executes(ctx -> {
