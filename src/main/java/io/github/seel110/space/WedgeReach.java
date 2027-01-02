@@ -259,10 +259,52 @@ public final class WedgeReach {
     public record Bond(UUID target, String name, long until) {
     }
 
-    private static final Map<UUID, List<Bond>> BONDS = new HashMap<>();
+    /** 縁の楔はワールドに残す（2027-01-02：サーバーを再起動しても消えない） */
+    public static final class BondStore extends net.minecraft.world.level.saveddata.SavedData {
+        final Map<UUID, List<Bond>> bonds = new HashMap<>();
+
+        static BondStore get(net.minecraft.server.MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(
+                    new net.minecraft.world.level.saveddata.SavedData.Factory<>(BondStore::new, BondStore::load, null), "renatus_wedge_bonds");
+        }
+
+        static BondStore load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
+            BondStore s = new BondStore();
+            for (String owner : tag.getAllKeys()) {
+                List<Bond> list = new ArrayList<>();
+                net.minecraft.nbt.ListTag l = tag.getList(owner, net.minecraft.nbt.Tag.TAG_COMPOUND);
+                for (int i = 0; i < l.size(); i++) {
+                    CompoundTag b = l.getCompound(i);
+                    list.add(new Bond(b.getUUID("t"), b.getString("n"), b.getLong("u")));
+                }
+                s.bonds.put(UUID.fromString(owner), list);
+            }
+            return s;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
+            bonds.forEach((owner, list) -> {
+                net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+                for (Bond b : list) {
+                    CompoundTag c = new CompoundTag();
+                    c.putUUID("t", b.target());
+                    c.putString("n", b.name());
+                    c.putLong("u", b.until());
+                    l.add(c);
+                }
+                if (!l.isEmpty()) {
+                    tag.put(owner.toString(), l);
+                }
+            });
+            return tag;
+        }
+    }
 
     public static List<Bond> bonds(ServerPlayer player) {
-        return BONDS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
+        BondStore store = BondStore.get(player.server);
+        store.setDirty(); // 呼んだ側が足したり外したりする
+        return store.bonds.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
     }
 
     /** 縁の楔の今の場所（読み込まれていなければ null） */
@@ -315,8 +357,11 @@ public final class WedgeReach {
                     endSight(p, "魔素が尽き、意識が体へ戻った");
                 }
             }
-            for (List<Bond> list : BONDS.values()) {
-                list.removeIf(b -> b.until() < now);
+            BondStore store = BondStore.get(server);
+            for (List<Bond> list : store.bonds.values()) {
+                if (list.removeIf(b -> b.until() < now)) {
+                    store.setDirty();
+                }
             }
         }
         // 遠見：楔から16ブロックまで
