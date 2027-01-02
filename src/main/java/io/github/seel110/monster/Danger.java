@@ -32,6 +32,9 @@ public final class Danger {
     /** 1.0.69：2万mでの個体差の上限（体力×25・攻撃×約20）。1万mまでは7のまま、そこから2万mへまっすぐ伸びる */
     public static final double VIGOR_CAP_FAR = 25.0;
 
+    /** 1.0.132：1万〜2万mの底上げの曲がり方（大きいほど入り口がなだらか。2万mの強さは変わらない） */
+    public static final double FAR_CURVE = 2.0;
+
     /** その距離での個体差の上限（1万mまで7 → 2万mで25） */
     public static double vigorCap(double d) {
         return VIGOR_CAP + (VIGOR_CAP_FAR - VIGOR_CAP) * beyond(d);
@@ -123,7 +126,8 @@ public final class Danger {
     /** 個体差の平均の底上げ */
     public static double vigorShift(double d) {
         // 1.0.69：1万mから先は、2万mで上限（25）に届くまで大きく伸びる（ちびちゃん：育ちきった人を脅かせない）
-        return 0.807 * Math.pow(y(d), 1.236) + 20.5 * Math.pow(beyond(d), 1.2);
+        // 1.0.132：指数 1.2 → 2.0。1万mを越えたとたんに跳ね上がっていたので、入り口をなだらかに（1万mまでと2万mの強さは同じ）
+        return 0.807 * Math.pow(y(d), 1.236) + 20.5 * Math.pow(beyond(d), FAR_CURVE);
     }
 
     /** 強い個体の確率 */
