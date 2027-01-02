@@ -50,7 +50,19 @@ public enum EngravingKind {
      */
     HOLY_RELIC("holy_relic", "聖具", Target.GEAR, Source.ATTACK, ResistanceType.HOLY, "dispel_engraving"),
     DEMON_RELIC("demon_relic", "魔具", Target.GEAR, Source.ATTACK, ResistanceType.DEMONIC, "dispel_engraving"),
-    BOUND("bound_", "系統縛り", Target.GEAR, Source.EITHER, ResistanceType.PHYSICAL, "deep_carving");
+    BOUND("bound_", "系統縛り", Target.GEAR, Source.EITHER, ResistanceType.PHYSICAL, "deep_carving"),
+    // 2027-01-02：魔素の仕掛け（design/renatus-engravings-v2.md）
+    CRUMBLE("crumble", "崩魔", Target.WEAPON, Source.ATTACK, null, "dispel_engraving"),
+    WOUND_EAT("wound_eat", "傷喰い", Target.WEAPON, Source.ATTACK, null, "dispel_engraving"),
+    SPELL_EAT("spell_eat", "術喰い", Target.WEAPON, Source.ATTACK, null, "dispel_engraving"),
+    MANA_RETURN("mana_return", "魔返し", Target.SHIELD, Source.RESIST, null, "dispel_engraving"),
+    BIND("bind", "結び", Target.ARMOR, Source.RESIST, null, "double_engraving"),
+    STORE("store", "蓄魔", Target.GEAR, Source.EITHER, null, "engrave");
+
+    /** 鍛冶の性質へ移った（体の延長）。新しくは刻めない。前に刻んだものは効き続ける */
+    public boolean moved() {
+        return this == SHARP || this == HARD || this == DURABLE || this == SPEED || this == SPRING || this == HEAL || this == RETURN;
+    }
 
     public enum Target { WEAPON, ARMOR, GUARD, SHIELD, FEET, HEAD, CHEST, QUIET, THROWN, GEAR, ANY }
 

@@ -257,7 +257,7 @@ public final class Engravings {
         }
         if (best >= 0) {
             Engraving e = list.get(best);
-            list.set(best, e.withMana(e.mana() - Math.max(1, e.deep() ? (amount + 1) / 2 : amount)));
+            list.set(best, pay(e, Math.max(1, e.deep() ? (amount + 1) / 2 : amount)));
             set(stack, list);
         }
     }
@@ -267,8 +267,41 @@ public final class Engravings {
         if (index >= list.size()) {
             return;
         }
-        list.set(index, e.withMana(e.mana() - amount));
+        list.set(index, pay(e, amount));
         set(stack, list);
+    }
+
+    /** いま刻印を動かしている持ち主（2027-01-02：蓄えが尽きたら、持ち主の魔素を少し食って動き続ける） */
+    static LivingEntity holder;
+
+    /** 蓄え → 足りなければ持ち主の魔素。払えなければ蓄えは0になって止まる（持ち主の魔素が戻れば、また動く） */
+    private static Engraving pay(Engraving e, int amount) {
+        if (e.mana() > amount) {
+            return e.withMana(e.mana() - amount);
+        }
+        int rest = amount - (e.mana() - 1);
+        if (holder != null && Mana.current(holder) >= rest && Mana.consume(holder, rest)) {
+            return e.withMana(1);
+        }
+        return e.withMana(0);
+    }
+
+    /** 魔素を削る（割合。精神の耐性と比べるが最低3割は通る。相手の「結び」で軽くなる）。削った量 */
+    public static double drainMana(LivingEntity target, double pct, int strength) {
+        double max = Mana.max(target);
+        if (max <= 0 || !target.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
+            return 0;
+        }
+        double factor = Math.max(0.3, against(target, ResistanceType.SPIRIT, strength));
+        int bind = 0;
+        for (ItemStack armor : target.getArmorSlots()) {
+            bind += strengthOf(armor, EngravingKind.BIND.id);
+        }
+        double amount = Math.min(Mana.current(target), max * pct * factor * (1 - Math.min(0.5, 0.1 * bind)));
+        if (amount > 0) {
+            Mana.set(target, Mana.current(target) - amount);
+        }
+        return amount;
     }
 
     // =====================================================================
@@ -344,7 +377,22 @@ public final class Engravings {
         }
         DamageSource source = event.getSource();
         if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker && attacker != target) {
-            onHit(event, level, attacker, target);
+            holder = attacker;
+            try {
+                onHit(event, level, attacker, target);
+            } finally {
+                holder = null;
+            }
+        }
+        holder = target;
+        // 魔返し（盾）：構えて魔法を受けると、撃った人の魔素を削る
+        if (target.isBlocking() && io.github.seel110.magic.Aim.isMagic(source) && source.getEntity() instanceof LivingEntity caster) {
+            ItemStack shield = target.getUseItem();
+            int s = BoundRelics.allowed(target, shield) ? strengthOf(shield, EngravingKind.MANA_RETURN.id) : 0;
+            if (s > 0 && drainMana(caster, 0.02 * s, s) > 0) {
+                wear(shield, EngravingKind.MANA_RETURN.id, 3);
+                level.sendParticles(ParticleTypes.WITCH, caster.getX(), caster.getY(0.5), caster.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+            }
         }
         // 跳ね：落下のダメージが、強さ1つにつき15%減る（75%まで）
         if (source.is(DamageTypeTags.IS_FALL)) {
@@ -466,12 +514,46 @@ public final class Engravings {
                         }
                     }
                 }
-                // 吸魔：当てると魔素が強さ×1戻る。相手の精神の耐性と比べる
+                // 吸魔（2027-01-02 作り直し）：相手の最大魔素の1%×強さを奪い、武器の蓄えに入れる
                 case DRAIN -> {
-                    float back = s * against(target, ResistanceType.SPIRIT, s);
-                    if (back > 0 && attacker.hasData(io.github.seel110.profile.RenatusAttachments.PROFILE)) {
-                        Mana.set(attacker, Math.min(Mana.max(attacker), Mana.current(attacker) + back));
-                        wear(weapon, i, 1, e);
+                    double took = drainMana(target, 0.01 * s, s);
+                    if (took > 0) {
+                        List<Engraving> now = new ArrayList<>(list(weapon));
+                        if (i < now.size()) {
+                            Engraving cur = now.get(i);
+                            now.set(i, cur.withMana(cur.mana() + (int) Math.round(took)));
+                            set(weapon, now);
+                        }
+                        shown = true;
+                    }
+                }
+                // 崩魔：溜め9割以上の一撃で、相手の最大魔素の2%×強さを消す
+                case CRUMBLE -> {
+                    if (!(attacker instanceof Player p) || io.github.seel110.dance.BladeClash.charge(p) >= 0.9f) {
+                        if (drainMana(target, 0.02 * s, s) > 0) {
+                            wear(weapon, i, 3, e);
+                            shown = true;
+                        }
+                    }
+                }
+                // 傷喰い：ケガになるほどの一撃（最大体力の15%以上）で、相手の最大魔素の4%×強さを消す
+                case WOUND_EAT -> {
+                    if (event.getAmount() >= target.getMaxHealth() * 0.15f && drainMana(target, 0.04 * s, s) > 0) {
+                        wear(weapon, i, 3, e);
+                        shown = true;
+                    }
+                }
+                // 術喰い：詠唱中の相手に当てると詠唱を途切れさせ、その魔法の消費の半分を相手の魔素から消す
+                case SPELL_EAT -> {
+                    if (target instanceof net.minecraft.server.level.ServerPlayer tp && io.github.seel110.skill.SkillActions.isCasting(tp)) {
+                        double cost = io.github.seel110.skill.SkillActions.castingSkill(tp).map(sk -> sk.cost(tp)).orElse(0.0);
+                        io.github.seel110.skill.SkillActions.interrupt(tp, "術を喰われた");
+                        double max = Mana.max(tp);
+                        if (max > 0) {
+                            drainMana(tp, cost * 0.5 / max / Math.max(0.3, against(tp, ResistanceType.SPIRIT, s)), s);
+                        }
+                        wear(weapon, i, 3, e);
+                        shown = true;
                     }
                 }
                 default -> {
@@ -598,6 +680,37 @@ public final class Engravings {
             return;
         }
         long t = player.level().getGameTime();
+        holder = player;
+        try {
+            tickEngravings(player, t);
+        } finally {
+            holder = null;
+        }
+    }
+
+    private static void tickEngravings(ServerPlayer player, long t) {
+        // 蓄えが空で止まった刻印は、持ち主の魔素が戻れば、また動き出す（1秒ごと）
+        if (t % 20 == 0 && Mana.current(player) >= 1) {
+            List<ItemStack> gear = new ArrayList<>();
+            gear.add(player.getMainHandItem());
+            gear.add(player.getOffhandItem());
+            player.getArmorSlots().forEach(gear::add);
+            for (ItemStack stack : gear) {
+                List<Engraving> list = list(stack);
+                boolean changed = false;
+                List<Engraving> next = new ArrayList<>(list);
+                for (int i = 0; i < next.size(); i++) {
+                    Engraving e = next.get(i);
+                    if (!e.off() && e.mana() <= 0 && Mana.consume(player, 1)) {
+                        next.set(i, e.withMana(1));
+                        changed = true;
+                    }
+                }
+                if (changed) {
+                    set(stack, next);
+                }
+            }
+        }
         // 癒し：5秒ごとに強さ×0.5回復（5まで）
         if (t % 100 == 0) {
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -636,6 +749,7 @@ public final class Engravings {
         if (e.get().mana() < cost) {
             return false;
         }
+        holder = null;
         wear(stack, EngravingKind.SOUL_BIND.id, cost);
         return true;
     }

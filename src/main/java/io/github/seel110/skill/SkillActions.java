@@ -423,6 +423,12 @@ public final class SkillActions {
     }
 
     /** 詠唱・溜め・長押しをまとめて途切れさせる（沈黙・金縛り） */
+    /** 詠唱中の技能（2027-01-02：術喰い） */
+    public static java.util.Optional<Skill> castingSkill(ServerPlayer player) {
+        Casting c = CASTING.get(player.getUUID());
+        return c == null ? java.util.Optional.empty() : java.util.Optional.of(c.skill());
+    }
+
     public static void interrupt(ServerPlayer player, String message) {
         Casting casting = CASTING.get(player.getUUID());
         boolean any = casting != null || CHARGING.containsKey(player.getUUID()) || Channels.isChanneling(player);

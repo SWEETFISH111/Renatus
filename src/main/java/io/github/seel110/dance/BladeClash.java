@@ -82,6 +82,11 @@ public final class BladeClash {
         return true;
     }
 
+    /** そのプレイヤーの直前の振りの溜め（0〜1） */
+    public static float charge(Player p) {
+        return CHARGE.getOrDefault(p.getUUID(), 1f);
+    }
+
     static double mult(int mine, int theirs) {
         return Math.max(0.5, Math.min(2.0, 1 + 0.1 * (mine - theirs)));
     }

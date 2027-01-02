@@ -38,7 +38,7 @@ public final class ArtificeText {
                     .withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(e.color))));
         }
         for (Engraving e : Engravings.list(stack)) {
-            String state = e.worn() ? "（擦り減って効かない）" : "　魔素" + e.mana() + "/" + e.max();
+            String state = e.off() ? "（切ってある）" : e.mana() <= 0 ? "（止まっています：魔素切れ）" : "　蓄え" + e.mana() + "/" + e.max();
             lines.add(Component.literal("刻印：" + Engravings.label(e.element()) + "・強さ" + e.strength() + state)
                     .withStyle(e.worn() ? ChatFormatting.DARK_GRAY : ChatFormatting.AQUA));
             if (!e.maker().isEmpty()) {

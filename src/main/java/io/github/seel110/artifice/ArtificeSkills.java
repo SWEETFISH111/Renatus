@@ -161,7 +161,7 @@ public final class ArtificeSkills {
     static List<String> engravable(ServerPlayer player, ItemStack target) {
         List<String> ids = new ArrayList<>();
         for (EngravingKind k : EngravingKind.values()) {
-            if (!k.fits(target) || !Perks.artificer(player, k.node)) {
+            if (!k.fits(target) || !Perks.artificer(player, k.node) || k.moved()) {
                 continue;
             }
             if (k == EngravingKind.ELEMENT_GUARD) {
@@ -231,7 +231,7 @@ public final class ArtificeSkills {
         int allowed = Engravings.allowed(player, target);
         if (list.size() >= allowed) {
             // いっぱい：擦り減ったものだけ上書きできる（ほかの人の刻印をむやみに消さない）
-            Optional<Engraving> worn = list.stream().filter(Engraving::worn).findFirst();
+            Optional<Engraving> worn = list.stream().filter(x -> x.mana() <= 0 && !x.off()).findFirst();
             if (worn.isEmpty()) {
                 say(player, "これ以上は刻めない（品の枠" + Engravings.maxSlots(target) + "・腕で" + Engravings.skillSlots(player)
                         + "つまで）。読み解き（しゃがむ）で消せる");
@@ -241,7 +241,8 @@ public final class ArtificeSkills {
         }
         StoneData stone = Stones.get(stoneStack);
         int strength = Engravings.strength(player, target, stone, id);
-        Engraving e = new Engraving(id, strength, stone.mana(), stone.mana(), player.getName().getString(), player.getUUID(),
+        int cap = id.equals(EngravingKind.STORE.id) ? stone.mana() * 4 : stone.mana(); // 蓄魔は蓄えが4倍
+        Engraving e = new Engraving(id, strength, cap, cap, player.getName().getString(), player.getUUID(),
                 Perks.artificer(player, "deep_carving"));
         boolean split = target.getCount() > 1;
         if (split) {
