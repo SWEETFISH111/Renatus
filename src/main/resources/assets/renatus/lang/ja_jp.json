@@ -3375,5 +3375,14 @@
   "skill.renatus.summon_spirit.short": "招き",
   "skill.renatus.spiritization.short": "霊化",
   "skill.renatus.staff_inscribe": "杖に記す",
-  "skill.renatus.staff_inscribe.desc": "杖を利き手に持って使うと、覚えている魔法を杖に記せる（戦いの外で）。記した魔法は右クリックで詠唱なしに放てる（威力×0.8・杖の側に別の再使用時間）。しゃがみ＋ホイールで切り替え。魔法の技能を一つでも覚えると、自然に身につく"
+  "skill.renatus.staff_inscribe.desc": "杖を利き手に持って使うと、覚えている魔法を杖に記せる（戦いの外で）。記した魔法は右クリックで詠唱なしに放てる（威力×0.8・杖の側に別の再使用時間）。しゃがみ＋ホイールで切り替え。魔法の技能を一つでも覚えると、自然に身につく",
+  "job.renatus.space_mage.node.w_far_drive": "遠打ち",
+  "job.renatus.space_mage.node.w_far_sight": "遠見",
+  "job.renatus.space_mage.node.w_bond": "縁の楔",
+  "skill.renatus.sm_far_drive": "遠打ち",
+  "skill.renatus.sm_far_drive.desc": "座標を打ち込んで、離れた場所に楔を打つ（行ったことのない場所にも）。魔素 30＋距離÷16（別の世界へは80）。3秒かかり、そのあいだに傷を受けると途切れる",
+  "skill.renatus.sm_far_sight": "遠見",
+  "skill.renatus.sm_far_sight.desc": "体を残し、意識だけ楔へ飛ばして見渡す（楔から16ブロックまで動ける）。始め魔素20、見ているあいだ毎秒4。身代わりが攻撃される・魔素が尽きる・もう一度使うと戻る",
+  "skill.renatus.sm_bond_wedge": "縁の楔",
+  "skill.renatus.sm_bond_wedge.desc": "見ている生き物に楔を付ける。仲間・使い魔・馬は外されるまでずっと、敵は30秒（魂の格が上には付かない）。楔渡り・転移門の一覧に名前つきで出る"
 }

@@ -303,6 +303,22 @@ public final class SpaceMageSkills {
             entries.add(new io.github.seel110.network.WedgePayloads.Entry(list.size(), label(from, fromDim, w), (float) cost, ok));
             list.add(w);
         }
+        // 縁の楔（生き物に付けた楔）も並べる（2027-01-02）。遠見には出さない
+        if (mode != io.github.seel110.network.WedgePayloads.SIGHT) {
+            for (WedgeReach.Bond b : WedgeReach.bonds(player)) {
+                Wedge at = WedgeReach.where(player, b);
+                if (at == null) {
+                    entries.add(new io.github.seel110.network.WedgePayloads.Entry(list.size(), b.name() + "（所在不明）", 0, false));
+                    list.add(new Wedge(fromDim, from, -1));
+                    continue;
+                }
+                boolean other = at.dim() != fromDim;
+                double cost = listCost(player, mode, from, fromDim, at);
+                boolean ok = (!other || cross) && io.github.seel110.stats.Mana.current(player) >= cost && !(combat && other);
+                entries.add(new io.github.seel110.network.WedgePayloads.Entry(list.size(), b.name() + "・" + label(from, fromDim, at), (float) cost, ok));
+                list.add(at);
+            }
+        }
         PENDING.put(player.getUUID(), new Pending(mode, origin, list, player.serverLevel().getGameTime()));
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new io.github.seel110.network.WedgePayloads.Open(mode, entries));
     }
@@ -318,7 +334,18 @@ public final class SpaceMageSkills {
             return;
         }
         Wedge w = p.list().get(choice.index());
-        if (!SpaceMage.wedges(player).contains(w)) {
+        if (w.placed() == -1) {
+            SpaceMage.say(player, "その相手はいま所在がわからない");
+            return;
+        }
+        if (p.mode() == io.github.seel110.network.WedgePayloads.SIGHT) {
+            if (SpaceMage.wedges(player).contains(w)) {
+                WedgeReach.startSight(player, w);
+            }
+            return;
+        }
+        boolean bond = w.placed() == 0 && !SpaceMage.wedges(player).contains(w);
+        if (!bond && !SpaceMage.wedges(player).contains(w)) {
             SpaceMage.say(player, "その楔はもうない");
             return;
         }

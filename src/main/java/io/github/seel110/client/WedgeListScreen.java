@@ -18,7 +18,7 @@ public class WedgeListScreen extends Screen {
 
     public WedgeListScreen(WedgePayloads.Open open) {
         super(Component.literal(open.mode() == WedgePayloads.GATE ? "転移門：つなぐ楔を選ぶ"
-                : open.mode() == WedgePayloads.WARP ? "楔渡り：渡る楔を選ぶ" : "楔の管理"));
+                : open.mode() == WedgePayloads.WARP ? "楔渡り：渡る楔を選ぶ" : open.mode() == WedgePayloads.SIGHT ? "遠見：見に行く楔を選ぶ" : "楔の管理"));
         this.open = open;
         if (open.mode() == WedgePayloads.MANAGE) {
             page = lastManagePage;

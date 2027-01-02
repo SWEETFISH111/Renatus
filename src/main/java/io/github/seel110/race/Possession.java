@@ -98,7 +98,7 @@ public final class Possession {
     }
 
     /** 見ている生き物 */
-    static LivingEntity looked(ServerPlayer player, double range) {
+    public static LivingEntity looked(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(range));
         EntityHitResult hit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,

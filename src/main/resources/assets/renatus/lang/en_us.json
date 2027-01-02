@@ -3336,5 +3336,11 @@
   "counter.renatus.space_mage.teleports": "Teleports (ender pearls, chorus fruit, circles…)",
   "counter.renatus.shadow_dancer.step_kills": "Kills finished with Shadow Step",
   "skill.renatus.staff_inscribe": "Staff Inscription",
-  "skill.renatus.staff_inscribe.desc": "Inscribe a known spell onto the staff in your main hand (out of combat). Right-click casts it instantly (x0.8 power, separate cooldown). Sneak + scroll to switch."
+  "skill.renatus.staff_inscribe.desc": "Inscribe a known spell onto the staff in your main hand (out of combat). Right-click casts it instantly (x0.8 power, separate cooldown). Sneak + scroll to switch.",
+  "job.renatus.space_mage.node.w_far_drive": "Far Drive",
+  "job.renatus.space_mage.node.w_far_sight": "Far Sight",
+  "job.renatus.space_mage.node.w_bond": "Bond Wedge",
+  "skill.renatus.sm_far_drive": "Far Drive",
+  "skill.renatus.sm_far_sight": "Far Sight",
+  "skill.renatus.sm_bond_wedge": "Bond Wedge"
 }

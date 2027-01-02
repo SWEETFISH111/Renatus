@@ -111,6 +111,10 @@ public final class ClientPayloadHandler {
     }
 
     public static void wedgeList(io.github.seel110.network.WedgePayloads.Open payload) {
+        if (payload.mode() == io.github.seel110.network.WedgePayloads.DRIVE) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new FarDriveScreen());
+            return;
+        }
         net.minecraft.client.Minecraft.getInstance().setScreen(new WedgeListScreen(payload));
     }
 

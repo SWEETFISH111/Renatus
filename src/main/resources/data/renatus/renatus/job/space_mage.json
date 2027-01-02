@@ -589,6 +589,33 @@
         "t_cross"
       ],
       "requires_count": 30
+    },
+    "w_far_drive": {
+      "x": -1.4,
+      "y": -4.4,
+      "cost": 2,
+      "requires": [
+        "w_far"
+      ],
+      "skill": "renatus:sm_far_drive"
+    },
+    "w_far_sight": {
+      "x": -2.0,
+      "y": -5.2,
+      "cost": 3,
+      "requires": [
+        "w_far_drive"
+      ],
+      "skill": "renatus:sm_far_sight"
+    },
+    "w_bond": {
+      "x": 2.0,
+      "y": -2.8,
+      "cost": 2,
+      "requires": [
+        "w_sight"
+      ],
+      "skill": "renatus:sm_bond_wedge"
     }
   }
 }

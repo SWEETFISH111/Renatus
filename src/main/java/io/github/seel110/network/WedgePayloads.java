@@ -16,6 +16,10 @@ public final class WedgePayloads {
     public static final int WARP = 1;
     /** 楔の管理の画面（Entry.ok は固定しているか） */
     public static final int MANAGE = 2;
+    /** 遠見：見に行く楔を選ぶ（2027-01-02） */
+    public static final int SIGHT = 3;
+    /** 遠打ち：座標を打ち込む画面 */
+    public static final int DRIVE = 4;
     /** 管理の画面からの操作（Choose.mode に入れる） */
     public static final int TOGGLE_FIX = 10;
     public static final int REMOVE = 11;
