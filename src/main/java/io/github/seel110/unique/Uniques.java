@@ -71,7 +71,7 @@ public final class Uniques {
     private static final double SEED_CHANCE = 0.6;
     private static final int DIMENSION_CAP = 400;
     /** 段階が上がるのに必要な、蓄えたEP（第2・3・4段階） */
-    private static final double[] STAGE_EP = {0, 0, 800, 6000, 40000};
+    static final double[] STAGE_EP = {0, 0, 800, 6000, 40000};
     private static final double EP_CAP = 60000;
     /** 倒されてから次の個体が生まれるまで（ゲーム内3日） */
     private static final long RESPAWN_TICKS = 1L * 24000; // 3日→1日（2026-12-29）
@@ -348,6 +348,9 @@ public final class Uniques {
         }
         long now = level.getGameTime();
         long day = now / 24000;
+        if (now % 600 == 0) {
+            UniqueFeuds.loadedTick(level, ledger); // 食い合い（30秒ごと）
+        }
         List<UniqueRecord> reborn = new ArrayList<>();
         for (UniqueRecord r : new ArrayList<>(ledger.records.values())) {
             if (!r.alive) {
@@ -362,6 +365,7 @@ public final class Uniques {
                 if (entity == null) {
                     r.ep += Math.min(day - r.lastDay, 20) * dailyGrowth(level, r);
                     evolve(level, r);
+                    UniqueFeuds.daily(level, ledger, r); // 誰もいない場所での食い合い（2027-01-02）
                 }
                 r.lastDay = day;
                 ledger.setDirty();
@@ -609,7 +613,7 @@ public final class Uniques {
         int radius = radius(level, r);
         double homeDist = Math.sqrt(mob.blockPosition().distSqr(r.center));
         LivingEntity target = mob.getTarget();
-        if (target != null && Math.sqrt(target.blockPosition().distSqr(r.center)) > radius * 2.5) {
+        if (target != null && !UniqueFeuds.feuding(mob, target) && Math.sqrt(target.blockPosition().distSqr(r.center)) > radius * 2.5) {
             mob.setTarget(null);
             target = null;
         }
@@ -764,6 +768,16 @@ public final class Uniques {
         }
         if (!isUnique(dead)) {
             return;
+        }
+        // ユニークがユニークを喰らった（2027-01-02）
+        if (event.getSource().getEntity() instanceof Mob killer && isUnique(killer) && killer != dead) {
+            Optional<UniqueRecord> w = record(killer), l = record(dead);
+            if (w.isPresent() && l.isPresent()) {
+                closeBar(dead);
+                CONTRIBUTORS.remove(dead.getUUID());
+                UniqueFeuds.resolve(level, UniqueLedger.get(level), w.get(), l.get(), killer);
+                return;
+            }
         }
         closeBar(dead);
         Set<UUID> ids = CONTRIBUTORS.remove(dead.getUUID());
