@@ -109,10 +109,14 @@ public final class EngravingControls {
                 })));
     }
 
-    /** 刻印のある品を利き手に、しゃがんで右クリック：刻印の画面 */
+    /**
+     * しゃがんで右クリック（2027-01-02）
+     * - 刻印のある品を反対の手に：刻印の画面（盾はしゃがんで構えるので除く）
+     * - 刻印のある武器を利き手に：その場で蓄えの25%を受け取る（戦いの最中の予備の魔素）
+     */
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isShiftKeyDown()) {
             return;
         }
         ItemStack stack = event.getItemStack();
@@ -120,8 +124,13 @@ public final class EngravingControls {
                 || stack.getItem() instanceof net.minecraft.world.item.ShieldItem) {
             return;
         }
-        show(player);
-        event.setCanceled(true);
+        if (event.getHand() == InteractionHand.OFF_HAND) {
+            show(player);
+            event.setCanceled(true);
+        } else if (Engravings.isWeapon(stack)) {
+            take(player);
+            event.setCanceled(true);
+        }
     }
 
     /** 利き手の品の刻印の蓄えから、25%を自分へ（1秒に1回。0.5秒鈍る） */
